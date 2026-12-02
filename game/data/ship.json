@@ -1,0 +1,6 @@
+{
+  "acceleration": 400,
+  "maxSpeed": 600,
+  "turnRate": 3.5,
+  "damping": 0.3
+}
