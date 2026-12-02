@@ -55,6 +55,40 @@ function Find-Godot {
     return $null
 }
 
+function Resolve-GodotExecutable([string]$path) {
+    # CI (setup-godot) points GODOT at a symlink to the GUI exe. PowerShell does not wait for a
+    # GUI-subsystem exe, so an export would "finish" at once with no output. Follow the link and
+    # prefer the console exe that sits next to the GUI exe.
+    $item = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+    if ($null -eq $item) {
+        return $path
+    }
+    $target = $item.FullName
+    if ($null -ne $item.LinkType -and $null -ne $item.Target) {
+        $linkTarget = @($item.Target)[0]
+        if (-not [System.IO.Path]::IsPathRooted($linkTarget)) {
+            $linkTarget = Join-Path (Split-Path -Parent $item.FullName) $linkTarget
+        }
+        $target = $linkTarget
+    }
+    if ($target -match '\.exe$' -and $target -notmatch '_console\.exe$') {
+        $console = $target -replace '\.exe$', '_console.exe'
+        if (Test-Path -LiteralPath $console) {
+            return $console
+        }
+    }
+    return $target
+}
+
+function Invoke-Godot([string]$description, [string[]]$arguments) {
+    # Piping to Out-Host makes PowerShell wait for the process even if it is a GUI-subsystem exe,
+    # and $LASTEXITCODE is then the real exit code.
+    & $script:godotExe @arguments | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        throw "$description failed with exit code $LASTEXITCODE"
+    }
+}
+
 function Invoke-WithRetry([string]$description, [scriptblock]$action) {
     # Windows antivirus can lock freshly written files; retry a few times.
     for ($attempt = 1; $attempt -le 3; $attempt++) {
@@ -158,9 +192,16 @@ try {
     $stage = Join-Path $artifacts 'stage'
     New-Item -ItemType Directory -Path $stage | Out-Null
     $exeName = 'DiscGalaxy.exe'
+    $script:godotExe = Resolve-GodotExecutable $godot
+    Write-Host "Godot: $script:godotExe"
     # The first headless run imports assets; its exit code is not checked, the export below is.
-    & $godot --headless --path game --import
-    Invoke-Native 'godot export' { & $godot --headless --path game --export-release $ExportPreset (Join-Path $stage $exeName) }
+    try {
+        Invoke-Godot 'godot import' @('--headless', '--path', 'game', '--import')
+    }
+    catch {
+        Write-Warning "$($_.Exception.Message) (ignored, the export below decides)"
+    }
+    Invoke-Godot 'godot export' @('--headless', '--path', 'game', '--export-release', $ExportPreset, (Join-Path $stage $exeName))
     if (-not (Test-Path (Join-Path $stage $exeName))) {
         throw "Export produced no $exeName"
     }
