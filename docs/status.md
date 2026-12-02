@@ -4,12 +4,13 @@ Updated: 2026-12-02. Keep this file under 3 KB. History belongs in git, pull req
 
 ## Now
 
-M0 on branch `m0`, uncommitted. `.\scripts\build.ps1` passes locally end to end with Godot 4.7.2 (license check, build, 24 tests, export, zip, checksums, smoke test); the packaged game starts headless and loads `ship.json`. The owner hand-tested the standalone window: triangle, W/A/D work (docs/manual/M0.md); the F5 embedded view ignores keys. The owner also ran the packaged exe from the zip: works. CI on PR #1 is green (1m53s: build, 24 tests, export, zip, checksums, smoke test). The first two runs failed because CI's `GODOT` is a symlink PowerShell cannot run (decision 0002); fixed with a `ci.yml` step, plus a timeout and retry for an intermittent Godot hang at exit (issue #2). The artifact upload only runs on `main`, tags and manual runs, so `upload-artifact@v7` and `download-artifact@v8` are still untested. Versions are pinned as an assumption (decision 0002).
+M0 walking skeleton is merged (PR #1) except the `v0.0.1` dry run. `scripts/build.ps1` runs locally and in CI (license check, build, 24 tests, export, zip, checksums, smoke test). The owner hand-tested the standalone window and the packaged exe: both work (docs/manual/M0.md); the editor's embedded F5 view ignores keys, so test in the standalone window.
+
+Godot 4.7.2 and `net10.0` are pinned (decision 0002). CI's `GODOT` is a symlink PowerShell cannot run, so `ci.yml` sets it to the console exe. A Godot hang at exit is mitigated by a timeout and retry (issue #2). `upload-artifact@v7` and `download-artifact@v8` have not run yet (upload is skipped on pull requests).
 
 ## Next
 
-- The owner extracts the zip from `artifacts\` to a new empty folder and runs `DiscGalaxy.exe` (last open row of `docs/manual/M0.md`).
-- Then: the owner merges PR #1 when satisfied (rulesets are already applied), then the `v0.0.1` dry run via `release.yml` (plan M0 DoD), which also exercises the artifact upload and download.
+- `v0.0.1` dry run through `release.yml` (manual run, no release), then the owner pushes the `v*` tag and reviews the draft (plan M0 DoD). Then close M0 in docs/plan.md and start M1.
 
 ## Open
 
