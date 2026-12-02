@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/game/">
+    <Project Path="game/DiscGalaxy.csproj">
+      <BuildType Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/DiscGalaxy.Core/DiscGalaxy.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DiscGalaxy.Core.Tests/DiscGalaxy.Core.Tests.csproj" />
+  </Folder>
+</Solution>

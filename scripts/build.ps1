@@ -7,7 +7,8 @@
 param(
     [string]$Configuration = 'Release',
     [string]$GodotPath = '',
-    [string]$ExportPreset = 'Windows Desktop'
+    [string]$ExportPreset = 'Windows Desktop',
+    [int]$GodotTimeoutSeconds = 300
 )
 
 $ErrorActionPreference = 'Stop'
@@ -53,6 +54,61 @@ function Find-Godot {
         return $command.Source
     }
     return $null
+}
+
+function Resolve-GodotExecutable([string]$path) {
+    # CI (setup-godot) points GODOT at a symlink to the GUI exe. PowerShell does not wait for a
+    # GUI-subsystem exe, so an export would "finish" at once with no output. Follow the link and
+    # prefer the console exe that sits next to the GUI exe.
+    $item = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+    if ($null -eq $item) {
+        return $path
+    }
+    $target = $item.FullName
+    if ($null -ne $item.LinkType -and $null -ne $item.Target) {
+        $linkTarget = @($item.Target)[0]
+        if (-not [System.IO.Path]::IsPathRooted($linkTarget)) {
+            $linkTarget = Join-Path (Split-Path -Parent $item.FullName) $linkTarget
+        }
+        $target = $linkTarget
+    }
+    if ($target -match '\.exe$' -and $target -notmatch '_console\.exe$') {
+        $console = $target -replace '\.exe$', '_console.exe'
+        if (Test-Path -LiteralPath $console) {
+            return $console
+        }
+    }
+    return $target
+}
+
+function Invoke-Godot([string]$description, [string[]]$arguments, [int]$timeoutSeconds = $GodotTimeoutSeconds) {
+    # Runs Godot as a process we wait for (works for GUI-subsystem exes too) and kills it, with its
+    # children, if it does not exit in time: a headless Godot sometimes finishes its work and then
+    # never exits (seen locally, export output complete, process idle at 0 CPU). A normal run takes
+    # well under a minute.
+    $argumentLine = ($arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
+    $outFile = [System.IO.Path]::GetTempFileName()
+    $errFile = [System.IO.Path]::GetTempFileName()
+    try {
+        $process = Start-Process -FilePath $script:godotExe -ArgumentList $argumentLine -PassThru -NoNewWindow -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+        # Reading Handle keeps ExitCode available after the process ends (Windows PowerShell 5.1 quirk).
+        $process.Handle | Out-Null
+        $exited = $process.WaitForExit($timeoutSeconds * 1000)
+        if (-not $exited) {
+            & taskkill /PID $process.Id /T /F | Out-Null
+        }
+        Get-Content $outFile | Write-Host
+        Get-Content $errFile | Write-Host
+        if (-not $exited) {
+            throw "$description did not exit within $timeoutSeconds s and was killed (known intermittent Godot hang; open an issue if it repeats)"
+        }
+        if ($process.ExitCode -ne 0) {
+            throw "$description failed with exit code $($process.ExitCode)"
+        }
+    }
+    finally {
+        Remove-Item $outFile, $errFile -Force -ErrorAction SilentlyContinue
+    }
 }
 
 function Invoke-WithRetry([string]$description, [scriptblock]$action) {
@@ -133,6 +189,9 @@ try {
     Write-Step 'Restore'
     Invoke-Native 'dotnet restore' { dotnet restore DiscGalaxy.slnx }
 
+    Write-Step 'License check'
+    Invoke-Native 'license check' { & (Join-Path $PSScriptRoot 'check-licenses.ps1') }
+
     Write-Step 'Build'
     Invoke-Native 'dotnet build' { dotnet build DiscGalaxy.slnx -c $Configuration --no-restore -warnaserror }
 
@@ -155,9 +214,24 @@ try {
     $stage = Join-Path $artifacts 'stage'
     New-Item -ItemType Directory -Path $stage | Out-Null
     $exeName = 'DiscGalaxy.exe'
+    $script:godotExe = Resolve-GodotExecutable $godot
+    Write-Host "Godot: $script:godotExe"
+    if ($script:godotExe -notmatch '\.exe$') {
+        # PowerShell would treat a path without .exe as a document and open it instead of running Godot.
+        throw "Godot path '$script:godotExe' (from '$godot') is not an .exe. Set GODOT or -GodotPath to the Godot console exe."
+    }
     # The first headless run imports assets; its exit code is not checked, the export below is.
-    & $godot --headless --path game --import
-    Invoke-Native 'godot export' { & $godot --headless --path game --export-release $ExportPreset (Join-Path $stage $exeName) }
+    try {
+        Invoke-Godot 'godot import' @('--headless', '--path', 'game', '--import')
+    }
+    catch {
+        Write-Warning "$($_.Exception.Message) (ignored, the export below decides)"
+    }
+    Invoke-WithRetry 'godot export' {
+        # A retry after a kill must not start from a half-written stage folder.
+        Get-ChildItem $stage -Force | Remove-Item -Recurse -Force
+        Invoke-Godot 'godot export' @('--headless', '--path', 'game', '--export-release', $ExportPreset, (Join-Path $stage $exeName))
+    }
     if (-not (Test-Path (Join-Path $stage $exeName))) {
         throw "Export produced no $exeName"
     }

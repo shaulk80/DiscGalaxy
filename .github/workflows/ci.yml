@@ -16,8 +16,9 @@ permissions:
   contents: read
 
 env:
-  # Single place for the Godot version. M0 verifies that this exact string is accepted by setup-godot.
-  GODOT_VERSION: "4.6.0"
+  # Single place for the Godot version. Keep it equal to the Godot.NET.Sdk version in game/DiscGalaxy.csproj.
+  # M0 verifies that this exact string is accepted by setup-godot.
+  GODOT_VERSION: "4.7.2"
 
 jobs:
   windows:
@@ -26,9 +27,9 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -38,13 +39,26 @@ jobs:
           use-dotnet: true
           include-templates: true
 
+      # setup-godot sets GODOT to an extensionless symlink to the GUI exe. PowerShell cannot run that
+      # as a program and does not wait for a GUI exe, so point GODOT at the real console exe.
+      - name: Use the Godot console executable
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem (Join-Path $HOME 'godot') -Recurse -Filter '*_console.exe' | Sort-Object FullName | Select-Object -First 1
+          if ($null -eq $exe) {
+              Write-Error 'Godot console exe not found under ~/godot; check the setup-godot step.'
+              exit 1
+          }
+          Write-Host "GODOT=$($exe.FullName)"
+          "GODOT=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Build, test, export, package, smoke test
         shell: pwsh
         run: ./scripts/build.ps1
 
       - name: Upload packages
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages
           path: |
