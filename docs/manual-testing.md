@@ -5,7 +5,9 @@ How to get and run a build for a hand test. Each milestone has a checklist in `d
 ## Run from source (fastest, for tuning and feel)
 
 1. Install the Godot .NET editor (version in `GODOT_VERSION` in `.github/workflows/ci.yml`) from godotengine.org, unzip it to a folder, and put that folder on PATH or set `GODOT` to the exe.
-2. `dotnet build DiscGalaxy.slnx -c Release`, then `godot --path game`, or open `game/project.godot` in the editor and press F5.
+2. `dotnet build DiscGalaxy.slnx -c Release`, then `& $env:GODOT --path game` (use the variable when `godot` is not on PATH; open a new terminal after setting it). This opens the game in its own window.
+3. Pressing F5 in the editor also works for the editor's own checks, but the embedded game view did not receive keyboard input in M0 testing; hand-test controls in the standalone window.
+4. Export needs the export templates for the same version (`4.7.2.stable.mono`, Windows x86_64): in the editor, Editor, Manage Export Templates. The export also needs `game/DiscGalaxy.sln`, which is committed.
 
 ## Run a packaged build (what a player gets)
 
