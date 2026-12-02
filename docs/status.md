@@ -4,7 +4,7 @@ Updated: 2026-12-02. Keep this file under 3 KB. History belongs in git, pull req
 
 ## Now
 
-M0 on branch `m0`, uncommitted. `.\scripts\build.ps1` passes locally end to end with Godot 4.7.2 (license check, build, 24 tests, export, zip, checksums, smoke test); the packaged game starts headless and loads `ship.json`. The owner hand-tested the standalone window: triangle, W/A/D work (docs/manual/M0.md); the F5 embedded view ignores keys. Not yet tried by the owner: the packaged exe. CI: first run (PR #1) passed setup, license check, build and tests; export failed because CI's `GODOT` is a symlink to the GUI exe that PowerShell does not wait for; `build.ps1` is fixed (decision 0002), the re-run is pending. Versions are pinned as an assumption (decision 0002).
+M0 on branch `m0`, uncommitted. `.\scripts\build.ps1` passes locally end to end with Godot 4.7.2 (license check, build, 24 tests, export, zip, checksums, smoke test); the packaged game starts headless and loads `ship.json`. The owner hand-tested the standalone window: triangle, W/A/D work (docs/manual/M0.md); the F5 embedded view ignores keys. Not yet tried by the owner: the packaged exe. CI on PR #1: setup, license check, build and tests pass; the export failed twice because CI's `GODOT` is a symlink PowerShell cannot run (decision 0002). Fixed with a `ci.yml` step and a timeout plus retry for a Godot hang at exit; re-run pending. Versions are pinned as an assumption (decision 0002).
 
 ## Next
 
