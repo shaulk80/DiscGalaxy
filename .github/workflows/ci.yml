@@ -39,6 +39,19 @@ jobs:
           use-dotnet: true
           include-templates: true
 
+      # setup-godot sets GODOT to an extensionless symlink to the GUI exe. PowerShell cannot run that
+      # as a program and does not wait for a GUI exe, so point GODOT at the real console exe.
+      - name: Use the Godot console executable
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem (Join-Path $HOME 'godot') -Recurse -Filter '*_console.exe' | Sort-Object FullName | Select-Object -First 1
+          if ($null -eq $exe) {
+              Write-Error 'Godot console exe not found under ~/godot; check the setup-godot step.'
+              exit 1
+          }
+          Write-Host "GODOT=$($exe.FullName)"
+          "GODOT=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Build, test, export, package, smoke test
         shell: pwsh
         run: ./scripts/build.ps1
