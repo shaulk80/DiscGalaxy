@@ -1,0 +1,181 @@
+# DiscGalaxy build pipeline: the same script runs on the developer machine and in CI.
+# Steps: restore, build (warnings are errors), test, Godot export, zip, checksums, smoke test.
+# Works in Windows PowerShell 5.1 and PowerShell 7.
+# Godot is found from -GodotPath, then $env:GODOT, then `godot` on PATH. Without Godot the
+# export steps are skipped with a warning on a developer machine and fail in CI ($env:CI = true).
+[CmdletBinding()]
+param(
+    [string]$Configuration = 'Release',
+    [string]$GodotPath = '',
+    [string]$ExportPreset = 'Windows Desktop'
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+$root = Split-Path -Parent $PSScriptRoot
+$artifacts = Join-Path $root 'artifacts'
+$isCi = $env:CI -eq 'true'
+
+function Write-Step([string]$message) {
+    Write-Host ''
+    Write-Host "== $message" -ForegroundColor Cyan
+}
+
+function Invoke-Native([string]$description, [scriptblock]$command) {
+    & $command
+    if ($LASTEXITCODE -ne 0) {
+        throw "$description failed with exit code $LASTEXITCODE"
+    }
+}
+
+function Get-ProjectVersion {
+    $propsPath = Join-Path $root 'Directory.Build.props'
+    if (-not (Test-Path $propsPath)) {
+        throw "Directory.Build.props not found; the version is read from <Version> there."
+    }
+    $match = Select-String -Path $propsPath -Pattern '<Version>(.+?)</Version>' | Select-Object -First 1
+    if ($null -eq $match) {
+        throw 'No <Version> element in Directory.Build.props.'
+    }
+    return $match.Matches[0].Groups[1].Value
+}
+
+function Find-Godot {
+    if ($GodotPath -ne '') {
+        return $GodotPath
+    }
+    if ($env:GODOT) {
+        return $env:GODOT
+    }
+    $command = Get-Command godot -ErrorAction SilentlyContinue
+    if ($null -ne $command) {
+        return $command.Source
+    }
+    return $null
+}
+
+function Invoke-WithRetry([string]$description, [scriptblock]$action) {
+    # Windows antivirus can lock freshly written files; retry a few times.
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try {
+            & $action
+            return
+        }
+        catch {
+            if ($attempt -eq 3) {
+                throw
+            }
+            Write-Warning "$description failed (attempt $attempt): $($_.Exception.Message). Retrying."
+            Start-Sleep -Seconds 2
+        }
+    }
+}
+
+function New-Checksums([string]$folder) {
+    $lines = Get-ChildItem $folder -File |
+        Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |
+        Sort-Object Name |
+        ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name }
+    $sumsPath = Join-Path $folder 'SHA256SUMS.txt'
+    [System.IO.File]::WriteAllText($sumsPath, (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding($false)))
+    return $sumsPath
+}
+
+function Test-Checksums([string]$sumsPath) {
+    $folder = Split-Path -Parent $sumsPath
+    foreach ($line in Get-Content $sumsPath) {
+        $expected, $name = $line -split '  ', 2
+        $actual = (Get-FileHash (Join-Path $folder $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actual -ne $expected) {
+            throw "Checksum mismatch for $name"
+        }
+    }
+    Write-Host 'SHA256SUMS.txt verified.'
+}
+
+function Invoke-SmokeTest([string]$zipPath, [string]$exeName) {
+    # Extract the package into a new empty folder and start it headless for a few frames.
+    $smokeRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('discgalaxy-smoke-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $smokeRoot | Out-Null
+    try {
+        Expand-Archive -Path $zipPath -DestinationPath $smokeRoot
+        $exe = Join-Path $smokeRoot $exeName
+        $logFile = Join-Path $smokeRoot 'smoke.log'
+        for ($attempt = 1; $attempt -le 2; $attempt++) {
+            $process = Start-Process -FilePath $exe -ArgumentList @('--headless', '--quit-after', '60', '--log-file', $logFile) -PassThru -WorkingDirectory $smokeRoot
+            $exited = $process.WaitForExit(60000)
+            if (-not $exited) {
+                $process.Kill()
+            }
+            $logOk = (Test-Path $logFile) -and ((Get-Item $logFile).Length -gt 0)
+            if ($exited -and $process.ExitCode -eq 0 -and $logOk) {
+                if ($attempt -eq 2) {
+                    Write-Warning 'Smoke test needed a retry; open an issue (a check that needs a retry is flaky).'
+                }
+                Write-Host 'Smoke test passed.'
+                return
+            }
+            Write-Warning "Smoke test attempt $attempt failed (exited=$exited, log written=$logOk)."
+        }
+        throw 'Smoke test failed.'
+    }
+    finally {
+        Remove-Item -Recurse -Force $smokeRoot -ErrorAction SilentlyContinue
+    }
+}
+
+Push-Location $root
+try {
+    $version = Get-ProjectVersion
+    Write-Host "DiscGalaxy $version, configuration $Configuration"
+
+    Write-Step 'Restore'
+    Invoke-Native 'dotnet restore' { dotnet restore DiscGalaxy.slnx }
+
+    Write-Step 'Build'
+    Invoke-Native 'dotnet build' { dotnet build DiscGalaxy.slnx -c $Configuration --no-restore -warnaserror }
+
+    Write-Step 'Test'
+    Invoke-Native 'dotnet test' { dotnet test DiscGalaxy.slnx -c $Configuration --no-build }
+
+    $godot = Find-Godot
+    if ($null -eq $godot) {
+        if ($isCi) {
+            throw 'Godot not found in CI; check the setup-godot step.'
+        }
+        Write-Warning 'Godot not found (set GODOT or use -GodotPath). Export, package and smoke test are skipped.'
+        return
+    }
+
+    Write-Step 'Export'
+    if (Test-Path $artifacts) {
+        Remove-Item -Recurse -Force $artifacts
+    }
+    $stage = Join-Path $artifacts 'stage'
+    New-Item -ItemType Directory -Path $stage | Out-Null
+    $exeName = 'DiscGalaxy.exe'
+    # The first headless run imports assets; its exit code is not checked, the export below is.
+    & $godot --headless --path game --import
+    Invoke-Native 'godot export' { & $godot --headless --path game --export-release $ExportPreset (Join-Path $stage $exeName) }
+    if (-not (Test-Path (Join-Path $stage $exeName))) {
+        throw "Export produced no $exeName"
+    }
+
+    Write-Step 'Package'
+    $zipName = "DiscGalaxy-$version-win-x64.zip"
+    $zipPath = Join-Path $artifacts $zipName
+    Invoke-WithRetry 'zip' { Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force }
+    $sumsPath = New-Checksums $artifacts
+    Test-Checksums $sumsPath
+    Remove-Item -Recurse -Force $stage
+
+    Write-Step 'Smoke test'
+    Invoke-SmokeTest $zipPath $exeName
+
+    Write-Host ''
+    Write-Host "Done. Packages are in $artifacts" -ForegroundColor Green
+}
+finally {
+    Pop-Location
+}

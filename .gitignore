@@ -1,0 +1,23 @@
+# Godot
+.godot/
+.mono/
+*.translation
+export_credentials.cfg
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+
+# Build output
+artifacts/
+dist/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# Local Claude settings
+.claude/settings.local.json

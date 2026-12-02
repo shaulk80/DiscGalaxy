@@ -1,0 +1,81 @@
+name: Release
+
+# A v* tag creates a DRAFT release; the owner publishes it.
+# A manual run (workflow_dispatch) is a dry run: everything except creating the release,
+# and the files are uploaded as the release-preview artifact.
+# There is deliberately no concurrency block here: the called CI workflow uses the caller's
+# workflow name in its group, so a group in this file would cancel the CI run it calls.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Prepare release
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+
+      - name: Verify checksums
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Read version, check the tag, extract notes
+        id: meta
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n 1)
+          if [ -z "$version" ]; then
+            echo "No <Version> in Directory.Build.props"
+            exit 1
+          fi
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version ${version}"
+            exit 1
+          fi
+          awk -v v="$version" '/^## / { p = (index($0, "## " v " ") == 1); next } p' RELEASE_NOTES.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "No '## ${version} ' section in RELEASE_NOTES.md"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Dry run, keep the files
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-preview
+          path: |
+            dist/*
+            notes.md
+          retention-days: 14
+
+      - name: Create draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          flags=""
+          case "$VERSION" in
+            0.0.*|*-*) flags="--prerelease" ;;
+          esac
+          gh release create "${GITHUB_REF_NAME}" dist/* --draft $flags --title "DiscGalaxy ${VERSION}" --notes-file notes.md
