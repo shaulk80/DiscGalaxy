@@ -133,6 +133,9 @@ try {
     Write-Step 'Restore'
     Invoke-Native 'dotnet restore' { dotnet restore DiscGalaxy.slnx }
 
+    Write-Step 'License check'
+    Invoke-Native 'license check' { & (Join-Path $PSScriptRoot 'check-licenses.ps1') }
+
     Write-Step 'Build'
     Invoke-Native 'dotnet build' { dotnet build DiscGalaxy.slnx -c $Configuration --no-restore -warnaserror }
 
