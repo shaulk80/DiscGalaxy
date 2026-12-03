@@ -87,7 +87,6 @@ public static class BounceScenarios
         var start = new ShipState(surface + (away * (clearance + ApproachDistance)), into * ApproachSpeed, heading);
         return new FlightScenario(
             name,
-            null,
             None,
             None,
             Frames,
@@ -97,6 +96,6 @@ public static class BounceScenarios
 
     private static FlightScenario NoFreeLane(string name)
     {
-        return new FlightScenario($"{name} (no free lane in arena.json to test it)", null, None, None, 1, (_, _) => false);
+        return new FlightScenario($"{name} (no free lane in arena.json to test it)", None, None, 1, (_, _) => false);
     }
 }

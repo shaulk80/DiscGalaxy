@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using DiscGalaxy.Core;
 using Godot;
@@ -41,21 +40,18 @@ public partial class FlightCheck : Node
         GetTree().Quit(passed ? 0 : 1);
     }
 
-    /// <summary>The key scenarios, then the bounce scenarios built from the game's data (a scenario that fails when the data does not load).</summary>
+    /// <summary>The key scenarios, then the bounce scenarios, built from the game's data (one scenario that fails when the data does not load).</summary>
     private static List<FlightScenario> Scenarios()
     {
-        var scenarios = FlightScenarios.All.ToList();
         var ship = DataFiles.LoadShip();
         var arena = DataFiles.LoadArena();
         if (ship.Value is null || arena.Value is null)
         {
             var error = ship.Error ?? arena.Error;
-            scenarios.Add(new FlightScenario($"Game data loads ({error})", null, [], [], 1, (_, _) => false));
-            return scenarios;
+            return [new FlightScenario($"Game data loads ({error})", [], [], 1, (_, _) => false)];
         }
 
-        scenarios.AddRange(BounceScenarios.For(arena.Value, ship.Value.HullShape));
-        return scenarios;
+        return [.. FlightScenarios.For(ship.Value.AssistMode), .. BounceScenarios.For(arena.Value, ship.Value.HullShape)];
     }
 
     private async Task<bool> Run(FlightScenario scenario)
@@ -70,13 +66,6 @@ public partial class FlightCheck : Node
         }
 
         _screen!.AddChild(arena);
-        if (scenario.Assist is { } assist && !SelectAssist(ship, assist))
-        {
-            GD.PushError($"FAIL. {scenario.Name}: F5 never selected {assist} (ship has {ship.AssistMode}).");
-            arena.QueueFree();
-            return false;
-        }
-
         await Hold(scenario.Warmup, WarmupFrames);
         if (scenario.Start is { } start)
         {
@@ -103,23 +92,6 @@ public partial class FlightCheck : Node
         }
 
         return passed;
-    }
-
-    /// <summary>Presses F5 until the ship flies with the given assist variant, at most once per variant.</summary>
-    private bool SelectAssist(ShipNode ship, FlightAssistMode assist)
-    {
-        var variants = Enum.GetValues<FlightAssistMode>().Length;
-        for (var press = 0; press < variants; press++)
-        {
-            if (ship.AssistMode == assist)
-            {
-                return true;
-            }
-
-            CheckTools.PressAndRelease(_screen!, Key.F5);
-        }
-
-        return ship.AssistMode == assist;
     }
 
     private async Task Hold(Key[] keys, int frames)

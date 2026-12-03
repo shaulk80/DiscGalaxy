@@ -43,14 +43,6 @@ public sealed record ShipParameters(
     [JsonIgnore]
     public Polygon HullShape => new(Hull.Select(corner => corner.Point).ToList());
 
-    /// <summary>The same ship with the next flight assist mode, wrapping around (F5 in the arena while M2 runs).</summary>
-    public ShipParameters WithNextAssistMode()
-    {
-        var modes = Enum.GetValues<FlightAssistMode>();
-        var next = (Array.IndexOf(modes, AssistMode) + 1) % modes.Length;
-        return this with { AssistMode = modes[next] };
-    }
-
     public static Result<ShipParameters> Parse(string json)
     {
         return TuningData.Parse<ShipParameters>(json, "Ship data", parameters => parameters.Error());

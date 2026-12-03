@@ -76,17 +76,6 @@ public class ShipParametersTests
     }
 
     [Theory]
-    [InlineData(FlightAssistMode.Drag, FlightAssistMode.SideGrip)]
-    [InlineData(FlightAssistMode.SideGrip, FlightAssistMode.Steering)]
-    [InlineData(FlightAssistMode.Steering, FlightAssistMode.Drag)]
-    public void Next_assist_mode_cycles_through_all_modes(FlightAssistMode current, FlightAssistMode expected)
-    {
-        var parameters = ShipParameters.Parse(ValidJson).Value! with { AssistMode = current };
-
-        Assert.Equal(expected, parameters.WithNextAssistMode().AssistMode);
-    }
-
-    [Theory]
     [InlineData("\"acceleration\": 300", "\"acceleration\": 0")]
     [InlineData("\"acceleration\": 300", "\"acceleration\": \"fast\"")]
     [InlineData("\"brakeDeceleration\": 450", "\"brakeDeceleration\": -1")]

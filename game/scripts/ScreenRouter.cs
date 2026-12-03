@@ -14,9 +14,6 @@ public partial class ScreenRouter : Node
 
     private Node? _current;
 
-    /// <summary>Camera and style picked in the arena; kept for the next fight of this session.</summary>
-    private ViewOptions _view = ViewOptions.Default;
-
     /// <summary>The current screen and last fight outcome; read by the shell flow check.</summary>
     public FlowState State => _state;
 
@@ -65,7 +62,7 @@ public partial class ScreenRouter : Node
         AddChild(_current);
     }
 
-    private Result<Node> CreateScreen(FlowState state)
+    private static Result<Node> CreateScreen(FlowState state)
     {
         return state.Screen switch
         {
@@ -82,7 +79,7 @@ public partial class ScreenRouter : Node
         return menu;
     }
 
-    private Result<Node> CreateArena()
+    private static Result<Node> CreateArena()
     {
         var scene = GD.Load<PackedScene>(ArenaScenePath);
         if (scene?.Instantiate() is not ArenaScreen arena)
@@ -90,8 +87,6 @@ public partial class ScreenRouter : Node
             return Result<Node>.Fail($"Cannot load {ArenaScenePath} as an arena screen.");
         }
 
-        arena.Setup(_view);
-        arena.ViewChanged += view => _view = view;
         return Result<Node>.Ok(arena);
     }
 }
