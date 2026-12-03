@@ -12,6 +12,11 @@ public readonly record struct Vec2(double X, double Y)
         return new Vec2(left.X + right.X, left.Y + right.Y);
     }
 
+    public static Vec2 operator -(Vec2 left, Vec2 right)
+    {
+        return new Vec2(left.X - right.X, left.Y - right.Y);
+    }
+
     public static Vec2 operator *(Vec2 vector, double scale)
     {
         return new Vec2(vector.X * scale, vector.Y * scale);
