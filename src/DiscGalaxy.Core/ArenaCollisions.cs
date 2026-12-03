@@ -1,76 +1,114 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// What the arena does to a ship that flew into it: the ship's hull is a circle; where it overlaps an asteroid
-/// or crosses the wall, it is put back against the surface, and its speed into the surface bounces back by the
-/// arena's <see cref="ArenaLayout.Bounce"/> share. Speed along the surface is kept, so a glancing hit slides.
+/// What the arena does to a ship that flew into it: the hull is the ship's outline (<see cref="ShipParameters.Hull"/>),
+/// turned with the ship; where it overlaps an asteroid or crosses the wall, the ship is put back against the
+/// surface, and its speed into the surface bounces back by the arena's <see cref="ArenaLayout.Bounce"/> share.
+/// Speed along the surface is kept, so a glancing hit slides. Turning a wing into a rock pushes the ship off it.
 /// No damage (stage 1 has no hull damage until M3).
 /// </summary>
 public static class ArenaCollisions
 {
-    /// <summary>Slack for rounding when <see cref="IsClear"/> checks a ship that was just put against a surface.</summary>
+    /// <summary>Slack for rounding when a ship was just put against a surface.</summary>
     private const double Tolerance = 1e-6;
 
     /// <summary>
-    /// Asteroids first, the wall last: where an asteroid and the wall squeeze the hull, the ship stays inside the
-    /// arena and may touch the asteroid for a step.
+    /// A push off one surface can, rarely, press the hull into another (a narrow gap, the tail notch), so the
+    /// surfaces are checked again, at most this often.
     /// </summary>
-    public static ShipState Resolve(ShipState ship, double hullRadius, ArenaLayout arena)
+    private const int MaxPasses = 4;
+
+    /// <summary>
+    /// Asteroids first, the wall last in every pass: where an asteroid and the wall squeeze the hull, the ship
+    /// stays inside the arena and may touch the asteroid for a step.
+    /// </summary>
+    /// <param name="hull">The hull outline in ship coordinates (<see cref="ShipParameters.HullShape"/>).</param>
+    public static ShipState Resolve(ShipState ship, Polygon hull, ArenaLayout arena)
     {
         var state = ship;
-        foreach (var asteroid in arena.Asteroids)
+        for (var pass = 0; pass < MaxPasses; pass++)
         {
-            state = OffAsteroid(state, hullRadius, asteroid.Shape, arena.Bounce);
+            var before = state;
+            foreach (var asteroid in arena.Asteroids)
+            {
+                state = Bounced(state, AsteroidContact(state, hull, asteroid.Shape), arena.Bounce);
+            }
+
+            state = Bounced(state, WallContact(state, hull, arena.Radius), arena.Bounce);
+            if (state == before)
+            {
+                break;
+            }
         }
 
-        return InsideWall(state, hullRadius, arena.Radius, arena.Bounce);
+        return state;
     }
 
-    /// <summary>True when a hull at the position is inside the wall and touches no asteroid.</summary>
-    public static bool IsClear(Vec2 position, double hullRadius, ArenaLayout arena)
+    /// <summary>True when the hull of a ship at that position and heading is inside the wall and touches no asteroid.</summary>
+    public static bool IsClear(ShipState ship, Polygon hull, ArenaLayout arena)
     {
-        var insideWall = position.Length + hullRadius <= arena.Radius + Tolerance;
-        return insideWall && arena.Asteroids.All(asteroid => (position - asteroid.Shape.Center).Length >= asteroid.Radius + hullRadius - Tolerance);
+        return WallContact(ship, hull, arena.Radius) is null
+            && arena.Asteroids.All(asteroid => AsteroidContact(ship, hull, asteroid.Shape) is null);
     }
 
-    private static ShipState InsideWall(ShipState state, double hullRadius, double wallRadius, double bounce)
+    /// <summary>The corner farthest out decides: the arena is round, so the hull is inside when all its corners are.</summary>
+    private static HullContact? WallContact(ShipState ship, Polygon hull, double wallRadius)
     {
-        var limit = Math.Max(0, wallRadius - hullRadius);
-        var distance = state.Position.Length;
-        if (distance <= limit)
+        var farthest = hull.Placed(ship.Position, ship.Heading).Corners.MaxBy(corner => corner.Length);
+        var distance = farthest.Length;
+        if (distance <= wallRadius + Tolerance)
         {
-            return state;
+            return null;
         }
 
-        var outward = state.Position * (1 / distance);
-        return Bounced(state, outward * limit, outward * -1, bounce);
+        var inward = farthest * (-1 / distance);
+        return new HullContact(inward * (distance - wallRadius), inward);
     }
 
-    private static ShipState OffAsteroid(ShipState state, double hullRadius, Circle asteroid, double bounce)
+    /// <summary>
+    /// The hull's edge nearest to the asteroid's center decides. When the center is inside the hull (a deep hit),
+    /// the ship is pushed out across that nearest edge.
+    /// </summary>
+    private static HullContact? AsteroidContact(ShipState ship, Polygon hull, Circle asteroid)
     {
-        var offset = state.Position - asteroid.Center;
-        var reach = asteroid.Radius + hullRadius;
+        var placed = hull.Placed(ship.Position, ship.Heading);
+        var inside = placed.Contains(asteroid.Center);
+        var offset = placed.NearestPoint(asteroid.Center) - asteroid.Center;
         var distance = offset.Length;
-        if (distance >= reach)
+        if (!inside && distance >= asteroid.Radius - Tolerance)
+        {
+            return null;
+        }
+
+        var away = distance > 0 ? offset * ((inside ? -1 : 1) / distance) : AwayFromCenter(ship, asteroid.Center);
+        var depth = inside ? asteroid.Radius + distance : asteroid.Radius - distance;
+        return new HullContact(away * depth, away);
+    }
+
+    /// <summary>For an edge exactly on the asteroid's center: away from the center, or back the way the tail points.</summary>
+    private static Vec2 AwayFromCenter(ShipState ship, Vec2 center)
+    {
+        var offset = ship.Position - center;
+        var distance = offset.Length;
+        return distance > 0 ? offset * (1 / distance) : Vec2.FromAngle(ship.Heading + Math.PI);
+    }
+
+    /// <summary>Moves the ship out of the overlap and bounces the speed into the surface; no contact leaves it as it is.</summary>
+    private static ShipState Bounced(ShipState state, HullContact? contact, double bounce)
+    {
+        if (contact is not { } hit)
         {
             return state;
         }
 
-        // Exactly on the center there is no direction to push; send the ship back the way its tail points.
-        var away = distance > 0 ? offset * (1 / distance) : Vec2.FromAngle(state.Heading + Math.PI);
-        return Bounced(state, asteroid.Center + (away * reach), away, bounce);
-    }
-
-    /// <summary>Puts the ship at the contact point; the normal points from the surface toward the free side.</summary>
-    private static ShipState Bounced(ShipState state, Vec2 contact, Vec2 normal, double bounce)
-    {
-        var into = state.Velocity.Dot(normal);
+        var position = state.Position + hit.Push;
+        var into = state.Velocity.Dot(hit.Normal);
         if (into >= 0)
         {
-            return state with { Position = contact };
+            return state with { Position = position };
         }
 
-        var velocity = state.Velocity - (normal * ((1 + bounce) * into));
-        return state with { Position = contact, Velocity = velocity };
+        var velocity = state.Velocity - (hit.Normal * ((1 + bounce) * into));
+        return state with { Position = position, Velocity = velocity };
     }
 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -15,6 +16,9 @@ public partial class ShipNode : Node2D
     private Ship _ship;
 
     private ShipInput _input = ShipInput.None;
+
+    /// <summary>The hull outline from the ship data, for drawing; empty until the data loaded.</summary>
+    private Vector2[] _hull = [];
 
     private StylePainter _painter = StylePainters.For(ViewOptions.Default.Style);
 
@@ -64,6 +68,7 @@ public partial class ShipNode : Node2D
         }
 
         _parameters = result.Value;
+        _hull = [.. _parameters.Hull.Select(corner => new Vector2((float)corner.X, (float)corner.Y))];
         _ship = Ship.Start(_parameters);
         GD.Print("DiscGalaxy: ship data loaded.");
     }
@@ -98,7 +103,10 @@ public partial class ShipNode : Node2D
             _painter.DrawAfterburner(this);
         }
 
-        _painter.DrawShip(this, Rotation);
+        if (_hull.Length > 0)
+        {
+            _painter.DrawShip(this, _hull, Rotation);
+        }
     }
 
     private void ShowMotion()

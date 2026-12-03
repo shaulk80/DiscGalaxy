@@ -22,7 +22,7 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, Afterburn
         var afterburner = new AfterburnerState(burning, held && (Afterburner.LockedOut || spent.IsEmpty));
         var energy = spent.Recharge(parameters.Energy.RechargePerSecond * deltaSeconds);
         var flown = ShipMotion.Step(Motion, input, burning, parameters, deltaSeconds);
-        var motion = ArenaCollisions.Resolve(flown, parameters.HullRadius, arena);
+        var motion = ArenaCollisions.Resolve(flown, parameters.HullShape, arena);
         return new Ship(motion, energy, afterburner);
     }
 }
