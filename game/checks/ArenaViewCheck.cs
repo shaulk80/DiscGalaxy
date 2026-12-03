@@ -1,16 +1,14 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
-using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the arena view, run headless by scripts/build.ps1: steps through every camera and style with
-/// F2 and F3, and dust trails on and off with F4, expecting each view in turn. Exit code 0 on success.
-/// The flight keys have their own check (<see cref="FlightCheck"/>).
-/// Run in a window with <c>-- --screenshots=&lt;folder&gt;</c> to save one picture per combination.
+/// UI check of the arena view, run headless by scripts/build.ps1: the camera of decision 0003 leads toward the
+/// mouse (moved to the bottom right, then the top left of the screen), and the old view keys F2 to F5 no longer
+/// change it. Exit code 0 on success. The flight keys have their own check (<see cref="FlightCheck"/>).
+/// Run in a window with <c>-- --screenshots=&lt;folder&gt;</c> to save a picture of each mouse spot.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ArenaViewCheck : Node
@@ -19,7 +17,13 @@ public partial class ArenaViewCheck : Node
 
     private const string ScreenshotsArgument = "--screenshots=";
 
-    private const int FramesBetweenSteps = 20;
+    /// <summary>Enough for the eased lead to cover most of its way (rate 4 per second at 60 frames per second).</summary>
+    private const int FramesToSettle = 60;
+
+    /// <summary>The view must have moved at least this far (px) along each axis toward the mouse.</summary>
+    private const float MinLead = 20;
+
+    private static readonly Key[] OldViewKeys = [Key.F2, Key.F3, Key.F4, Key.F5];
 
     private SubViewport? _screen;
 
@@ -44,65 +48,60 @@ public partial class ArenaViewCheck : Node
 
         _screen = CheckTools.AddGameViewport(this);
         _screen.AddChild(_arena);
-        return await StepThroughViews();
-    }
-
-    private async Task<bool> StepThroughViews()
-    {
         var folder = ScreenshotFolder();
-
-        // Mouse near the bottom right corner, so the lead camera has somewhere to lead.
-        _screen!.PushInput(new InputEventMouseMotion { Position = (Vector2)_screen.Size * 0.85f });
-        var start = ViewOptions.Default;
-        foreach (var camera in ValuesFrom(start.Camera))
-        {
-            foreach (var style in ValuesFrom(start.Style))
-            {
-                if (!Expect(start with { Camera = camera, Style = style }))
-                {
-                    return false;
-                }
-
-                await CheckTools.WaitFrames(this, FramesBetweenSteps);
-                SaveScreenshot(folder, camera, style);
-                CheckTools.PressAndRelease(_screen!, Key.F3);
-            }
-
-            CheckTools.PressAndRelease(_screen!, Key.F2);
-        }
-
-        CheckTools.PressAndRelease(_screen!, Key.F4);
-        if (!Expect(start.WithTrailsToggled()))
-        {
-            return false;
-        }
-
-        CheckTools.PressAndRelease(_screen!, Key.F4);
-        return Expect(start);
+        var topLeft = new Vector2(0.15f, 0.15f);
+        return await LeadsToward(new Vector2(0.85f, 0.85f), "bottom-right", folder)
+            && await LeadsToward(topLeft, "top-left", folder)
+            && await IgnoresOldViewKeys(topLeft, folder);
     }
 
-    /// <summary>All values of the enum in declaration order, starting at the given one and wrapping around.</summary>
-    private static T[] ValuesFrom<T>(T first)
-        where T : struct, Enum
+    /// <param name="spot">Where to put the mouse, as shares of the screen size.</param>
+    private async Task<bool> LeadsToward(Vector2 spot, string name, string? folder)
     {
-        var values = Enum.GetValues<T>();
-        var offset = Array.IndexOf(values, first);
-        return [.. values.Skip(offset), .. values.Take(offset)];
+        var size = (Vector2)_screen!.Size;
+        _screen.PushInput(new InputEventMouseMotion { Position = size * spot });
+        await CheckTools.WaitFrames(this, FramesToSettle);
+        SaveScreenshot(folder, name);
+
+        var toward = (size * spot) - (size / 2);
+        var offset = _arena!.CameraOffset ?? Vector2.Zero;
+        var passed = Along(offset.X, toward.X) && Along(offset.Y, toward.Y);
+        Report(passed, $"Mouse at {name}: the view leads toward it (camera offset {offset}).");
+        return passed;
     }
 
-    private bool Expect(ViewOptions expected)
+    /// <summary>
+    /// F2 to F5 switched camera, style, dust trails and flight assist during M1 and M2; now they do nothing. F2
+    /// used to step to a camera without lead, so the view must still lead toward the mouse after them.
+    /// </summary>
+    private async Task<bool> IgnoresOldViewKeys(Vector2 spot, string? folder)
     {
-        if (_arena!.View == expected)
+        foreach (var key in OldViewKeys)
         {
-            GD.Print($"View: {expected.Camera}, {expected.Style}, dust trails {expected.DustTrails} as expected.");
-            return true;
+            CheckTools.PressAndRelease(_screen!, key);
         }
 
-        GD.PushError($"View: expected {expected}, got {_arena.View}.");
-        return false;
+        return await LeadsToward(spot, "top-left-after-F2-to-F5", folder);
     }
 
-    private void SaveScreenshot(string? folder, CameraMode camera, VisualStyle style)
+    private static bool Along(float offset, float toward)
+    {
+        return Math.Sign(offset) == Math.Sign(toward) && Math.Abs(offset) >= MinLead;
+    }
+
+    private static void Report(bool passed, string text)
+    {
+        if (passed)
+        {
+            GD.Print($"Pass. {text}");
+        }
+        else
+        {
+            GD.PushError($"FAIL. {text}");
+        }
+    }
+
+    private void SaveScreenshot(string? folder, string name)
     {
         if (folder is null)
         {
@@ -116,7 +115,7 @@ public partial class ArenaViewCheck : Node
             return;
         }
 
-        var path = folder.PathJoin($"{camera}-{style}.png");
+        var path = folder.PathJoin($"arena-mouse-{name}.png");
         var error = image.SavePng(path);
         GD.Print(error == Error.Ok ? $"Saved {path}." : $"Cannot save {path}: {error}.");
     }

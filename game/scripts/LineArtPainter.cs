@@ -44,16 +44,9 @@ public sealed class LineArtPainter : StylePainter
         canvas.DrawPolyline([.. hull, hull[0]], ShipColor, 2, true);
     }
 
-    public override void DrawSpeck(CanvasItem canvas, Vector2 position, Vector2 trail, bool near)
+    public override void DrawSpeck(CanvasItem canvas, Vector2 position, bool near)
     {
-        var color = near ? NearSpeckColor : FarSpeckColor;
-        if (trail.Length() < 1)
-        {
-            canvas.DrawRect(new Rect2(position, Vector2.One * 1.5f), color);
-            return;
-        }
-
-        canvas.DrawLine(position, position + trail, color, near ? 1.5f : 1f, true);
+        canvas.DrawRect(new Rect2(position, Vector2.One * 1.5f), near ? NearSpeckColor : FarSpeckColor);
     }
 
     protected override void DrawArrow(CanvasItem canvas, Vector2 tip)

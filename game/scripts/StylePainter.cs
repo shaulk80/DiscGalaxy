@@ -4,7 +4,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the arena's elements in one visual style. Nodes decide where things are; the painter decides how
-/// they look. One subclass per candidate style of decision 0003.
+/// they look. Line art (<see cref="LineArtPainter"/>) is the one style since decision 0003.
 /// </summary>
 public abstract class StylePainter
 {
@@ -35,8 +35,8 @@ public abstract class StylePainter
     /// </summary>
     public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation);
 
-    /// <summary>Draws a dust speck; the trail points to where the speck appeared a moment ago, relative to the ship.</summary>
-    public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, Vector2 trail, bool near);
+    /// <summary>Draws a dust speck of the near or the far layer.</summary>
+    public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, bool near);
 
     /// <summary>Draws an arrow from the canvas origin showing where the ship is going and how fast.</summary>
     public void DrawVelocity(CanvasItem canvas, Vector2 velocity)

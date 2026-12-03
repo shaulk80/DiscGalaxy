@@ -1,4 +1,3 @@
-using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game;
@@ -13,17 +12,7 @@ public partial class GridBackground : Node2D
 
     private const int Spacing = 200;
 
-    private StylePainter _painter = StylePainters.For(ViewOptions.Default.Style);
-
-    public StylePainter Painter
-    {
-        get => _painter;
-        set
-        {
-            _painter = value;
-            QueueRedraw();
-        }
-    }
+    private readonly StylePainter _painter = StylePainters.Default;
 
     public override void _Draw()
     {

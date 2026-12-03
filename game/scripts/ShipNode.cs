@@ -20,17 +20,7 @@ public partial class ShipNode : Node2D
     /// <summary>The hull outline from the ship data, for drawing; empty until the data loaded.</summary>
     private Vector2[] _hull = [];
 
-    private StylePainter _painter = StylePainters.For(ViewOptions.Default.Style);
-
-    public StylePainter Painter
-    {
-        get => _painter;
-        set
-        {
-            _painter = value;
-            QueueRedraw();
-        }
-    }
+    private readonly StylePainter _painter = StylePainters.Default;
 
     /// <summary>The arena the ship flies in; the arena screen sets it from the arena data.</summary>
     public ArenaLayout? Arena { get; set; }
@@ -45,15 +35,6 @@ public partial class ShipNode : Node2D
 
     /// <summary>True while the pilot holds Shift, whether or not the afterburner burns.</summary>
     public bool AfterburnerHeld => _input.Afterburner;
-
-    /// <summary>The flight assist candidate in use, or null when the ship data did not load.</summary>
-    public FlightAssistMode? AssistMode => _parameters?.AssistMode;
-
-    /// <summary>Switches to the next flight assist candidate (F5 while M2 compares them); the data file sets the first.</summary>
-    public void NextAssistMode()
-    {
-        _parameters = _parameters?.WithNextAssistMode();
-    }
 
     /// <summary>The speed limit from the ship data, or null when the data did not load.</summary>
     public double? MaxSpeed => _parameters?.MaxSpeed;

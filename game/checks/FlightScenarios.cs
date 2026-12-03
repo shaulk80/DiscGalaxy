@@ -6,8 +6,9 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// What each flight key must do, independent of the tuning values in ship.json: only directions, "faster or
-/// slower" and "more or less energy" are checked, never amounts. The scenarios without a variant hold in all of
-/// them; the turn scenarios select theirs with F5 and need a grip and a steering rate above zero.
+/// slower" and "more or less energy" are checked, never amounts. The ship flies with the flight assist mode of
+/// ship.json; only the turn scenario depends on it, and for side grip or steering it needs a grip or a steering
+/// rate above zero.
 /// </summary>
 public static class FlightScenarios
 {
@@ -24,7 +25,8 @@ public static class FlightScenarios
 
     private static readonly Key[] None = [];
 
-    public static FlightScenario[] All =>
+    /// <param name="assist">The flight assist mode the ship data sets.</param>
+    public static FlightScenario[] For(FlightAssistMode assist) =>
     [
         Hold("W thrusts forward", None, [Key.W], (_, after) => MovesAlong(after, Forward(after))),
         Hold("D turns clockwise", None, [Key.D], (_, after) => after.Motion.Heading > 0),
@@ -37,19 +39,23 @@ public static class FlightScenarios
         Hold("S brakes, also while drifting", [Key.W], [Key.S, Key.Ctrl], (before, after) => IsMoving(before) && Slower(before, after)),
         Hold("Shift burns forward and draws energy", None, [Key.Shift], BurnsForwardOnEnergy),
         Hold("Energy recharges once Shift is released", [Key.Shift], None, (before, after) => !after.Afterburner.Burning && Gained(before, after)),
-        TurnWhileCoasting("A drag only: turning while coasting keeps the flight direction", FlightAssistMode.Drag, KeepsDirection),
-        TurnWhileCoasting("B side grip: turning while coasting bends the flight toward the nose", FlightAssistMode.SideGrip, BendsTowardNose),
-        TurnWhileCoasting("C steering: turning while coasting bends the flight toward the nose", FlightAssistMode.Steering, BendsTowardNose),
+        TurnWhileCoasting(assist),
     ];
 
     private static FlightScenario Hold(string name, Key[] warmup, Key[] keys, Func<Ship, Ship, bool> passes)
     {
-        return new FlightScenario(name, null, warmup, keys, HoldFrames, passes);
+        return new FlightScenario(name, warmup, keys, HoldFrames, passes);
     }
 
-    private static FlightScenario TurnWhileCoasting(string name, FlightAssistMode assist, Func<Ship, Ship, bool> passes)
+    /// <summary>Drag only keeps the flight direction in a turn; side grip and steering bend it toward the nose.</summary>
+    private static FlightScenario TurnWhileCoasting(FlightAssistMode assist)
     {
-        return new FlightScenario(name, assist, [Key.W], [Key.D], ShortTurnFrames, (before, after) => IsMoving(before) && passes(before, after));
+        var keeps = assist == FlightAssistMode.Drag;
+        var name = keeps
+            ? $"Flight assist {assist}: turning while coasting keeps the flight direction"
+            : $"Flight assist {assist}: turning while coasting bends the flight toward the nose";
+        Func<Ship, Ship, bool> passes = keeps ? KeepsDirection : BendsTowardNose;
+        return new FlightScenario(name, [Key.W], [Key.D], ShortTurnFrames, (before, after) => IsMoving(before) && passes(before, after));
     }
 
     private static bool BurnsForwardOnEnergy(Ship before, Ship after)
