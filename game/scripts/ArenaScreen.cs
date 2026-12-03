@@ -5,56 +5,116 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Root of the arena scene. Until combat exists, placeholder keys end the fight:
-/// F7 win, F8 lose, Esc leave through the exit portal.
+/// Root of the arena scene. F2 and F3 step through the camera and style candidates of decision 0003,
+/// F4 turns dust trails on and off.
+/// Until combat exists, placeholder keys end the fight: F7 win, F8 lose, Esc leave through the exit portal.
 /// </summary>
 public partial class ArenaScreen : Node2D, IFlowScreen
 {
-    private const string HintPath = "Hud/Hint";
+    private ArenaNodes? _nodes;
+
+    private ViewOptions _view = ViewOptions.Default;
 
     public event Action<FlowAction>? ActionRequested;
 
+    /// <summary>Raised when the player switches camera or style, so the choice can outlive this fight.</summary>
+    public event Action<ViewOptions>? ViewChanged;
+
+    /// <summary>The camera and style shown now; read by the arena view check.</summary>
+    public ViewOptions View => _view;
+
+    /// <summary>Sets the view to start with; call it before the arena enters the tree.</summary>
+    public void Setup(ViewOptions view)
+    {
+        _view = view;
+    }
+
     public override void _Ready()
     {
-        var hint = GetNodeOrNull<Label>(HintPath);
-        if (hint is null)
+        var found = ArenaNodes.Find(this);
+        if (!found.IsSuccess || found.Value is null)
         {
-            GD.PushError($"Arena scene has no {HintPath} label.");
+            GD.PushError(found.Error);
             return;
         }
 
-        hint.Text = ScreenTexts.ArenaHint;
+        _nodes = found.Value;
+        _nodes.Hint.Text = ScreenTexts.ArenaHint;
+        _nodes.Dust.Ship = _nodes.Ship;
+        ApplyView();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_nodes is null)
+        {
+            return;
+        }
+
+        _nodes.Status.Text = ScreenTexts.ArenaStatus(_view, _nodes.Ship.WorldVelocity.Length(), _nodes.Ship.MaxSpeed);
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        var action = EndActionFor(inputEvent);
-        if (action is null)
-        {
-            return;
-        }
-
-        GetViewport().SetInputAsHandled();
-        ActionRequested?.Invoke(action.Value);
-    }
-
-    private static FlowAction? EndActionFor(InputEvent inputEvent)
-    {
         if (inputEvent.IsActionPressed("ui_cancel"))
         {
-            return FlowAction.FightFled;
+            Handle(FlowAction.FightFled);
+            return;
         }
 
         if (inputEvent is not InputEventKey { Pressed: true, Echo: false } key)
         {
-            return null;
+            return;
         }
 
-        return key.PhysicalKeycode switch
+        switch (key.PhysicalKeycode)
         {
-            Key.F7 => FlowAction.FightWon,
-            Key.F8 => FlowAction.FightLost,
-            _ => null,
-        };
+            case Key.F2:
+                SwitchView(_view.WithNextCamera());
+                break;
+            case Key.F3:
+                SwitchView(_view.WithNextStyle());
+                break;
+            case Key.F4:
+                SwitchView(_view.WithTrailsToggled());
+                break;
+            case Key.F7:
+                Handle(FlowAction.FightWon);
+                break;
+            case Key.F8:
+                Handle(FlowAction.FightLost);
+                break;
+        }
+    }
+
+    private void Handle(FlowAction action)
+    {
+        GetViewport().SetInputAsHandled();
+        ActionRequested?.Invoke(action);
+    }
+
+    private void SwitchView(ViewOptions view)
+    {
+        GetViewport().SetInputAsHandled();
+        _view = view;
+        GD.Print($"DiscGalaxy: view {_view.Camera}, {_view.Style}, dust trails {_view.DustTrails}.");
+        ApplyView();
+        ViewChanged?.Invoke(_view);
+    }
+
+    private void ApplyView()
+    {
+        if (_nodes is null)
+        {
+            return;
+        }
+
+        var painter = StylePainters.For(_view.Style);
+        _nodes.Background.Color = painter.Background;
+        _nodes.Grid.Painter = painter;
+        _nodes.Dust.Painter = painter;
+        _nodes.Dust.ShowTrails = _view.DustTrails;
+        _nodes.Ship.Painter = painter;
+        _nodes.Camera.Mode = _view.Camera;
     }
 }
