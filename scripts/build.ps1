@@ -1,5 +1,6 @@
 # DiscGalaxy build pipeline: the same script runs on the developer machine and in CI.
-# Steps: restore, build (warnings are errors), test, Godot import, UI check, export, zip, checksums, smoke test.
+# Steps: version check, restore, build (warnings are errors), test, Godot import, UI check, export and its
+# file properties, zip, checksums, smoke test.
 # Works in Windows PowerShell 5.1 and PowerShell 7.
 # Godot is found from -GodotPath, then $env:GODOT, then `godot` on PATH. Without Godot the
 # export steps are skipped with a warning on a developer machine and fail in CI ($env:CI = true).
@@ -40,6 +41,44 @@ function Get-ProjectVersion {
         throw 'No <Version> element in Directory.Build.props.'
     }
     return $match.Matches[0].Groups[1].Value
+}
+
+function Assert-GodotVersion([string]$version) {
+    # The exe's file properties take their version from config/version in game/project.godot (the export
+    # preset leaves file_version and product_version empty). It must equal <Version> in Directory.Build.props.
+    $projectPath = Join-Path (Join-Path $root 'game') 'project.godot'
+    $match = Select-String -Path $projectPath -Pattern '^config/version="(.*)"' | Select-Object -First 1
+    if ($null -eq $match) {
+        throw 'No config/version in game/project.godot; set it to the <Version> of Directory.Build.props.'
+    }
+    $godotVersion = $match.Matches[0].Groups[1].Value
+    if ($godotVersion -ne $version) {
+        throw "game/project.godot has config/version ""$godotVersion"", Directory.Build.props has $version; set both to the same version."
+    }
+}
+
+function Test-ExeProperties([string]$exePath, [string]$version) {
+    # Without application/modify_resources the exe keeps the properties of the Godot template ("Godot Engine").
+    $info = (Get-Item -LiteralPath $exePath).VersionInfo
+    $problems = @()
+    if ($info.ProductName -ne 'DiscGalaxy') {
+        $problems += "product name is '$($info.ProductName)'"
+    }
+    if (-not $info.ProductVersion -or -not $info.ProductVersion.StartsWith($version)) {
+        $problems += "product version is '$($info.ProductVersion)', expected $version"
+    }
+    foreach ($field in 'FileDescription', 'LegalCopyright', 'CompanyName') {
+        if ([string]$info.$field -match 'Godot') {
+            $problems += "$field is the Godot template's ('$($info.$field)')"
+        }
+    }
+    if (-not $info.FileDescription -or -not $info.LegalCopyright) {
+        $problems += 'file description or copyright is empty'
+    }
+    if ($problems.Count -gt 0) {
+        throw "File properties of $(Split-Path -Leaf $exePath): $($problems -join '; ')."
+    }
+    Write-Host "File properties: $($info.ProductName) $($info.ProductVersion), '$($info.FileDescription)', '$($info.LegalCopyright)'."
 }
 
 function Find-Godot {
@@ -185,6 +224,7 @@ Push-Location $root
 try {
     $version = Get-ProjectVersion
     Write-Host "DiscGalaxy $version, configuration $Configuration"
+    Assert-GodotVersion $version
 
     Write-Step 'Restore'
     Invoke-Native 'dotnet restore' { dotnet restore DiscGalaxy.slnx }
@@ -243,6 +283,7 @@ try {
     if (-not (Test-Path (Join-Path $stage $exeName))) {
         throw "Export produced no $exeName"
     }
+    Test-ExeProperties (Join-Path $stage $exeName) $version
 
     Write-Step 'Package'
     $zipName = "DiscGalaxy-$version-win-x64.zip"

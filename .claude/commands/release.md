@@ -7,7 +7,7 @@ Release version `$ARGUMENTS` of DiscGalaxy. Read `CLAUDE.md` (Git and CI) first.
 
 1. **Check the start.** `git status` is clean, `main` is up to date, and `$ARGUMENTS` is higher than the latest tag (`git tag -l 'v*'`). The latest CI run on `main` is green.
 2. **Branch** `release-$ARGUMENTS` and change:
-   - `Directory.Build.props`: `<Version>` to `$ARGUMENTS`.
+   - `Directory.Build.props`: `<Version>` to `$ARGUMENTS`, and `config/version` in `game/project.godot` to the same value (the exe's file properties take it from there; `build.ps1` fails when the two differ).
    - `RELEASE_NOTES.md`: a new section at the top, headed `## $ARGUMENTS (<short description>)`. The release workflow takes the notes from the section that starts with `## $ARGUMENTS ` (with the space), so the heading must match. Base it on `git log <last-tag>..HEAD` and the merged pull requests. Keep the "Not signed" and known-limitations parts correct.
    - `README.md` where it names versions or packages, and `docs/status.md` only if Now, Next or Open changed. The status file has no release table; the Releases page and `RELEASE_NOTES.md` are the record.
 3. **Check locally:** `.\scripts\build.ps1`, exit code 0.
