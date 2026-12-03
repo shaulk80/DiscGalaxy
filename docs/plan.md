@@ -10,19 +10,11 @@ Goal: build, test, package and smoke-test a trivial Godot game in CI on Windows,
 
 Goal: the owner clicks through the whole game shell before features are built, and the product basics (icon, file properties, About, version, README) are in place. Done 2026-12-03, PRs #3, #4, #5. Full text: `docs/history/plan-M1.md`.
 
-## M2 Flight (current)
+## M2 Flight
 
-Goal: flying and dodging are fun with no weapons (brief pillar 1).
+Goal: flying and dodging are fun with no weapons (brief pillar 1). Done 2026-12-03, PRs #8, #9, #10, #11, #13. Full text: `docs/history/plan-M2.md`.
 
-DoD: thrust, brake, turn, strafe, afterburner, flight assist and drift on the brief's keys; shared energy bar; asteroids and arena bounds; ship values come from data files (tuning data format decided here); owner playtest note recorded.
-
-Tasks (one pull request each):
-1. Flight model: decide the tuning data format (decision 0004: JSON files vs Godot resources); extend Core `ShipMotion` with brake (S), strafe (Q, E), flight assist (the aether slows the ship) and drift (Ctrl held: assist off, the ship keeps its momentum); values from the data file; Core tests; `ArenaViewCheck` (or a new flight check) holds each key and checks the motion. Owner hand test: `docs/manual/M2.md`.
-2. Energy and afterburner: shared energy bar in Core (capacity, recharge, spend, empty), Shift afterburner draws from it; energy bar on screen; values from data; tests.
-3. Arena bounds and asteroids: a bounded field (the edge is a wall that bounces the ship, no damage: decision 0006), asteroids as obstacles with collision rules in Core (ship bounces, no damage until M3), asteroid layout from data; tests and a headless check.
-4. Flight playtest and tuning: the owner flies for a while; tuning changes recorded; playtest note in `docs/manual/M2.md`; remove the F2, F3, F4 view switches (decision 0003 is the default) and the F5 flight assist switch (side grip is the pick, decision 0005; drag only and steering stay as ship data).
-
-## M3 Weapons, shields and pause
+## M3 Weapons, shields and pause (next)
 
 Goal: the three weapons, mouse-aimed turrets, combined fire, shields and tactical pause behave as the brief's stage 1 section says.
 
