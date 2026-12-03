@@ -1,0 +1,59 @@
+using System.Threading.Tasks;
+using Godot;
+
+namespace DiscGalaxy.Game.Checks;
+
+/// <summary>Shared steps of the UI checks: a game-sized viewport, key presses, waiting for frames.</summary>
+public static class CheckTools
+{
+    /// <summary>
+    /// Adds a viewport of the project's window size under the host. A headless window is 64x64, so the game
+    /// runs in this viewport instead; the container only makes it visible when a check runs in a window.
+    /// </summary>
+    public static SubViewport AddGameViewport(Node host)
+    {
+        var width = ProjectSettings.GetSetting("display/window/size/viewport_width").AsInt32();
+        var height = ProjectSettings.GetSetting("display/window/size/viewport_height").AsInt32();
+        var screen = new SubViewport { Size = new Vector2I(width, height) };
+        var container = new SubViewportContainer();
+        container.AddChild(screen);
+        host.AddChild(container);
+        return screen;
+    }
+
+    public static void PressAndRelease(SubViewport screen, Key key)
+    {
+        bool[] pressStates = [true, false];
+        foreach (var pressed in pressStates)
+        {
+            screen.PushInput(KeyEvent(key, pressed));
+        }
+    }
+
+    /// <summary>Holds or releases a key for code that polls the keyboard (Input.IsPhysicalKeyPressed).</summary>
+    public static void SetHeld(Key key, bool held)
+    {
+        Input.ParseInputEvent(KeyEvent(key, held));
+    }
+
+    public static async Task WaitFrames(Node host, int frames)
+    {
+        for (var frame = 0; frame < frames; frame++)
+        {
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
+    public static async Task WaitPhysicsFrames(Node host, int frames)
+    {
+        for (var frame = 0; frame < frames; frame++)
+        {
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        }
+    }
+
+    private static InputEventKey KeyEvent(Key key, bool pressed)
+    {
+        return new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = pressed };
+    }
+}

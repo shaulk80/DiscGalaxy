@@ -58,14 +58,9 @@ public partial class ShellFlowCheck : Node
             return false;
         }
 
-        // A headless window is 64x64; the game runs in a viewport of the project's window size instead.
-        // The container only makes the game visible when the check is run in a window.
-        _screen = new SubViewport { Size = ProjectWindowSize() };
-        var container = new SubViewportContainer();
-        container.AddChild(_screen);
-        AddChild(container);
+        _screen = CheckTools.AddGameViewport(this);
         _screen.AddChild(_router);
-        await WaitFrames();
+        await CheckTools.WaitFrames(this, FramesBetweenSteps);
         if (!Expect(new ShellCheckStep(Key.None, Screen.MainMenu), 0) || !ExpectFocusCentered())
         {
             return false;
@@ -74,13 +69,13 @@ public partial class ShellFlowCheck : Node
         for (var index = 0; index < Steps.Length; index++)
         {
             var step = Steps[index];
-            PressAndRelease(step.Key);
+            CheckTools.PressAndRelease(_screen, step.Key);
             if (!Expect(step, index + 1))
             {
                 return false;
             }
 
-            await WaitFrames();
+            await CheckTools.WaitFrames(this, FramesBetweenSteps);
         }
 
         return true;
@@ -121,28 +116,4 @@ public partial class ShellFlowCheck : Node
         return true;
     }
 
-    private void PressAndRelease(Key key)
-    {
-        bool[] pressStates = [true, false];
-        foreach (var pressed in pressStates)
-        {
-            var inputEvent = new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = pressed };
-            _screen!.PushInput(inputEvent);
-        }
-    }
-
-    private static Vector2I ProjectWindowSize()
-    {
-        var width = ProjectSettings.GetSetting("display/window/size/viewport_width").AsInt32();
-        var height = ProjectSettings.GetSetting("display/window/size/viewport_height").AsInt32();
-        return new Vector2I(width, height);
-    }
-
-    private async Task WaitFrames()
-    {
-        for (var frame = 0; frame < FramesBetweenSteps; frame++)
-        {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        }
-    }
 }
