@@ -6,24 +6,21 @@ Scope: brief stage 1 only (combat sandbox). Later stages are planned after stage
 
 Goal: build, test, package and smoke-test a trivial Godot game in CI on Windows, and prove the release path. Done 2026-12-02, PR #1, `v0.0.1` pre-release. Full text: `docs/history/plan-M0.md`.
 
-## M1 Clickable skeleton and product basics (current)
+## M1 Clickable skeleton and product basics
 
-Goal: the owner clicks through the whole game shell before features are built: main menu, loadout screen, arena (empty), result screen, back to loadout.
+Goal: the owner clicks through the whole game shell before features are built, and the product basics (icon, file properties, About, version, README) are in place. Done 2026-12-03, PRs #3, #4, #5. Full text: `docs/history/plan-M1.md`.
 
-DoD:
-- Owner reviewed the flow and the camera/visual-style decision is recorded in `docs/decisions/`.
-- Product basics: icon, product name and description shown in Windows file properties, privacy statement ("collects nothing, no network"), license shown in an About screen, version shown in the UI, README with the "not signed" warning and the SmartScreen text.
-
-Tasks (one pull request each):
-1. Screen flow: main menu, loadout, arena, result as placeholder screens; flow rules in Core (`ScreenFlow`) with tests; a headless UI check (`game/checks/`) in `build.ps1` that presses keys through every path. Owner hand test: `docs/manual/M1.md`.
-2. Camera and visual style: two or three switchable options in the arena (camera: follow north-up, with or without lead toward the mouse, rotating with the ship; style: line art, flat shapes, pixel art); the owner flies with each and picks; decision 0003. Each option must show speed and direction anywhere in the arena (task 1 finding: with only the two axis lines visible, the owner misjudged speed).
-3. Product basics: icon, file properties, About screen (license, privacy statement), version in the UI, README.
-
-## M2 Flight
+## M2 Flight (current)
 
 Goal: flying and dodging are fun with no weapons (brief pillar 1).
 
 DoD: thrust, brake, turn, strafe, afterburner, flight assist and drift on the brief's keys; shared energy bar; asteroids and arena bounds; ship values come from data files (tuning data format decided here); owner playtest note recorded.
+
+Tasks (one pull request each):
+1. Flight model: decide the tuning data format (decision 0004: JSON files vs Godot resources); extend Core `ShipMotion` with brake (S), strafe (Q, E), flight assist (the aether slows the ship) and drift (Ctrl held: assist off, the ship keeps its momentum); values from the data file; Core tests; `ArenaViewCheck` (or a new flight check) holds each key and checks the motion. Owner hand test: `docs/manual/M2.md`.
+2. Energy and afterburner: shared energy bar in Core (capacity, recharge, spend, empty), Shift afterburner draws from it; energy bar on screen; values from data; tests.
+3. Arena bounds and asteroids: a bounded field (what the edge does is decided with the owner), asteroids as obstacles with collision rules in Core (ship bounces, no damage until M3), asteroid layout from data; tests and a headless check.
+4. Flight playtest and tuning: the owner flies for a while; tuning changes recorded; playtest note in `docs/manual/M2.md`; remove the F2, F3, F4 view switches (decision 0003 is the default).
 
 ## M3 Weapons, shields and pause
 
