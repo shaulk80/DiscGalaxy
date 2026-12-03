@@ -12,12 +12,14 @@ M1 is closed on 2026-12-03: PRs #3 (screen flow), #4 (camera and style), #5 (pro
 
 M2 (flight) is under way: task list in `docs/plan.md`. Task 1 (PR #8): brake, strafe, flight assist and drift in Core `ShipMotion`, values in `game/data/ship.json` (decision 0004), side grip picked (decision 0005), F5 switches variants until task 4. Task 2 (PR #9): shared `EnergyBar` and Shift afterburner, HUD energy bar; owner hand test passed.
 
-Task 3 (branch `m2-bounds-asteroids`): a round arena with a wall at its edge (decision 0006: no damage, the ship bounces back) and 15 asteroids that bounce it the same way. Layout in `game/data/arena.json` (Core `ArenaLayout`), hull circle `hullRadius` in `ship.json`, rules in Core `ArenaCollisions`; `FlightCheck` flies into the wall and an asteroid. Owner hand test passed on 2026-12-03; `bounce` lowered from 0.5 to 0.2 at the owner's request, other values kept (`docs/manual/M2.md`, task 3).
+Task 3 (PR #10): a round arena with a wall at its edge (decision 0006: no damage, the ship bounces back) and 15 asteroids that bounce it the same way. Layout in `game/data/arena.json` (Core `ArenaLayout`), rules in Core `ArenaCollisions`; `bounce` 0.2. Owner hand test passed.
+
+Task 4 playtest (2026-12-03): flight ok, no tuning changes. The owner found a gap between the ship's side and a rock: the hull collided as a circle. Follow-up (branch `m2-hull-shape`): the hull is the drawn outline, the `hull` corners in `ship.json` (Core `Polygon`), drawn and collided alike; `FlightCheck` also hits a rock side first. Owner hand test passed on 2026-12-03 (`docs/manual/M2.md`).
 
 ## Next
 
-- M2 task 3: commit and open the pull request.
-- M2 task 4: flight playtest and tuning. Backlog: dash for energy #6 (M4), drift toggle #7 (M6).
+- Hull shape follow-up: commit and open the pull request.
+- M2 task 4: remove the F2 to F5 switches and close M2. Backlog: dash for energy #6 (M4), drift toggle #7 (M6).
 
 ## Open
 
