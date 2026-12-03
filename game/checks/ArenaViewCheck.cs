@@ -7,9 +7,9 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the arena view, run headless by scripts/build.ps1: flies the ship with W and D, then steps
-/// through every camera and style with F2 and F3, and dust trails on and off with F4, expecting each view in
-/// turn. Exit code 0 on success.
+/// UI check of the arena view, run headless by scripts/build.ps1: steps through every camera and style with
+/// F2 and F3, and dust trails on and off with F4, expecting each view in turn. Exit code 0 on success.
+/// The flight keys have their own check (<see cref="FlightCheck"/>).
 /// Run in a window with <c>-- --screenshots=&lt;folder&gt;</c> to save one picture per combination.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -28,7 +28,6 @@ public partial class ArenaViewCheck : Node
     public override async void _Ready()
     {
         var passed = await RunSteps();
-        CheckTools.SetHeld(Key.W, false);
         GD.Print(passed ? "Arena view check passed." : "Arena view check FAILED.");
         GetTree().Quit(passed ? 0 : 1);
     }
@@ -45,32 +44,7 @@ public partial class ArenaViewCheck : Node
 
         _screen = CheckTools.AddGameViewport(this);
         _screen.AddChild(_arena);
-        if (!await FlyAndExpectMotion())
-        {
-            return false;
-        }
-
         return await StepThroughViews();
-    }
-
-    private async Task<bool> FlyAndExpectMotion()
-    {
-        CheckTools.SetHeld(Key.W, true);
-        CheckTools.SetHeld(Key.D, true);
-        await CheckTools.WaitPhysicsFrames(this, FramesBetweenSteps);
-        CheckTools.SetHeld(Key.D, false);
-        await CheckTools.WaitPhysicsFrames(this, FramesBetweenSteps);
-
-        var ship = _arena!.GetNodeOrNull<ShipNode>("Ship");
-        var speed = ship?.WorldVelocity.Length() ?? 0;
-        if (speed <= 0 || Mathf.IsZeroApprox(ship!.Rotation))
-        {
-            GD.PushError($"Flight: W and D did not move and turn the ship (speed {speed}).");
-            return false;
-        }
-
-        GD.Print($"Flight: the ship moves at {speed:0} px/s and has turned.");
-        return true;
     }
 
     private async Task<bool> StepThroughViews()

@@ -1,0 +1,24 @@
+using System;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game.Checks;
+
+/// <summary>
+/// One step of the flight check: in a fresh arena, select the <paramref name="Assist"/> variant with F5,
+/// hold <paramref name="Warmup"/> keys (to get the ship moving), then hold <paramref name="Keys"/> for
+/// <paramref name="Frames"/> physics frames, and test the ship's state before and after that second hold.
+/// </summary>
+/// <param name="Name">What the keys should do, as printed in the check's log.</param>
+/// <param name="Assist">The flight assist variant to fly with, or null for the one ship.json starts with.</param>
+/// <param name="Warmup">Keys held first; empty to start the second hold at rest.</param>
+/// <param name="Keys">Keys whose effect is checked.</param>
+/// <param name="Frames">How long the checked keys are held.</param>
+/// <param name="Passes">Takes the state before and after the second hold.</param>
+public sealed record FlightScenario(
+    string Name,
+    FlightAssistMode? Assist,
+    Key[] Warmup,
+    Key[] Keys,
+    int Frames,
+    Func<ShipState, ShipState, bool> Passes);
