@@ -10,14 +10,14 @@ M1 is closed on 2026-12-03: PRs #3 (screen flow), #4 (camera and style), #5 (pro
 
 `build.ps1` runs two headless UI checks (`game/checks/`), checks the exe's file properties and writes the notices (`game/tools/`). The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (decision 0002); a Godot hang at exit is mitigated by timeouts and retries (issue #2).
 
-M2 (flight) is under way: task list in `docs/plan.md`. Task 1 is merged (PR #8): brake, strafe, flight assist and drift in Core `ShipMotion`, values in `game/data/ship.json` (decision 0004), side grip picked (decision 0005), F5 switches variants until task 4.
+M2 (flight) is under way: task list in `docs/plan.md`. Task 1 (PR #8): brake, strafe, flight assist and drift in Core `ShipMotion`, values in `game/data/ship.json` (decision 0004), side grip picked (decision 0005), F5 switches variants until task 4. Task 2 (PR #9): shared `EnergyBar` and Shift afterburner, HUD energy bar; owner hand test passed.
 
-Task 2 (branch `m2-energy-afterburner`): Core `Ship` steps motion, the shared `EnergyBar` and the afterburner (Shift): it pushes along the nose, raises the speed limit, draws from the bar, and locks out when the bar runs empty until Shift is released; extra speed fades after the burn. Values in the `energy` and `afterburner` objects of `ship.json`. HUD energy bar at the bottom left; `FlightCheck` covers Shift and recharge. Owner hand test passed on 2026-12-03, values kept (`docs/manual/M2.md`, task 2).
+Task 3 (branch `m2-bounds-asteroids`): a round arena with a wall at its edge (decision 0006: no damage, the ship bounces back) and 15 asteroids that bounce it the same way. Layout in `game/data/arena.json` (Core `ArenaLayout`), hull circle `hullRadius` in `ship.json`, rules in Core `ArenaCollisions`; `FlightCheck` flies into the wall and an asteroid. Owner hand test passed on 2026-12-03; `bounce` lowered from 0.5 to 0.2 at the owner's request, other values kept (`docs/manual/M2.md`, task 3).
 
 ## Next
 
-- M2 task 2: commit and open the pull request.
-- M2 task 3: arena bounds and asteroids. Backlog: dash for energy #6 (M4), drift toggle #7 (M6).
+- M2 task 3: commit and open the pull request.
+- M2 task 4: flight playtest and tuning. Backlog: dash for energy #6 (M4), drift toggle #7 (M6).
 
 ## Open
 
