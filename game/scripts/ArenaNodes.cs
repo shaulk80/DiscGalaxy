@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game;
+
+/// <summary>The nodes of the arena scene that the arena screen drives, found by their paths in Arena.tscn.</summary>
+public sealed record ArenaNodes(
+    ColorRect Background,
+    GridBackground Grid,
+    DustLayer Dust,
+    ShipNode Ship,
+    ShipCamera Camera,
+    Label Hint,
+    Label Status)
+{
+    public static Result<ArenaNodes> Find(Node root)
+    {
+        var missing = new List<string>();
+        var nodes = new ArenaNodes(
+            Get<ColorRect>(root, "Background/Fill", missing),
+            Get<GridBackground>(root, "Grid", missing),
+            Get<DustLayer>(root, "Dust", missing),
+            Get<ShipNode>(root, "Ship", missing),
+            Get<ShipCamera>(root, "Ship/Camera", missing),
+            Get<Label>(root, "Hud/Hint", missing),
+            Get<Label>(root, "Hud/Status", missing));
+        if (missing.Count > 0)
+        {
+            return Result<ArenaNodes>.Fail($"Arena scene is missing nodes: {string.Join(", ", missing)}.");
+        }
+
+        return Result<ArenaNodes>.Ok(nodes);
+    }
+
+    private static T Get<T>(Node root, string path, List<string> missing)
+        where T : Node
+    {
+        var node = root.GetNodeOrNull<T>(path);
+        if (node is null)
+        {
+            missing.Add(path);
+        }
+
+        return node!;
+    }
+}

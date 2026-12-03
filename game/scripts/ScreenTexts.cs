@@ -6,8 +6,37 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Empty arena. Fly: W thrust, A and D turn.\n" +
+        "Empty arena. Fly: W thrust, A and D turn. Other views: F2 camera, F3 style, F4 dust trails.\n" +
         "End the fight (placeholder keys): F7 win, F8 lose, Esc leave through the exit portal.";
+
+    public static string ArenaStatus(ViewOptions view, float speed, double? maxSpeed)
+    {
+        var limit = maxSpeed is { } max ? $" of {max:0}" : string.Empty;
+        var trails = view.DustTrails ? "on" : "off";
+        return $"Speed {speed:0}{limit}    Camera (F2): {CameraName(view.Camera)}    Style (F3): {StyleName(view.Style)}    Trails (F4): {trails}";
+    }
+
+    public static string CameraName(CameraMode mode)
+    {
+        return mode switch
+        {
+            CameraMode.NorthUp => "north up",
+            CameraMode.NorthUpLead => "north up, leads toward the mouse",
+            CameraMode.ShipUp => "turns with the ship",
+            _ => mode.ToString(),
+        };
+    }
+
+    public static string StyleName(VisualStyle style)
+    {
+        return style switch
+        {
+            VisualStyle.LineArt => "line art",
+            VisualStyle.FlatShapes => "flat shapes",
+            VisualStyle.PixelArt => "pixel art",
+            _ => style.ToString(),
+        };
+    }
 
     public static MenuContent MenuFor(FlowState state)
     {
