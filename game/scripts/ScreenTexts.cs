@@ -6,7 +6,8 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Empty arena. Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
+        "Arena: the red ring is a wall, asteroids block the way; both bounce the ship (no damage yet).\n" +
+        "Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Try: F2 camera, F3 style, F4 dust trails, F5 flight assist. End the fight (placeholder keys): F7 win, F8 lose, Esc leave.";
 
     public static string ArenaStatus(ViewOptions view, ShipNode ship)

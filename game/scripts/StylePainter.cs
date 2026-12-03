@@ -11,6 +11,9 @@ public abstract class StylePainter
     /// <summary>Seconds of motion a velocity arrow shows: at 600 px/s the arrow is 180 px long.</summary>
     protected const float VelocityArrowSeconds = 0.3f;
 
+    /// <summary>Segments of the wall circle; enough that a 2500 px wall looks round up close.</summary>
+    protected const int WallSegments = 720;
+
     /// <summary>Below this speed no velocity arrow is drawn.</summary>
     private const float MinArrowSpeed = 5;
 
@@ -19,6 +22,12 @@ public abstract class StylePainter
     public abstract Color Background { get; }
 
     public abstract void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis);
+
+    /// <summary>Draws the arena wall: a circle of the given radius around the canvas origin.</summary>
+    public abstract void DrawWall(CanvasItem canvas, float radius);
+
+    /// <summary>Draws an asteroid from its outline, a closed polygon in canvas coordinates.</summary>
+    public abstract void DrawAsteroid(CanvasItem canvas, Vector2[] outline);
 
     /// <summary>Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation.</summary>
     public abstract void DrawShip(CanvasItem canvas, float rotation);

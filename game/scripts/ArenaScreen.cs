@@ -41,6 +41,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         _nodes = found.Value;
         _nodes.Hint.Text = ScreenTexts.ArenaHint;
         _nodes.Dust.Ship = _nodes.Ship;
+        LoadArena(_nodes);
         ApplyView();
     }
 
@@ -122,6 +123,21 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         GD.Print($"DiscGalaxy: flight assist {_nodes.Ship.AssistMode}.");
     }
 
+    /// <summary>Hands the arena data to the ship and the field; without it the ship stays still and the error is logged.</summary>
+    private static void LoadArena(ArenaNodes nodes)
+    {
+        var arena = DataFiles.LoadArena();
+        if (!arena.IsSuccess || arena.Value is null)
+        {
+            GD.PushError(arena.Error);
+            return;
+        }
+
+        nodes.Ship.Arena = arena.Value;
+        nodes.Field.Layout = arena.Value;
+        GD.Print("DiscGalaxy: arena data loaded.");
+    }
+
     private void ApplyView()
     {
         if (_nodes is null)
@@ -134,6 +150,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         _nodes.Grid.Painter = painter;
         _nodes.Dust.Painter = painter;
         _nodes.Dust.ShowTrails = _view.DustTrails;
+        _nodes.Field.Painter = painter;
         _nodes.Ship.Painter = painter;
         _nodes.Camera.Mode = _view.Camera;
     }
