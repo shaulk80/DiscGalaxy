@@ -39,10 +39,9 @@ public sealed class LineArtPainter : StylePainter
         canvas.DrawPolyline([.. outline, outline[0]], AsteroidColor, 2, true);
     }
 
-    public override void DrawShip(CanvasItem canvas, float rotation)
+    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation)
     {
-        var outline = ShipOutline();
-        canvas.DrawPolyline([.. outline, outline[0]], ShipColor, 2, true);
+        canvas.DrawPolyline([.. hull, hull[0]], ShipColor, 2, true);
     }
 
     public override void DrawSpeck(CanvasItem canvas, Vector2 position, Vector2 trail, bool near)

@@ -29,8 +29,11 @@ public abstract class StylePainter
     /// <summary>Draws an asteroid from its outline, a closed polygon in canvas coordinates.</summary>
     public abstract void DrawAsteroid(CanvasItem canvas, Vector2[] outline);
 
-    /// <summary>Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation.</summary>
-    public abstract void DrawShip(CanvasItem canvas, float rotation);
+    /// <summary>
+    /// Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation. The hull
+    /// is the outline from the ship data (nose along +X), the same shape the collisions use.
+    /// </summary>
+    public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation);
 
     /// <summary>Draws a dust speck; the trail points to where the speck appeared a moment ago, relative to the ship.</summary>
     public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, Vector2 trail, bool near);
@@ -65,11 +68,5 @@ public abstract class StylePainter
         var back = tip.Normalized() * -size;
         var side = back.Orthogonal() * 0.5f;
         return [tip, tip + back + side, tip + back - side];
-    }
-
-    /// <summary>The placeholder ship hull, nose along +X, about 34 by 24 px.</summary>
-    protected static Vector2[] ShipOutline()
-    {
-        return [new(20, 0), new(-14, -12), new(-8, 0), new(-14, 12)];
     }
 }

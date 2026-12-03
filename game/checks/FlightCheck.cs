@@ -54,7 +54,7 @@ public partial class FlightCheck : Node
             return scenarios;
         }
 
-        scenarios.AddRange(BounceScenarios.For(arena.Value, ship.Value.HullRadius));
+        scenarios.AddRange(BounceScenarios.For(arena.Value, ship.Value.HullShape));
         return scenarios;
     }
 

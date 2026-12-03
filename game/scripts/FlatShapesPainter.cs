@@ -40,9 +40,9 @@ public sealed class FlatShapesPainter : StylePainter
         canvas.DrawColoredPolygon(outline, AsteroidColor);
     }
 
-    public override void DrawShip(CanvasItem canvas, float rotation)
+    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation)
     {
-        canvas.DrawColoredPolygon(ShipOutline(), HullColor);
+        canvas.DrawColoredPolygon(hull, HullColor);
         canvas.DrawColoredPolygon([new(10, 0), new(0, -4), new(0, 4)], CockpitColor);
     }
 

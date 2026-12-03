@@ -63,7 +63,8 @@ public sealed class PixelArtPainter : StylePainter
         canvas.DrawColoredPolygon(outline, AsteroidColor);
     }
 
-    public override void DrawShip(CanvasItem canvas, float rotation)
+    /// <summary>Draws its own bitmap, not the hull outline, so in this candidate style the drawn ship only roughly matches its collision shape.</summary>
+    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation)
     {
         var step = Mathf.Tau / RotationSteps;
         var snapped = Mathf.Round(rotation / step) * step;
