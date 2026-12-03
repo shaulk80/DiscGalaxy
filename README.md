@@ -4,9 +4,17 @@ A single-player 2D space shooter and trader in a flat, disc-shaped galaxy, inspi
 
 ## Status
 
-Early development, stage 1: a combat sandbox to prove that flying and fighting are fun. Nothing is playable yet. See `docs/status.md` for the current state and `docs/brief.md` for the full outline.
+Early development, stage 1: a combat sandbox to prove that flying and fighting are fun. So far there is the game shell (menus, an About screen) and an empty arena to fly in; there is no combat yet. See `docs/status.md` for the current state and `docs/brief.md` for the full outline.
 
-Platform: Windows PC. Releases are not code-signed, so Windows SmartScreen will warn; choose "More info", then "Run anyway", after checking the download against `SHA256SUMS.txt`.
+## Download and run
+
+Platform: Windows 10 or 11, 64-bit, keyboard and mouse.
+
+1. Download `DiscGalaxy-<version>-win-x64.zip` and `SHA256SUMS.txt` from the Releases page.
+2. Check the download: in PowerShell, `Get-FileHash .\DiscGalaxy-<version>-win-x64.zip` must print the same hash as the zip's line in `SHA256SUMS.txt` (upper or lower case does not matter).
+3. Extract the zip into a folder of its own and start `DiscGalaxy.exe`. Nothing is installed; delete the folder to remove the game.
+
+**The game is not code-signed.** The first start shows a blue Windows SmartScreen window: "Windows protected your PC. Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk." Choose "More info", check that the publisher is "Unknown publisher" and the app is `DiscGalaxy.exe`, then choose "Run anyway". Do this only for a zip whose hash you checked. The version is shown in the main menu, on the About screen and in the exe's file properties (Details tab).
 
 ## Build
 
@@ -23,4 +31,4 @@ The game collects nothing and uses no network.
 
 ## License
 
-Code: Apache-2.0 (see `LICENSE`). Art and audio, when added, may carry separate terms.
+Copyright 2026 Shaul Kipod. Code: Apache-2.0 (see `LICENSE`). Art and audio, when added, may carry separate terms. The game ships with Godot Engine and the .NET runtime (both MIT License). The zip holds `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` with the licenses of Godot, the .NET runtime and the third-party parts they contain; `scripts/build.ps1` writes that file from the engine and the runtime pack it exports.
