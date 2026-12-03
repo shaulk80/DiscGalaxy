@@ -16,7 +16,8 @@ public static class TestShipParameters
         AssistGrip: 3,
         AssistSteerRate: 2,
         Energy: new EnergyParameters(Capacity: 100, RechargePerSecond: 10),
-        Afterburner: new AfterburnerParameters(Acceleration: 300, MaxSpeed: 400, EnergyPerSecond: 30, Slowdown: 100));
+        Afterburner: new AfterburnerParameters(Acceleration: 300, MaxSpeed: 400, EnergyPerSecond: 30, Slowdown: 100),
+        HullRadius: 10);
 
     /// <summary>The same ship without aether drag, so speeds add up exactly.</summary>
     public static readonly ShipParameters NoDrag = Default with { AssistDrag = 0 };

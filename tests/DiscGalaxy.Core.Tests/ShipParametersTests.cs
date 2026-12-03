@@ -15,6 +15,7 @@ public class ShipParametersTests
           "assistMode": "sideGrip",
           "assistGrip": 3,
           "assistSteerRate": 2.5,
+          "hullRadius": 16,
           "energy": {
             "capacity": 120,
             "rechargePerSecond": 15
@@ -35,7 +36,7 @@ public class ShipParametersTests
 
         Assert.True(result.IsSuccess);
         var expected = new ShipParameters(
-            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250));
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250), 16);
         Assert.Equal(expected, result.Value);
     }
 
@@ -93,6 +94,8 @@ public class ShipParametersTests
     [InlineData("\"assistDrag\": 0.2", "\"assistDrag\": -0.1")]
     [InlineData("\"assistGrip\": 3", "\"assistGrip\": -1")]
     [InlineData("\"assistSteerRate\": 2.5", "\"assistSteerRate\": -1")]
+    [InlineData("\"hullRadius\": 16", "\"hullRadius\": 0")]
+    [InlineData("\"hullRadius\": 16,", "")]
     [InlineData("\"assistMode\": \"sideGrip\"", "\"assistMode\": \"sideways\"")]
     [InlineData("\"assistMode\": \"sideGrip\"", "\"assistMode\": 7")]
     [InlineData("\"assistDrag\": 0.2,", "")]

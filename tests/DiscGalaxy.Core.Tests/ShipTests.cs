@@ -39,7 +39,7 @@ public class ShipTests
             Afterburner = new AfterburnerState(false, lockedBefore),
         };
 
-        var next = ship.Step(ShipInput.None with { Afterburner = held }, Parameters, 1);
+        var next = ship.Step(ShipInput.None with { Afterburner = held }, Parameters, TestArenas.Open, 1);
 
         Assert.Equal(new AfterburnerState(expectedBurning, expectedLocked), next.Afterburner);
         Assert.Equal(expectedEnergy, next.Energy.Amount, precision: 6);
@@ -57,7 +57,7 @@ public class ShipTests
             Afterburner = new AfterburnerState(false, lockedOut),
         };
 
-        var next = ship.Step(Shift with { Thrust = 1 }, TestShipParameters.NoDrag, 1);
+        var next = ship.Step(Shift with { Thrust = 1 }, TestShipParameters.NoDrag, TestArenas.Open, 1);
 
         Assert.Equal(expectedSpeed, next.Motion.Velocity.Length, precision: 6);
     }
@@ -72,7 +72,7 @@ public class ShipTests
         var stepsToEmpty = 0;
         while (!ship.Afterburner.LockedOut && stepsToEmpty < 10 * stepsPerSecond)
         {
-            ship = ship.Step(Shift, Parameters, 1.0 / stepsPerSecond);
+            ship = ship.Step(Shift, Parameters, TestArenas.Open, 1.0 / stepsPerSecond);
             stepsToEmpty++;
         }
 

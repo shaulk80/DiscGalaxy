@@ -8,6 +8,7 @@
   "assistMode": "sideGrip",
   "assistGrip": 3.0,
   "assistSteerRate": 2.5,
+  "hullRadius": 16,
   "energy": {
     "capacity": 100,
     "rechargePerSecond": 12
