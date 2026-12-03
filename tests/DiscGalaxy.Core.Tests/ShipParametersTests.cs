@@ -4,13 +4,85 @@ namespace DiscGalaxy.Core.Tests;
 
 public class ShipParametersTests
 {
+    private const string ValidJson = """
+        {
+          "acceleration": 300,
+          "brakeDeceleration": 450,
+          "strafeAcceleration": 200,
+          "maxSpeed": 500,
+          "turnRate": 3.5,
+          "assistDrag": 0.2,
+          "assistMode": "sideGrip",
+          "assistGrip": 3,
+          "assistSteerRate": 2.5
+        }
+        """;
+
     [Fact]
     public void Valid_json_is_parsed()
     {
-        var result = ShipParameters.Parse("""{"acceleration": 300, "maxSpeed": 500, "turnRate": 3.5, "damping": 0.2}""");
+        var result = ShipParameters.Parse(ValidJson);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(new ShipParameters(300, 500, 3.5, 0.2), result.Value);
+        Assert.Equal(new ShipParameters(300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5), result.Value);
+    }
+
+    [Theory]
+    [InlineData("\"assistDrag\": 0.2", "\"assistDrag\": 0")]
+    [InlineData("\"assistGrip\": 3", "\"assistGrip\": 0")]
+    [InlineData("\"assistSteerRate\": 2.5", "\"assistSteerRate\": 0")]
+    public void Zero_assist_values_are_allowed(string validText, string zeroText)
+    {
+        var result = ShipParameters.Parse(ValidJson.Replace(validText, zeroText));
+
+        Assert.True(result.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData("drag", FlightAssistMode.Drag)]
+    [InlineData("sideGrip", FlightAssistMode.SideGrip)]
+    [InlineData("steering", FlightAssistMode.Steering)]
+    public void Assist_mode_names_are_parsed(string name, FlightAssistMode expected)
+    {
+        var result = ShipParameters.Parse(ValidJson.Replace("\"sideGrip\"", $"\"{name}\""));
+
+        Assert.Equal(expected, result.Value?.AssistMode);
+    }
+
+    [Theory]
+    [InlineData(FlightAssistMode.Drag, FlightAssistMode.SideGrip)]
+    [InlineData(FlightAssistMode.SideGrip, FlightAssistMode.Steering)]
+    [InlineData(FlightAssistMode.Steering, FlightAssistMode.Drag)]
+    public void Next_assist_mode_cycles_through_all_modes(FlightAssistMode current, FlightAssistMode expected)
+    {
+        var parameters = ShipParameters.Parse(ValidJson).Value! with { AssistMode = current };
+
+        Assert.Equal(expected, parameters.WithNextAssistMode().AssistMode);
+    }
+
+    [Theory]
+    [InlineData("\"acceleration\": 300", "\"acceleration\": 0")]
+    [InlineData("\"acceleration\": 300", "\"acceleration\": \"fast\"")]
+    [InlineData("\"brakeDeceleration\": 450", "\"brakeDeceleration\": -1")]
+    [InlineData("\"strafeAcceleration\": 200", "\"strafeAcceleration\": 0")]
+    [InlineData("\"maxSpeed\": 500", "\"maxSpeed\": -1")]
+    [InlineData("\"turnRate\": 3.5", "\"turnRate\": 0")]
+    [InlineData("\"assistDrag\": 0.2", "\"assistDrag\": -0.1")]
+    [InlineData("\"assistGrip\": 3", "\"assistGrip\": -1")]
+    [InlineData("\"assistSteerRate\": 2.5", "\"assistSteerRate\": -1")]
+    [InlineData("\"assistMode\": \"sideGrip\"", "\"assistMode\": \"sideways\"")]
+    [InlineData("\"assistMode\": \"sideGrip\"", "\"assistMode\": 7")]
+    [InlineData("\"assistDrag\": 0.2,", "")]
+    [InlineData("\"assistMode\": \"sideGrip\",", "")]
+    public void Bad_or_missing_values_return_an_error_instead_of_throwing(string validText, string badText)
+    {
+        var json = ValidJson.Replace(validText, badText);
+        Assert.NotEqual(ValidJson, json);
+
+        var result = ShipParameters.Parse(json);
+
+        Assert.False(result.IsSuccess);
+        Assert.False(string.IsNullOrWhiteSpace(result.Error));
     }
 
     [Theory]
@@ -18,12 +90,7 @@ public class ShipParametersTests
     [InlineData("not json")]
     [InlineData("null")]
     [InlineData("{}")]
-    [InlineData("""{"acceleration": 0, "maxSpeed": 500, "turnRate": 3, "damping": 0.2}""")]
-    [InlineData("""{"acceleration": 300, "maxSpeed": -1, "turnRate": 3, "damping": 0.2}""")]
-    [InlineData("""{"acceleration": 300, "maxSpeed": 500, "turnRate": 0, "damping": 0.2}""")]
-    [InlineData("""{"acceleration": 300, "maxSpeed": 500, "turnRate": 3, "damping": -0.1}""")]
-    [InlineData("""{"acceleration": "fast", "maxSpeed": 500, "turnRate": 3, "damping": 0.2}""")]
-    public void Bad_json_returns_an_error_instead_of_throwing(string json)
+    public void Unusable_json_returns_an_error_instead_of_throwing(string json)
     {
         var result = ShipParameters.Parse(json);
 

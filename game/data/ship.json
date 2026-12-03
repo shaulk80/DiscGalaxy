@@ -1,6 +1,11 @@
 {
   "acceleration": 400,
+  "brakeDeceleration": 600,
+  "strafeAcceleration": 600,
   "maxSpeed": 600,
   "turnRate": 3.5,
-  "damping": 0.3
+  "assistDrag": 0.3,
+  "assistMode": "sideGrip",
+  "assistGrip": 3.0,
+  "assistSteerRate": 2.5
 }

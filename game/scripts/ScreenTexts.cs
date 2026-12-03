@@ -6,14 +6,28 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Empty arena. Fly: W thrust, A and D turn. Other views: F2 camera, F3 style, F4 dust trails.\n" +
-        "End the fight (placeholder keys): F7 win, F8 lose, Esc leave through the exit portal.";
+        "Empty arena. Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off).\n" +
+        "Try: F2 camera, F3 style, F4 dust trails, F5 flight assist. End the fight (placeholder keys): F7 win, F8 lose, Esc leave.";
 
-    public static string ArenaStatus(ViewOptions view, float speed, double? maxSpeed)
+    public static string ArenaStatus(ViewOptions view, float speed, double? maxSpeed, FlightAssistMode? assistMode, bool drifting)
     {
         var limit = maxSpeed is { } max ? $" of {max:0}" : string.Empty;
+        var assist = drifting ? "off, drifting" : "on";
+        var mode = assistMode is { } current ? AssistName(current) : "no ship data";
         var trails = view.DustTrails ? "on" : "off";
-        return $"Speed {speed:0}{limit}    Camera (F2): {CameraName(view.Camera)}    Style (F3): {StyleName(view.Style)}    Trails (F4): {trails}";
+        return $"Speed {speed:0}{limit}    Flight assist: {assist}    Assist variant (F5): {mode}\n" +
+            $"Camera (F2): {CameraName(view.Camera)}    Style (F3): {StyleName(view.Style)}    Trails (F4): {trails}";
+    }
+
+    public static string AssistName(FlightAssistMode mode)
+    {
+        return mode switch
+        {
+            FlightAssistMode.Drag => "A drag only",
+            FlightAssistMode.SideGrip => "B side grip",
+            FlightAssistMode.Steering => "C steering",
+            _ => mode.ToString(),
+        };
     }
 
     public static string CameraName(CameraMode mode)

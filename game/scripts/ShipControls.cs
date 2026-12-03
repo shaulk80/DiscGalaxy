@@ -1,0 +1,31 @@
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game;
+
+/// <summary>
+/// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe, Ctrl (hold) drift.
+/// Physical keys, so the layout stays in place on any keyboard language.
+/// </summary>
+public static class ShipControls
+{
+    public static ShipInput Read()
+    {
+        return new ShipInput(
+            Thrust: Held(Key.W),
+            Brake: Held(Key.S),
+            Turn: Axis(Key.A, Key.D),
+            Strafe: Axis(Key.Q, Key.E),
+            Drift: Input.IsPhysicalKeyPressed(Key.Ctrl));
+    }
+
+    private static double Held(Key key)
+    {
+        return Input.IsPhysicalKeyPressed(key) ? 1 : 0;
+    }
+
+    private static double Axis(Key negative, Key positive)
+    {
+        return Held(positive) - Held(negative);
+    }
+}

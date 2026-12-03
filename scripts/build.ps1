@@ -335,8 +335,10 @@ try {
     Write-Step 'UI check'
     # Presses keys through every shell screen and path in the real main scene; exit code 1 on a wrong screen.
     Invoke-Godot 'shell flow check' @('--headless', '--path', 'game', 'res://checks/ShellFlowCheck.tscn')
-    # Flies the ship and steps through every camera and style of the arena (F2, F3).
+    # Steps through every camera and style of the arena (F2, F3, F4).
     Invoke-Godot 'arena view check' @('--headless', '--path', 'game', 'res://checks/ArenaViewCheck.tscn')
+    # Holds each flight key (W, S, A, D, Q, E, Ctrl) in a fresh arena and checks how the ship moved.
+    Invoke-Godot 'flight check' @('--headless', '--path', 'game', 'res://checks/FlightCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

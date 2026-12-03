@@ -6,7 +6,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Root of the arena scene. F2 and F3 step through the camera and style candidates of decision 0003,
-/// F4 turns dust trails on and off.
+/// F4 turns dust trails on and off, F5 steps through the flight assist candidates (until the M2 playtest).
 /// Until combat exists, placeholder keys end the fight: F7 win, F8 lose, Esc leave through the exit portal.
 /// </summary>
 public partial class ArenaScreen : Node2D, IFlowScreen
@@ -51,7 +51,8 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             return;
         }
 
-        _nodes.Status.Text = ScreenTexts.ArenaStatus(_view, _nodes.Ship.WorldVelocity.Length(), _nodes.Ship.MaxSpeed);
+        var ship = _nodes.Ship;
+        _nodes.Status.Text = ScreenTexts.ArenaStatus(_view, ship.WorldVelocity.Length(), ship.MaxSpeed, ship.AssistMode, ship.Drifting);
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -78,6 +79,9 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             case Key.F4:
                 SwitchView(_view.WithTrailsToggled());
                 break;
+            case Key.F5:
+                SwitchAssistMode();
+                break;
             case Key.F7:
                 Handle(FlowAction.FightWon);
                 break;
@@ -100,6 +104,18 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         GD.Print($"DiscGalaxy: view {_view.Camera}, {_view.Style}, dust trails {_view.DustTrails}.");
         ApplyView();
         ViewChanged?.Invoke(_view);
+    }
+
+    private void SwitchAssistMode()
+    {
+        GetViewport().SetInputAsHandled();
+        if (_nodes is null)
+        {
+            return;
+        }
+
+        _nodes.Ship.NextAssistMode();
+        GD.Print($"DiscGalaxy: flight assist {_nodes.Ship.AssistMode}.");
     }
 
     private void ApplyView()

@@ -30,10 +30,14 @@ public static class CheckTools
         }
     }
 
-    /// <summary>Holds or releases a key for code that polls the keyboard (Input.IsPhysicalKeyPressed).</summary>
+    /// <summary>
+    /// Holds or releases a key for code that polls the keyboard (Input.IsPhysicalKeyPressed). Parsed events are
+    /// buffered until the next frame, so the buffer is flushed: the very next physics step sees the new state.
+    /// </summary>
     public static void SetHeld(Key key, bool held)
     {
         Input.ParseInputEvent(KeyEvent(key, held));
+        Input.FlushBufferedEvents();
     }
 
     public static async Task WaitFrames(Node host, int frames)
