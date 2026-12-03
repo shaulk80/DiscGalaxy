@@ -2,25 +2,22 @@
 
 Scope: brief stage 1 only (combat sandbox). Later stages are planned after stage 1 has been played. Each milestone has a goal and a Definition of Done (DoD); task detail is written when the milestone starts. Each task is one pull request. Keep this file under 8 KB: when a milestone closes, move its text to `docs/history/plan-<milestones>.md` and leave the goal plus "done <date>, PRs #..." here.
 
-## M0 Walking skeleton (current)
+## M0 Walking skeleton
 
-Goal: build, test, package and smoke-test a trivial Godot game in CI on Windows, and prove the release path before there is anything to lose.
+Goal: build, test, package and smoke-test a trivial Godot game in CI on Windows, and prove the release path. Done 2026-12-02, PR #1, `v0.0.1` pre-release. Full text: `docs/history/plan-M0.md`.
 
-DoD:
-- Godot .NET project in `game/` shows a window with a controllable placeholder ship; Core library and one xUnit test project exist; `DiscGalaxy.slnx` builds.
-- `scripts/build.ps1` runs locally and in CI: restore, build with warnings as errors, test, Godot export, zip, `SHA256SUMS.txt`, smoke test of the extracted zip (starts headless, log file appears, exit code 0).
-- NuGet license check against an allow list is part of `build.ps1` (the repo is public and redistributes).
-- Godot version and the .NET target it needs are chosen and pinned (`global.json`, `GODOT_VERSION` in `ci.yml`); action majors in the workflows are checked.
-- A pull request merged through the protected `main` (rulesets applied after the first green run).
-- `v0.0.1` pre-release pushed through `release.yml`: dry run first, then the tag, then the draft reviewed by the owner.
-
-## M1 Clickable skeleton and product basics
+## M1 Clickable skeleton and product basics (current)
 
 Goal: the owner clicks through the whole game shell before features are built: main menu, loadout screen, arena (empty), result screen, back to loadout.
 
 DoD:
 - Owner reviewed the flow and the camera/visual-style decision is recorded in `docs/decisions/`.
 - Product basics: icon, product name and description shown in Windows file properties, privacy statement ("collects nothing, no network"), license shown in an About screen, version shown in the UI, README with the "not signed" warning and the SmartScreen text.
+
+Tasks (one pull request each):
+1. Screen flow: main menu, loadout, arena, result as placeholder screens; flow rules in Core (`ScreenFlow`) with tests; a headless UI check (`game/checks/`) in `build.ps1` that presses keys through every path. Owner hand test: `docs/manual/M1.md`.
+2. Camera and visual style: two or three switchable options in the arena (camera: follow north-up, with or without lead toward the mouse, rotating with the ship; style: line art, flat shapes, pixel art); the owner flies with each and picks; decision 0003. Each option must show speed and direction anywhere in the arena (task 1 finding: with only the two axis lines visible, the owner misjudged speed).
+3. Product basics: icon, file properties, About screen (license, privacy statement), version in the UI, README.
 
 ## M2 Flight
 
