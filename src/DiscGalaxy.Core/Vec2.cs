@@ -7,6 +7,9 @@ public readonly record struct Vec2(double X, double Y)
 
     public double Length => Math.Sqrt((X * X) + (Y * Y));
 
+    /// <summary>Direction in radians, from +X toward +Y (clockwise on screen), -pi to pi.</summary>
+    public double Angle => Math.Atan2(Y, X);
+
     public static Vec2 operator +(Vec2 left, Vec2 right)
     {
         return new Vec2(left.X + right.X, left.Y + right.Y);
@@ -20,6 +23,11 @@ public readonly record struct Vec2(double X, double Y)
     public static Vec2 operator *(Vec2 vector, double scale)
     {
         return new Vec2(vector.X * scale, vector.Y * scale);
+    }
+
+    public double Dot(Vec2 other)
+    {
+        return (X * other.X) + (Y * other.Y);
     }
 
     public static Vec2 FromAngle(double radians)
