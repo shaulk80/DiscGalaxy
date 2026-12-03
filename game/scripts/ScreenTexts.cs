@@ -44,8 +44,8 @@ public static class ScreenTexts
         return state.Screen switch
         {
             Screen.MainMenu => new MenuContent(
-                "DiscGalaxy",
-                "Combat sandbox. All screens are placeholders.",
+                LegalTexts.ProductName,
+                $"Combat sandbox. All screens are placeholders.\nVersion {ProductVersion.Current}",
                 actions,
                 null),
             Screen.Loadout => new MenuContent(
@@ -66,6 +66,7 @@ public static class ScreenTexts
         return action switch
         {
             FlowAction.Start => "Start",
+            FlowAction.About => "About",
             FlowAction.Quit => "Quit",
             FlowAction.Launch => "Launch",
             FlowAction.Back => "Back",

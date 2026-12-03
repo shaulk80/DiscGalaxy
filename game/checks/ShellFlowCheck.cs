@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 using DiscGalaxy.Core;
 using Godot;
@@ -6,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
-/// through every screen and path, and exits with code 0 when each key led to the expected screen, 1 otherwise.
+/// through every screen and path, checks the About text, and exits with code 0 when each key led to the expected screen, 1 otherwise.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ShellFlowCheck : Node
@@ -19,6 +21,12 @@ public partial class ShellFlowCheck : Node
 
     private static readonly ShellCheckStep[] Steps =
     [
+        new(Key.Down, Screen.MainMenu),
+        new(Key.Enter, Screen.About),
+        new(Key.Escape, Screen.MainMenu),
+        new(Key.Down, Screen.MainMenu),
+        new(Key.Enter, Screen.About),
+        new(Key.Enter, Screen.MainMenu),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
         new(Key.F7, Screen.Result, FightOutcome.Won),
@@ -33,6 +41,7 @@ public partial class ShellFlowCheck : Node
         new(Key.Escape, Screen.Result, FightOutcome.Fled),
         new(Key.Down, Screen.Result),
         new(Key.Enter, Screen.MainMenu),
+        new(Key.Down, Screen.MainMenu),
         new(Key.Down, Screen.MainMenu),
         new(Key.Enter, Screen.Exit),
     ];
@@ -75,6 +84,11 @@ public partial class ShellFlowCheck : Node
                 return false;
             }
 
+            if (step.Expected == Screen.About && !await ExpectAboutText())
+            {
+                return false;
+            }
+
             await CheckTools.WaitFrames(this, FramesBetweenSteps);
         }
 
@@ -93,6 +107,43 @@ public partial class ShellFlowCheck : Node
 
         GD.PushError($"Step {number} ({step.Key}): expected {step.Expected} {step.Outcome}, got {state.Screen} {state.LastOutcome}.");
         return false;
+    }
+
+    private async Task<bool> ExpectAboutText()
+    {
+        await CheckTools.WaitFrames(this, 1);
+        var about = _router!.GetChildren().OfType<AboutScreen>().FirstOrDefault();
+        if (about is null)
+        {
+            GD.PushError("About: the router shows no AboutScreen.");
+            return false;
+        }
+
+        string[] expected = [$"{LegalTexts.ProductName} {ProductVersion.Current}", LegalTexts.Privacy, "Apache License", "Godot Engine", LegalTexts.ThirdPartyFileName];
+        var missing = expected.Where(part => !about.Text.Contains(part, StringComparison.Ordinal)).ToList();
+        if (missing.Count > 0)
+        {
+            GD.PushError($"About: text lacks {string.Join(", ", missing)}.");
+            return false;
+        }
+
+        GD.Print($"About: shows version {ProductVersion.Current}, privacy statement and licenses ({about.Text.Length} characters).");
+        return await ExpectPageDownScrolls(about);
+    }
+
+    private async Task<bool> ExpectPageDownScrolls(AboutScreen about)
+    {
+        var before = about.ScrollPosition;
+        CheckTools.PressAndRelease(_screen!, Key.Pagedown);
+        await CheckTools.WaitFrames(this, 1);
+        if (about.ScrollPosition <= before)
+        {
+            GD.PushError($"About: Page Down did not scroll (position {before} before, {about.ScrollPosition} after).");
+            return false;
+        }
+
+        GD.Print($"About: Page Down scrolled from {before:0} to {about.ScrollPosition:0}.");
+        return true;
     }
 
     private bool ExpectFocusCentered()
