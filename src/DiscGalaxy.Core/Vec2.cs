@@ -34,4 +34,12 @@ public readonly record struct Vec2(double X, double Y)
     {
         return new Vec2(Math.Cos(radians), Math.Sin(radians));
     }
+
+    /// <summary>The same vector turned by the angle, in the direction of <see cref="Angle"/> (from +X toward +Y).</summary>
+    public Vec2 Rotated(double radians)
+    {
+        var cos = Math.Cos(radians);
+        var sin = Math.Sin(radians);
+        return new Vec2((X * cos) - (Y * sin), (X * sin) + (Y * cos));
+    }
 }

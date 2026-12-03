@@ -19,7 +19,10 @@ namespace DiscGalaxy.Core;
 /// <param name="AssistSteerRate">For "steering": radians per second the velocity turns toward the nose.</param>
 /// <param name="Energy">The shared energy bar ("energy" object).</param>
 /// <param name="Afterburner">The afterburner, Shift ("afterburner" object).</param>
-/// <param name="HullRadius">Radius of the circle that stands for the hull when it meets the arena wall or an asteroid.</param>
+/// <param name="Hull">
+/// The hull outline ("hull" list of x, y corners, at least three): drawn as the ship and used as its shape when it
+/// meets the arena wall or an asteroid.
+/// </param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
@@ -32,8 +35,14 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("assistSteerRate"), JsonRequired] double AssistSteerRate,
     [property: JsonPropertyName("energy"), JsonRequired] EnergyParameters Energy,
     [property: JsonPropertyName("afterburner"), JsonRequired] AfterburnerParameters Afterburner,
-    [property: JsonPropertyName("hullRadius"), JsonRequired] double HullRadius)
+    [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull)
 {
+    private const int MinHullCorners = 3;
+
+    /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
+    [JsonIgnore]
+    public Polygon HullShape => new(Hull.Select(corner => corner.Point).ToList());
+
     /// <summary>The same ship with the next flight assist mode, wrapping around (F5 in the arena while M2 runs).</summary>
     public ShipParameters WithNextAssistMode()
     {
@@ -57,10 +66,36 @@ public sealed record ShipParameters(
             ?? DataChecks.NonNegative("assistDrag", AssistDrag)
             ?? DataChecks.NonNegative("assistGrip", AssistGrip)
             ?? DataChecks.NonNegative("assistSteerRate", AssistSteerRate)
-            ?? DataChecks.Positive("hullRadius", HullRadius)
+            ?? HullError()
             ?? AssistModeError()
             ?? EnergyError()
             ?? AfterburnerError();
+    }
+
+    private string? HullError()
+    {
+        // "hull": null and null entries pass JsonRequired, so they can be null here despite the types.
+        if (Hull is null || Hull.Count < MinHullCorners)
+        {
+            return $"'hull' must be a list of at least {MinHullCorners} corners.";
+        }
+
+        for (var index = 0; index < Hull.Count; index++)
+        {
+            var name = $"hull[{index}]";
+            var error = Hull[index] is { } corner ? corner.Error(name) : DataChecks.Missing(name);
+            if (error is not null)
+            {
+                return error;
+            }
+        }
+
+        if (HullShape.Area <= 0)
+        {
+            return "'hull' must enclose an area (its corners must not lie on one line).";
+        }
+
+        return null;
     }
 
     private string? AssistModeError()

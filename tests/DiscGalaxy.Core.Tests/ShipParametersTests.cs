@@ -15,7 +15,7 @@ public class ShipParametersTests
           "assistMode": "sideGrip",
           "assistGrip": 3,
           "assistSteerRate": 2.5,
-          "hullRadius": 16,
+          "hull": [ { "x": 20, "y": 0 }, { "x": -14, "y": -12 }, { "x": -8, "y": 0 }, { "x": -14, "y": 12 } ],
           "energy": {
             "capacity": 120,
             "rechargePerSecond": 15
@@ -36,8 +36,10 @@ public class ShipParametersTests
 
         Assert.True(result.IsSuccess);
         var expected = new ShipParameters(
-            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250), 16);
-        Assert.Equal(expected, result.Value);
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart);
+        Assert.Equal(TestHulls.Dart, result.Value!.Hull);
+        // Lists compare by reference inside a record, so the rest is compared with the expected hull put in.
+        Assert.Equal(expected, result.Value with { Hull = TestHulls.Dart });
     }
 
     [Fact]
@@ -94,8 +96,13 @@ public class ShipParametersTests
     [InlineData("\"assistDrag\": 0.2", "\"assistDrag\": -0.1")]
     [InlineData("\"assistGrip\": 3", "\"assistGrip\": -1")]
     [InlineData("\"assistSteerRate\": 2.5", "\"assistSteerRate\": -1")]
-    [InlineData("\"hullRadius\": 16", "\"hullRadius\": 0")]
-    [InlineData("\"hullRadius\": 16,", "")]
+    [InlineData("\"hull\": [", "\"unused\": [")]
+    [InlineData("\"hull\": [", "\"hull\": null, \"unused\": [")]
+    [InlineData(", { \"x\": -8, \"y\": 0 }, { \"x\": -14, \"y\": 12 }", "")]
+    [InlineData("{ \"x\": -8, \"y\": 0 }", "null")]
+    [InlineData("{ \"x\": -8, \"y\": 0 }", "{ \"x\": -8 }")]
+    [InlineData("{ \"x\": -8, \"y\": 0 }", "{ \"x\": \"far\", \"y\": 0 }")]
+    [InlineData("{ \"x\": -14, \"y\": -12 }, { \"x\": -8, \"y\": 0 }, { \"x\": -14, \"y\": 12 }", "{ \"x\": 0, \"y\": 0 }, { \"x\": -20, \"y\": 0 }")]
     [InlineData("\"assistMode\": \"sideGrip\"", "\"assistMode\": \"sideways\"")]
     [InlineData("\"assistMode\": \"sideGrip\"", "\"assistMode\": 7")]
     [InlineData("\"assistDrag\": 0.2,", "")]
