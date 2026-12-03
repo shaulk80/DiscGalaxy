@@ -10,12 +10,14 @@ M1 is closed on 2026-12-03: PRs #3 (screen flow), #4 (camera and style), #5 (pro
 
 `build.ps1` runs two headless UI checks (`game/checks/`), checks the exe's file properties and writes the notices (`game/tools/`). The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (decision 0002); a Godot hang at exit is mitigated by timeouts and retries (issue #2).
 
-M2 (flight) has started: task list in `docs/plan.md`. Task 1 (branch `m2-flight-model`): Core `ShipMotion` has brake (S), strafe (Q, E), flight assist (aether drag) and drift (Ctrl); values in `game/data/ship.json` (JSON, decision 0004). `game/checks/FlightCheck.tscn` holds each key headless in `build.ps1`. Owner hand test passed; strafe raised to 600; the owner picked side grip for flight assist (decision 0005), drag only and steering stay as ship data, F5 switches them until task 4.
+M2 (flight) is under way: task list in `docs/plan.md`. Task 1 is merged (PR #8): brake, strafe, flight assist and drift in Core `ShipMotion`, values in `game/data/ship.json` (decision 0004), side grip picked (decision 0005), F5 switches variants until task 4.
+
+Task 2 (branch `m2-energy-afterburner`): Core `Ship` steps motion, the shared `EnergyBar` and the afterburner (Shift): it pushes along the nose, raises the speed limit, draws from the bar, and locks out when the bar runs empty until Shift is released; extra speed fades after the burn. Values in the `energy` and `afterburner` objects of `ship.json`. HUD energy bar at the bottom left; `FlightCheck` covers Shift and recharge. Owner hand test passed on 2026-12-03, values kept (`docs/manual/M2.md`, task 2).
 
 ## Next
 
-- M2 task 1: commit and open the pull request.
-- M2 task 2: energy bar and afterburner (Shift). Backlog from task 1: dash for energy #6 (M4), drift toggle #7 (M6).
+- M2 task 2: commit and open the pull request.
+- M2 task 3: arena bounds and asteroids. Backlog: dash for energy #6 (M4), drift toggle #7 (M6).
 
 ## Open
 

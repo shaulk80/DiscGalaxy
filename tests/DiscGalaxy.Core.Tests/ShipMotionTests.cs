@@ -4,18 +4,9 @@ namespace DiscGalaxy.Core.Tests;
 
 public class ShipMotionTests
 {
-    private static readonly ShipParameters Parameters = new(
-        Acceleration: 100,
-        BrakeDeceleration: 50,
-        StrafeAcceleration: 40,
-        MaxSpeed: 200,
-        TurnRate: 2,
-        AssistDrag: 0.5,
-        AssistMode: FlightAssistMode.Drag,
-        AssistGrip: 3,
-        AssistSteerRate: 2);
+    private static readonly ShipParameters Parameters = TestShipParameters.Default;
 
-    private static readonly ShipParameters NoDrag = Parameters with { AssistDrag = 0 };
+    private static readonly ShipParameters NoDrag = TestShipParameters.NoDrag;
 
     private static readonly ShipState AtRest = new(Vec2.Zero, Vec2.Zero, 0);
 
@@ -27,7 +18,7 @@ public class ShipMotionTests
     [InlineData(0.0, 0.0)]
     public void Thrust_accelerates_along_the_heading_and_is_clamped(double thrust, double expectedSpeed)
     {
-        var next = ShipMotion.Step(AtRest, ShipInput.None with { Thrust = thrust }, NoDrag, 1);
+        var next = ShipMotion.Step(AtRest, ShipInput.None with { Thrust = thrust }, false, NoDrag, 1);
 
         Assert.Equal(expectedSpeed, next.Velocity.X, precision: 6);
         Assert.Equal(0, next.Velocity.Y, precision: 6);
@@ -44,7 +35,7 @@ public class ShipMotionTests
     {
         var start = AtRest with { Heading = heading };
 
-        var next = ShipMotion.Step(start, ShipInput.None with { Strafe = strafe }, NoDrag, 1);
+        var next = ShipMotion.Step(start, ShipInput.None with { Strafe = strafe }, false, NoDrag, 1);
 
         Assert.Equal(expectedX, next.Velocity.X, precision: 6);
         Assert.Equal(expectedY, next.Velocity.Y, precision: 6);
@@ -62,7 +53,7 @@ public class ShipMotionTests
         // Heading east, flying north: the brake acts on the velocity, not along the heading.
         var moving = new ShipState(Vec2.Zero, new Vec2(0, -100), 0);
 
-        var next = ShipMotion.Step(moving, ShipInput.None with { Brake = brake, Drift = drift }, NoDrag, 1);
+        var next = ShipMotion.Step(moving, ShipInput.None with { Brake = brake, Drift = drift }, false, NoDrag, 1);
 
         Assert.Equal(0, next.Velocity.X, precision: 6);
         Assert.Equal(-expectedSpeed, next.Velocity.Y, precision: 6);
@@ -75,7 +66,7 @@ public class ShipMotionTests
     {
         var moving = new ShipState(Vec2.Zero, new Vec2(startSpeed, 0), 0);
 
-        var next = ShipMotion.Step(moving, ShipInput.None with { Brake = 1 }, NoDrag, 1);
+        var next = ShipMotion.Step(moving, ShipInput.None with { Brake = 1 }, false, NoDrag, 1);
 
         Assert.Equal(Vec2.Zero, next.Velocity);
     }
@@ -87,7 +78,7 @@ public class ShipMotionTests
     {
         var moving = new ShipState(Vec2.Zero, new Vec2(100, 0), 0);
 
-        var next = ShipMotion.Step(moving, ShipInput.None with { Drift = drift }, Parameters, 1);
+        var next = ShipMotion.Step(moving, ShipInput.None with { Drift = drift }, false, Parameters, 1);
 
         Assert.Equal(expectedSpeed, next.Velocity.X, precision: 5);
         Assert.Equal(0, next.Velocity.Y, precision: 6);
@@ -102,7 +93,7 @@ public class ShipMotionTests
         // Nose north-east, flying east: grip or steering would bend the flight if assist were on.
         var moving = new ShipState(Vec2.Zero, new Vec2(100, 0), Math.PI / 4);
 
-        var next = ShipMotion.Step(moving, ShipInput.None with { Drift = true }, Parameters with { AssistMode = mode }, 1);
+        var next = ShipMotion.Step(moving, ShipInput.None with { Drift = true }, false, Parameters with { AssistMode = mode }, 1);
 
         Assert.Equal(100, next.Velocity.X, precision: 6);
         Assert.Equal(0, next.Velocity.Y, precision: 6);
@@ -117,7 +108,7 @@ public class ShipMotionTests
         var state = new ShipState(Vec2.Zero, new Vec2(100, 0), 0);
         for (var step = 0; step < stepsPerSecond; step++)
         {
-            state = ShipMotion.Step(state, ShipInput.None, Parameters, 1.0 / stepsPerSecond);
+            state = ShipMotion.Step(state, ShipInput.None, false, Parameters, 1.0 / stepsPerSecond);
         }
 
         Assert.Equal(60.653066, state.Velocity.Length, precision: 5);
@@ -130,24 +121,56 @@ public class ShipMotionTests
     [InlineData(0.0, 0.5, 0.0)]
     public void Turn_changes_the_heading_at_the_turn_rate_and_is_clamped(double turn, double seconds, double expectedHeading)
     {
-        var next = ShipMotion.Step(AtRest, ShipInput.None with { Turn = turn }, Parameters, seconds);
+        var next = ShipMotion.Step(AtRest, ShipInput.None with { Turn = turn }, false, Parameters, seconds);
 
         Assert.Equal(expectedHeading, next.Heading, precision: 6);
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void Speed_never_exceeds_the_limit_with_thrust_and_strafe(bool drift)
+    [InlineData(false, false, 200.0)]
+    [InlineData(true, false, 200.0)]
+    [InlineData(false, true, 400.0)]
+    [InlineData(true, true, 400.0)]
+    public void Speed_never_exceeds_the_limit_with_thrust_and_strafe(bool drift, bool afterburning, double expectedSpeed)
     {
-        var input = new ShipInput(Thrust: 1, Brake: 0, Turn: 0, Strafe: 1, Drift: drift);
+        var input = new ShipInput(Thrust: 1, Brake: 0, Turn: 0, Strafe: 1, Drift: drift, Afterburner: afterburning);
         var state = AtRest;
         for (var i = 0; i < 1000; i++)
         {
-            state = ShipMotion.Step(state, input, NoDrag, 0.1);
+            state = ShipMotion.Step(state, input, afterburning, NoDrag, 0.1);
         }
 
-        Assert.Equal(Parameters.MaxSpeed, state.Velocity.Length, precision: 6);
+        Assert.Equal(expectedSpeed, state.Velocity.Length, precision: 6);
+    }
+
+    [Theory]
+    [InlineData(0.0, 0.0)]
+    [InlineData(1.0, 0.0)]
+    [InlineData(0.0, Math.PI / 2)]
+    public void Afterburner_pushes_along_the_nose_with_or_without_thrust(double thrust, double heading)
+    {
+        var start = AtRest with { Heading = heading };
+
+        var next = ShipMotion.Step(start, ShipInput.None with { Thrust = thrust }, true, NoDrag, 0.5);
+
+        var expected = Vec2.FromAngle(heading) * 150;
+        Assert.Equal(expected.X, next.Velocity.X, precision: 6);
+        Assert.Equal(expected.Y, next.Velocity.Y, precision: 6);
+    }
+
+    [Theory]
+    [InlineData(400.0, 0.0, 1.0, 300.0)]
+    [InlineData(400.0, 0.0, 0.5, 350.0)]
+    [InlineData(250.0, 0.0, 1.0, 200.0)]
+    [InlineData(400.0, 1.0, 1.0, 300.0)]
+    public void Speed_above_the_normal_limit_fades_at_the_slowdown_rate_after_a_burn_even_with_thrust(
+        double startSpeed, double thrust, double seconds, double expectedSpeed)
+    {
+        var moving = new ShipState(Vec2.Zero, new Vec2(startSpeed, 0), 0);
+
+        var next = ShipMotion.Step(moving, ShipInput.None with { Thrust = thrust }, false, NoDrag, seconds);
+
+        Assert.Equal(expectedSpeed, next.Velocity.Length, precision: 6);
     }
 
     [Fact]
@@ -155,7 +178,7 @@ public class ShipMotionTests
     {
         var moving = new ShipState(new Vec2(10, 20), new Vec2(30, -40), 0);
 
-        var next = ShipMotion.Step(moving, ShipInput.None, NoDrag, 0.5);
+        var next = ShipMotion.Step(moving, ShipInput.None, false, NoDrag, 0.5);
 
         Assert.Equal(25, next.Position.X, precision: 6);
         Assert.Equal(0, next.Position.Y, precision: 6);

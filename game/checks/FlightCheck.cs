@@ -7,7 +7,8 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the flight keys, run headless by scripts/build.ps1: for each <see cref="FlightScenarios"/> entry it
-/// loads a fresh arena, holds the keys and checks how the ship moved. Exit code 0 when every scenario passes.
+/// loads a fresh arena, holds the keys and checks how the ship moved and what its energy did, and that the HUD
+/// energy bar shows the ship's energy. Exit code 0 when every scenario passes.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class FlightCheck : Node
@@ -15,6 +16,8 @@ public partial class FlightCheck : Node
     private const string ArenaScenePath = "res://scenes/Arena.tscn";
 
     private const int WarmupFrames = 30;
+
+    private const double EnergyBarTolerance = 0.02;
 
     private SubViewport? _screen;
 
@@ -55,14 +58,16 @@ public partial class FlightCheck : Node
         }
 
         await Hold(scenario.Warmup, WarmupFrames);
-        var before = ship.State;
+        var before = ship.Current;
         await Hold(scenario.Keys, scenario.Frames);
-        var after = ship.State;
+        var after = ship.Current;
+        await CheckTools.WaitFrames(this, 1);
+        var shown = (arena as ArenaScreen)?.EnergyShown;
         arena.QueueFree();
         await CheckTools.WaitFrames(this, 1);
 
-        var passed = scenario.Passes(before, after);
-        var report = $"{scenario.Name}: before {Describe(before)}, after {Describe(after)}.";
+        var passed = scenario.Passes(before, after) && ShowsEnergy(shown, ship.Current.Energy);
+        var report = $"{scenario.Name}: before {Describe(before)}, after {Describe(after)}, energy bar shows {shown:0.00}.";
         if (passed)
         {
             GD.Print($"Pass. {report}");
@@ -106,8 +111,19 @@ public partial class FlightCheck : Node
         }
     }
 
-    private static string Describe(ShipState state)
+    /// <summary>
+    /// The HUD bar matches the ship's energy. The HUD updates once per drawn frame and the ship once per physics
+    /// step, so a step's worth of difference is allowed.
+    /// </summary>
+    private static bool ShowsEnergy(double? shown, EnergyBar energy)
     {
-        return $"velocity ({state.Velocity.X:0.0}, {state.Velocity.Y:0.0}), heading {state.Heading:0.00}";
+        return shown is { } fraction && Math.Abs(fraction - energy.Fraction) < EnergyBarTolerance;
+    }
+
+    private static string Describe(Ship ship)
+    {
+        var motion = ship.Motion;
+        var burning = ship.Afterburner.Burning ? ", burning" : string.Empty;
+        return $"velocity ({motion.Velocity.X:0.0}, {motion.Velocity.Y:0.0}), heading {motion.Heading:0.00}, energy {ship.Energy.Amount:0.0}{burning}";
     }
 }

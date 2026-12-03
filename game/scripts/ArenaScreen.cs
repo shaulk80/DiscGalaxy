@@ -52,8 +52,12 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         var ship = _nodes.Ship;
-        _nodes.Status.Text = ScreenTexts.ArenaStatus(_view, ship.WorldVelocity.Length(), ship.MaxSpeed, ship.AssistMode, ship.Drifting);
+        _nodes.Status.Text = ScreenTexts.ArenaStatus(_view, ship);
+        _nodes.Energy.SetEnergy(ship.Current.Energy, ship.Current.Afterburner.LockedOut);
     }
+
+    /// <summary>The fill of the HUD energy bar, or null when the arena's nodes are missing; read by the flight check.</summary>
+    public double? EnergyShown => _nodes?.Energy.Fraction;
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {

@@ -5,9 +5,9 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// What each flight key must do, independent of the tuning values in ship.json: only directions and
-/// "faster or slower" are checked, never amounts. The scenarios without a variant hold in all of them; the turn
-/// scenarios select theirs with F5 and need a grip and a steering rate above zero.
+/// What each flight key must do, independent of the tuning values in ship.json: only directions, "faster or
+/// slower" and "more or less energy" are checked, never amounts. The scenarios without a variant hold in all of
+/// them; the turn scenarios select theirs with F5 and need a grip and a steering rate above zero.
 /// </summary>
 public static class FlightScenarios
 {
@@ -27,70 +27,83 @@ public static class FlightScenarios
     public static FlightScenario[] All =>
     [
         Hold("W thrusts forward", None, [Key.W], (_, after) => MovesAlong(after, Forward(after))),
-        Hold("D turns clockwise", None, [Key.D], (_, after) => after.Heading > 0),
-        Hold("A turns counter-clockwise", None, [Key.A], (_, after) => after.Heading < 0),
-        Hold("E strafes to the right without turning", None, [Key.E], (_, after) => MovesAlong(after, Right(after)) && after.Heading == 0),
-        Hold("Q strafes to the left without turning", None, [Key.Q], (_, after) => MovesAlong(after, Right(after) * -1) && after.Heading == 0),
-        Hold("S at rest does not fly backwards", None, [Key.S], (_, after) => after.Velocity.Length < AtRestSpeed),
+        Hold("D turns clockwise", None, [Key.D], (_, after) => after.Motion.Heading > 0),
+        Hold("A turns counter-clockwise", None, [Key.A], (_, after) => after.Motion.Heading < 0),
+        Hold("E strafes to the right without turning", None, [Key.E], (_, after) => MovesAlong(after, Right(after)) && after.Motion.Heading == 0),
+        Hold("Q strafes to the left without turning", None, [Key.Q], (_, after) => MovesAlong(after, Right(after) * -1) && after.Motion.Heading == 0),
+        Hold("S at rest does not fly backwards", None, [Key.S], (_, after) => after.Motion.Velocity.Length < AtRestSpeed),
         Hold("Flight assist slows a coasting ship", [Key.W], None, (before, after) => IsMoving(before) && Slower(before, after)),
         Hold("Ctrl drift keeps the momentum", [Key.W], [Key.Ctrl], (before, after) => IsMoving(before) && SameSpeed(before, after)),
         Hold("S brakes, also while drifting", [Key.W], [Key.S, Key.Ctrl], (before, after) => IsMoving(before) && Slower(before, after)),
+        Hold("Shift burns forward and draws energy", None, [Key.Shift], BurnsForwardOnEnergy),
+        Hold("Energy recharges once Shift is released", [Key.Shift], None, (before, after) => !after.Afterburner.Burning && Gained(before, after)),
         TurnWhileCoasting("A drag only: turning while coasting keeps the flight direction", FlightAssistMode.Drag, KeepsDirection),
         TurnWhileCoasting("B side grip: turning while coasting bends the flight toward the nose", FlightAssistMode.SideGrip, BendsTowardNose),
         TurnWhileCoasting("C steering: turning while coasting bends the flight toward the nose", FlightAssistMode.Steering, BendsTowardNose),
     ];
 
-    private static FlightScenario Hold(string name, Key[] warmup, Key[] keys, Func<ShipState, ShipState, bool> passes)
+    private static FlightScenario Hold(string name, Key[] warmup, Key[] keys, Func<Ship, Ship, bool> passes)
     {
         return new FlightScenario(name, null, warmup, keys, HoldFrames, passes);
     }
 
-    private static FlightScenario TurnWhileCoasting(string name, FlightAssistMode assist, Func<ShipState, ShipState, bool> passes)
+    private static FlightScenario TurnWhileCoasting(string name, FlightAssistMode assist, Func<Ship, Ship, bool> passes)
     {
         return new FlightScenario(name, assist, [Key.W], [Key.D], ShortTurnFrames, (before, after) => IsMoving(before) && passes(before, after));
     }
 
-    private static Vec2 Forward(ShipState state)
+    private static bool BurnsForwardOnEnergy(Ship before, Ship after)
     {
-        return Vec2.FromAngle(state.Heading);
+        return after.Afterburner.Burning && MovesAlong(after, Forward(after)) && after.Energy.Amount < before.Energy.Amount;
     }
 
-    private static Vec2 Right(ShipState state)
+    private static Vec2 Forward(Ship ship)
     {
-        return Vec2.FromAngle(state.Heading + (Math.PI / 2));
+        return Vec2.FromAngle(ship.Motion.Heading);
     }
 
-    private static bool IsMoving(ShipState state)
+    private static Vec2 Right(Ship ship)
     {
-        return state.Velocity.Length >= AtRestSpeed;
+        return Vec2.FromAngle(ship.Motion.Heading + (Math.PI / 2));
     }
 
-    private static bool MovesAlong(ShipState state, Vec2 direction)
+    private static bool IsMoving(Ship ship)
     {
-        return IsMoving(state) && state.Velocity.Dot(direction) >= SameDirection * state.Velocity.Length;
+        return ship.Motion.Velocity.Length >= AtRestSpeed;
     }
 
-    private static bool Slower(ShipState before, ShipState after)
+    private static bool MovesAlong(Ship ship, Vec2 direction)
     {
-        return after.Velocity.Length < before.Velocity.Length - AtRestSpeed;
+        var velocity = ship.Motion.Velocity;
+        return IsMoving(ship) && velocity.Dot(direction) >= SameDirection * velocity.Length;
     }
 
-    private static bool SameSpeed(ShipState before, ShipState after)
+    private static bool Slower(Ship before, Ship after)
     {
-        return Math.Abs(after.Velocity.Length - before.Velocity.Length) < AtRestSpeed;
+        return after.Motion.Velocity.Length < before.Motion.Velocity.Length - AtRestSpeed;
     }
 
-    private static bool KeepsDirection(ShipState before, ShipState after)
+    private static bool SameSpeed(Ship before, Ship after)
     {
-        return Math.Abs(after.Velocity.Angle - before.Velocity.Angle) < 0.001;
+        return Math.Abs(after.Motion.Velocity.Length - before.Motion.Velocity.Length) < AtRestSpeed;
+    }
+
+    private static bool Gained(Ship before, Ship after)
+    {
+        return after.Energy.Amount > before.Energy.Amount;
+    }
+
+    private static bool KeepsDirection(Ship before, Ship after)
+    {
+        return Math.Abs(after.Motion.Velocity.Angle - before.Motion.Velocity.Angle) < 0.001;
     }
 
     /// <summary>The flight direction is closer to where the nose points after the turn than it was before.</summary>
-    private static bool BendsTowardNose(ShipState before, ShipState after)
+    private static bool BendsTowardNose(Ship before, Ship after)
     {
         var nose = Forward(after);
-        var alignedBefore = before.Velocity.Dot(nose) / before.Velocity.Length;
-        var alignedAfter = after.Velocity.Dot(nose) / after.Velocity.Length;
+        var alignedBefore = before.Motion.Velocity.Dot(nose) / before.Motion.Velocity.Length;
+        var alignedAfter = after.Motion.Velocity.Dot(nose) / after.Motion.Velocity.Length;
         return alignedAfter > alignedBefore + 0.01;
     }
 }

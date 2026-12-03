@@ -14,6 +14,8 @@ public abstract class StylePainter
     /// <summary>Below this speed no velocity arrow is drawn.</summary>
     private const float MinArrowSpeed = 5;
 
+    private static readonly Color FlameColor = new(1f, 0.55f, 0.15f);
+
     public abstract Color Background { get; }
 
     public abstract void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis);
@@ -33,6 +35,17 @@ public abstract class StylePainter
         }
 
         DrawArrow(canvas, velocity * VelocityArrowSeconds);
+    }
+
+    /// <summary>
+    /// Draws the afterburner flame behind the ship (nose along +X), the same in every style. Its length flickers
+    /// with the frame count, so a burning engine reads as alive.
+    /// </summary>
+    public void DrawAfterburner(CanvasItem canvas)
+    {
+        var length = Engine.GetProcessFrames() % 4 < 2 ? 30f : 24f;
+        Vector2[] flame = [new(-9, -5), new(-length, 0), new(-9, 5)];
+        canvas.DrawPolyline(flame, FlameColor, 2, true);
     }
 
     protected abstract void DrawArrow(CanvasItem canvas, Vector2 tip);
