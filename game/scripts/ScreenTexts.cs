@@ -6,17 +6,27 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Empty arena. Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off).\n" +
+        "Empty arena. Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Try: F2 camera, F3 style, F4 dust trails, F5 flight assist. End the fight (placeholder keys): F7 win, F8 lose, Esc leave.";
 
-    public static string ArenaStatus(ViewOptions view, float speed, double? maxSpeed, FlightAssistMode? assistMode, bool drifting)
+    public static string ArenaStatus(ViewOptions view, ShipNode ship)
     {
-        var limit = maxSpeed is { } max ? $" of {max:0}" : string.Empty;
-        var assist = drifting ? "off, drifting" : "on";
-        var mode = assistMode is { } current ? AssistName(current) : "no ship data";
+        var limit = ship.MaxSpeed is { } max ? $" of {max:0}" : string.Empty;
+        var assist = ship.Drifting ? "off, drifting" : "on";
+        var mode = ship.AssistMode is { } current ? AssistName(current) : "no ship data";
         var trails = view.DustTrails ? "on" : "off";
-        return $"Speed {speed:0}{limit}    Flight assist: {assist}    Assist variant (F5): {mode}\n" +
+        return $"Speed {ship.WorldVelocity.Length():0}{limit}    Flight assist: {assist}    Afterburner: {AfterburnerName(ship.Current.Afterburner)}    Assist variant (F5): {mode}\n" +
             $"Camera (F2): {CameraName(view.Camera)}    Style (F3): {StyleName(view.Style)}    Trails (F4): {trails}";
+    }
+
+    public static string AfterburnerName(AfterburnerState afterburner)
+    {
+        if (afterburner.Burning)
+        {
+            return "burning";
+        }
+
+        return afterburner.LockedOut ? "out of energy, release Shift" : "ready";
     }
 
     public static string AssistName(FlightAssistMode mode)

@@ -4,8 +4,8 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe, Ctrl (hold) drift.
-/// Physical keys, so the layout stays in place on any keyboard language.
+/// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe, Ctrl (hold) drift,
+/// Shift (hold) afterburner. Physical keys, so the layout stays in place on any keyboard language.
 /// </summary>
 public static class ShipControls
 {
@@ -16,7 +16,8 @@ public static class ShipControls
             Brake: Held(Key.S),
             Turn: Axis(Key.A, Key.D),
             Strafe: Axis(Key.Q, Key.E),
-            Drift: Input.IsPhysicalKeyPressed(Key.Ctrl));
+            Drift: Input.IsPhysicalKeyPressed(Key.Ctrl),
+            Afterburner: Input.IsPhysicalKeyPressed(Key.Shift));
     }
 
     private static double Held(Key key)
