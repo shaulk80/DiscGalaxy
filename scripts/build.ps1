@@ -1,5 +1,5 @@
 # DiscGalaxy build pipeline: the same script runs on the developer machine and in CI.
-# Steps: restore, build (warnings are errors), test, Godot export, zip, checksums, smoke test.
+# Steps: restore, build (warnings are errors), test, Godot import, UI check, export, zip, checksums, smoke test.
 # Works in Windows PowerShell 5.1 and PowerShell 7.
 # Godot is found from -GodotPath, then $env:GODOT, then `godot` on PATH. Without Godot the
 # export steps are skipped with a warning on a developer machine and fail in CI ($env:CI = true).
@@ -207,7 +207,7 @@ try {
         return
     }
 
-    Write-Step 'Export'
+    Write-Step 'Godot import'
     if (Test-Path $artifacts) {
         Remove-Item -Recurse -Force $artifacts
     }
@@ -227,6 +227,12 @@ try {
     catch {
         Write-Warning "$($_.Exception.Message) (ignored, the export below decides)"
     }
+
+    Write-Step 'UI check'
+    # Presses keys through every shell screen and path in the real main scene; exit code 1 on a wrong screen.
+    Invoke-Godot 'shell flow check' @('--headless', '--path', 'game', 'res://checks/ShellFlowCheck.tscn')
+
+    Write-Step 'Export'
     Invoke-WithRetry 'godot export' {
         # A retry after a kill must not start from a half-written stage folder.
         Get-ChildItem $stage -Force | Remove-Item -Recurse -Force
