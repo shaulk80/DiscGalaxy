@@ -11,8 +11,11 @@ config_version=5
 [application]
 
 config/name="DiscGalaxy"
+config/description="A single-player 2D space shooter and trader in a flat, disc-shaped galaxy."
+config/version="0.0.1"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+config/icon="res://icon.svg"
 
 [display]
 

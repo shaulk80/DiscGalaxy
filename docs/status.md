@@ -14,9 +14,11 @@ The owner hand-tested the flow on 2026-12-03: all steps pass (`docs/manual/M1.md
 
 M1 task 2 (camera and style, branch `m1-camera-style`): the owner flew all nine pairs on 2026-12-03 and picked north up with mouse lead and line art (decision 0003, now the default). The speed cue: two parallax layers of dust (Core `DustField`), a velocity arrow and the speed in the status line; dust trails are off by default. F2, F3 and F4 still switch camera, style and trails until M2 closes. `ArenaViewCheck` in the UI check stage flies the ship and steps through every view.
 
+M1 task 3 (product basics, branch `m1-product-basics`): icon (`game/icon.svg`, line art), exe file properties (name, description, version, copyright "Shaul Kipod"), an About screen off the main menu (version, privacy, Apache-2.0, Godot license), the version in the main menu, README download and SmartScreen steps. The version also lives in `game/project.godot`; `build.ps1` fails when it differs from `Directory.Build.props`, checks the exe's file properties and writes `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` (Godot via `game/tools/`, .NET runtime pack) into the zip. Owner hand test passed 2026-12-03; the three steps for the notices file are pending.
+
 ## Next
 
-- M1 task 3: product basics (icon, file properties, About screen, version in the UI, README).
+- Owner checks the notices file (`docs/manual/M1.md`, task 3), then close M1 (move the plan text to `docs/history/`) and start M2 (flight).
 
 ## Open
 

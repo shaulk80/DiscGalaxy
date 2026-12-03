@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- DiscGalaxy icon: a tilted galaxy disc and the player's ship, in the line-art style of decision 0003. -->
+  <rect x="4" y="4" width="248" height="248" rx="44" fill="#05080f"/>
+  <g transform="rotate(-24 128 128)" fill="none" stroke-linecap="round">
+    <ellipse cx="128" cy="128" rx="108" ry="42" stroke="#4d80b3" stroke-width="12"/>
+    <ellipse cx="128" cy="128" rx="66" ry="25" stroke="#2e5578" stroke-width="10"/>
+  </g>
+  <circle cx="128" cy="128" r="17" fill="#d9e6ff"/>
+  <g transform="translate(176 66) rotate(-40) scale(2.6)">
+    <polygon points="20,0 -14,-12 -8,0 -14,12" fill="#05080f" stroke="#73ffbf" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+</svg>

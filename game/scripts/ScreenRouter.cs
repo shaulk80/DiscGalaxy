@@ -22,6 +22,7 @@ public partial class ScreenRouter : Node
 
     public override void _Ready()
     {
+        GD.Print($"{LegalTexts.ProductName} {ProductVersion.Current} starting.");
         ShowCurrentScreen();
     }
 
@@ -66,13 +67,23 @@ public partial class ScreenRouter : Node
 
     private Result<Node> CreateScreen(FlowState state)
     {
-        if (state.Screen != Screen.Arena)
+        return state.Screen switch
         {
-            var menu = new MenuScreen();
-            menu.Setup(ScreenTexts.MenuFor(state));
-            return Result<Node>.Ok(menu);
-        }
+            Screen.Arena => CreateArena(),
+            Screen.About => Result<Node>.Ok(new AboutScreen()),
+            _ => Result<Node>.Ok(CreateMenu(state)),
+        };
+    }
 
+    private static MenuScreen CreateMenu(FlowState state)
+    {
+        var menu = new MenuScreen();
+        menu.Setup(ScreenTexts.MenuFor(state));
+        return menu;
+    }
+
+    private Result<Node> CreateArena()
+    {
         var scene = GD.Load<PackedScene>(ArenaScenePath);
         if (scene?.Instantiate() is not ArenaScreen arena)
         {

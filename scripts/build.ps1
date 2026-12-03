@@ -1,5 +1,6 @@
 # DiscGalaxy build pipeline: the same script runs on the developer machine and in CI.
-# Steps: restore, build (warnings are errors), test, Godot import, UI check, export, zip, checksums, smoke test.
+# Steps: version check, restore, build (warnings are errors), test, Godot import, UI check, export and its
+# file properties, license notices, zip, checksums, smoke test.
 # Works in Windows PowerShell 5.1 and PowerShell 7.
 # Godot is found from -GodotPath, then $env:GODOT, then `godot` on PATH. Without Godot the
 # export steps are skipped with a warning on a developer machine and fail in CI ($env:CI = true).
@@ -40,6 +41,108 @@ function Get-ProjectVersion {
         throw 'No <Version> element in Directory.Build.props.'
     }
     return $match.Matches[0].Groups[1].Value
+}
+
+function Assert-GodotVersion([string]$version) {
+    # The exe's file properties take their version from config/version in game/project.godot (the export
+    # preset leaves file_version and product_version empty). It must equal <Version> in Directory.Build.props.
+    $projectPath = Join-Path (Join-Path $root 'game') 'project.godot'
+    $match = Select-String -Path $projectPath -Pattern '^config/version="(.*)"' | Select-Object -First 1
+    if ($null -eq $match) {
+        throw 'No config/version in game/project.godot; set it to the <Version> of Directory.Build.props.'
+    }
+    $godotVersion = $match.Matches[0].Groups[1].Value
+    if ($godotVersion -ne $version) {
+        throw "game/project.godot has config/version ""$godotVersion"", Directory.Build.props has $version; set both to the same version."
+    }
+}
+
+function Test-ExeProperties([string]$exePath, [string]$version) {
+    # Without application/modify_resources the exe keeps the properties of the Godot template ("Godot Engine").
+    $info = (Get-Item -LiteralPath $exePath).VersionInfo
+    $problems = @()
+    if ($info.ProductName -ne 'DiscGalaxy') {
+        $problems += "product name is '$($info.ProductName)'"
+    }
+    if (-not $info.ProductVersion -or -not $info.ProductVersion.StartsWith($version)) {
+        $problems += "product version is '$($info.ProductVersion)', expected $version"
+    }
+    foreach ($field in 'FileDescription', 'LegalCopyright', 'CompanyName') {
+        if ([string]$info.$field -match 'Godot') {
+            $problems += "$field is the Godot template's ('$($info.$field)')"
+        }
+    }
+    if (-not $info.FileDescription -or -not $info.LegalCopyright) {
+        $problems += 'file description or copyright is empty'
+    }
+    if ($problems.Count -gt 0) {
+        throw "File properties of $(Split-Path -Leaf $exePath): $($problems -join '; ')."
+    }
+    Write-Host "File properties: $($info.ProductName) $($info.ProductVersion), '$($info.FileDescription)', '$($info.LegalCopyright)'."
+}
+
+function Get-DotNetRuntimePack([string]$stage) {
+    # The export ships the .NET runtime pack the game was published with; its deps.json names the version.
+    $depsFile = Get-ChildItem $stage -Recurse -Filter '*.deps.json' | Sort-Object FullName | Select-Object -First 1
+    if ($null -eq $depsFile) {
+        throw 'No deps.json in the export; cannot tell which .NET runtime ships with the game.'
+    }
+    $match = Select-String -Path $depsFile.FullName -Pattern 'runtimepack\.Microsoft\.NETCore\.App\.Runtime\.win-x64/([0-9][^"]*)' | Select-Object -First 1
+    if ($null -eq $match) {
+        throw "$($depsFile.Name) names no Microsoft.NETCore.App runtime pack."
+    }
+    $runtimeVersion = $match.Matches[0].Groups[1].Value
+    $packages = $env:NUGET_PACKAGES
+    if (-not $packages) {
+        $packages = Join-Path (Join-Path $HOME '.nuget') 'packages'
+    }
+    $packFolder = Join-Path (Join-Path $packages 'microsoft.netcore.app.runtime.win-x64') $runtimeVersion
+    if (-not (Test-Path -LiteralPath $packFolder)) {
+        throw ".NET runtime pack $runtimeVersion not found in $packages; its license notices go into the package."
+    }
+    return [pscustomobject]@{ Version = $runtimeVersion; Folder = $packFolder }
+}
+
+function Add-PackageNotices([string]$stage) {
+    # LICENSE.txt: the game's license. THIRD-PARTY-NOTICES.txt: Godot's notices (read from the engine by a
+    # headless tool scene) and the .NET runtime pack's own LICENSE.TXT and THIRD-PARTY-NOTICES.TXT.
+    # The About screen points to both files by these names (game/scripts/LegalTexts.cs).
+    Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $stage 'LICENSE.txt')
+    $godotNotices = [System.IO.Path]::GetTempFileName()
+    try {
+        Invoke-WithRetry 'godot notices' {
+            Invoke-Godot 'godot notices' @('--headless', '--path', 'game', 'res://tools/WriteGodotNotices.tscn', '--', $godotNotices)
+        }
+        $godotText = [System.IO.File]::ReadAllText($godotNotices)
+    }
+    finally {
+        Remove-Item $godotNotices -Force -ErrorAction SilentlyContinue
+    }
+    if ($godotText -notmatch 'Godot Engine') {
+        throw 'The Godot notices tool wrote no Godot license.'
+    }
+    $runtime = Get-DotNetRuntimePack $stage
+    $rule = [string]::new([char]0x2500, 24)
+    $parts = @(
+        'DiscGalaxy: third-party notices',
+        '',
+        'DiscGalaxy ships with Godot Engine and the .NET runtime. Their licenses and the notices of the third-party parts they contain follow.',
+        '',
+        $godotText.Trim(),
+        '',
+        $rule,
+        ".NET runtime $($runtime.Version) (MIT License)",
+        '',
+        [System.IO.File]::ReadAllText((Join-Path $runtime.Folder 'LICENSE.TXT')).Trim(),
+        '',
+        $rule,
+        ".NET runtime $($runtime.Version): third-party notices",
+        '',
+        [System.IO.File]::ReadAllText((Join-Path $runtime.Folder 'THIRD-PARTY-NOTICES.TXT')).Trim()
+    )
+    $noticesPath = Join-Path $stage 'THIRD-PARTY-NOTICES.txt'
+    [System.IO.File]::WriteAllText($noticesPath, (($parts -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
+    Write-Host "Notices: LICENSE.txt and THIRD-PARTY-NOTICES.txt (Godot, .NET runtime $($runtime.Version), $((Get-Item $noticesPath).Length) bytes)."
 }
 
 function Find-Godot {
@@ -185,6 +288,7 @@ Push-Location $root
 try {
     $version = Get-ProjectVersion
     Write-Host "DiscGalaxy $version, configuration $Configuration"
+    Assert-GodotVersion $version
 
     Write-Step 'Restore'
     Invoke-Native 'dotnet restore' { dotnet restore DiscGalaxy.slnx }
@@ -243,6 +347,8 @@ try {
     if (-not (Test-Path (Join-Path $stage $exeName))) {
         throw "Export produced no $exeName"
     }
+    Test-ExeProperties (Join-Path $stage $exeName) $version
+    Add-PackageNotices $stage
 
     Write-Step 'Package'
     $zipName = "DiscGalaxy-$version-win-x64.zip"

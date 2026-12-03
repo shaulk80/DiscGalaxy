@@ -2,13 +2,14 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Rules of the game shell: which actions each screen offers and where each one leads.
-/// Main menu, loadout, arena, result, then back to the loadout for the next fight.
+/// Main menu, loadout, arena, result, then back to the loadout for the next fight; the About screen hangs off the main menu.
 /// </summary>
 public static class ScreenFlow
 {
     private static readonly Dictionary<Screen, IReadOnlyList<FlowAction>> ActionsByScreen = new()
     {
-        [Screen.MainMenu] = [FlowAction.Start, FlowAction.Quit],
+        [Screen.MainMenu] = [FlowAction.Start, FlowAction.About, FlowAction.Quit],
+        [Screen.About] = [FlowAction.Back],
         [Screen.Loadout] = [FlowAction.Launch, FlowAction.Back],
         [Screen.Arena] = [FlowAction.FightWon, FlowAction.FightLost, FlowAction.FightFled],
         [Screen.Result] = [FlowAction.Refit, FlowAction.ToMainMenu],
@@ -38,6 +39,7 @@ public static class ScreenFlow
         return action switch
         {
             FlowAction.Start => Screen.Loadout,
+            FlowAction.About => Screen.About,
             FlowAction.Refit => Screen.Loadout,
             FlowAction.Launch => Screen.Arena,
             FlowAction.FightWon => Screen.Result,
