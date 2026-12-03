@@ -7,6 +7,8 @@ public class ScreenFlowTests
     [Theory]
     [InlineData(Screen.MainMenu, FlowAction.Start, Screen.Loadout)]
     [InlineData(Screen.MainMenu, FlowAction.Quit, Screen.Exit)]
+    [InlineData(Screen.MainMenu, FlowAction.About, Screen.About)]
+    [InlineData(Screen.About, FlowAction.Back, Screen.MainMenu)]
     [InlineData(Screen.Loadout, FlowAction.Launch, Screen.Arena)]
     [InlineData(Screen.Loadout, FlowAction.Back, Screen.MainMenu)]
     [InlineData(Screen.Arena, FlowAction.FightWon, Screen.Result)]
@@ -28,6 +30,8 @@ public class ScreenFlowTests
     [InlineData(Screen.Arena, FlowAction.Back)]
     [InlineData(Screen.Result, FlowAction.Launch)]
     [InlineData(Screen.Exit, FlowAction.Start)]
+    [InlineData(Screen.About, FlowAction.Start)]
+    [InlineData(Screen.Loadout, FlowAction.About)]
     public void Action_not_offered_by_the_screen_returns_an_error(Screen from, FlowAction action)
     {
         var state = new FlowState(from, null);

@@ -7,6 +7,7 @@ namespace DiscGalaxy.Core;
 public enum FlowAction
 {
     Start,
+    About,
     Quit,
     Launch,
     Back,
