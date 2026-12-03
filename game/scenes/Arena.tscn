@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/GridBackground.cs" id="2_grid"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/DustLayer.cs" id="4_dust"]
 [ext_resource type="Script" path="res://scripts/ShipCamera.cs" id="5_camera"]
 [ext_resource type="Script" path="res://scripts/EnergyBarView.cs" id="6_energy"]
+[ext_resource type="Script" path="res://scripts/ArenaField.cs" id="7_field"]
 
 [node name="Arena" type="Node2D"]
 script = ExtResource("1_arena")
@@ -28,6 +29,9 @@ script = ExtResource("2_grid")
 [node name="Dust" type="Node2D" parent="."]
 script = ExtResource("4_dust")
 
+[node name="Field" type="Node2D" parent="."]
+script = ExtResource("7_field")
+
 [node name="Ship" type="Node2D" parent="."]
 script = ExtResource("3_ship")
 
@@ -40,13 +44,13 @@ script = ExtResource("5_camera")
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 816.0
-offset_bottom = 60.0
+offset_bottom = 84.0
 
 [node name="Status" type="Label" parent="Hud"]
 offset_left = 16.0
-offset_top = 64.0
+offset_top = 88.0
 offset_right = 1016.0
-offset_bottom = 90.0
+offset_bottom = 140.0
 
 [node name="Energy" type="Control" parent="Hud"]
 layout_mode = 3

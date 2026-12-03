@@ -15,6 +15,10 @@ public sealed class LineArtPainter : StylePainter
 
     private static readonly Color FarSpeckColor = new(0.45f, 0.5f, 0.65f);
 
+    private static readonly Color WallColor = new(1f, 0.35f, 0.5f);
+
+    private static readonly Color AsteroidColor = new(0.75f, 0.7f, 0.6f);
+
     private static readonly Color ArrowColor = new(1f, 0.85f, 0.3f, 0.8f);
 
     public override Color Background => new(0.02f, 0.03f, 0.06f);
@@ -22,6 +26,17 @@ public sealed class LineArtPainter : StylePainter
     public override void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis)
     {
         canvas.DrawLine(from, to, isAxis ? AxisColor : GridColor);
+    }
+
+    public override void DrawWall(CanvasItem canvas, float radius)
+    {
+        canvas.DrawArc(Vector2.Zero, radius, 0, Mathf.Tau, WallSegments, WallColor, 3, true);
+        canvas.DrawArc(Vector2.Zero, radius + 10, 0, Mathf.Tau, WallSegments, WallColor with { A = 0.35f }, 2, true);
+    }
+
+    public override void DrawAsteroid(CanvasItem canvas, Vector2[] outline)
+    {
+        canvas.DrawPolyline([.. outline, outline[0]], AsteroidColor, 2, true);
     }
 
     public override void DrawShip(CanvasItem canvas, float rotation)

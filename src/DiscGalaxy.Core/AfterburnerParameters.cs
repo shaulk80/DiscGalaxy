@@ -31,6 +31,6 @@ public sealed record AfterburnerParameters(
             return null;
         }
 
-        return "Ship data: 'afterburner.maxSpeed' must be above 'maxSpeed'.";
+        return "'afterburner.maxSpeed' must be above 'maxSpeed'.";
     }
 }

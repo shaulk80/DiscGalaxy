@@ -2,7 +2,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The player's ship for one step: its motion, its shared energy bar and its afterburner. <see cref="Step"/>
-/// pays the afterburner from the bar, recharges the bar, then moves the ship.
+/// pays the afterburner from the bar, recharges the bar, moves the ship, then bounces it off the arena's wall
+/// and asteroids.
 /// </summary>
 public readonly record struct Ship(ShipState Motion, EnergyBar Energy, AfterburnerState Afterburner)
 {
@@ -12,7 +13,7 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, Afterburn
         return new Ship(new ShipState(Vec2.Zero, Vec2.Zero, 0), EnergyBar.Full(parameters.Energy.Capacity), AfterburnerState.Off);
     }
 
-    public Ship Step(ShipInput input, ShipParameters parameters, double deltaSeconds)
+    public Ship Step(ShipInput input, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
     {
         var held = input.Afterburner;
         var burning = held && !Afterburner.LockedOut && !Energy.IsEmpty;
@@ -20,7 +21,8 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, Afterburn
         var spent = Energy.Spend(cost);
         var afterburner = new AfterburnerState(burning, held && (Afterburner.LockedOut || spent.IsEmpty));
         var energy = spent.Recharge(parameters.Energy.RechargePerSecond * deltaSeconds);
-        var motion = ShipMotion.Step(Motion, input, burning, parameters, deltaSeconds);
+        var flown = ShipMotion.Step(Motion, input, burning, parameters, deltaSeconds);
+        var motion = ArenaCollisions.Resolve(flown, parameters.HullRadius, arena);
         return new Ship(motion, energy, afterburner);
     }
 }

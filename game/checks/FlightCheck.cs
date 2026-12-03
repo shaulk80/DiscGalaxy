@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using DiscGalaxy.Core;
 using Godot;
@@ -6,9 +8,10 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the flight keys, run headless by scripts/build.ps1: for each <see cref="FlightScenarios"/> entry it
-/// loads a fresh arena, holds the keys and checks how the ship moved and what its energy did, and that the HUD
-/// energy bar shows the ship's energy. Exit code 0 when every scenario passes.
+/// UI check of the flight keys and the arena, run headless by scripts/build.ps1: for each
+/// <see cref="FlightScenarios"/> and <see cref="BounceScenarios"/> entry it loads a fresh arena, holds the keys
+/// and checks how the ship moved and what its energy did, and that the HUD energy bar shows the ship's energy.
+/// Exit code 0 when every scenario passes.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class FlightCheck : Node
@@ -25,7 +28,7 @@ public partial class FlightCheck : Node
     {
         _screen = CheckTools.AddGameViewport(this);
         var failures = 0;
-        foreach (var scenario in FlightScenarios.All)
+        foreach (var scenario in Scenarios())
         {
             if (!await Run(scenario))
             {
@@ -36,6 +39,23 @@ public partial class FlightCheck : Node
         var passed = failures == 0;
         GD.Print(passed ? "Flight check passed." : $"Flight check FAILED: {failures} scenario(s).");
         GetTree().Quit(passed ? 0 : 1);
+    }
+
+    /// <summary>The key scenarios, then the bounce scenarios built from the game's data (a scenario that fails when the data does not load).</summary>
+    private static List<FlightScenario> Scenarios()
+    {
+        var scenarios = FlightScenarios.All.ToList();
+        var ship = DataFiles.LoadShip();
+        var arena = DataFiles.LoadArena();
+        if (ship.Value is null || arena.Value is null)
+        {
+            var error = ship.Error ?? arena.Error;
+            scenarios.Add(new FlightScenario($"Game data loads ({error})", null, [], [], 1, (_, _) => false));
+            return scenarios;
+        }
+
+        scenarios.AddRange(BounceScenarios.For(arena.Value, ship.Value.HullRadius));
+        return scenarios;
     }
 
     private async Task<bool> Run(FlightScenario scenario)
@@ -58,6 +78,11 @@ public partial class FlightCheck : Node
         }
 
         await Hold(scenario.Warmup, WarmupFrames);
+        if (scenario.Start is { } start)
+        {
+            ship.Place(start);
+        }
+
         var before = ship.Current;
         await Hold(scenario.Keys, scenario.Frames);
         var after = ship.Current;

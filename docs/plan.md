@@ -19,7 +19,7 @@ DoD: thrust, brake, turn, strafe, afterburner, flight assist and drift on the br
 Tasks (one pull request each):
 1. Flight model: decide the tuning data format (decision 0004: JSON files vs Godot resources); extend Core `ShipMotion` with brake (S), strafe (Q, E), flight assist (the aether slows the ship) and drift (Ctrl held: assist off, the ship keeps its momentum); values from the data file; Core tests; `ArenaViewCheck` (or a new flight check) holds each key and checks the motion. Owner hand test: `docs/manual/M2.md`.
 2. Energy and afterburner: shared energy bar in Core (capacity, recharge, spend, empty), Shift afterburner draws from it; energy bar on screen; values from data; tests.
-3. Arena bounds and asteroids: a bounded field (what the edge does is decided with the owner), asteroids as obstacles with collision rules in Core (ship bounces, no damage until M3), asteroid layout from data; tests and a headless check.
+3. Arena bounds and asteroids: a bounded field (the edge is a wall that bounces the ship, no damage: decision 0006), asteroids as obstacles with collision rules in Core (ship bounces, no damage until M3), asteroid layout from data; tests and a headless check.
 4. Flight playtest and tuning: the owner flies for a while; tuning changes recorded; playtest note in `docs/manual/M2.md`; remove the F2, F3, F4 view switches (decision 0003 is the default) and the F5 flight assist switch (side grip is the pick, decision 0005; drag only and steering stay as ship data).
 
 ## M3 Weapons, shields and pause

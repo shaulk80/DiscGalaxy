@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace DiscGalaxy.Core;
@@ -20,6 +19,7 @@ namespace DiscGalaxy.Core;
 /// <param name="AssistSteerRate">For "steering": radians per second the velocity turns toward the nose.</param>
 /// <param name="Energy">The shared energy bar ("energy" object).</param>
 /// <param name="Afterburner">The afterburner, Shift ("afterburner" object).</param>
+/// <param name="HullRadius">Radius of the circle that stands for the hull when it meets the arena wall or an asteroid.</param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
@@ -31,7 +31,8 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("assistGrip"), JsonRequired] double AssistGrip,
     [property: JsonPropertyName("assistSteerRate"), JsonRequired] double AssistSteerRate,
     [property: JsonPropertyName("energy"), JsonRequired] EnergyParameters Energy,
-    [property: JsonPropertyName("afterburner"), JsonRequired] AfterburnerParameters Afterburner)
+    [property: JsonPropertyName("afterburner"), JsonRequired] AfterburnerParameters Afterburner,
+    [property: JsonPropertyName("hullRadius"), JsonRequired] double HullRadius)
 {
     /// <summary>The same ship with the next flight assist mode, wrapping around (F5 in the arena while M2 runs).</summary>
     public ShipParameters WithNextAssistMode()
@@ -43,27 +44,12 @@ public sealed record ShipParameters(
 
     public static Result<ShipParameters> Parse(string json)
     {
-        ShipParameters? parameters;
-        try
-        {
-            parameters = JsonSerializer.Deserialize<ShipParameters>(json);
-        }
-        catch (JsonException exception)
-        {
-            return Result<ShipParameters>.Fail($"Ship data is not valid JSON: {exception.Message}");
-        }
-
-        if (parameters is null)
-        {
-            return Result<ShipParameters>.Fail("Ship data is empty.");
-        }
-
-        return parameters.Validate();
+        return TuningData.Parse<ShipParameters>(json, "Ship data", parameters => parameters.Error());
     }
 
-    private Result<ShipParameters> Validate()
+    private string? Error()
     {
-        var error = DataChecks.Positive("acceleration", Acceleration)
+        return DataChecks.Positive("acceleration", Acceleration)
             ?? DataChecks.Positive("brakeDeceleration", BrakeDeceleration)
             ?? DataChecks.Positive("strafeAcceleration", StrafeAcceleration)
             ?? DataChecks.Positive("maxSpeed", MaxSpeed)
@@ -71,15 +57,10 @@ public sealed record ShipParameters(
             ?? DataChecks.NonNegative("assistDrag", AssistDrag)
             ?? DataChecks.NonNegative("assistGrip", AssistGrip)
             ?? DataChecks.NonNegative("assistSteerRate", AssistSteerRate)
+            ?? DataChecks.Positive("hullRadius", HullRadius)
             ?? AssistModeError()
             ?? EnergyError()
             ?? AfterburnerError();
-        if (error is not null)
-        {
-            return Result<ShipParameters>.Fail(error);
-        }
-
-        return Result<ShipParameters>.Ok(this);
     }
 
     private string? AssistModeError()
@@ -90,7 +71,7 @@ public sealed record ShipParameters(
             return null;
         }
 
-        return "Ship data: 'assistMode' must be \"drag\", \"sideGrip\" or \"steering\".";
+        return "'assistMode' must be \"drag\", \"sideGrip\" or \"steering\".";
     }
 
     private string? EnergyError()

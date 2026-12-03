@@ -1,0 +1,10 @@
+# 0006: The arena edge is a wall
+
+Date: 2026-12-03. The owner decided the edge's behavior at the start of M2 task 3 ("Edge is a wall, non-damaging"); Claude proposed the shape and the bounce.
+
+- **Wall, no damage:** the ship cannot leave the arena. Flying into the edge puts it back against the wall and bounces it; nothing is lost. Asteroids follow the same rule (the plan: "ship bounces, no damage until M3").
+- **Round field:** the arena is a circle around the start point (radius 2500 px, about 8 s across at the normal top speed), which suits a disc-shaped galaxy and has no corners to get stuck in. Asteroids are circles for collisions; they are drawn with a slight wobble around the circle.
+- **Bounce:** a fifth of the speed into a surface comes back as speed away from it (`bounce` 0.2); speed along the surface is kept, so a glancing hit slides along. The owner tried 0.5 first and found it too lively ("like billiard balls"), and wants wall and asteroids to behave the same, so there is one value.
+- **Data:** `game/data/arena.json` holds the radius, the bounce and the asteroid list (center and radius each), parsed by Core `ArenaLayout` (decision 0004). The ship's collision circle is `hullRadius` in `ship.json`.
+- **Rejected:** wrap-around (leaving one side enters the other; confusing with enemies and a portal), soft push-back (a force field that slows the ship; harder to read as a boundary), and a damaging edge (the owner's call).
+- **Revisit when:** enemies and projectiles arrive (M3, M4): whether shots stop at asteroids and whether hits on the wall should cost hull.

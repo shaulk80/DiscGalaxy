@@ -40,6 +40,10 @@ public sealed class PixelArtPainter : StylePainter
 
     private static readonly Color FarSpeckColor = new(0.4f, 0.45f, 0.55f);
 
+    private static readonly Color WallColor = new(1f, 0.4f, 0.5f);
+
+    private static readonly Color AsteroidColor = new(0.55f, 0.5f, 0.45f);
+
     private static readonly Color ArrowColor = new(1f, 0.9f, 0.4f, 0.7f);
 
     public override Color Background => new(0.05f, 0.04f, 0.1f);
@@ -47,6 +51,16 @@ public sealed class PixelArtPainter : StylePainter
     public override void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis)
     {
         canvas.DrawDashedLine(from, to, isAxis ? AxisColor : GridColor, Pixel, Pixel * 2);
+    }
+
+    public override void DrawWall(CanvasItem canvas, float radius)
+    {
+        canvas.DrawArc(Vector2.Zero, radius + Pixel, 0, Mathf.Tau, WallSegments, WallColor, Pixel * 2);
+    }
+
+    public override void DrawAsteroid(CanvasItem canvas, Vector2[] outline)
+    {
+        canvas.DrawColoredPolygon(outline, AsteroidColor);
     }
 
     public override void DrawShip(CanvasItem canvas, float rotation)

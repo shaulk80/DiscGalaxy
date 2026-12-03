@@ -5,12 +5,11 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The player's ship: reads the flight keys (<see cref="ShipControls"/>), steps the Core ship (motion, energy,
-/// afterburner), draws itself, its afterburner flame and an arrow of its velocity.
+/// afterburner, bounces off the arena), draws itself, its afterburner flame and an arrow of its velocity.
+/// It stays still until it has both its own data and the <see cref="Arena"/>.
 /// </summary>
 public partial class ShipNode : Node2D
 {
-    private const string DataPath = "res://data/ship.json";
-
     private ShipParameters? _parameters;
 
     private Ship _ship;
@@ -28,6 +27,9 @@ public partial class ShipNode : Node2D
             QueueRedraw();
         }
     }
+
+    /// <summary>The arena the ship flies in; the arena screen sets it from the arena data.</summary>
+    public ArenaLayout? Arena { get; set; }
 
     public Vector2 WorldVelocity => new((float)_ship.Motion.Velocity.X, (float)_ship.Motion.Velocity.Y);
 
@@ -54,7 +56,7 @@ public partial class ShipNode : Node2D
 
     public override void _Ready()
     {
-        var result = LoadParameters();
+        var result = DataFiles.LoadShip();
         if (!result.IsSuccess || result.Value is null)
         {
             GD.PushError(result.Error);
@@ -68,17 +70,21 @@ public partial class ShipNode : Node2D
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_parameters is null)
+        if (_parameters is null || Arena is null)
         {
             return;
         }
 
         _input = ShipControls.Read();
-        _ship = _ship.Step(_input, _parameters, delta);
+        _ship = _ship.Step(_input, _parameters, Arena, delta);
+        ShowMotion();
+    }
 
-        Position = new Vector2((float)_ship.Motion.Position.X, (float)_ship.Motion.Position.Y);
-        Rotation = (float)_ship.Motion.Heading;
-        QueueRedraw();
+    /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>
+    public void Place(ShipState motion)
+    {
+        _ship = _ship with { Motion = motion };
+        ShowMotion();
     }
 
     public override void _Draw()
@@ -95,14 +101,10 @@ public partial class ShipNode : Node2D
         _painter.DrawShip(this, Rotation);
     }
 
-    private static Result<ShipParameters> LoadParameters()
+    private void ShowMotion()
     {
-        using var file = Godot.FileAccess.Open(DataPath, Godot.FileAccess.ModeFlags.Read);
-        if (file is null)
-        {
-            return Result<ShipParameters>.Fail($"Cannot open {DataPath}: {Godot.FileAccess.GetOpenError()}");
-        }
-
-        return ShipParameters.Parse(file.GetAsText());
+        Position = new Vector2((float)_ship.Motion.Position.X, (float)_ship.Motion.Position.Y);
+        Rotation = (float)_ship.Motion.Heading;
+        QueueRedraw();
     }
 }
