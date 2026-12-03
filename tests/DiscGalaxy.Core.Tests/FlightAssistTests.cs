@@ -4,16 +4,7 @@ namespace DiscGalaxy.Core.Tests;
 
 public class FlightAssistTests
 {
-    private static readonly ShipParameters Parameters = new(
-        Acceleration: 100,
-        BrakeDeceleration: 50,
-        StrafeAcceleration: 40,
-        MaxSpeed: 200,
-        TurnRate: 2,
-        AssistDrag: 0,
-        AssistMode: FlightAssistMode.Drag,
-        AssistGrip: 3,
-        AssistSteerRate: 0.4);
+    private static readonly ShipParameters Parameters = TestShipParameters.NoDrag with { AssistSteerRate = 0.4 };
 
     private static readonly Vec2 East = new(100, 0);
 

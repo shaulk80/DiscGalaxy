@@ -14,7 +14,17 @@ public class ShipParametersTests
           "assistDrag": 0.2,
           "assistMode": "sideGrip",
           "assistGrip": 3,
-          "assistSteerRate": 2.5
+          "assistSteerRate": 2.5,
+          "energy": {
+            "capacity": 120,
+            "rechargePerSecond": 15
+          },
+          "afterburner": {
+            "acceleration": 900,
+            "maxSpeed": 800,
+            "energyPerSecond": 25,
+            "slowdown": 250
+          }
         }
         """;
 
@@ -24,14 +34,27 @@ public class ShipParametersTests
         var result = ShipParameters.Parse(ValidJson);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(new ShipParameters(300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5), result.Value);
+        var expected = new ShipParameters(
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250));
+        Assert.Equal(expected, result.Value);
+    }
+
+    [Fact]
+    public void The_game_ship_data_is_valid()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "ship.json");
+
+        var result = ShipParameters.Parse(File.ReadAllText(path));
+
+        Assert.True(result.IsSuccess, result.Error);
     }
 
     [Theory]
     [InlineData("\"assistDrag\": 0.2", "\"assistDrag\": 0")]
     [InlineData("\"assistGrip\": 3", "\"assistGrip\": 0")]
     [InlineData("\"assistSteerRate\": 2.5", "\"assistSteerRate\": 0")]
-    public void Zero_assist_values_are_allowed(string validText, string zeroText)
+    [InlineData("\"rechargePerSecond\": 15", "\"rechargePerSecond\": 0")]
+    public void Zero_assist_and_recharge_values_are_allowed(string validText, string zeroText)
     {
         var result = ShipParameters.Parse(ValidJson.Replace(validText, zeroText));
 
@@ -74,6 +97,17 @@ public class ShipParametersTests
     [InlineData("\"assistMode\": \"sideGrip\"", "\"assistMode\": 7")]
     [InlineData("\"assistDrag\": 0.2,", "")]
     [InlineData("\"assistMode\": \"sideGrip\",", "")]
+    [InlineData("\"capacity\": 120", "\"capacity\": 0")]
+    [InlineData("\"rechargePerSecond\": 15", "\"rechargePerSecond\": -1")]
+    [InlineData("\"acceleration\": 900", "\"acceleration\": 0")]
+    [InlineData("\"maxSpeed\": 800", "\"maxSpeed\": 500")]
+    [InlineData("\"maxSpeed\": 800", "\"maxSpeed\": 400")]
+    [InlineData("\"energyPerSecond\": 25", "\"energyPerSecond\": 0")]
+    [InlineData("\"slowdown\": 250", "\"slowdown\": -1")]
+    [InlineData("\"capacity\": 120,", "")]
+    [InlineData("\"energy\": {", "\"energy\": null, \"unused\": {")]
+    [InlineData("\"afterburner\": {", "\"afterburner\": null, \"unused\": {")]
+    [InlineData("\"afterburner\": {", "\"unused\": {")]
     public void Bad_or_missing_values_return_an_error_instead_of_throwing(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

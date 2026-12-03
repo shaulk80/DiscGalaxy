@@ -7,5 +7,15 @@
   "assistDrag": 0.3,
   "assistMode": "sideGrip",
   "assistGrip": 3.0,
-  "assistSteerRate": 2.5
+  "assistSteerRate": 2.5,
+  "energy": {
+    "capacity": 100,
+    "rechargePerSecond": 12
+  },
+  "afterburner": {
+    "acceleration": 1000,
+    "maxSpeed": 900,
+    "energyPerSecond": 30,
+    "slowdown": 300
+  }
 }

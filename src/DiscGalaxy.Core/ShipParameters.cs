@@ -18,6 +18,8 @@ namespace DiscGalaxy.Core;
 /// <param name="AssistMode">How flight assist holds the ship besides the drag: "drag", "sideGrip" or "steering".</param>
 /// <param name="AssistGrip">For "sideGrip": fraction of the sideways speed lost per second, as an exponential decay.</param>
 /// <param name="AssistSteerRate">For "steering": radians per second the velocity turns toward the nose.</param>
+/// <param name="Energy">The shared energy bar ("energy" object).</param>
+/// <param name="Afterburner">The afterburner, Shift ("afterburner" object).</param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
@@ -27,7 +29,9 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("assistDrag"), JsonRequired] double AssistDrag,
     [property: JsonPropertyName("assistMode"), JsonRequired, JsonConverter(typeof(JsonStringEnumConverter<FlightAssistMode>))] FlightAssistMode AssistMode,
     [property: JsonPropertyName("assistGrip"), JsonRequired] double AssistGrip,
-    [property: JsonPropertyName("assistSteerRate"), JsonRequired] double AssistSteerRate)
+    [property: JsonPropertyName("assistSteerRate"), JsonRequired] double AssistSteerRate,
+    [property: JsonPropertyName("energy"), JsonRequired] EnergyParameters Energy,
+    [property: JsonPropertyName("afterburner"), JsonRequired] AfterburnerParameters Afterburner)
 {
     /// <summary>The same ship with the next flight assist mode, wrapping around (F5 in the arena while M2 runs).</summary>
     public ShipParameters WithNextAssistMode()
@@ -59,15 +63,17 @@ public sealed record ShipParameters(
 
     private Result<ShipParameters> Validate()
     {
-        var error = PositiveError("acceleration", Acceleration)
-            ?? PositiveError("brakeDeceleration", BrakeDeceleration)
-            ?? PositiveError("strafeAcceleration", StrafeAcceleration)
-            ?? PositiveError("maxSpeed", MaxSpeed)
-            ?? PositiveError("turnRate", TurnRate)
-            ?? NonNegativeError("assistDrag", AssistDrag)
-            ?? NonNegativeError("assistGrip", AssistGrip)
-            ?? NonNegativeError("assistSteerRate", AssistSteerRate)
-            ?? AssistModeError();
+        var error = DataChecks.Positive("acceleration", Acceleration)
+            ?? DataChecks.Positive("brakeDeceleration", BrakeDeceleration)
+            ?? DataChecks.Positive("strafeAcceleration", StrafeAcceleration)
+            ?? DataChecks.Positive("maxSpeed", MaxSpeed)
+            ?? DataChecks.Positive("turnRate", TurnRate)
+            ?? DataChecks.NonNegative("assistDrag", AssistDrag)
+            ?? DataChecks.NonNegative("assistGrip", AssistGrip)
+            ?? DataChecks.NonNegative("assistSteerRate", AssistSteerRate)
+            ?? AssistModeError()
+            ?? EnergyError()
+            ?? AfterburnerError();
         if (error is not null)
         {
             return Result<ShipParameters>.Fail(error);
@@ -87,23 +93,24 @@ public sealed record ShipParameters(
         return "Ship data: 'assistMode' must be \"drag\", \"sideGrip\" or \"steering\".";
     }
 
-    private static string? PositiveError(string name, double value)
+    private string? EnergyError()
     {
-        if (double.IsFinite(value) && value > 0)
+        // "energy": null passes JsonRequired, so the nested object can be null here despite its type.
+        if (Energy is null)
         {
-            return null;
+            return DataChecks.Missing("energy");
         }
 
-        return $"Ship data: '{name}' must be a positive number.";
+        return Energy.Error();
     }
 
-    private static string? NonNegativeError(string name, double value)
+    private string? AfterburnerError()
     {
-        if (double.IsFinite(value) && value >= 0)
+        if (Afterburner is null)
         {
-            return null;
+            return DataChecks.Missing("afterburner");
         }
 
-        return $"Ship data: '{name}' must be zero or a positive number.";
+        return Afterburner.Error(MaxSpeed);
     }
 }
