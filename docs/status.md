@@ -4,24 +4,20 @@ Updated: 2026-12-03. Keep this file under 3 KB. History belongs in git, pull req
 
 ## Now
 
-M0 is closed: PR #1 merged, `v0.0.1` published as a pre-release on 2026-12-02 (plan text in `docs/history/plan-M0.md`).
+M0 is closed: PR #1, `v0.0.1` pre-release on 2026-12-02 (`docs/history/plan-M0.md`).
 
-M1 task 1 (screen flow, branch `m1-screen-flow`): main menu, loadout, empty arena and result screens are placeholders; F7, F8 and Esc end a fight until combat exists. The flow rules are in Core (`ScreenFlow`, tested). `build.ps1` has a new "UI check" stage: it runs `game/checks/ShellFlowCheck.tscn` headless, presses keys through every path and checks that the menu is centered. The `checks/` folder is not exported.
+M1 is closed on 2026-12-03: PRs #3 (screen flow), #4 (camera and style), #5 (product basics); all owner hand tests pass (`docs/manual/M1.md`, plan text in `docs/history/plan-M1.md`). The game has a main menu (Start, About, Quit), loadout, arena and result placeholders; F7, F8 and Esc end a fight until combat exists. The arena flies with W, A, D; the view is north up with mouse lead and line art (decision 0003), with dust as the speed cue; F2, F3, F4 still switch camera, style and trails until M2 closes. The exe has its icon and file properties; the zip holds `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`.
 
-Godot 4.7.2 and `net10.0` are pinned (decision 0002). A Godot hang at exit is mitigated by a timeout and retry (issue #2); the UI check has the timeout but no retry yet.
+`build.ps1` runs two headless UI checks (`game/checks/`), checks the exe's file properties and writes the notices (`game/tools/`). The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (decision 0002); a Godot hang at exit is mitigated by timeouts and retries (issue #2).
 
-The owner hand-tested the flow on 2026-12-03: all steps pass (`docs/manual/M1.md`). Finding: away from the axis lines there is no visible speed cue (grid lines too faint), so speed is misjudged.
-
-M1 task 2 (camera and style, branch `m1-camera-style`): the owner flew all nine pairs on 2026-12-03 and picked north up with mouse lead and line art (decision 0003, now the default). The speed cue: two parallax layers of dust (Core `DustField`), a velocity arrow and the speed in the status line; dust trails are off by default. F2, F3 and F4 still switch camera, style and trails until M2 closes. `ArenaViewCheck` in the UI check stage flies the ship and steps through every view.
-
-M1 task 3 (product basics, branch `m1-product-basics`): icon (`game/icon.svg`, line art), exe file properties (name, description, version, copyright "Shaul Kipod"), an About screen off the main menu (version, privacy, Apache-2.0, Godot license), the version in the main menu, README download and SmartScreen steps. The version also lives in `game/project.godot`; `build.ps1` fails when it differs from `Directory.Build.props`, checks the exe's file properties and writes `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` (Godot via `game/tools/`, .NET runtime pack) into the zip. Owner hand test passed 2026-12-03; the three steps for the notices file are pending.
+M2 (flight) has started: task list in `docs/plan.md`. Task 1 (branch `m2-flight-model`): Core `ShipMotion` has brake (S), strafe (Q, E), flight assist (aether drag) and drift (Ctrl); values in `game/data/ship.json` (JSON, decision 0004). `game/checks/FlightCheck.tscn` holds each key headless in `build.ps1`. Owner hand test passed; strafe raised to 600; the owner picked side grip for flight assist (decision 0005), drag only and steering stay as ship data, F5 switches them until task 4.
 
 ## Next
 
-- Owner checks the notices file (`docs/manual/M1.md`, task 3), then close M1 (move the plan text to `docs/history/`) and start M2 (flight).
+- M2 task 1: commit and open the pull request.
+- M2 task 2: energy bar and afterburner (Shift). Backlog from task 1: dash for energy #6 (M4), drift toggle #7 (M6).
 
 ## Open
 
 - Trademark register check (USPTO, TMview, WIPO) for "DiscGalaxy" before any public release.
-- Tuning data format (JSON files vs Godot resources): decide at M2 (M0 uses `game/data/ship.json`).
 - Windows code signing: not eligible by default (see decision 0001); v1 ships unsigned.
