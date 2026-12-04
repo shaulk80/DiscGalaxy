@@ -6,15 +6,17 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Arena: the red ring is a wall, asteroids block the way; both bounce the ship (no damage yet).\n" +
+        "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
+        "Fight: the mouse aims, the left button fires the autocannon (lead the drifting drones).\n" +
         "End the fight (placeholder keys): F7 win, F8 lose, Esc leave.";
 
-    public static string ArenaStatus(ShipNode ship)
+    public static string ArenaStatus(FightNode fight)
     {
-        var limit = ship.MaxSpeed is { } max ? $" of {max:0}" : string.Empty;
-        var assist = ship.Drifting ? "off, drifting" : "on";
-        return $"Speed {ship.WorldVelocity.Length():0}{limit}    Flight assist: {assist}    Afterburner: {AfterburnerName(ship.Current.Afterburner)}";
+        var limit = fight.MaxSpeed is { } max ? $" of {max:0}" : string.Empty;
+        var assist = fight.Drifting ? "off, drifting" : "on";
+        var ship = fight.Current;
+        return $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {AfterburnerName(ship.Afterburner)}";
     }
 
     public static string AfterburnerName(AfterburnerState afterburner)

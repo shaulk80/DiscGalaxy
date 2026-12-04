@@ -5,6 +5,16 @@ namespace DiscGalaxy.Game;
 /// <summary>Vector-display look: thin glowing lines on near black, dust as short streaks.</summary>
 public sealed class LineArtPainter : StylePainter
 {
+    private const int DroneCorners = 6;
+
+    private const int BurstPieces = 6;
+
+    /// <summary>Pixels of a round's streak.</summary>
+    private const float RoundLength = 10;
+
+    /// <summary>Pixels of the turret barrel from the ship's center; past the hull, so it shows the aim at a glance.</summary>
+    private const float TurretLength = 24;
+
     private static readonly Color GridColor = new(0.12f, 0.22f, 0.32f);
 
     private static readonly Color AxisColor = new(0.3f, 0.5f, 0.7f);
@@ -20,6 +30,12 @@ public sealed class LineArtPainter : StylePainter
     private static readonly Color AsteroidColor = new(0.75f, 0.7f, 0.6f);
 
     private static readonly Color ArrowColor = new(1f, 0.85f, 0.3f, 0.8f);
+
+    private static readonly Color DroneColor = new(1f, 0.6f, 0.2f);
+
+    private static readonly Color FlashColor = new(1f, 1f, 1f);
+
+    private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
 
     public override Color Background => new(0.02f, 0.03f, 0.06f);
 
@@ -47,6 +63,54 @@ public sealed class LineArtPainter : StylePainter
     public override void DrawSpeck(CanvasItem canvas, Vector2 position, bool near)
     {
         canvas.DrawRect(new Rect2(position, Vector2.One * 1.5f), near ? NearSpeckColor : FarSpeckColor);
+    }
+
+    public override void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing)
+    {
+        var corners = new Vector2[DroneCorners + 1];
+        for (var index = 0; index <= DroneCorners; index++)
+        {
+            corners[index] = center + (Vector2.Right.Rotated(Mathf.Tau * index / DroneCorners) * radius);
+        }
+
+        canvas.DrawPolyline(corners, flashing ? FlashColor : DroneColor, flashing ? 3 : 2, true);
+        canvas.DrawCircle(center, radius * 0.25f, DroneColor);
+        if (condition < 1)
+        {
+            // The hull left, as a ring that shrinks clockwise from the top.
+            canvas.DrawArc(center, radius + 5, -Mathf.Pi / 2, (-Mathf.Pi / 2) + (Mathf.Tau * condition), 24, DroneColor with { A = 0.7f }, 2, true);
+        }
+    }
+
+    public override void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity)
+    {
+        canvas.DrawLine(position - (velocity.Normalized() * RoundLength), position, RoundColor, 2, true);
+    }
+
+    public override void DrawTurret(CanvasItem canvas, Vector2 aim)
+    {
+        canvas.DrawCircle(Vector2.Zero, 3, RoundColor);
+        canvas.DrawLine(Vector2.Zero, aim * TurretLength, RoundColor, 2, true);
+    }
+
+    public override void DrawSpark(CanvasItem canvas, FadingMark spark)
+    {
+        var color = RoundColor with { A = 1 - spark.Progress };
+        var reach = spark.Size * (1 - spark.Progress);
+        canvas.DrawLine(spark.Position - new Vector2(reach, reach), spark.Position + new Vector2(reach, reach), color, 1.5f, true);
+        canvas.DrawLine(spark.Position - new Vector2(reach, -reach), spark.Position + new Vector2(reach, -reach), color, 1.5f, true);
+    }
+
+    public override void DrawBurst(CanvasItem canvas, FadingMark burst)
+    {
+        var color = DroneColor with { A = 1 - burst.Progress };
+        var distance = burst.Size * (0.5f + (2 * burst.Progress));
+        for (var index = 0; index < BurstPieces; index++)
+        {
+            var direction = Vector2.Right.Rotated((Mathf.Tau * index / BurstPieces) + 0.3f);
+            var start = burst.Position + (direction * distance);
+            canvas.DrawLine(start, start + (direction.Orthogonal() * burst.Size * 0.6f), color, 2, true);
+        }
     }
 
     protected override void DrawArrow(CanvasItem canvas, Vector2 tip)

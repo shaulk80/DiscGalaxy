@@ -23,6 +23,10 @@ namespace DiscGalaxy.Core;
 /// The hull outline ("hull" list of x, y corners, at least three): drawn as the ship and used as its shape when it
 /// meets the arena wall or an asteroid.
 /// </param>
+/// <param name="Slots">
+/// The weapon slots ("slots" list of weapon ids from game/data/weapons.json, 2 to 4, repeats allowed), in the
+/// order of the keys 1 to 4.
+/// </param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
@@ -35,9 +39,14 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("assistSteerRate"), JsonRequired] double AssistSteerRate,
     [property: JsonPropertyName("energy"), JsonRequired] EnergyParameters Energy,
     [property: JsonPropertyName("afterburner"), JsonRequired] AfterburnerParameters Afterburner,
-    [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull)
+    [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull,
+    [property: JsonPropertyName("slots"), JsonRequired] IReadOnlyList<string> Slots)
 {
     private const int MinHullCorners = 3;
+
+    private const int MinSlots = 2;
+
+    private const int MaxSlots = 4;
 
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
     [JsonIgnore]
@@ -59,6 +68,7 @@ public sealed record ShipParameters(
             ?? DataChecks.NonNegative("assistGrip", AssistGrip)
             ?? DataChecks.NonNegative("assistSteerRate", AssistSteerRate)
             ?? HullError()
+            ?? SlotsError()
             ?? AssistModeError()
             ?? EnergyError()
             ?? AfterburnerError();
@@ -72,14 +82,10 @@ public sealed record ShipParameters(
             return $"'hull' must be a list of at least {MinHullCorners} corners.";
         }
 
-        for (var index = 0; index < Hull.Count; index++)
+        var error = DataChecks.Entries("hull", Hull, (corner, name) => corner.Error(name));
+        if (error is not null)
         {
-            var name = $"hull[{index}]";
-            var error = Hull[index] is { } corner ? corner.Error(name) : DataChecks.Missing(name);
-            if (error is not null)
-            {
-                return error;
-            }
+            return error;
         }
 
         if (HullShape.Area <= 0)
@@ -88,6 +94,17 @@ public sealed record ShipParameters(
         }
 
         return null;
+    }
+
+    private string? SlotsError()
+    {
+        // "slots": null and null entries pass JsonRequired, so they can be null here despite the types.
+        if (Slots is null || Slots.Count < MinSlots || Slots.Count > MaxSlots)
+        {
+            return $"'slots' must be a list of {MinSlots} to {MaxSlots} weapon ids.";
+        }
+
+        return Slots.Select((id, index) => DataChecks.Text($"slots[{index}]", id)).FirstOrDefault(error => error is not null);
     }
 
     private string? AssistModeError()

@@ -38,6 +38,24 @@ public abstract class StylePainter
     /// <summary>Draws a dust speck of the near or the far layer.</summary>
     public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, bool near);
 
+    /// <summary>
+    /// Draws a practice drone around its center. A damaged one shows the hull it has left (<paramref name="condition"/>,
+    /// 0 to 1); a flashing one was just hit.
+    /// </summary>
+    public abstract void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing);
+
+    /// <summary>Draws a cannon round at its position, streaked along its velocity.</summary>
+    public abstract void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
+
+    /// <summary>Draws the ship's turret from the canvas origin along the aim, a unit vector in canvas directions.</summary>
+    public abstract void DrawTurret(CanvasItem canvas, Vector2 aim);
+
+    /// <summary>Draws the spark of a hit, fading as the mark ages.</summary>
+    public abstract void DrawSpark(CanvasItem canvas, FadingMark spark);
+
+    /// <summary>Draws a drone breaking up: pieces flying apart from its center as the mark ages.</summary>
+    public abstract void DrawBurst(CanvasItem canvas, FadingMark burst);
+
     /// <summary>Draws an arrow from the canvas origin showing where the ship is going and how fast.</summary>
     public void DrawVelocity(CanvasItem canvas, Vector2 velocity)
     {

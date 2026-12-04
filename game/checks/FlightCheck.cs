@@ -57,10 +57,10 @@ public partial class FlightCheck : Node
     private async Task<bool> Run(FlightScenario scenario)
     {
         var arena = GD.Load<PackedScene>(ArenaScenePath)?.Instantiate();
-        var ship = arena?.GetNodeOrNull<ShipNode>("Ship");
+        var ship = arena?.GetNodeOrNull<FightNode>("Fight");
         if (arena is null || ship is null)
         {
-            GD.PushError($"{ArenaScenePath} did not load with a Ship node.");
+            GD.PushError($"{ArenaScenePath} did not load with a Fight node.");
             arena?.QueueFree();
             return false;
         }

@@ -11,6 +11,8 @@ public static class DataFiles
 
     private const string ArenaPath = "res://data/arena.json";
 
+    private const string WeaponsPath = "res://data/weapons.json";
+
     public static Result<ShipParameters> LoadShip()
     {
         return Load(ShipPath, ShipParameters.Parse);
@@ -19,6 +21,11 @@ public static class DataFiles
     public static Result<ArenaLayout> LoadArena()
     {
         return Load(ArenaPath, ArenaLayout.Parse);
+    }
+
+    public static Result<WeaponCatalog> LoadWeapons()
+    {
+        return Load(WeaponsPath, WeaponCatalog.Parse);
     }
 
     private static Result<T> Load<T>(string path, Func<string, Result<T>> parse)

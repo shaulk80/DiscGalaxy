@@ -47,6 +47,37 @@ internal static class DataChecks
         return $"'{name}' must be a number from 0 to 1.";
     }
 
+    /// <summary>A string with some text; "name": null passes JsonRequired, so it can be null here despite its type.</summary>
+    public static string? Text(string name, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return $"'{name}' must be a text.";
+    }
+
+    /// <summary>
+    /// The first error among a list's entries, each named like "asteroids[2]"; an entry the JSON set to null
+    /// counts as missing (null entries pass JsonRequired, so they can be null here despite the types).
+    /// </summary>
+    public static string? Entries<T>(string name, IReadOnlyList<T> items, Func<T, string, string?> error)
+        where T : class
+    {
+        for (var index = 0; index < items.Count; index++)
+        {
+            var entry = $"{name}[{index}]";
+            var problem = items[index] is { } item ? error(item, entry) : Missing(entry);
+            if (problem is not null)
+            {
+                return problem;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>A nested object that the JSON set to null (a missing one is already refused by JsonRequired).</summary>
     public static string Missing(string name)
     {

@@ -5,7 +5,7 @@ using DiscGalaxy.Core;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// Flight check steps for the arena's wall and asteroids: the ship is put a short way off a surface, flying
+/// Flight check steps for the arena's wall, asteroids and practice drones: the ship is put a short way off a surface, flying
 /// at it nose first or (into an asteroid) side first, and must end up clear of everything and moving away from
 /// the surface. The spots are found in the arena data and the hull is the one from the ship data, so the steps
 /// hold for any valid layout.
@@ -39,6 +39,11 @@ public static class BounceScenarios
             scenarios.Add(AsteroidScenario("An asteroid bounces the ship off its side", SideFirst, arena, hull));
         }
 
+        if (arena.Drones.Any(drone => drone.Patrol is null))
+        {
+            scenarios.Add(DroneScenario(arena, hull));
+        }
+
         return scenarios;
     }
 
@@ -64,6 +69,27 @@ public static class BounceScenarios
     }
 
     /// <summary>
+    /// A still drone is approached from the side that faces the arena center. At the drone mass of arena.json
+    /// (`droneKnock.mass` 1, as heavy as the ship) the ship does not bounce back but shoves the drone, and the bump
+    /// takes at least half its speed; a much lighter drone would fail this step.
+    /// </summary>
+    private static FlightScenario DroneScenario(ArenaLayout arena, Polygon hull)
+    {
+        const string name = "A practice drone takes a bump and slows the ship";
+        var lanes = arena.Drones.Where(drone => drone.Patrol is null).Select(drone =>
+        {
+            var away = drone.Start * (-1 / drone.Start.Length);
+            return Approach(name, drone.Start + (away * drone.Radius), away, 0, arena, hull, Halved);
+        });
+        return lanes.FirstOrDefault(scenario => scenario is not null) ?? NoFreeLane(name);
+    }
+
+    private static bool Halved(Ship before, Ship after)
+    {
+        return after.Motion.Velocity.Length < before.Motion.Velocity.Length / 2;
+    }
+
+    /// <summary>
     /// A step that starts the ship off the surface, flying into it, or null when something else is in the way.
     /// The ship's center starts the hull's reach plus <see cref="ApproachDistance"/> from the surface, so no part
     /// of the hull touches it at the start, whichever way the hull is turned.
@@ -71,7 +97,9 @@ public static class BounceScenarios
     /// <param name="surface">The point of the surface the ship flies at.</param>
     /// <param name="away">Unit vector from the surface toward the free side.</param>
     /// <param name="turn">The ship's heading relative to its flight: 0 nose first.</param>
-    private static FlightScenario? Approach(string name, Vec2 surface, Vec2 away, double turn, ArenaLayout arena, Polygon hull)
+    /// <param name="passes">What the step checks; by default that the ship ends clear of the arena, moving away from the surface.</param>
+    private static FlightScenario? Approach(
+        string name, Vec2 surface, Vec2 away, double turn, ArenaLayout arena, Polygon hull, System.Func<Ship, Ship, bool>? passes = null)
     {
         var into = away * -1;
         var heading = into.Angle + turn;
@@ -90,7 +118,7 @@ public static class BounceScenarios
             None,
             None,
             Frames,
-            (_, after) => ArenaCollisions.IsClear(after.Motion, hull, arena) && after.Motion.Velocity.Dot(away) > 0,
+            passes ?? ((_, after) => ArenaCollisions.IsClear(after.Motion, hull, arena) && after.Motion.Velocity.Dot(away) > 0),
             start);
     }
 

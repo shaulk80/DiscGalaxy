@@ -5,95 +5,56 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The player's ship: reads the flight keys (<see cref="ShipControls"/>), steps the Core ship (motion, energy,
-/// afterburner, bounces off the arena), draws itself, its afterburner flame and an arrow of its velocity.
-/// It stays still until it has both its own data and the <see cref="Arena"/>.
+/// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame,
+/// an arrow of its velocity and the turret pointing at the aim. Draws nothing until it has its hull.
 /// </summary>
 public partial class ShipNode : Node2D
 {
-    private ShipParameters? _parameters;
+    private readonly StylePainter _painter = StylePainters.Default;
 
     private Ship _ship;
 
-    private ShipInput _input = ShipInput.None;
+    /// <summary>Unit vector in world directions from the ship toward the aim.</summary>
+    private Vec2 _aim = new(1, 0);
 
-    /// <summary>The hull outline from the ship data, for drawing; empty until the data loaded.</summary>
+    /// <summary>The hull outline from the ship data, for drawing; empty until the fight began.</summary>
     private Vector2[] _hull = [];
 
-    private readonly StylePainter _painter = StylePainters.Default;
-
-    /// <summary>The arena the ship flies in; the arena screen sets it from the arena data.</summary>
-    public ArenaLayout? Arena { get; set; }
-
-    public Vector2 WorldVelocity => new((float)_ship.Motion.Velocity.X, (float)_ship.Motion.Velocity.Y);
-
-    /// <summary>Motion, energy and afterburner after the last physics step; read by the HUD and the flight check.</summary>
-    public Ship Current => _ship;
-
-    /// <summary>True while the pilot holds the drift key, so flight assist is off.</summary>
-    public bool Drifting => _input.Drift;
-
-    /// <summary>True while the pilot holds Shift, whether or not the afterburner burns.</summary>
-    public bool AfterburnerHeld => _input.Afterburner;
-
-    /// <summary>The speed limit from the ship data, or null when the data did not load.</summary>
-    public double? MaxSpeed => _parameters?.MaxSpeed;
-
-    public override void _Ready()
+    public void SetHull(Polygon hull)
     {
-        var result = DataFiles.LoadShip();
-        if (!result.IsSuccess || result.Value is null)
-        {
-            GD.PushError(result.Error);
-            return;
-        }
-
-        _parameters = result.Value;
-        _hull = [.. _parameters.Hull.Select(corner => new Vector2((float)corner.X, (float)corner.Y))];
-        _ship = Ship.Start(_parameters);
-        GD.Print("DiscGalaxy: ship data loaded.");
+        _hull = [.. hull.Corners.Select(corner => corner.ToGodot())];
+        QueueRedraw();
     }
 
-    public override void _PhysicsProcess(double delta)
+    /// <param name="aim">Unit vector in world directions toward where the turret points.</param>
+    public void Show(Ship ship, Vec2 aim)
     {
-        if (_parameters is null || Arena is null)
-        {
-            return;
-        }
-
-        _input = ShipControls.Read();
-        _ship = _ship.Step(_input, _parameters, Arena, delta);
-        ShowMotion();
-    }
-
-    /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>
-    public void Place(ShipState motion)
-    {
-        _ship = _ship with { Motion = motion };
-        ShowMotion();
+        _ship = ship;
+        _aim = aim;
+        Position = ship.Motion.Position.ToGodot();
+        Rotation = (float)ship.Motion.Heading;
+        QueueRedraw();
     }
 
     public override void _Draw()
     {
-        // The arrow is in world directions, so undo the ship's own rotation while drawing it.
+        if (_hull.Length == 0)
+        {
+            return;
+        }
+
+        // The arrow and the turret are in world directions, so undo the ship's own rotation while drawing them.
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
-        _painter.DrawVelocity(this, WorldVelocity);
+        _painter.DrawVelocity(this, _ship.Motion.Velocity.ToGodot());
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         if (_ship.Afterburner.Burning)
         {
             _painter.DrawAfterburner(this);
         }
 
-        if (_hull.Length > 0)
-        {
-            _painter.DrawShip(this, _hull, Rotation);
-        }
-    }
-
-    private void ShowMotion()
-    {
-        Position = new Vector2((float)_ship.Motion.Position.X, (float)_ship.Motion.Position.Y);
-        Rotation = (float)_ship.Motion.Heading;
-        QueueRedraw();
+        _painter.DrawShip(this, _hull, Rotation);
+        DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
+        _painter.DrawTurret(this, _aim.ToGodot());
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 }

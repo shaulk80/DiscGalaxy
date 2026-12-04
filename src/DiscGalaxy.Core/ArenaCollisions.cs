@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// turned with the ship; where it overlaps an asteroid or crosses the wall, the ship is put back against the
 /// surface, and its speed into the surface bounces back by the arena's <see cref="ArenaLayout.Bounce"/> share.
 /// Speed along the surface is kept, so a glancing hit slides. Turning a wing into a rock pushes the ship off it.
-/// No damage (stage 1 has no hull damage until M3).
+/// No damage (decision 0006). Practice drones bump the ship too (<see cref="DroneCollisions"/>).
 /// </summary>
 public static class ArenaCollisions
 {
@@ -31,7 +31,7 @@ public static class ArenaCollisions
             var before = state;
             foreach (var asteroid in arena.Asteroids)
             {
-                state = Bounced(state, AsteroidContact(state, hull, asteroid.Shape), arena.Bounce);
+                state = Bounced(state, CircleContact(state, hull, asteroid.Shape), arena.Bounce);
             }
 
             state = Bounced(state, WallContact(state, hull, arena.Radius), arena.Bounce);
@@ -48,7 +48,7 @@ public static class ArenaCollisions
     public static bool IsClear(ShipState ship, Polygon hull, ArenaLayout arena)
     {
         return WallContact(ship, hull, arena.Radius) is null
-            && arena.Asteroids.All(asteroid => AsteroidContact(ship, hull, asteroid.Shape) is null);
+            && arena.Asteroids.All(asteroid => CircleContact(ship, hull, asteroid.Shape) is null);
     }
 
     /// <summary>The corner farthest out decides: the arena is round, so the hull is inside when all its corners are.</summary>
@@ -66,26 +66,26 @@ public static class ArenaCollisions
     }
 
     /// <summary>
-    /// The hull's edge nearest to the asteroid's center decides. When the center is inside the hull (a deep hit),
-    /// the ship is pushed out across that nearest edge.
+    /// Where the hull overlaps a circle (an asteroid, a drone), or null. The hull's edge nearest to the circle's
+    /// center decides. When the center is inside the hull (a deep hit), the ship is pushed out across that edge.
     /// </summary>
-    private static HullContact? AsteroidContact(ShipState ship, Polygon hull, Circle asteroid)
+    internal static HullContact? CircleContact(ShipState ship, Polygon hull, Circle circle)
     {
         var placed = hull.Placed(ship.Position, ship.Heading);
-        var inside = placed.Contains(asteroid.Center);
-        var offset = placed.NearestPoint(asteroid.Center) - asteroid.Center;
+        var inside = placed.Contains(circle.Center);
+        var offset = placed.NearestPoint(circle.Center) - circle.Center;
         var distance = offset.Length;
-        if (!inside && distance >= asteroid.Radius - Tolerance)
+        if (!inside && distance >= circle.Radius - Tolerance)
         {
             return null;
         }
 
-        var away = distance > 0 ? offset * ((inside ? -1 : 1) / distance) : AwayFromCenter(ship, asteroid.Center);
-        var depth = inside ? asteroid.Radius + distance : asteroid.Radius - distance;
+        var away = distance > 0 ? offset * ((inside ? -1 : 1) / distance) : AwayFromCenter(ship, circle.Center);
+        var depth = inside ? circle.Radius + distance : circle.Radius - distance;
         return new HullContact(away * depth, away);
     }
 
-    /// <summary>For an edge exactly on the asteroid's center: away from the center, or back the way the tail points.</summary>
+    /// <summary>For an edge exactly on the circle's center: away from the center, or back the way the tail points.</summary>
     private static Vec2 AwayFromCenter(ShipState ship, Vec2 center)
     {
         var offset = ship.Position - center;

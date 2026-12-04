@@ -8,9 +8,14 @@ public class ArenaLayoutTests
         {
           "radius": 2000,
           "bounce": 0.4,
+          "droneKnock": { "mass": 0.5, "recovery": 3 },
           "asteroids": [
             { "x": 500, "y": -300, "radius": 80 },
             { "x": -900, "y": 100, "radius": 120 }
+          ],
+          "drones": [
+            { "x": 300, "y": 300, "radius": 15, "hull": 20 },
+            { "x": -300, "y": -300, "radius": 15, "hull": 20, "patrol": { "x": 0, "y": -400, "speed": 100 } }
           ]
         }
         """;
@@ -24,6 +29,9 @@ public class ArenaLayoutTests
         Assert.Equal(2000, result.Value!.Radius);
         Assert.Equal(0.4, result.Value.Bounce);
         Assert.Equal([new Asteroid(500, -300, 80), new Asteroid(-900, 100, 120)], result.Value.Asteroids);
+        Assert.Equal(new DronePlacement(300, 300, 15, 20), result.Value.Drones[0]);
+        Assert.Equal(new DronePatrol(0, -400, 100), result.Value.Drones[1].Patrol);
+        Assert.Equal(new DroneKnockParameters(0.5, 3), result.Value.DroneKnock);
     }
 
     [Fact]
@@ -67,6 +75,24 @@ public class ArenaLayoutTests
     [InlineData("\"x\": 500, ", "")]
     [InlineData("\"x\": 500", "\"x\": 1950")]
     [InlineData("\"x\": 500, \"y\": -300", "\"x\": 50, \"y\": 0")]
+    [InlineData("\"droneKnock\": {", "\"unused\": {")]
+    [InlineData("\"droneKnock\": {", "\"droneKnock\": null, \"unused\": {")]
+    [InlineData("\"mass\": 0.5", "\"mass\": 0")]
+    [InlineData("\"recovery\": 3", "\"recovery\": -1")]
+    [InlineData("\"drones\": [", "\"unused\": [")]
+    [InlineData("\"drones\": [", "\"drones\": null, \"unused\": [")]
+    [InlineData("{ \"x\": 300, \"y\": 300, \"radius\": 15, \"hull\": 20 }", "null")]
+    [InlineData("\"radius\": 15, \"hull\": 20 }", "\"radius\": 0, \"hull\": 20 }")]
+    [InlineData("\"radius\": 15, \"hull\": 20 }", "\"radius\": 15, \"hull\": 0 }")]
+    [InlineData("\"radius\": 15, \"hull\": 20 }", "\"radius\": 15 }")]
+    [InlineData("\"x\": 300, \"y\": 300", "\"x\": 10, \"y\": 0")]
+    [InlineData("\"x\": 300, \"y\": 300", "\"x\": 1990, \"y\": 0")]
+    [InlineData("\"x\": 300, \"y\": 300", "\"x\": 450, \"y\": -280")]
+    [InlineData("\"speed\": 100", "\"speed\": 0")]
+    [InlineData("\"x\": 0, \"y\": -400", "\"x\": 0, \"y\": 0")]
+    [InlineData("\"x\": 0, \"y\": -400", "\"x\": 0, \"y\": -1800")]
+    [InlineData("\"x\": 0, \"y\": -400", "\"x\": 600, \"y\": 600")]
+    [InlineData("\"x\": 0, \"y\": -400", "\"x\": -600, \"y\": 350")]
     public void Bad_or_missing_values_return_an_error_naming_the_arena_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

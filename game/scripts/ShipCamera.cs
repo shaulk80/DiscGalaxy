@@ -25,6 +25,9 @@ public partial class ShipCamera : Camera2D
     /// </summary>
     private Vector2? _mouse;
 
+    /// <summary>Where the mouse last moved to, in viewport pixels, or null before it first moved; it also aims the turrets.</summary>
+    public Vector2? Mouse => _mouse;
+
     /// <summary>Lead on or off; a later settings screen may switch it (issue #12).</summary>
     public CameraMode Mode { get; set; } = CameraMode.NorthUpLead;
 
