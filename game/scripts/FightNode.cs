@@ -44,7 +44,7 @@ public partial class FightNode : Node
         _camera = camera;
         _fight = Fight.Start(data.Ship, data.Weapons, data.Arena);
         ship.SetHull(data.Ship.HullShape);
-        Show([]);
+        Show([], []);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -58,7 +58,7 @@ public partial class FightNode : Node
         var weapons = new WeaponInput(Input.IsMouseButtonPressed(MouseButton.Left), AimPoint(_fight.Ship));
         var step = _fight.Step(_input, weapons, _data.Ship, _data.Arena, delta);
         _fight = step.Fight;
-        Show(step.Hits);
+        Show(step.Hits, step.Beams);
     }
 
     /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>
@@ -70,7 +70,7 @@ public partial class FightNode : Node
         }
 
         _fight = _fight with { Ship = _fight.Ship with { Motion = motion } };
-        Show([]);
+        Show([], []);
     }
 
     /// <summary>The world point under the mouse; before the mouse first moved, the ship itself, which aims along the nose.</summary>
@@ -84,7 +84,7 @@ public partial class FightNode : Node
         return (GetViewport().GetCanvasTransform().AffineInverse() * mouse).ToCore();
     }
 
-    private void Show(IReadOnlyList<ShotHit> hits)
+    private void Show(IReadOnlyList<ShotHit> hits, IReadOnlyList<Segment> beams)
     {
         if (_fight is null)
         {
@@ -93,6 +93,6 @@ public partial class FightNode : Node
 
         var aim = Gunnery.AimDirection(_fight.Ship.Motion, AimPoint(_fight.Ship));
         _ship?.Show(_fight.Ship, aim);
-        _combat?.Show(_fight, hits);
+        _combat?.Show(_fight, hits, beams);
     }
 }

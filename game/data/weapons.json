@@ -11,6 +11,16 @@
         "roundSpeed": 1100,
         "range": 1400
       }
+    },
+    {
+      "id": "beam",
+      "name": "Beam",
+      "kind": "beam",
+      "beam": {
+        "range": 450,
+        "damagePerSecond": 40,
+        "energyPerSecond": 30
+      }
     }
   ]
 }

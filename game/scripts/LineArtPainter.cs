@@ -37,6 +37,8 @@ public sealed class LineArtPainter : StylePainter
 
     private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
 
+    private static readonly Color BeamColor = new(0.55f, 0.85f, 1f);
+
     public override Color Background => new(0.02f, 0.03f, 0.06f);
 
     public override void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis)
@@ -85,6 +87,15 @@ public sealed class LineArtPainter : StylePainter
     public override void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity)
     {
         canvas.DrawLine(position - (velocity.Normalized() * RoundLength), position, RoundColor, 2, true);
+    }
+
+    public override void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to)
+    {
+        // A faint halo that flickers with the frame count around a thin bright core, so a burning beam reads as alive.
+        var halo = Engine.GetProcessFrames() % 4 < 2 ? 7f : 5f;
+        canvas.DrawLine(from, to, BeamColor with { A = 0.25f }, halo, true);
+        canvas.DrawLine(from, to, BeamColor, 2, true);
+        canvas.DrawCircle(to, 3, BeamColor);
     }
 
     public override void DrawTurret(CanvasItem canvas, Vector2 aim)
