@@ -42,7 +42,7 @@ public sealed record Polygon(IReadOnlyList<Vec2> Corners)
         var best = double.MaxValue;
         for (var index = 0; index < Corners.Count; index++)
         {
-            var candidate = NearestOnEdge(Corners[index], Corners[(index + 1) % Corners.Count], point);
+            var candidate = new Segment(Corners[index], Corners[(index + 1) % Corners.Count]).NearestPoint(point);
             var distance = (candidate - point).Length;
             if (distance < best)
             {
@@ -52,19 +52,6 @@ public sealed record Polygon(IReadOnlyList<Vec2> Corners)
         }
 
         return nearest;
-    }
-
-    private static Vec2 NearestOnEdge(Vec2 from, Vec2 to, Vec2 point)
-    {
-        var edge = to - from;
-        var lengthSquared = edge.Dot(edge);
-        if (lengthSquared == 0)
-        {
-            return from;
-        }
-
-        var share = Math.Clamp((point - from).Dot(edge) / lengthSquared, 0, 1);
-        return from + (edge * share);
     }
 
     private double SignedDoubleArea()
