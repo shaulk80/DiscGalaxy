@@ -15,7 +15,8 @@ M2 (flight) is closed on 2026-12-03: PRs #8, #9, #10, #11, #13; all owner hand t
 ## Next
 
 - M3 (weapons, shields, pause) started on 2026-12-04: six tasks in `docs/plan.md`, practice targets stand in for enemies. Owner answers in the plan; practice drones stay as a training fight (M5).
-- Task 1 (branch `m3-autocannon`): mouse-aimed autocannon and six practice drones. Core `Fight` steps the ship, slots, drones and rounds (swept hits; asteroids and the wall stop rounds); weapon format in decision 0007 (`weapons.json`, `slots` in `ship.json`, `drones` in `arena.json`). `GunneryCheck` breaks a drone headless. Ship and drones bump (no damage, decision 0006). All owner hand tests passed (`docs/manual/M3.md`). Next: task 2, beam.
+- Task 1 (PR #14): mouse-aimed autocannon and six practice drones; Core `Fight` steps ship, slots, drones and rounds (swept hits); weapon format in decision 0007; ship and drones bump (decision 0006).
+- Task 2 (branch `m3-beam`): beam (range 450, 40 damage and 30 energy per second); Core `BeamStrike` stops the ray at the first drone, asteroid or wall (`ShotImpacts`, shared with rounds); an empty bar locks it out until release. Slots are beam, autocannon until task 4; `GunneryCheck` fires the first slot. Owner hand tests passed (`docs/manual/M3.md`). Next: task 3, blast missile.
 - Backlog: dash for energy #6 (M4), drift toggle #7 and camera lead setting #12 (M6).
 
 ## Open
