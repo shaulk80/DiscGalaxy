@@ -6,10 +6,11 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the autocannon, run headless by scripts/build.ps1: in a fresh arena the mouse is kept on a still
-/// practice drone that the ship, at its start, has a clear shot at. With the button up nothing fires; with the
-/// left button held the rounds hit the drone until it breaks up. The drone is found in the arena data, so the
-/// check holds for any layout that has such a drone. Each shot must draw energy. Exit code 0 on success.
+/// UI check of the weapon in the first slot (a cannon or a beam), run headless by scripts/build.ps1: in a fresh
+/// arena the mouse is kept on a still practice drone in the weapon's range that the ship, at its start, has a clear
+/// shot at. With the button up nothing fires; with the left button held the weapon hits the drone until it breaks
+/// up. The drone is found in the arena data, so the check holds for any layout that has such a drone. Firing must
+/// draw energy. Exit code 0 on success.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class GunneryCheck : Node
@@ -48,7 +49,7 @@ public partial class GunneryCheck : Node
         var arenaData = DataFiles.LoadArena().Value;
         if (fight.State is not { } state || arenaData is null || Target(state, arenaData) is not { } target)
         {
-            Report(false, "The arena has a still drone in range with a clear shot from the start (arena.json, weapons.json).");
+            Report(false, "The arena has a still drone in the first slot's range with a clear shot from the start (arena.json, weapons.json, ship.json).");
             return false;
         }
 
@@ -80,7 +81,7 @@ public partial class GunneryCheck : Node
 
         CheckTools.SetMouseHeld(MouseButton.Left, false);
         var state = fight.State!;
-        // The bar may refill between shots, so each shot shows as a dip rather than in the final amount.
+        // The bar may refill between cannon shots, so each shot shows as a dip rather than in the final amount.
         var passed = hitSeen && state.Drones[target].IsBroken && lowestEnergy < state.Ship.Energy.Capacity;
         Report(passed, $"Left button held on drone {target}: hit and broken after {frames} frames, energy as low as {lowestEnergy:0.0}.");
         return passed;
@@ -101,7 +102,8 @@ public partial class GunneryCheck : Node
     private static int? Target(Fight fight, ArenaLayout arena)
     {
         var start = fight.Ship.Motion.Position;
-        var range = fight.Slots[0].Weapon.Cannon?.Range ?? 0;
+        var weapon = fight.Slots[0].Weapon;
+        var range = weapon.Cannon?.Range ?? weapon.Beam?.Range ?? 0;
         for (var index = 0; index < fight.Drones.Count; index++)
         {
             var drone = fight.Drones[index];

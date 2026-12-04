@@ -1,0 +1,51 @@
+namespace DiscGalaxy.Core;
+
+/// <summary>
+/// What a shot's path runs into, shared by rounds (<see cref="RoundFlight"/>) and beams (<see cref="BeamStrike"/>):
+/// the first drone that is not yet broken, asteroid (cover) or the arena wall. Shots do not hit the player's ship.
+/// </summary>
+public static class ShotImpacts
+{
+    /// <summary>The first thing the path meets, or null when it is clear.</summary>
+    public static ShotImpact? First(Segment path, IReadOnlyList<Drone> drones, ArenaLayout arena)
+    {
+        var impacts = new List<ShotImpact>();
+        for (var index = 0; index < drones.Count; index++)
+        {
+            if (!drones[index].IsBroken && path.EntersAt(drones[index].Shape) is { } fraction)
+            {
+                impacts.Add(new ShotImpact(fraction, HitTarget.Drone, index));
+            }
+        }
+
+        foreach (var asteroid in arena.Asteroids)
+        {
+            if (path.EntersAt(asteroid.Shape) is { } fraction)
+            {
+                impacts.Add(new ShotImpact(fraction, HitTarget.Asteroid, null));
+            }
+        }
+
+        if (path.LeavesAt(new Circle(Vec2.Zero, arena.Radius)) is { } leaving)
+        {
+            impacts.Add(new ShotImpact(leaving, HitTarget.Wall, null));
+        }
+
+        return impacts.Count == 0 ? null : impacts.MinBy(impact => impact.Fraction);
+    }
+
+    /// <summary>Applies the damage to the drone the impact names, if any, and tells what the hit looks like.</summary>
+    /// <param name="drones">The drones, changed in place.</param>
+    /// <param name="position">Where the shot met the surface.</param>
+    public static ShotHit Strike(Drone[] drones, ShotImpact impact, Vec2 position, double damage)
+    {
+        var broke = false;
+        if (impact.DroneIndex is { } index)
+        {
+            drones[index] = drones[index].Damaged(damage);
+            broke = drones[index].IsBroken;
+        }
+
+        return new ShotHit(position, impact.Target, impact.DroneIndex, broke);
+    }
+}

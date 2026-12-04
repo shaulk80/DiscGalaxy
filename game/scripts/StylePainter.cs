@@ -47,6 +47,9 @@ public abstract class StylePainter
     /// <summary>Draws a cannon round at its position, streaked along its velocity.</summary>
     public abstract void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
 
+    /// <summary>Draws a beam from the ship to where it stopped.</summary>
+    public abstract void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to);
+
     /// <summary>Draws the ship's turret from the canvas origin along the aim, a unit vector in canvas directions.</summary>
     public abstract void DrawTurret(CanvasItem canvas, Vector2 aim);
 

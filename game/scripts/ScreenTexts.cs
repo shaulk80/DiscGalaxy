@@ -8,7 +8,7 @@ public static class ScreenTexts
     public const string ArenaHint =
         "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
-        "Fight: the mouse aims, the left button fires the autocannon (lead the drifting drones).\n" +
+        "Fight: the mouse aims, the left button fires the first weapon slot (now the beam: short reach, drains energy).\n" +
         "End the fight (placeholder keys): F7 win, F8 lose, Esc leave.";
 
     public static string ArenaStatus(FightNode fight)

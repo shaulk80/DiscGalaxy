@@ -63,6 +63,24 @@ public class FightTests
     }
 
     [Fact]
+    public void Holding_the_beam_on_a_still_drone_burns_it_at_its_damage_per_second_and_ends_the_beam_at_the_drone()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.Beam, TestWeapons.Cannon], Arena);
+        var aim = new WeaponInput(true, new Vec2(400, 0));
+        var last = fight.Step(ShipInput.None, aim, Parameters, Arena, Step);
+
+        for (var step = 1; step < 60; step++)
+        {
+            last = last.Fight.Step(ShipInput.None, aim, Parameters, Arena, Step);
+        }
+
+        Assert.Equal(10, last.Fight.Drones[0].Hull, 6);
+        Assert.Equal(new Segment(Vec2.Zero, new Vec2(390, 0)), Assert.Single(last.Beams));
+        Assert.Equal(HitTarget.Drone, Assert.Single(last.Hits).Target);
+        Assert.Empty(last.Fight.Rounds);
+    }
+
+    [Fact]
     public void Drones_follow_their_patrols_with_the_fight_time()
     {
         var fight = Run(Start(), WeaponInput.None, 1);
