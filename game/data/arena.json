@@ -1,6 +1,7 @@
 {
   "radius": 2500,
   "bounce": 0.2,
+  "droneKnock": { "mass": 1, "recovery": 2 },
   "asteroids": [
     { "x": 600, "y": -350, "radius": 90 },
     { "x": -700, "y": 200, "radius": 120 },
@@ -17,5 +18,13 @@
     { "x": -300, "y": 1900, "radius": 60 },
     { "x": 2000, "y": 1000, "radius": 90 },
     { "x": -1600, "y": -1500, "radius": 80 }
+  ],
+  "drones": [
+    { "x": 400, "y": 150, "radius": 16, "hull": 30 },
+    { "x": -350, "y": -350, "radius": 16, "hull": 30 },
+    { "x": -400, "y": 600, "radius": 16, "hull": 30 },
+    { "x": 700, "y": 0, "radius": 16, "hull": 30, "patrol": { "x": 0, "y": 500, "speed": 100 } },
+    { "x": -200, "y": -500, "radius": 16, "hull": 30, "patrol": { "x": 600, "y": 0, "speed": 140 } },
+    { "x": -900, "y": -200, "radius": 16, "hull": 30, "patrol": { "x": 0, "y": -600, "speed": 180 } }
   ]
 }

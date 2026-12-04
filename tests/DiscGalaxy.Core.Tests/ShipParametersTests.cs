@@ -16,6 +16,7 @@ public class ShipParametersTests
           "assistGrip": 3,
           "assistSteerRate": 2.5,
           "hull": [ { "x": 20, "y": 0 }, { "x": -14, "y": -12 }, { "x": -8, "y": 0 }, { "x": -14, "y": 12 } ],
+          "slots": [ "autocannon", "beam" ],
           "energy": {
             "capacity": 120,
             "rechargePerSecond": 15
@@ -29,6 +30,8 @@ public class ShipParametersTests
         }
         """;
 
+    private static readonly IReadOnlyList<string> Slots = ["autocannon", "beam"];
+
     [Fact]
     public void Valid_json_is_parsed()
     {
@@ -36,10 +39,11 @@ public class ShipParametersTests
 
         Assert.True(result.IsSuccess);
         var expected = new ShipParameters(
-            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart);
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots);
         Assert.Equal(TestHulls.Dart, result.Value!.Hull);
-        // Lists compare by reference inside a record, so the rest is compared with the expected hull put in.
-        Assert.Equal(expected, result.Value with { Hull = TestHulls.Dart });
+        Assert.Equal(Slots, result.Value.Slots);
+        // Lists compare by reference inside a record, so the rest is compared with the expected lists put in.
+        Assert.Equal(expected, result.Value with { Hull = TestHulls.Dart, Slots = Slots });
     }
 
     [Fact]
@@ -62,6 +66,17 @@ public class ShipParametersTests
         var result = ShipParameters.Parse(ValidJson.Replace(validText, zeroText));
 
         Assert.True(result.IsSuccess);
+    }
+
+    [Theory]
+    [InlineData("\"autocannon\", \"autocannon\"", 2)]
+    [InlineData("\"autocannon\", \"beam\", \"beam\", \"missile\"", 4)]
+    public void Two_to_four_slots_are_allowed_with_repeats(string slots, int count)
+    {
+        var result = ShipParameters.Parse(ValidJson.Replace("\"autocannon\", \"beam\"", slots));
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Equal(count, result.Value!.Slots.Count);
     }
 
     [Theory]
@@ -107,6 +122,12 @@ public class ShipParametersTests
     [InlineData("\"energy\": {", "\"energy\": null, \"unused\": {")]
     [InlineData("\"afterburner\": {", "\"afterburner\": null, \"unused\": {")]
     [InlineData("\"afterburner\": {", "\"unused\": {")]
+    [InlineData("\"slots\": [", "\"unused\": [")]
+    [InlineData("\"slots\": [", "\"slots\": null, \"unused\": [")]
+    [InlineData("\"autocannon\", \"beam\"", "\"autocannon\"")]
+    [InlineData("\"autocannon\", \"beam\"", "\"a\", \"b\", \"c\", \"d\", \"e\"")]
+    [InlineData("\"beam\" ]", "null ]")]
+    [InlineData("\"beam\" ]", "\" \" ]")]
     public void Bad_or_missing_values_return_an_error_instead_of_throwing(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

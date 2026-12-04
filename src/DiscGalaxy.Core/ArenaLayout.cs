@@ -4,8 +4,9 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The fight arena, loaded from game/data/arena.json (decision 0004): a round field centered on the origin, where
-/// the ship starts, with a wall at its edge, and asteroids as obstacles. Wall and asteroids bounce the ship and do
-/// not damage it (<see cref="ArenaCollisions"/>).
+/// the ship starts, with a wall at its edge, asteroids as obstacles and practice drones as targets. Wall and
+/// asteroids bounce the ship and do not damage it (<see cref="ArenaCollisions"/>); they also stop rounds
+/// (<see cref="RoundFlight"/>).
 /// </summary>
 /// <param name="Radius">Pixels from the center to the wall.</param>
 /// <param name="Bounce">
@@ -13,10 +14,14 @@ namespace DiscGalaxy.Core;
 /// dead against it, 1 bounces it off at full speed. Speed along the surface is kept.
 /// </param>
 /// <param name="Asteroids">The asteroids; may be empty.</param>
+/// <param name="Drones">The practice drones; may be empty.</param>
+/// <param name="DroneKnock">How the drones take a bump from the ship.</param>
 public sealed record ArenaLayout(
     [property: JsonPropertyName("radius"), JsonRequired] double Radius,
     [property: JsonPropertyName("bounce"), JsonRequired] double Bounce,
-    [property: JsonPropertyName("asteroids"), JsonRequired] IReadOnlyList<Asteroid> Asteroids)
+    [property: JsonPropertyName("asteroids"), JsonRequired] IReadOnlyList<Asteroid> Asteroids,
+    [property: JsonPropertyName("drones"), JsonRequired] IReadOnlyList<DronePlacement> Drones,
+    [property: JsonPropertyName("droneKnock"), JsonRequired] DroneKnockParameters DroneKnock)
 {
     public static Result<ArenaLayout> Parse(string json)
     {
@@ -27,27 +32,30 @@ public sealed record ArenaLayout(
     {
         return DataChecks.Positive("radius", Radius)
             ?? DataChecks.Fraction("bounce", Bounce)
-            ?? AsteroidsError();
+            ?? AsteroidsError()
+            ?? DronesError()
+            ?? (DroneKnock is null ? DataChecks.Missing("droneKnock") : DroneKnock.Error());
     }
 
     private string? AsteroidsError()
     {
-        // "asteroids": null and null entries pass JsonRequired, so they can be null here despite the types.
+        // "asteroids": null passes JsonRequired, so it can be null here despite its type.
         if (Asteroids is null)
         {
             return "'asteroids' must be a list.";
         }
 
-        for (var index = 0; index < Asteroids.Count; index++)
+        return DataChecks.Entries("asteroids", Asteroids, (asteroid, name) => asteroid.Error(name, Radius));
+    }
+
+    private string? DronesError()
+    {
+        // "drones": null passes JsonRequired, so it can be null here despite its type.
+        if (Drones is null)
         {
-            var name = $"asteroids[{index}]";
-            var error = Asteroids[index] is { } asteroid ? asteroid.Error(name, Radius) : DataChecks.Missing(name);
-            if (error is not null)
-            {
-                return error;
-            }
+            return "'drones' must be a list.";
         }
 
-        return null;
+        return DataChecks.Entries("drones", Drones, (drone, name) => drone.Error(name, this));
     }
 }

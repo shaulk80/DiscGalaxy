@@ -1,0 +1,16 @@
+{
+  "weapons": [
+    {
+      "id": "autocannon",
+      "name": "Autocannon",
+      "kind": "cannon",
+      "cannon": {
+        "reload": 0.2,
+        "energyPerShot": 2,
+        "damage": 5,
+        "roundSpeed": 1100,
+        "range": 1400
+      }
+    }
+  ]
+}

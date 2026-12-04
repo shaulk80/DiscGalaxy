@@ -20,6 +20,7 @@
     <!-- The game's own tuning data, so a bad edit fails the tests and not only the game. -->
     <None Include="..\..\game\data\ship.json" Link="ship.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\game\data\arena.json" Link="arena.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\game\data\weapons.json" Link="weapons.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
