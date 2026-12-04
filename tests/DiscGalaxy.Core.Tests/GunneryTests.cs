@@ -49,6 +49,34 @@ public class GunneryTests
         Assert.Equal(0.15, volley.Slots[1].ReloadLeft, 9);
     }
 
+    [Fact]
+    public void A_beam_fires_a_ray_of_its_range_toward_the_aim_and_pays_per_second()
+    {
+        var volley = Gunnery.Fire(Moving, [new WeaponSlot(TestWeapons.Beam, 0)], new WeaponInput(true, new Vec2(0, -300)), Step);
+
+        Assert.Empty(volley.Rounds);
+        var beam = Assert.Single(volley.Beams);
+        Assert.Equal(new Segment(Vec2.Zero, new Vec2(0, -500)), beam.Ray);
+        Assert.Equal(1, beam.Damage, 9);
+        Assert.Equal(98, volley.Ship.Energy.Amount, 9);
+    }
+
+    [Theory]
+    [InlineData(false, true, 100, 0, false)]
+    [InlineData(true, false, 2, 1, false)]
+    [InlineData(true, false, 1.9, 0, true)]
+    [InlineData(true, true, 100, 0, true)]
+    public void A_beam_that_ran_dry_stays_out_until_the_button_is_released(bool fire, bool lockedOut, double energy, int expectedBeams, bool expectedLockedOut)
+    {
+        var ship = Moving with { Energy = new EnergyBar(energy, 100) };
+
+        var volley = Gunnery.Fire(ship, [new WeaponSlot(TestWeapons.Beam, 0, lockedOut)], new WeaponInput(fire, new Vec2(300, 0)), Step);
+
+        Assert.Equal(expectedBeams, volley.Beams.Count);
+        Assert.Equal(expectedLockedOut, volley.Slots[0].LockedOut);
+        Assert.Equal(expectedBeams == 0 ? energy : energy - 2, volley.Ship.Energy.Amount, 9);
+    }
+
     [Theory]
     [InlineData(0, 0, 0, 1, 0)]
     [InlineData(0, 0, Math.PI / 2, 0, 1)]

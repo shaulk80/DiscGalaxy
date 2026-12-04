@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Everything that changes during a fight: the player's ship, its weapon slots, the practice drones and the rounds
 /// in flight, and the time since the start. <see cref="Step"/> flies the ship, moves the drones along their
-/// patrols, bumps ship and drones apart, fires, then moves the rounds and applies their hits.
+/// patrols, bumps ship and drones apart, fires, applies the beams' hits, then moves the rounds and applies theirs.
 /// </summary>
 /// <param name="Seconds">Time since the fight started; the drones' patrols follow it.</param>
 public sealed record Fight(Ship Ship, IReadOnlyList<WeaponSlot> Slots, IReadOnlyList<Drone> Drones, IReadOnlyList<Round> Rounds, double Seconds)
@@ -26,9 +26,10 @@ public sealed record Fight(Ship Ship, IReadOnlyList<WeaponSlot> Slots, IReadOnly
         // A bump may press the ship into an asteroid or the wall; they win, as they do in the ship's own step.
         var bumped = flown with { Motion = ArenaCollisions.Resolve(bump.Ship, ship.HullShape, arena) };
         var volley = Gunnery.Fire(bumped, Slots, weapons, deltaSeconds);
-        var shots = RoundFlight.Step([.. Rounds, .. volley.Rounds], bump.Drones, arena, deltaSeconds);
+        var burned = BeamStrike.Resolve(volley.Beams, bump.Drones, arena);
+        var shots = RoundFlight.Step([.. Rounds, .. volley.Rounds], burned.Drones, arena, deltaSeconds);
         var fight = new Fight(volley.Ship, volley.Slots, shots.Drones, shots.Rounds, seconds);
-        return new FightStep(fight, shots.Hits);
+        return new FightStep(fight, [.. burned.Hits, .. shots.Hits], burned.Beams);
     }
 
     private static Drone Moved(Drone drone, ArenaLayout arena, double seconds, double deltaSeconds)

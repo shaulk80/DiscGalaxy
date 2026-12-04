@@ -12,6 +12,13 @@ public static class TestWeapons
         WeaponKind.Cannon,
         new CannonParameters(Reload: 0.5, EnergyPerShot: 10, Damage: 5, RoundSpeed: 1000, Range: 500));
 
+    /// <summary>Reaches 500 px, 10 damage and 20 energy a second.</summary>
+    public static readonly WeaponParameters Beam = new(
+        "beam",
+        "Beam",
+        WeaponKind.Beam,
+        Beam: new BeamParameters(Range: 500, DamagePerSecond: 10, EnergyPerSecond: 20));
+
     public static IReadOnlyList<WeaponSlot> Slots(params double[] reloadsLeft)
     {
         return [.. reloadsLeft.Select(left => new WeaponSlot(Cannon, left))];

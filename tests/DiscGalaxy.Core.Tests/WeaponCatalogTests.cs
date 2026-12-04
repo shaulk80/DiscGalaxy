@@ -18,6 +18,12 @@ public class WeaponCatalogTests
               "name": "Heavy cannon",
               "kind": "cannon",
               "cannon": { "reload": 1, "energyPerShot": 8, "damage": 30, "roundSpeed": 700, "range": 900 }
+            },
+            {
+              "id": "beam",
+              "name": "Beam",
+              "kind": "beam",
+              "beam": { "range": 450, "damagePerSecond": 40, "energyPerSecond": 30 }
             }
           ]
         }
@@ -34,6 +40,7 @@ public class WeaponCatalogTests
         var autocannon = result.Value!.Weapons[0];
         Assert.Equal(new WeaponParameters("autocannon", "Autocannon", WeaponKind.Cannon, new CannonParameters(0.2, 2, 5, 1100, 1400)), autocannon);
         Assert.Equal(1400.0 / 1100, autocannon.Cannon!.RoundSeconds, 9);
+        Assert.Equal(new WeaponParameters("beam", "Beam", WeaponKind.Beam, Beam: new BeamParameters(450, 40, 30)), result.Value.Weapons[2]);
     }
 
     [Fact]
@@ -91,6 +98,11 @@ public class WeaponCatalogTests
     [InlineData("\"roundSpeed\": 1100", "\"roundSpeed\": 0")]
     [InlineData("\"range\": 1400", "\"range\": -1")]
     [InlineData("\"range\": 1400", "\"range\": \"far\"")]
+    [InlineData("\"kind\": \"beam\"", "\"kind\": \"cannon\"")]
+    [InlineData("\"beam\": { \"range\"", "\"beam\": null, \"unused\": { \"range\"")]
+    [InlineData("\"range\": 450", "\"range\": 0")]
+    [InlineData("\"damagePerSecond\": 40", "\"damagePerSecond\": 0")]
+    [InlineData("\"energyPerSecond\": 30", "\"energyPerSecond\": -1")]
     public void Bad_or_missing_values_return_an_error_naming_the_weapon_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);
