@@ -20,7 +20,8 @@ Task 4 (PR #13): F2 to F5 removed. Line art and the north-up lead camera are fix
 
 ## Next
 
-- M3 (weapons, shields, pause): write its task list. Backlog: dash for energy #6 (M4), drift toggle #7 and camera lead setting #12 (M6).
+- M3 (weapons, shields, pause) started on 2026-12-04: six tasks in `docs/plan.md`, practice targets stand in for enemies. Next: task 1, autocannon and practice targets (branch `m3-autocannon`). Owner answers in the plan; practice drones stay as a training fight (M5).
+- Backlog: dash for energy #6 (M4), drift toggle #7 and camera lead setting #12 (M6).
 
 ## Open
 
