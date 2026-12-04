@@ -339,6 +339,8 @@ try {
     Invoke-Godot 'arena view check' @('--headless', '--path', 'game', 'res://checks/ArenaViewCheck.tscn')
     # Holds each flight key (W, S, A, D, Q, E, Ctrl) in a fresh arena and checks how the ship moved.
     Invoke-Godot 'flight check' @('--headless', '--path', 'game', 'res://checks/FlightCheck.tscn')
+    # Keeps the mouse on a practice drone, holds the left button and checks that the autocannon breaks it.
+    Invoke-Godot 'gunnery check' @('--headless', '--path', 'game', 'res://checks/GunneryCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

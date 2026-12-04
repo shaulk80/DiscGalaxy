@@ -1,0 +1,131 @@
+using System.Linq;
+using System.Threading.Tasks;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game.Checks;
+
+/// <summary>
+/// UI check of the autocannon, run headless by scripts/build.ps1: in a fresh arena the mouse is kept on a still
+/// practice drone that the ship, at its start, has a clear shot at. With the button up nothing fires; with the
+/// left button held the rounds hit the drone until it breaks up. The drone is found in the arena data, so the
+/// check holds for any layout that has such a drone. Each shot must draw energy. Exit code 0 on success.
+/// Not exported (export_presets.cfg excludes checks/).
+/// </summary>
+public partial class GunneryCheck : Node
+{
+    private const string ArenaScenePath = "res://scenes/Arena.tscn";
+
+    private const int WarmupFrames = 10;
+
+    private const int IdleFrames = 30;
+
+    /// <summary>Upper limit for breaking the drone: 5 s of fire.</summary>
+    private const int MaxFireFrames = 300;
+
+    private SubViewport? _screen;
+
+    public override async void _Ready()
+    {
+        _screen = CheckTools.AddGameViewport(this);
+        var passed = await RunSteps();
+        GD.Print(passed ? "Gunnery check passed." : "Gunnery check FAILED.");
+        GetTree().Quit(passed ? 0 : 1);
+    }
+
+    private async Task<bool> RunSteps()
+    {
+        var arena = GD.Load<PackedScene>(ArenaScenePath)?.Instantiate();
+        var fight = arena?.GetNodeOrNull<FightNode>("Fight");
+        if (arena is null || fight is null)
+        {
+            GD.PushError($"{ArenaScenePath} did not load with a Fight node.");
+            return false;
+        }
+
+        _screen!.AddChild(arena);
+        await CheckTools.WaitPhysicsFrames(this, WarmupFrames);
+        var arenaData = DataFiles.LoadArena().Value;
+        if (fight.State is not { } state || arenaData is null || Target(state, arenaData) is not { } target)
+        {
+            Report(false, "The arena has a still drone in range with a clear shot from the start (arena.json, weapons.json).");
+            return false;
+        }
+
+        return await StaysQuietWithoutTheButton(fight, target) && await BreaksTheDrone(fight, target);
+    }
+
+    private async Task<bool> StaysQuietWithoutTheButton(FightNode fight, int target)
+    {
+        await AimAt(fight, target, IdleFrames);
+        var state = fight.State!;
+        var passed = state.Rounds.Count == 0 && state.Drones[target].Condition == 1;
+        Report(passed, $"Mouse on drone {target}, button up: no rounds ({state.Rounds.Count}), drone whole ({state.Drones[target].Condition:0.00}).");
+        return passed;
+    }
+
+    private async Task<bool> BreaksTheDrone(FightNode fight, int target)
+    {
+        CheckTools.SetMouseHeld(MouseButton.Left, true);
+        var frames = 0;
+        var hitSeen = false;
+        var lowestEnergy = fight.State!.Ship.Energy.Amount;
+        while (frames < MaxFireFrames && !fight.State!.Drones[target].IsBroken)
+        {
+            await AimAt(fight, target, 1);
+            hitSeen |= fight.State!.Drones[target].Condition < 1;
+            lowestEnergy = System.Math.Min(lowestEnergy, fight.State.Ship.Energy.Amount);
+            frames++;
+        }
+
+        CheckTools.SetMouseHeld(MouseButton.Left, false);
+        var state = fight.State!;
+        // The bar may refill between shots, so each shot shows as a dip rather than in the final amount.
+        var passed = hitSeen && state.Drones[target].IsBroken && lowestEnergy < state.Ship.Energy.Capacity;
+        Report(passed, $"Left button held on drone {target}: hit and broken after {frames} frames, energy as low as {lowestEnergy:0.0}.");
+        return passed;
+    }
+
+    /// <summary>Keeps the mouse on the drone's spot on screen (the camera leads toward the mouse, so the spot moves).</summary>
+    private async Task AimAt(FightNode fight, int target, int frames)
+    {
+        for (var frame = 0; frame < frames; frame++)
+        {
+            var world = fight.State!.Drones[target].Position.ToGodot();
+            _screen!.PushInput(new InputEventMouseMotion { Position = _screen.GetCanvasTransform() * world });
+            await CheckTools.WaitPhysicsFrames(this, 1);
+        }
+    }
+
+    /// <summary>The first still drone within the first slot's range with no asteroid or other drone between it and the ship.</summary>
+    private static int? Target(Fight fight, ArenaLayout arena)
+    {
+        var start = fight.Ship.Motion.Position;
+        var range = fight.Slots[0].Weapon.Cannon?.Range ?? 0;
+        for (var index = 0; index < fight.Drones.Count; index++)
+        {
+            var drone = fight.Drones[index];
+            var line = new Segment(start, drone.Position);
+            var others = fight.Drones.Where((_, other) => other != index).Select(other => other.Shape);
+            var blocked = arena.Asteroids.Select(asteroid => asteroid.Shape).Concat(others).Any(shape => line.EntersAt(shape) is not null);
+            if (drone.Placement.Patrol is null && (drone.Position - start).Length < range && !blocked)
+            {
+                return index;
+            }
+        }
+
+        return null;
+    }
+
+    private static void Report(bool passed, string text)
+    {
+        if (passed)
+        {
+            GD.Print($"Pass. {text}");
+        }
+        else
+        {
+            GD.PushError($"FAIL. {text}");
+        }
+    }
+}

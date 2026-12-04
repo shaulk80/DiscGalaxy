@@ -40,6 +40,13 @@ public static class CheckTools
         Input.FlushBufferedEvents();
     }
 
+    /// <summary>Holds or releases a mouse button for code that polls it (Input.IsMouseButtonPressed), like <see cref="SetHeld"/>.</summary>
+    public static void SetMouseHeld(MouseButton button, bool held)
+    {
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = button, Pressed = held });
+        Input.FlushBufferedEvents();
+    }
+
     public static async Task WaitFrames(Node host, int frames)
     {
         for (var frame = 0; frame < frames; frame++)
