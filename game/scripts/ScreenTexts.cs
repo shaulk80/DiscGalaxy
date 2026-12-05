@@ -6,27 +6,31 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets.\n" +
+        "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets, the one with a red barrel shoots back.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
-        "End the fight (placeholder keys): F7 win, F8 lose, Esc leave.";
+        "Hold the right button to raise the shield when the turret glows red. Break every drone to win; lose the hull and you lose; Esc leaves.";
 
     public static string ArenaStatus(FightNode fight)
     {
         var limit = fight.MaxSpeed is { } max ? $" of {max:0}" : string.Empty;
         var assist = fight.Drifting ? "off, drifting" : "on";
         var ship = fight.Current;
-        return $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {AfterburnerName(ship.Afterburner)}";
+        var afterburner = HeldSystemName(ship.Afterburner, "burning", "Shift");
+        var shield = HeldSystemName(ship.Shield, "raised", "the right button");
+        return $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {afterburner}    Shield: {shield}";
     }
 
-    public static string AfterburnerName(AfterburnerState afterburner)
+    /// <param name="on">What the system is doing while it works, such as "burning".</param>
+    /// <param name="key">What to release after a lockout, such as "Shift".</param>
+    public static string HeldSystemName(HeldSystem system, string on, string key)
     {
-        if (afterburner.Burning)
+        if (system.On)
         {
-            return "burning";
+            return on;
         }
 
-        return afterburner.LockedOut ? "out of energy, release Shift" : "ready";
+        return system.LockedOut ? $"out of energy, release {key}" : "ready";
     }
 
     public static MenuContent MenuFor(FlowState state)

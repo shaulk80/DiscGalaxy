@@ -9,7 +9,8 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
 /// through every screen and path, checks the About text, picks the beam for slot 1 on the first loadout screen and
-/// checks that every fight after it is armed with the picked loadout, and exits with code 0 when each key led to the expected screen, 1 otherwise.
+/// checks that every fight after it is armed with the picked loadout, wins one fight and loses another by deciding
+/// it (every drone broken, the hull gone) and waits for the result screen, and exits with code 0 when each key led to the expected screen, 1 otherwise.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ShellFlowCheck : Node
@@ -22,6 +23,9 @@ public partial class ShellFlowCheck : Node
 
     private const string PickedWeapon = "beam";
 
+    /// <summary>Longest wait for a decided fight to show the result screen: the arena waits 1.5 s.</summary>
+    private const ulong MaxEndWaitMilliseconds = 5000;
+
     private static readonly ShellCheckStep[] Steps =
     [
         new(Key.Down, Screen.MainMenu),
@@ -32,12 +36,12 @@ public partial class ShellFlowCheck : Node
         new(Key.Enter, Screen.MainMenu),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
-        new(Key.F7, Screen.Result, FightOutcome.Won),
+        new(Key.None, Screen.Result, FightOutcome.Won),
         new(Key.Enter, Screen.Loadout),
         new(Key.Escape, Screen.MainMenu),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
-        new(Key.F8, Screen.Result, FightOutcome.Lost),
+        new(Key.None, Screen.Result, FightOutcome.Lost),
         new(Key.Escape, Screen.MainMenu),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
@@ -83,7 +87,15 @@ public partial class ShellFlowCheck : Node
         for (var index = 0; index < Steps.Length; index++)
         {
             var step = Steps[index];
-            CheckTools.PressAndRelease(_screen, step.Key);
+            if (step.Key == Key.None && step.Outcome is { } outcome)
+            {
+                await DecideTheFight(outcome);
+            }
+            else
+            {
+                CheckTools.PressAndRelease(_screen, step.Key);
+            }
+
             if (!Expect(step, index + 1))
             {
                 return false;
@@ -108,6 +120,22 @@ public partial class ShellFlowCheck : Node
         }
 
         return true;
+    }
+
+    /// <summary>Breaks every drone (won) or takes the whole hull (lost), then waits until the arena hands over to the result screen.</summary>
+    private async Task DecideTheFight(FightOutcome outcome)
+    {
+        var fight = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.GetNodeOrNull<FightNode>("Fight");
+        fight?.Change(state => outcome == FightOutcome.Lost
+            ? state with { Ship = state.Ship with { Hull = 0 } }
+            : state with { Drones = [.. state.Drones.Select(drone => drone.Damaged(drone.Hull))] });
+        var start = Time.GetTicksMsec();
+        while (_router.State.Screen == Screen.Arena && Time.GetTicksMsec() - start < MaxEndWaitMilliseconds)
+        {
+            await CheckTools.WaitFrames(this, 1);
+        }
+
+        GD.Print($"Fight decided as {outcome}: the arena ended it after {Time.GetTicksMsec() - start} ms.");
     }
 
     private bool Expect(ShellCheckStep step, int number)

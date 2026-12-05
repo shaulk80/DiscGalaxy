@@ -38,7 +38,7 @@ public static class FlightScenarios
         Hold("Ctrl drift keeps the momentum", [Key.W], [Key.Ctrl], (before, after) => IsMoving(before) && SameSpeed(before, after)),
         Hold("S brakes, also while drifting", [Key.W], [Key.S, Key.Ctrl], (before, after) => IsMoving(before) && Slower(before, after)),
         Hold("Shift burns forward and draws energy", None, [Key.Shift], BurnsForwardOnEnergy),
-        Hold("Energy recharges once Shift is released", [Key.Shift], None, (before, after) => !after.Afterburner.Burning && Gained(before, after)),
+        Hold("Energy recharges once Shift is released", [Key.Shift], None, (before, after) => !after.Afterburner.On && Gained(before, after)),
         TurnWhileCoasting(assist),
     ];
 
@@ -60,7 +60,7 @@ public static class FlightScenarios
 
     private static bool BurnsForwardOnEnergy(Ship before, Ship after)
     {
-        return after.Afterburner.Burning && MovesAlong(after, Forward(after)) && after.Energy.Amount < before.Energy.Amount;
+        return after.Afterburner.On && MovesAlong(after, Forward(after)) && after.Energy.Amount < before.Energy.Amount;
     }
 
     private static Vec2 Forward(Ship ship)
