@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-04. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-05. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -15,10 +15,9 @@ M2 (flight) is closed on 2026-12-03: PRs #8, #9, #10, #11, #13; all owner hand t
 ## Next
 
 - M3 (weapons, shields, pause) started on 2026-12-04: six tasks in `docs/plan.md`, practice targets stand in for enemies. Owner answers in the plan; practice drones stay as a training fight (M5).
-- Task 1 (PR #14): mouse-aimed autocannon and six practice drones; Core `Fight` steps ship, slots, drones and rounds (swept hits); weapon format in decision 0007; ship and drones bump (decision 0006).
-- Task 2 (PR #15): beam (range 450, 40 damage and 30 energy per second); Core `BeamStrike` stops the ray at the first drone, asteroid or wall (`ShotImpacts`, shared with rounds); an empty bar locks it out until release.
-- Task 3 (branch `m3-missile`): blast missile (decision 0007): locks the drone nearest the mouse, homes at a limited turn rate, 20 damage to every drone within 70 px; Core `MissileFlight`, `MissileLock`; lock marks drawn. Slots: missile, autocannon until task 4; a group of three drones added. Owner hand tests passed (`docs/manual/M3.md`). Next: task 4.
-- Backlog: dash for energy #6 (M4), drift toggle #7 and camera lead setting #12 (M6).
+- Tasks 1 to 3 (PRs #14, #15, #17): autocannon, beam and blast missile against practice drones (decision 0007); Core `Fight`, `Gunnery`, `BeamStrike`, `MissileFlight`.
+- Task 4 (branch `m3-selection`): 1 and 2 select a slot, Alt+1 and Alt+2 combine at 1.5 times the energy (`combinedFireFactor` in `ship.json`); HUD slot boxes with reload bars; the loadout screen picks both slots for the session. Owner hand tests of tasks 1 to 4 passed (`docs/manual/M3.md`). Next: task 5 (hull and shields).
+- Backlog: dash #6 (M4), drift toggle #7, camera lead #12 (M6); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
 
