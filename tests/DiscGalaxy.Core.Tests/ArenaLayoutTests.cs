@@ -15,7 +15,8 @@ public class ArenaLayoutTests
           ],
           "drones": [
             { "x": 300, "y": 300, "radius": 15, "hull": 20 },
-            { "x": -300, "y": -300, "radius": 15, "hull": 20, "patrol": { "x": 0, "y": -400, "speed": 100 } }
+            { "x": -300, "y": -300, "radius": 15, "hull": 20, "patrol": { "x": 0, "y": -400, "speed": 100 } },
+            { "x": -300, "y": 400, "radius": 20, "hull": 50, "gun": { "range": 600, "windUp": 1, "cooldown": 2, "damage": 15, "roundSpeed": 500 } }
           ]
         }
         """;
@@ -31,6 +32,8 @@ public class ArenaLayoutTests
         Assert.Equal([new Asteroid(500, -300, 80), new Asteroid(-900, 100, 120)], result.Value.Asteroids);
         Assert.Equal(new DronePlacement(300, 300, 15, 20), result.Value.Drones[0]);
         Assert.Equal(new DronePatrol(0, -400, 100), result.Value.Drones[1].Patrol);
+        Assert.Null(result.Value.Drones[1].Gun);
+        Assert.Equal(new DroneGun(600, 1, 2, 15, 500), result.Value.Drones[2].Gun);
         Assert.Equal(new DroneKnockParameters(0.5, 3), result.Value.DroneKnock);
     }
 
@@ -93,6 +96,12 @@ public class ArenaLayoutTests
     [InlineData("\"x\": 0, \"y\": -400", "\"x\": 0, \"y\": -1800")]
     [InlineData("\"x\": 0, \"y\": -400", "\"x\": 600, \"y\": 600")]
     [InlineData("\"x\": 0, \"y\": -400", "\"x\": -600, \"y\": 350")]
+    [InlineData("\"range\": 600", "\"range\": 0")]
+    [InlineData("\"windUp\": 1", "\"windUp\": 0")]
+    [InlineData("\"cooldown\": 2", "\"cooldown\": -1")]
+    [InlineData("\"damage\": 15", "\"damage\": 0")]
+    [InlineData("\"roundSpeed\": 500", "\"roundSpeed\": -500")]
+    [InlineData(", \"roundSpeed\": 500", "")]
     public void Bad_or_missing_values_return_an_error_naming_the_arena_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

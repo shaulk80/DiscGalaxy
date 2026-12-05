@@ -42,6 +42,28 @@ public readonly record struct Segment(Vec2 From, Vec2 To)
         return fractions.Enter;
     }
 
+    /// <summary>Where the segment first meets the outline: 0 when it starts inside, null when it misses.</summary>
+    public double? EntersAt(Polygon polygon)
+    {
+        if (polygon.Contains(From))
+        {
+            return 0;
+        }
+
+        double? first = null;
+        var corners = polygon.Corners;
+        for (var index = 0; index < corners.Count; index++)
+        {
+            var edge = new Segment(corners[index], corners[(index + 1) % corners.Count]);
+            if (CrossesAt(edge) is { } fraction && (first is null || fraction < first))
+            {
+                first = fraction;
+            }
+        }
+
+        return first;
+    }
+
     /// <summary>Where a segment that starts inside the circle leaves it: 0 when it starts outside, null when it stays inside.</summary>
     public double? LeavesAt(Circle circle)
     {
@@ -57,6 +79,23 @@ public readonly record struct Segment(Vec2 From, Vec2 To)
         }
 
         return fractions.Leave;
+    }
+
+    /// <summary>The fraction of this segment where it crosses the other one, or null when they do not cross or run parallel.</summary>
+    private double? CrossesAt(Segment other)
+    {
+        var line = To - From;
+        var otherLine = other.To - other.From;
+        var turn = line.Cross(otherLine);
+        if (turn == 0)
+        {
+            return null;
+        }
+
+        var offset = other.From - From;
+        var fraction = offset.Cross(otherLine) / turn;
+        var otherFraction = offset.Cross(line) / turn;
+        return fraction is >= 0 and <= 1 && otherFraction is >= 0 and <= 1 ? fraction : null;
     }
 
     private bool StartsInside(Circle circle)

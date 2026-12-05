@@ -120,7 +120,7 @@ public partial class FlightCheck : Node
     private static string Describe(Ship ship)
     {
         var motion = ship.Motion;
-        var burning = ship.Afterburner.Burning ? ", burning" : string.Empty;
+        var burning = ship.Afterburner.On ? ", burning" : string.Empty;
         return $"velocity ({motion.Velocity.X:0.0}, {motion.Velocity.Y:0.0}), heading {motion.Heading:0.00}, energy {ship.Energy.Amount:0.0}{burning}";
     }
 }

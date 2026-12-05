@@ -31,9 +31,10 @@ public abstract class StylePainter
 
     /// <summary>
     /// Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation. The hull
-    /// is the outline from the ship data (nose along +X), the same shape the collisions use.
+    /// is the outline from the ship data (nose along +X), the same shape the collisions use. A flashing hull was just
+    /// hit.
     /// </summary>
-    public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation);
+    public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, bool flashing);
 
     /// <summary>Draws a dust speck of the near or the far layer.</summary>
     public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, bool near);
@@ -68,8 +69,26 @@ public abstract class StylePainter
     /// <summary>Draws the spark of a hit, fading as the mark ages.</summary>
     public abstract void DrawSpark(CanvasItem canvas, FadingMark spark);
 
-    /// <summary>Draws a drone breaking up: pieces flying apart from its center as the mark ages.</summary>
-    public abstract void DrawBurst(CanvasItem canvas, FadingMark burst);
+    /// <summary>Draws a drone, or the player's ship, breaking up: pieces flying apart from its center as the mark ages.</summary>
+    public abstract void DrawBurst(CanvasItem canvas, FadingMark burst, bool ship);
+
+    /// <summary>Draws a turret's round, which hurts the player, at its position, streaked along its velocity.</summary>
+    public abstract void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
+
+    /// <summary>
+    /// Draws a turret's gun on its drone: a barrel along the aim (a unit vector toward the ship) and, while it winds
+    /// up (<paramref name="windUp"/> from 0 to 1), a charge that grows until the shot.
+    /// </summary>
+    public abstract void DrawGun(CanvasItem canvas, Vector2 center, float radius, Vector2 aim, float windUp);
+
+    /// <summary>
+    /// Draws a turret's round striking the ship: a flare that spreads and fades as the mark ages, on the shield's
+    /// ring when the shield took it, on the hull otherwise. Larger and longer than a spark, so a hit is not missed.
+    /// </summary>
+    public abstract void DrawImpact(CanvasItem canvas, FadingMark impact, bool shielded);
+
+    /// <summary>Draws the raised shield as a ring of the given radius around the canvas origin; bright for a moment after it took a hit.</summary>
+    public abstract void DrawShield(CanvasItem canvas, float radius, bool flashing);
 
     /// <summary>Draws an arrow from the canvas origin showing where the ship is going and how fast.</summary>
     public void DrawVelocity(CanvasItem canvas, Vector2 velocity)

@@ -30,6 +30,12 @@ public readonly record struct Vec2(double X, double Y)
         return (X * other.X) + (Y * other.Y);
     }
 
+    /// <summary>The z of the 3D cross product: positive when the other vector turns counter-clockwise from this one (with y up).</summary>
+    public double Cross(Vec2 other)
+    {
+        return (X * other.Y) - (Y * other.X);
+    }
+
     public static Vec2 FromAngle(double radians)
     {
         return new Vec2(Math.Cos(radians), Math.Sin(radians));

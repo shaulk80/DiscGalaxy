@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/ShipNode.cs" id="3_ship"]
 [ext_resource type="Script" path="res://scripts/DustLayer.cs" id="4_dust"]
 [ext_resource type="Script" path="res://scripts/ShipCamera.cs" id="5_camera"]
-[ext_resource type="Script" path="res://scripts/EnergyBarView.cs" id="6_energy"]
+[ext_resource type="Script" path="res://scripts/HudBarView.cs" id="6_bar"]
 [ext_resource type="Script" path="res://scripts/ArenaField.cs" id="7_field"]
 [ext_resource type="Script" path="res://scripts/CombatView.cs" id="8_combat"]
 [ext_resource type="Script" path="res://scripts/FightNode.cs" id="9_fight"]
@@ -67,12 +67,28 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
+offset_top = -66.0
+offset_right = 336.0
+offset_bottom = -46.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("6_bar")
+Caption = "Energy"
+
+[node name="Hull" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
 offset_top = -40.0
 offset_right = 336.0
 offset_bottom = -20.0
 grow_vertical = 0
 mouse_filter = 2
-script = ExtResource("6_energy")
+script = ExtResource("6_bar")
+Caption = "Hull"
+FillColor = Color(0.45, 1, 0.75, 1)
 
 [node name="Weapons" type="Control" parent="Hud"]
 layout_mode = 3
@@ -80,9 +96,9 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -106.0
+offset_top = -132.0
 offset_right = 336.0
-offset_bottom = -48.0
+offset_bottom = -74.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("10_weapons")

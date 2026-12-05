@@ -5,12 +5,24 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Root of the arena scene: loads the fight data, hands it to the fight and the field, and updates the HUD.
-/// Until combat exists, placeholder keys end the fight: F7 win, F8 lose, Esc leave through the exit portal.
+/// Root of the arena scene: loads the fight data, hands it to the fight and the field, and updates the HUD. The
+/// fight ends a moment after it is won or lost (<see cref="Fight.Outcome"/>), so the last break-up shows; until the
+/// exit portal exists (M5), Esc leaves the fight.
 /// </summary>
 public partial class ArenaScreen : Node2D, IFlowScreen
 {
+    /// <summary>Seconds between the outcome and the result screen.</summary>
+    private const double EndDelaySeconds = 1.5;
+
+    /// <summary>Below this share of the hull the hull bar turns red.</summary>
+    private const double LowHull = 0.3;
+
     private ArenaNodes? _nodes;
+
+    /// <summary>Seconds since the fight had its outcome; 0 while it goes on.</summary>
+    private double _endedFor;
+
+    private bool _ended;
 
     private Loadout? _loadout;
 
@@ -46,10 +58,14 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
         var fight = _nodes.Fight;
         _nodes.Status.Text = ScreenTexts.ArenaStatus(fight);
-        _nodes.Energy.SetEnergy(fight.Current.Energy, fight.Current.Afterburner.LockedOut);
+        var ship = fight.Current;
+        _nodes.Energy.SetLevel(ship.Energy.Amount, ship.Energy.Fraction, ship.Afterburner.LockedOut || ship.Shield.LockedOut);
+        var hull = fight.HullPoints is > 0 ? ship.Hull / fight.HullPoints.Value : 0;
+        _nodes.Hull.SetLevel(ship.Hull, hull, hull < LowHull);
         if (fight.State is { } state)
         {
             _nodes.Weapons.SetArmament(state.Armament, fight.CombinedFireFactor ?? 1);
+            WatchOutcome(state.Outcome, delta);
         }
     }
 
@@ -61,31 +77,33 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (inputEvent.IsActionPressed("ui_cancel"))
-        {
-            Handle(FlowAction.FightFled);
-            return;
-        }
-
-        if (inputEvent is not InputEventKey { Pressed: true, Echo: false } key)
+        if (_ended || !inputEvent.IsActionPressed("ui_cancel"))
         {
             return;
         }
 
-        switch (key.PhysicalKeycode)
+        GetViewport().SetInputAsHandled();
+        End(FlowAction.FightFled);
+    }
+
+    /// <summary>Counts the time since the outcome and ends the fight once it is up.</summary>
+    private void WatchOutcome(FightOutcome? outcome, double delta)
+    {
+        if (outcome is null || _ended)
         {
-            case Key.F7:
-                Handle(FlowAction.FightWon);
-                break;
-            case Key.F8:
-                Handle(FlowAction.FightLost);
-                break;
+            return;
+        }
+
+        _endedFor += delta;
+        if (_endedFor >= EndDelaySeconds)
+        {
+            End(outcome == FightOutcome.Won ? FlowAction.FightWon : FlowAction.FightLost);
         }
     }
 
-    private void Handle(FlowAction action)
+    private void End(FlowAction action)
     {
-        GetViewport().SetInputAsHandled();
+        _ended = true;
         ActionRequested?.Invoke(action);
     }
 

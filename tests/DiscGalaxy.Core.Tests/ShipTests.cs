@@ -19,7 +19,7 @@ public class ShipTests
 
         Assert.Equal(new ShipState(Vec2.Zero, Vec2.Zero, 0), ship.Motion);
         Assert.Equal(EnergyBar.Full(100), ship.Energy);
-        Assert.Equal(AfterburnerState.Off, ship.Afterburner);
+        Assert.Equal(HeldSystem.Off, ship.Afterburner);
     }
 
     [Theory]
@@ -36,13 +36,78 @@ public class ShipTests
         var ship = Ship.Start(Parameters) with
         {
             Energy = new EnergyBar(energyBefore, 100),
-            Afterburner = new AfterburnerState(false, lockedBefore),
+            Afterburner = new HeldSystem(false, lockedBefore),
         };
 
         var next = ship.Step(ShipInput.None with { Afterburner = held }, Parameters, TestArenas.Open, 1);
 
-        Assert.Equal(new AfterburnerState(expectedBurning, expectedLocked), next.Afterburner);
+        Assert.Equal(new HeldSystem(expectedBurning, expectedLocked), next.Afterburner);
         Assert.Equal(expectedEnergy, next.Energy.Amount, precision: 6);
+    }
+
+    [Theory]
+    [InlineData(100.0, false, true, true, false, 90.0)]
+    [InlineData(15.0, false, true, true, true, 10.0)]
+    [InlineData(10.0, true, true, false, true, 20.0)]
+    [InlineData(10.0, true, false, false, false, 20.0)]
+    [InlineData(50.0, false, false, false, false, 60.0)]
+    public void Shield_pays_from_the_bar_and_locks_out_when_it_runs_empty_until_the_button_is_released(
+        double energyBefore, bool lockedBefore, bool held, bool expectedRaised, bool expectedLocked, double expectedEnergy)
+    {
+        // The shield draws 20 a second, the bar recharges 10.
+        var ship = Ship.Start(Parameters) with
+        {
+            Energy = new EnergyBar(energyBefore, 100),
+            Shield = new HeldSystem(false, lockedBefore),
+        };
+
+        var next = ship.Step(ShipInput.None with { Shield = held }, Parameters, TestArenas.Open, 1);
+
+        Assert.Equal(new HeldSystem(expectedRaised, expectedLocked), next.Shield);
+        Assert.Equal(expectedEnergy, next.Energy.Amount, precision: 6);
+    }
+
+    [Fact]
+    public void Shield_and_afterburner_draw_from_the_same_bar()
+    {
+        var ship = Ship.Start(Parameters);
+
+        var next = ship.Step(ShipInput.None with { Shield = true, Afterburner = true }, Parameters, TestArenas.Open, 1);
+
+        Assert.True(next.Shield.On && next.Afterburner.On);
+        Assert.Equal(60, next.Energy.Amount, precision: 6);
+    }
+
+    [Theory]
+    [InlineData(false, 100.0, 30.0, 70.0, 100.0, 0.0)]
+    [InlineData(true, 100.0, 30.0, 100.0, 40.0, 30.0)]
+    [InlineData(true, 20.0, 30.0, 80.0, 0.0, 10.0)]
+    [InlineData(true, 0.0, 30.0, 70.0, 0.0, 0.0)]
+    [InlineData(false, 100.0, 150.0, 0.0, 100.0, 0.0)]
+    public void A_raised_shield_absorbs_what_the_bar_can_pay_and_the_rest_hits_the_hull(
+        bool raised, double energy, double damage, double expectedHull, double expectedEnergy, double expectedAbsorbed)
+    {
+        // The shield costs 2 energy per point of damage it absorbs; the hull has 100 points.
+        var ship = Ship.Start(Parameters) with { Energy = new EnergyBar(energy, 100), Shield = new HeldSystem(raised, false) };
+
+        var struck = ship.Struck(damage, new Vec2(5, 0), Parameters.Shield);
+
+        Assert.Equal(expectedHull, struck.Ship.Hull, precision: 6);
+        Assert.Equal(expectedEnergy, struck.Ship.Energy.Amount, precision: 6);
+        Assert.Equal(new ShipHit(new Vec2(5, 0), damage, expectedAbsorbed, expectedHull == 0), struck.Hit with { Absorbed = Math.Round(struck.Hit.Absorbed, 6) });
+    }
+
+    [Fact]
+    public void A_shield_that_absorbs_for_free_takes_the_whole_hit_and_no_energy()
+    {
+        var free = Parameters.Shield with { EnergyPerDamage = 0 };
+        var ship = Ship.Start(Parameters) with { Shield = new HeldSystem(true, false) };
+
+        var struck = ship.Struck(50, Vec2.Zero, free);
+
+        Assert.Equal(100, struck.Ship.Hull);
+        Assert.Equal(100, struck.Ship.Energy.Amount);
+        Assert.Equal(50, struck.Hit.Absorbed);
     }
 
     [Theory]
@@ -54,7 +119,7 @@ public class ShipTests
         var ship = Ship.Start(Parameters) with
         {
             Energy = new EnergyBar(energy, 100),
-            Afterburner = new AfterburnerState(false, lockedOut),
+            Afterburner = new HeldSystem(false, lockedOut),
         };
 
         var next = ship.Step(Shift with { Thrust = 1 }, TestShipParameters.NoDrag, TestArenas.Open, 1);

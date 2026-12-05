@@ -66,4 +66,31 @@ public class SegmentTests
         Assert.Null(point.EntersAt(new Circle(new Vec2(20, 0), 5)));
         Assert.Equal(0, point.EntersAt(new Circle(new Vec2(12, 0), 5)));
     }
+
+    [Theory]
+    [InlineData(50, 0, 0.4)]
+    [InlineData(50, 5, 0.45)]
+    [InlineData(105, 0, 0.95)]
+    [InlineData(5, 0, 0.0)]
+    public void A_segment_meets_a_hull_in_its_way_at_its_first_edge(double x, double y, double expected)
+    {
+        // The diamond reaches 10 px along each axis from its center.
+        var hull = TestHulls.Shape(TestHulls.Diamond).Placed(new Vec2(x, y), 0);
+
+        var fraction = East.EntersAt(hull);
+
+        Assert.NotNull(fraction);
+        Assert.Equal(expected, fraction.Value, 6);
+    }
+
+    [Theory]
+    [InlineData(50, 11)]
+    [InlineData(120, 0)]
+    [InlineData(-20, 0)]
+    public void A_segment_misses_a_hull_beside_before_or_behind_it(double x, double y)
+    {
+        var hull = TestHulls.Shape(TestHulls.Diamond).Placed(new Vec2(x, y), 0);
+
+        Assert.Null(East.EntersAt(hull));
+    }
 }

@@ -7,8 +7,9 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// What the hits of the fight look like for a moment: a drone that is hit flashes, every hit throws a spark, a
-/// drone that breaks up bursts into pieces, and a missile's blast flares as a ring. Only drawing; the hits
-/// themselves are Core rules.
+/// drone that breaks up bursts into pieces, and a missile's blast flares as a ring. A turret's round on the ship
+/// flares where it struck, the shield's ring or the hull, and the ship bursts when its hull is gone. Only drawing;
+/// the hits themselves are Core rules.
 /// </summary>
 public sealed class HitEffects
 {
@@ -20,7 +21,11 @@ public sealed class HitEffects
 
     private const double BlastSeconds = 0.45;
 
+    private const double ImpactSeconds = 0.5;
+
     private const float SparkSize = 6;
+
+    private const float ImpactSize = 18;
 
     private readonly Dictionary<int, double> _flashes = [];
 
@@ -30,13 +35,46 @@ public sealed class HitEffects
 
     private List<FadingMark> _blasts = [];
 
+    private List<FadingMark> _wrecks = [];
+
+    private List<FadingMark> _hullImpacts = [];
+
+    private List<FadingMark> _shieldImpacts = [];
+
     public IReadOnlyList<FadingMark> Sparks => _sparks;
 
     public IReadOnlyList<FadingMark> Bursts => _bursts;
 
     public IReadOnlyList<FadingMark> Blasts => _blasts;
 
-    public bool IsEmpty => _flashes.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0;
+    /// <summary>The player's ship breaking up.</summary>
+    public IReadOnlyList<FadingMark> Wrecks => _wrecks;
+
+    /// <summary>Turrets' rounds that reached the hull.</summary>
+    public IReadOnlyList<FadingMark> HullImpacts => _hullImpacts;
+
+    /// <summary>Turrets' rounds that the shield stopped at its ring.</summary>
+    public IReadOnlyList<FadingMark> ShieldImpacts => _shieldImpacts;
+
+    public bool IsEmpty =>
+        _flashes.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0
+        && _wrecks.Count == 0 && _hullImpacts.Count == 0 && _shieldImpacts.Count == 0;
+
+    /// <summary>
+    /// A turret's round on the player's ship: an impact flare where it met the shield's ring or the hull, and a
+    /// break-up when it was the last hit.
+    /// </summary>
+    /// <param name="ship">The ship's center.</param>
+    /// <param name="shipSize">Pixels from the ship's center to its farthest corner.</param>
+    public void Add(ShipHit hit, Vec2 ship, float shipSize)
+    {
+        var impact = new FadingMark(hit.Position.ToGodot(), ImpactSize, 0, ImpactSeconds);
+        (hit.IsShielded ? _shieldImpacts : _hullImpacts).Add(impact);
+        if (hit.Destroyed)
+        {
+            _wrecks.Add(new FadingMark(ship.ToGodot(), shipSize, 0, BurstSeconds));
+        }
+    }
 
     /// <summary>A missile's blast: a ring of its radius that flares and fades.</summary>
     public void Add(Blast blast)
@@ -80,6 +118,9 @@ public sealed class HitEffects
         _sparks = Aged(_sparks, delta);
         _bursts = Aged(_bursts, delta);
         _blasts = Aged(_blasts, delta);
+        _wrecks = Aged(_wrecks, delta);
+        _hullImpacts = Aged(_hullImpacts, delta);
+        _shieldImpacts = Aged(_shieldImpacts, delta);
     }
 
     private static List<FadingMark> Aged(List<FadingMark> marks, double delta)

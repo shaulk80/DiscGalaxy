@@ -159,6 +159,67 @@ public class FightTests
         Assert.True(fight.Ship.Motion.Position.X > 300, $"{fight.Ship.Motion.Position}");
     }
 
+    [Theory]
+    [InlineData(100.0, false, false, null)]
+    [InlineData(100.0, true, false, null)]
+    [InlineData(100.0, true, true, FightOutcome.Won)]
+    [InlineData(0.0, false, false, FightOutcome.Lost)]
+    [InlineData(0.0, true, true, FightOutcome.Lost)]
+    public void The_fight_is_lost_when_the_hull_is_gone_and_won_when_every_drone_is_broken(
+        double hull, bool firstBroken, bool secondBroken, FightOutcome? expected)
+    {
+        var fight = Start();
+        bool[] broken = [firstBroken, secondBroken];
+        var decided = fight with
+        {
+            Ship = fight.Ship with { Hull = hull },
+            Drones = [.. fight.Drones.Select((drone, index) => broken[index] ? drone.Damaged(drone.Hull) : drone)],
+        };
+
+        Assert.Equal(expected, decided.Outcome);
+    }
+
+    [Fact]
+    public void A_fight_without_drones_is_never_won()
+    {
+        var empty = Fight.Start(Parameters, [TestWeapons.Cannon, TestWeapons.Cannon], TestArenas.Open);
+
+        Assert.Null(empty.Outcome);
+    }
+
+    [Fact]
+    public void A_decided_fight_stands_still()
+    {
+        var lost = Start() with { Ship = Start().Ship with { Hull = 0 } };
+
+        var step = lost.Step(ShipInput.None with { Thrust = 1 }, new WeaponInput(true, new Vec2(400, 0)), Parameters, Arena, Step);
+
+        Assert.Same(lost, step.Fight);
+        Assert.Empty(step.Hits);
+    }
+
+    [Theory]
+    [InlineData(false, 90.0)]
+    [InlineData(true, 100.0)]
+    public void A_turret_winds_up_and_hits_the_ship_unless_the_shield_is_raised(bool shield, double expectedHull)
+    {
+        // The turret 200 px east winds up for 1 s, then its round flies 190 px at 500 px/s to the hull.
+        var arena = TestArenas.Open with { Drones = [new DronePlacement(200, 0, 10, 50, Gun: TestGuns.Gun)] };
+        var fight = Fight.Start(Parameters, [TestWeapons.Cannon, TestWeapons.Cannon], arena);
+        var hits = new List<ShipHit>();
+
+        for (var step = 0; step < 90; step++)
+        {
+            var next = fight.Step(ShipInput.None with { Shield = shield }, WeaponInput.None, Parameters, arena, Step);
+            hits.AddRange(next.ShipHits);
+            fight = next.Fight;
+        }
+
+        Assert.Equal(expectedHull, fight.Ship.Hull, 6);
+        Assert.Equal(shield, Assert.Single(hits).IsShielded);
+        Assert.True(fight.Drones[0].Gun.Cooldown > 0);
+    }
+
     [Fact]
     public void Firing_draws_from_the_shared_energy_bar()
     {

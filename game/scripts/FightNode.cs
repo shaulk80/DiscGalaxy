@@ -1,3 +1,4 @@
+using System;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -5,8 +6,10 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Runs the fight: the weapon keys (<see cref="WeaponKeys"/>) change the set of firing slots when pressed; each
-/// physics step it reads the flight keys (<see cref="ShipControls"/>), the left mouse button and the mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, rounds, missiles), and hands the result to
-/// the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data.
+/// physics step it reads the flight keys and the shield button (<see cref="ShipControls"/>), the left mouse button and the
+/// mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, turrets, rounds, missiles), and hands the result
+/// to the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data, and once the
+/// fight has an outcome (the Core fight stands still then).
 /// </summary>
 public partial class FightNode : Node
 {
@@ -37,6 +40,9 @@ public partial class FightNode : Node
     /// <summary>What combined fire multiplies the energy by, from the ship data, or null before the fight began; for the HUD.</summary>
     public double? CombinedFireFactor => _data?.Ship.Energy.CombinedFireFactor;
 
+    /// <summary>The ship's hull points at the start, from the ship data, or null before the fight began; for the HUD.</summary>
+    public double? HullPoints => _data?.Ship.HullPoints;
+
     /// <param name="camera">Tracks the mouse, which aims the turrets.</param>
     public void Begin(FightData data, ShipNode ship, CombatView combat, ShipCamera camera)
     {
@@ -45,13 +51,14 @@ public partial class FightNode : Node
         _combat = combat;
         _camera = camera;
         _fight = Fight.Start(data.Ship, data.Weapons, data.Arena);
-        ship.SetHull(data.Ship.HullShape);
+        ship.SetHull(data.Ship.HullShape, data.Ship.Shield.Radius);
+        combat.ShipSize = (float)data.Ship.HullShape.Reach;
         Show(FightStep.Still(_fight));
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_data is null || _fight is null)
+        if (_data is null || _fight is null || _fight.Outcome is not null)
         {
             return;
         }
@@ -82,12 +89,18 @@ public partial class FightNode : Node
     /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>
     public void Place(ShipState motion)
     {
+        Change(fight => fight with { Ship = fight.Ship with { Motion = motion } });
+    }
+
+    /// <summary>Changes the fight as it stands; for the checks, which set up a situation (a ship in a turret's range, a decided fight).</summary>
+    public void Change(Func<Fight, Fight> change)
+    {
         if (_fight is null)
         {
             return;
         }
 
-        _fight = _fight with { Ship = _fight.Ship with { Motion = motion } };
+        _fight = change(_fight);
         Show(FightStep.Still(_fight));
     }
 
@@ -106,7 +119,7 @@ public partial class FightNode : Node
     {
         var fight = step.Fight;
         var aimPoint = AimPoint(fight.Ship);
-        _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint));
+        _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint), step.ShipHits);
         _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Drones, aimPoint));
     }
 }

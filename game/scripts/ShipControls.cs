@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe, Ctrl (hold) drift,
-/// Shift (hold) afterburner. Physical keys, so the layout stays in place on any keyboard language.
+/// Shift (hold) afterburner, and the right mouse button (hold) for the shield. Physical keys, so the layout stays in place on any keyboard language.
 /// </summary>
 public static class ShipControls
 {
@@ -17,7 +17,8 @@ public static class ShipControls
             Turn: Axis(Key.A, Key.D),
             Strafe: Axis(Key.Q, Key.E),
             Drift: Input.IsPhysicalKeyPressed(Key.Ctrl),
-            Afterburner: Input.IsPhysicalKeyPressed(Key.Shift));
+            Afterburner: Input.IsPhysicalKeyPressed(Key.Shift),
+            Shield: Input.IsMouseButtonPressed(MouseButton.Right));
     }
 
     private static double Held(Key key)

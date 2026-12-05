@@ -9,6 +9,8 @@ public sealed class LineArtPainter : StylePainter
 
     private const int BurstPieces = 6;
 
+    private const int ImpactRays = 8;
+
     /// <summary>Pixels of a round's streak.</summary>
     private const float RoundLength = 10;
 
@@ -22,6 +24,12 @@ public sealed class LineArtPainter : StylePainter
 
     /// <summary>Pixels of the turret barrel from the ship's center; past the hull, so it shows the aim at a glance.</summary>
     private const float TurretLength = 24;
+
+    /// <summary>Pixels a turret's barrel reaches past its drone.</summary>
+    private const float GunReach = 10;
+
+    /// <summary>Pixels of the dashed line that shows where a winding-up turret will shoot.</summary>
+    private const float WarningLength = 140;
 
     private static readonly Color GridColor = new(0.12f, 0.22f, 0.32f);
 
@@ -49,6 +57,10 @@ public sealed class LineArtPainter : StylePainter
 
     private static readonly Color MissileColor = new(1f, 0.45f, 0.85f);
 
+    private static readonly Color HostileColor = new(1f, 0.2f, 0.2f);
+
+    private static readonly Color ShieldColor = new(0.4f, 0.7f, 1f);
+
     public override Color Background => new(0.02f, 0.03f, 0.06f);
 
     public override void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis)
@@ -67,9 +79,14 @@ public sealed class LineArtPainter : StylePainter
         canvas.DrawPolyline([.. outline, outline[0]], AsteroidColor, 2, true);
     }
 
-    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation)
+    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, bool flashing)
     {
-        canvas.DrawPolyline([.. hull, hull[0]], ShipColor, 2, true);
+        if (flashing)
+        {
+            canvas.DrawColoredPolygon(hull, HostileColor with { A = 0.5f });
+        }
+
+        canvas.DrawPolyline([.. hull, hull[0]], flashing ? FlashColor : ShipColor, flashing ? 3 : 2, true);
     }
 
     public override void DrawSpeck(CanvasItem canvas, Vector2 position, bool near)
@@ -151,9 +168,49 @@ public sealed class LineArtPainter : StylePainter
         canvas.DrawLine(spark.Position - new Vector2(reach, -reach), spark.Position + new Vector2(reach, -reach), color, 1.5f, true);
     }
 
-    public override void DrawBurst(CanvasItem canvas, FadingMark burst)
+    public override void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity)
     {
-        var color = DroneColor with { A = 1 - burst.Progress };
+        canvas.DrawLine(position - (velocity.Normalized() * RoundLength), position, HostileColor, 3, true);
+        canvas.DrawCircle(position, 2.5f, HostileColor);
+    }
+
+    public override void DrawGun(CanvasItem canvas, Vector2 center, float radius, Vector2 aim, float windUp)
+    {
+        canvas.DrawLine(center, center + (aim * (radius + GunReach)), HostileColor, 3, true);
+        if (windUp <= 0)
+        {
+            return;
+        }
+
+        // The charge grows to fill the turret, and a dashed line shows where the shot will go.
+        canvas.DrawCircle(center, radius * 0.8f * windUp, HostileColor with { A = 0.35f + (0.5f * windUp) });
+        var from = center + (aim * (radius + GunReach));
+        canvas.DrawDashedLine(from, from + (aim * WarningLength), HostileColor with { A = windUp }, 1.5f, 8, true, true);
+    }
+
+    public override void DrawImpact(CanvasItem canvas, FadingMark impact, bool shielded)
+    {
+        var fade = 1 - impact.Progress;
+        var color = (shielded ? ShieldColor : HostileColor) with { A = fade };
+        var radius = impact.Size * (0.3f + (0.7f * Mathf.Sqrt(impact.Progress)));
+        canvas.DrawCircle(impact.Position, radius * 0.6f, FlashColor with { A = fade * fade });
+        canvas.DrawArc(impact.Position, radius, 0, Mathf.Tau, 20, color, 2.5f, true);
+        for (var index = 0; index < ImpactRays; index++)
+        {
+            var direction = Vector2.Right.Rotated(Mathf.Tau * index / ImpactRays);
+            canvas.DrawLine(impact.Position + (direction * radius), impact.Position + (direction * radius * 1.6f), color, 2, true);
+        }
+    }
+
+    public override void DrawShield(CanvasItem canvas, float radius, bool flashing)
+    {
+        canvas.DrawCircle(Vector2.Zero, radius, ShieldColor with { A = flashing ? 0.35f : 0.1f });
+        canvas.DrawArc(Vector2.Zero, radius, 0, Mathf.Tau, 32, flashing ? FlashColor : ShieldColor, flashing ? 3 : 2, true);
+    }
+
+    public override void DrawBurst(CanvasItem canvas, FadingMark burst, bool ship)
+    {
+        var color = (ship ? ShipColor : DroneColor) with { A = 1 - burst.Progress };
         var distance = burst.Size * (0.5f + (2 * burst.Progress));
         for (var index = 0; index < BurstPieces; index++)
         {
