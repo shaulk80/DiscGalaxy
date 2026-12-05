@@ -20,6 +20,27 @@ public sealed record WeaponParameters(
     [property: JsonPropertyName("beam")] BeamParameters? Beam = null,
     [property: JsonPropertyName("missile")] MissileParameters? Missile = null)
 {
+    /// <summary>Seconds between shots of a cannon or a launcher; 0 for a beam, which has no reload.</summary>
+    [JsonIgnore]
+    public double Reload => Kind switch
+    {
+        WeaponKind.Cannon => Cannon?.Reload ?? 0,
+        WeaponKind.Missile => Missile?.Reload ?? 0,
+        _ => 0,
+    };
+
+    /// <summary>Energy one shot costs, or for a beam what it costs in a step of this length; before any combined-fire factor.</summary>
+    public double EnergyCost(double deltaSeconds)
+    {
+        return Kind switch
+        {
+            WeaponKind.Cannon => Cannon?.EnergyPerShot ?? 0,
+            WeaponKind.Beam => (Beam?.EnergyPerSecond ?? 0) * deltaSeconds,
+            WeaponKind.Missile => Missile?.EnergyPerShot ?? 0,
+            _ => 0,
+        };
+    }
+
     /// <param name="name">How error messages name this entry, such as "weapons[0]".</param>
     internal string? Error(string name)
     {

@@ -43,11 +43,24 @@ public class FightTests
     {
         var fight = Start();
 
-        Assert.Equal([0.0, 0.0], fight.Slots.Select(slot => slot.ReloadLeft));
+        Assert.Equal([0.0, 0.0], fight.Armament.Slots.Select(slot => slot.ReloadLeft));
         Assert.Equal([20.0, 20.0], fight.Drones.Select(drone => drone.Hull));
         Assert.Empty(fight.Rounds);
         Assert.Empty(fight.Missiles);
         Assert.Equal(Parameters.Energy.Capacity, fight.Ship.Energy.Amount);
+    }
+
+    [Fact]
+    public void Combined_fire_set_by_the_keys_stays_and_pays_the_ships_factor()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.Cannon, TestWeapons.Missile], Arena).SelectSlot(1).ToggleSlot(0);
+
+        var fired = fight.Step(ShipInput.None, new WeaponInput(true, new Vec2(400, 0)), Parameters, Arena, Step).Fight;
+
+        Assert.Equal(new ActiveSlots(3), fired.Armament.Active);
+        Assert.Single(fired.Rounds);
+        Assert.Single(fired.Missiles);
+        Assert.Equal(70, fired.Ship.Energy.Amount, 9);
     }
 
     [Fact]

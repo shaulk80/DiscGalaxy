@@ -10,7 +10,8 @@ namespace DiscGalaxy.Game.Checks;
 /// arena the mouse is kept on a still practice drone in the weapon's range that the ship, at its start, has a clear
 /// shot at. With the button up nothing fires; with the left button held the weapon hits the drone until it breaks
 /// up. The drone is found in the arena data, so the check holds for any layout that has such a drone. Firing must
-/// draw energy. Exit code 0 on success.
+/// draw energy. Then the weapon keys: 1 and 2 select a slot, Alt+1 and Alt+2 add or remove one (the last one stays),
+/// as the fight and the HUD show; with both slots active, holding the button fires both weapons. Exit code 0 on success.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class GunneryCheck : Node
@@ -23,6 +24,22 @@ public partial class GunneryCheck : Node
 
     /// <summary>Upper limit for breaking the drone: 5 s of fire.</summary>
     private const int MaxFireFrames = 300;
+
+    /// <summary>Frames of combined fire: long enough for both weapons to fire at least once.</summary>
+    private const int CombinedFireFrames = 30;
+
+    /// <summary>Each key press and the set it leaves (bit 0 slot 1, bit 1 slot 2), for a ship with two slots.</summary>
+    private static readonly WeaponKeyStep[] KeySteps =
+    [
+        new(Key.Key2, false, 2),
+        new(Key.Key1, true, 3),
+        new(Key.Key2, true, 1),
+        new(Key.Key1, true, 1),
+        new(Key.Key2, false, 2),
+        new(Key.Key3, false, 2),
+        new(Key.Key1, false, 1),
+        new(Key.Key2, true, 3),
+    ];
 
     private SubViewport? _screen;
 
@@ -53,7 +70,49 @@ public partial class GunneryCheck : Node
             return false;
         }
 
-        return await StaysQuietWithoutTheButton(fight, target) && await BreaksTheDrone(fight, target);
+        var hud = arena.GetNodeOrNull<WeaponsHudView>("Hud/Weapons");
+        return await StaysQuietWithoutTheButton(fight, target)
+            && await BreaksTheDrone(fight, target)
+            && await KeysChangeTheActiveSet(fight, hud)
+            && await CombinedFireShootsBothWeapons(fight, target);
+    }
+
+    private async Task<bool> KeysChangeTheActiveSet(FightNode fight, WeaponsHudView? hud)
+    {
+        foreach (var step in KeySteps)
+        {
+            CheckTools.PressAndRelease(_screen!, step.Key, step.Alt);
+            await CheckTools.WaitFrames(this, 2);
+            var active = fight.State!.Armament.Active;
+            var shown = hud?.ActiveShown;
+            var passed = active.Mask == step.ExpectedMask && shown == active;
+            var key = step.Alt ? $"Alt+{step.Key}" : step.Key.ToString();
+            Report(passed, $"{key}: active set {active.Mask} (expected {step.ExpectedMask}), HUD shows {shown?.Mask.ToString() ?? "nothing"}.");
+            if (!passed)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private async Task<bool> CombinedFireShootsBothWeapons(FightNode fight, int target)
+    {
+        CheckTools.SetMouseHeld(MouseButton.Left, true);
+        var roundSeen = false;
+        var missileSeen = false;
+        for (var frame = 0; frame < CombinedFireFrames; frame++)
+        {
+            await AimAt(fight, target, 1);
+            roundSeen |= fight.State!.Rounds.Count > 0;
+            missileSeen |= fight.State.Missiles.Count > 0;
+        }
+
+        CheckTools.SetMouseHeld(MouseButton.Left, false);
+        var passed = roundSeen && missileSeen;
+        Report(passed, $"Both slots active, button held: rounds {(roundSeen ? "seen" : "missing")}, missiles {(missileSeen ? "seen" : "missing")}.");
+        return passed;
     }
 
     private async Task<bool> StaysQuietWithoutTheButton(FightNode fight, int target)
@@ -103,7 +162,7 @@ public partial class GunneryCheck : Node
     private static int? Target(Fight fight, ArenaLayout arena)
     {
         var start = fight.Ship.Motion.Position;
-        var weapon = fight.Slots[0].Weapon;
+        var weapon = fight.Armament.Slots[0].Weapon;
         var range = weapon.Cannon?.Range ?? weapon.Beam?.Range ?? weapon.Missile?.Range ?? 0;
         for (var index = 0; index < fight.Drones.Count; index++)
         {

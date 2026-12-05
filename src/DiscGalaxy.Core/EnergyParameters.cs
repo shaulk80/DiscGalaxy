@@ -8,13 +8,21 @@ namespace DiscGalaxy.Core;
 /// </summary>
 /// <param name="Capacity">Energy of a full bar; every fight starts full.</param>
 /// <param name="RechargePerSecond">Energy gained per second, always, also while something draws from the bar.</param>
+/// <param name="CombinedFireFactor">
+/// While more than one weapon slot is active, every shot costs its weapon's energy times this factor, at least 1
+/// (brief: combined fire costs more than the sum of the weapons' own costs).
+/// </param>
 public sealed record EnergyParameters(
     [property: JsonPropertyName("capacity"), JsonRequired] double Capacity,
-    [property: JsonPropertyName("rechargePerSecond"), JsonRequired] double RechargePerSecond)
+    [property: JsonPropertyName("rechargePerSecond"), JsonRequired] double RechargePerSecond,
+    [property: JsonPropertyName("combinedFireFactor"), JsonRequired] double CombinedFireFactor)
 {
+    private const double MinCombinedFireFactor = 1;
+
     internal string? Error()
     {
         return DataChecks.Positive("energy.capacity", Capacity)
-            ?? DataChecks.NonNegative("energy.rechargePerSecond", RechargePerSecond);
+            ?? DataChecks.NonNegative("energy.rechargePerSecond", RechargePerSecond)
+            ?? DataChecks.AtLeast("energy.combinedFireFactor", CombinedFireFactor, MinCombinedFireFactor);
     }
 }

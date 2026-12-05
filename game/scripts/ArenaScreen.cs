@@ -12,7 +12,15 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 {
     private ArenaNodes? _nodes;
 
+    private Loadout? _loadout;
+
     public event Action<FlowAction>? ActionRequested;
+
+    /// <summary>The weapons picked on the loadout screen; call it before the arena enters the tree. Without it the ship carries ship.json's slots.</summary>
+    public void Setup(Loadout loadout)
+    {
+        _loadout = loadout;
+    }
 
     public override void _Ready()
     {
@@ -26,7 +34,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         _nodes = found.Value;
         _nodes.Hint.Text = ScreenTexts.ArenaHint;
         _nodes.Background.Color = StylePainters.Default.Background;
-        LoadFight(_nodes);
+        LoadFight(_nodes, _loadout);
     }
 
     public override void _Process(double delta)
@@ -39,6 +47,10 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         var fight = _nodes.Fight;
         _nodes.Status.Text = ScreenTexts.ArenaStatus(fight);
         _nodes.Energy.SetEnergy(fight.Current.Energy, fight.Current.Afterburner.LockedOut);
+        if (fight.State is { } state)
+        {
+            _nodes.Weapons.SetArmament(state.Armament, fight.CombinedFireFactor ?? 1);
+        }
     }
 
     /// <summary>The fill of the HUD energy bar, or null when the arena's nodes are missing; read by the flight check.</summary>
@@ -78,9 +90,9 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     }
 
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>
-    private static void LoadFight(ArenaNodes nodes)
+    private static void LoadFight(ArenaNodes nodes, Loadout? loadout)
     {
-        var data = FightData.Load();
+        var data = FightData.Load(loadout);
         if (!data.IsSuccess || data.Value is null)
         {
             GD.PushError(data.Error);

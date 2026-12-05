@@ -26,6 +26,16 @@ internal static class DataChecks
         return $"'{name}' must be zero or a positive number.";
     }
 
+    public static string? AtLeast(string name, double value, double minimum)
+    {
+        if (double.IsFinite(value) && value >= minimum)
+        {
+            return null;
+        }
+
+        return $"'{name}' must be a number of at least {minimum}.";
+    }
+
     public static string? Finite(string name, double value)
     {
         if (double.IsFinite(value))

@@ -8,7 +8,8 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
-/// through every screen and path, checks the About text, and exits with code 0 when each key led to the expected screen, 1 otherwise.
+/// through every screen and path, checks the About text, picks the beam for slot 1 on the first loadout screen and
+/// checks that every fight after it is armed with the picked loadout, and exits with code 0 when each key led to the expected screen, 1 otherwise.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ShellFlowCheck : Node
@@ -18,6 +19,8 @@ public partial class ShellFlowCheck : Node
     private const int FramesBetweenSteps = 3;
 
     private const float CenterTolerance = 2;
+
+    private const string PickedWeapon = "beam";
 
     private static readonly ShellCheckStep[] Steps =
     [
@@ -49,6 +52,8 @@ public partial class ShellFlowCheck : Node
     private ScreenRouter? _router;
 
     private SubViewport? _screen;
+
+    private bool _picked;
 
     public override async void _Ready()
     {
@@ -85,6 +90,16 @@ public partial class ShellFlowCheck : Node
             }
 
             if (step.Expected == Screen.About && !await ExpectAboutText())
+            {
+                return false;
+            }
+
+            if (step.Expected == Screen.Loadout && !_picked && !PickTheBeam())
+            {
+                return false;
+            }
+
+            if (step.Expected == Screen.Arena && !ExpectArmedWithTheLoadout())
             {
                 return false;
             }
@@ -143,6 +158,42 @@ public partial class ShellFlowCheck : Node
         }
 
         GD.Print($"About: Page Down scrolled from {before:0} to {about.ScrollPosition:0}.");
+        return true;
+    }
+
+    private bool PickTheBeam()
+    {
+        if (_router!.FindChild(LoadoutPanel.NodeName, true, false) is not LoadoutPanel panel)
+        {
+            GD.PushError("Loadout: the screen shows no slot rows.");
+            return false;
+        }
+
+        panel.Pick(0, PickedWeapon);
+        _picked = true;
+        var slots = _router.Loadout?.Slots ?? [];
+        if (slots.Count == 0 || slots[0] != PickedWeapon)
+        {
+            GD.PushError($"Loadout: slot 1 holds {string.Join(", ", slots)} after picking {PickedWeapon}.");
+            return false;
+        }
+
+        GD.Print($"Loadout: picked {PickedWeapon} for slot 1, the loadout is {string.Join(", ", slots)}.");
+        return true;
+    }
+
+    private bool ExpectArmedWithTheLoadout()
+    {
+        var fight = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.GetNodeOrNull<FightNode>("Fight");
+        var armed = fight?.State?.Armament.Slots.Select(slot => slot.Weapon.Id).ToList() ?? [];
+        var expected = _router.Loadout?.Slots ?? [];
+        if (!_picked || !armed.SequenceEqual(expected))
+        {
+            GD.PushError($"Arena: armed with {string.Join(", ", armed)}, the loadout is {string.Join(", ", expected)}.");
+            return false;
+        }
+
+        GD.Print($"Arena: armed with the loadout ({string.Join(", ", armed)}).");
         return true;
     }
 

@@ -4,8 +4,8 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Runs the fight: each physics step it reads the flight keys (<see cref="ShipControls"/>), the left mouse button
-/// and the mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, rounds, missiles), and hands the result to
+/// Runs the fight: the weapon keys (<see cref="WeaponKeys"/>) change the set of firing slots when pressed; each
+/// physics step it reads the flight keys (<see cref="ShipControls"/>), the left mouse button and the mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, rounds, missiles), and hands the result to
 /// the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data.
 /// </summary>
 public partial class FightNode : Node
@@ -34,6 +34,9 @@ public partial class FightNode : Node
     /// <summary>The speed limit from the ship data, or null before the fight began.</summary>
     public double? MaxSpeed => _data?.Ship.MaxSpeed;
 
+    /// <summary>What combined fire multiplies the energy by, from the ship data, or null before the fight began; for the HUD.</summary>
+    public double? CombinedFireFactor => _data?.Ship.Energy.CombinedFireFactor;
+
     /// <param name="camera">Tracks the mouse, which aims the turrets.</param>
     public void Begin(FightData data, ShipNode ship, CombatView combat, ShipCamera camera)
     {
@@ -58,6 +61,22 @@ public partial class FightNode : Node
         var step = _fight.Step(_input, weapons, _data.Ship, _data.Arena, delta);
         _fight = step.Fight;
         Show(step);
+    }
+
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (_fight is null || inputEvent is not InputEventKey { Pressed: true, Echo: false } key)
+        {
+            return;
+        }
+
+        if (WeaponKeys.SlotOf(key.PhysicalKeycode) is not { } slot)
+        {
+            return;
+        }
+
+        _fight = key.AltPressed ? _fight.ToggleSlot(slot) : _fight.SelectSlot(slot);
+        GetViewport().SetInputAsHandled();
     }
 
     /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>
@@ -88,6 +107,6 @@ public partial class FightNode : Node
         var fight = step.Fight;
         var aimPoint = AimPoint(fight.Ship);
         _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint));
-        _combat?.Show(step, Gunnery.LockPreview(fight.Slots, fight.Drones, aimPoint));
+        _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Drones, aimPoint));
     }
 }

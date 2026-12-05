@@ -16,7 +16,8 @@ public sealed record ArenaNodes(
     ShipCamera Camera,
     Label Hint,
     Label Status,
-    EnergyBarView Energy)
+    EnergyBarView Energy,
+    WeaponsHudView Weapons)
 {
     public static Result<ArenaNodes> Find(Node root)
     {
@@ -32,7 +33,8 @@ public sealed record ArenaNodes(
             Get<ShipCamera>(root, "Ship/Camera", missing),
             Get<Label>(root, "Hud/Hint", missing),
             Get<Label>(root, "Hud/Status", missing),
-            Get<EnergyBarView>(root, "Hud/Energy", missing));
+            Get<EnergyBarView>(root, "Hud/Energy", missing),
+            Get<WeaponsHudView>(root, "Hud/Weapons", missing));
         if (missing.Count > 0)
         {
             return Result<ArenaNodes>.Fail($"Arena scene is missing nodes: {string.Join(", ", missing)}.");

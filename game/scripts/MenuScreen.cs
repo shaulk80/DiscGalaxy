@@ -5,7 +5,8 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// A placeholder menu built in code: title, text and a column of buttons, centered.
+/// A placeholder menu built in code: title, text, optional extra controls (the loadout's slot rows) and a column
+/// of buttons, centered. The first button has the focus.
 /// Arrow keys and Enter work through button focus; Esc picks the cancel action when there is one.
 /// </summary>
 public partial class MenuScreen : Control, IFlowScreen
@@ -16,12 +17,16 @@ public partial class MenuScreen : Control, IFlowScreen
 
     private MenuContent? _content;
 
+    private Control? _extra;
+
     public event Action<FlowAction>? ActionRequested;
 
     /// <summary>Sets what the menu shows; call it before the menu enters the tree.</summary>
-    public void Setup(MenuContent content)
+    /// <param name="extra">Shown between the text and the buttons, or null for none.</param>
+    public void Setup(MenuContent content, Control? extra = null)
     {
         _content = content;
+        _extra = extra;
     }
 
     public override void _Ready()
@@ -43,6 +48,11 @@ public partial class MenuScreen : Control, IFlowScreen
 
         column.AddChild(CreateLabel(_content.Title, TitleFontSize));
         column.AddChild(CreateLabel(_content.Body, null));
+        if (_extra is not null)
+        {
+            column.AddChild(_extra);
+        }
+
         AddButtons(column, _content);
     }
 

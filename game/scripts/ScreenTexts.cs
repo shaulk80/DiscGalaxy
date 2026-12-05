@@ -8,7 +8,7 @@ public static class ScreenTexts
     public const string ArenaHint =
         "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe, hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
-        "Fight: the mouse aims, the left button fires the first weapon slot (now the blast missile: it locks the drone nearest the mouse, slow reload).\n" +
+        "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
         "End the fight (placeholder keys): F7 win, F8 lose, Esc leave.";
 
     public static string ArenaStatus(FightNode fight)
@@ -41,7 +41,7 @@ public static class ScreenTexts
                 null),
             Screen.Loadout => new MenuContent(
                 "Loadout",
-                "Fill the two weapon slots and preview the enemies.\nPlaceholder: weapons come in M3, enemies in M4.",
+                "Fill the two weapon slots; a weapon may fill both.\nIn the fight, 1 and 2 select a slot and Alt+1 and Alt+2 combine them.\nThe enemy preview comes in M4.",
                 actions,
                 FlowAction.Back),
             _ => new MenuContent(

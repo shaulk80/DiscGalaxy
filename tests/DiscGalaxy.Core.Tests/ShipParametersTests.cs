@@ -19,7 +19,8 @@ public class ShipParametersTests
           "slots": [ "autocannon", "beam" ],
           "energy": {
             "capacity": 120,
-            "rechargePerSecond": 15
+            "rechargePerSecond": 15,
+            "combinedFireFactor": 1.5
           },
           "afterburner": {
             "acceleration": 900,
@@ -39,7 +40,7 @@ public class ShipParametersTests
 
         Assert.True(result.IsSuccess);
         var expected = new ShipParameters(
-            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots);
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots);
         Assert.Equal(TestHulls.Dart, result.Value!.Hull);
         Assert.Equal(Slots, result.Value.Slots);
         // Lists compare by reference inside a record, so the rest is compared with the expected lists put in.
@@ -60,7 +61,8 @@ public class ShipParametersTests
     [InlineData("\"assistDrag\": 0.2", "\"assistDrag\": 0")]
     [InlineData("\"assistGrip\": 3", "\"assistGrip\": 0")]
     [InlineData("\"assistSteerRate\": 2.5", "\"assistSteerRate\": 0")]
-    [InlineData("\"rechargePerSecond\": 15", "\"rechargePerSecond\": 0")]
+    [InlineData("\"rechargePerSecond\": 15,", "\"rechargePerSecond\": 0,")]
+    [InlineData("\"combinedFireFactor\": 1.5", "\"combinedFireFactor\": 1")]
     public void Zero_assist_and_recharge_values_are_allowed(string validText, string zeroText)
     {
         var result = ShipParameters.Parse(ValidJson.Replace(validText, zeroText));
@@ -112,7 +114,9 @@ public class ShipParametersTests
     [InlineData("\"assistDrag\": 0.2,", "")]
     [InlineData("\"assistMode\": \"sideGrip\",", "")]
     [InlineData("\"capacity\": 120", "\"capacity\": 0")]
-    [InlineData("\"rechargePerSecond\": 15", "\"rechargePerSecond\": -1")]
+    [InlineData("\"rechargePerSecond\": 15,", "\"rechargePerSecond\": -1,")]
+    [InlineData("\"combinedFireFactor\": 1.5", "\"combinedFireFactor\": 0.9")]
+    [InlineData("\"combinedFireFactor\": 1.5", "\"unused\": 1.5")]
     [InlineData("\"acceleration\": 900", "\"acceleration\": 0")]
     [InlineData("\"maxSpeed\": 800", "\"maxSpeed\": 500")]
     [InlineData("\"maxSpeed\": 800", "\"maxSpeed\": 400")]

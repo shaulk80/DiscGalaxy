@@ -21,12 +21,15 @@ public static class CheckTools
         return screen;
     }
 
-    public static void PressAndRelease(SubViewport screen, Key key)
+    /// <param name="alt">Alt is held with the key, as in Alt+1.</param>
+    public static void PressAndRelease(SubViewport screen, Key key, bool alt = false)
     {
         bool[] pressStates = [true, false];
         foreach (var pressed in pressStates)
         {
-            screen.PushInput(KeyEvent(key, pressed));
+            var keyEvent = KeyEvent(key, pressed);
+            keyEvent.AltPressed = alt;
+            screen.PushInput(keyEvent);
         }
     }
 

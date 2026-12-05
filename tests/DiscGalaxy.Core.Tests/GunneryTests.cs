@@ -2,7 +2,10 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Core.Tests;
 
-/// <summary>A ship at the origin flying east at 100 px/s with a full bar, firing <see cref="TestWeapons.Cannon"/>.</summary>
+/// <summary>
+/// A ship at the origin flying east at 100 px/s with a full bar, firing <see cref="TestWeapons.Cannon"/> unless a
+/// test names other weapons; the first slot is active unless a test names the set. Combined fire costs 1.5 times.
+/// </summary>
 public class GunneryTests
 {
     private const double Step = 0.1;
@@ -19,9 +22,16 @@ public class GunneryTests
         Drone.Start(new DronePlacement(300, -120, 10, 20)),
     ];
 
-    private static Volley Fire(Ship ship, IReadOnlyList<WeaponSlot> slots, WeaponInput input)
+    private const double CombinedFireFactor = 1.5;
+
+    private static Volley Fire(Ship ship, IReadOnlyList<WeaponSlot> slots, WeaponInput input, int activeMask = 1)
     {
-        return Gunnery.Fire(ship, slots, Drones, input, Step);
+        return Gunnery.Fire(ship, new Armament(slots, new ActiveSlots(activeMask)), Drones, input, CombinedFireFactor, Step);
+    }
+
+    private static IReadOnlyList<WeaponSlot> CannonAndMissile(double cannonReloadLeft = 0)
+    {
+        return [new WeaponSlot(TestWeapons.Cannon, cannonReloadLeft), new WeaponSlot(TestWeapons.Missile, 0)];
     }
 
     [Fact]
@@ -32,7 +42,7 @@ public class GunneryTests
         var round = Assert.Single(volley.Rounds);
         Assert.Equal(new Round(Vec2.Zero, new Vec2(100, 1000), 0.5, 5), round);
         Assert.Equal(90, volley.Ship.Energy.Amount);
-        Assert.Equal(0.5, volley.Slots[0].ReloadLeft);
+        Assert.Equal(0.5, volley.Armament.Slots[0].ReloadLeft);
     }
 
     [Theory]
@@ -52,13 +62,13 @@ public class GunneryTests
     }
 
     [Fact]
-    public void Every_slot_reloads_on_its_own_clock_and_only_the_first_fires()
+    public void Every_slot_reloads_on_its_own_clock_and_only_the_active_one_fires()
     {
         var volley = Fire(Moving, TestWeapons.Slots(0.3, 0.25), new WeaponInput(true, new Vec2(300, 0)));
 
         Assert.Empty(volley.Rounds);
-        Assert.Equal(0.2, volley.Slots[0].ReloadLeft, 9);
-        Assert.Equal(0.15, volley.Slots[1].ReloadLeft, 9);
+        Assert.Equal(0.2, volley.Armament.Slots[0].ReloadLeft, 9);
+        Assert.Equal(0.15, volley.Armament.Slots[1].ReloadLeft, 9);
     }
 
     [Fact]
@@ -85,7 +95,7 @@ public class GunneryTests
         var volley = Fire(ship, [new WeaponSlot(TestWeapons.Beam, 0, lockedOut)], new WeaponInput(fire, new Vec2(300, 0)));
 
         Assert.Equal(expectedBeams, volley.Beams.Count);
-        Assert.Equal(expectedLockedOut, volley.Slots[0].LockedOut);
+        Assert.Equal(expectedLockedOut, volley.Armament.Slots[0].LockedOut);
         Assert.Equal(expectedBeams == 0 ? energy : energy - 2, volley.Ship.Energy.Amount, 9);
     }
 
@@ -98,7 +108,7 @@ public class GunneryTests
         Assert.Equal(new Missile(Vec2.Zero, 0, 1, 0, TestWeapons.Missile.Missile!), missile);
         Assert.Equal(new Vec2(500, 0), missile.Velocity);
         Assert.Equal(90, volley.Ship.Energy.Amount);
-        Assert.Equal(1, volley.Slots[0].ReloadLeft);
+        Assert.Equal(1, volley.Armament.Slots[0].ReloadLeft);
     }
 
     [Theory]
@@ -125,14 +135,64 @@ public class GunneryTests
     }
 
     [Theory]
-    [InlineData(WeaponKind.Missile, 300, -100, 1)]
-    [InlineData(WeaponKind.Missile, 0, 300, null)]
-    [InlineData(WeaponKind.Cannon, 300, -100, null)]
-    public void The_lock_preview_names_the_drone_a_missile_from_the_firing_slot_would_lock(WeaponKind kind, double aimX, double aimY, int? expected)
+    [InlineData(2, 300, -100, 1)]
+    [InlineData(3, 300, -100, 1)]
+    [InlineData(2, 0, 300, null)]
+    [InlineData(1, 300, -100, null)]
+    public void The_lock_preview_names_the_drone_a_missile_from_an_active_slot_would_lock(int activeMask, double aimX, double aimY, int? expected)
     {
-        var weapon = kind == WeaponKind.Missile ? TestWeapons.Missile : TestWeapons.Cannon;
+        var armament = new Armament(CannonAndMissile(), new ActiveSlots(activeMask));
 
-        Assert.Equal(expected, Gunnery.LockPreview([new WeaponSlot(weapon, 0)], Drones, new Vec2(aimX, aimY)));
+        Assert.Equal(expected, Gunnery.LockPreview(armament, Drones, new Vec2(aimX, aimY)));
+    }
+
+    [Fact]
+    public void Combined_fire_shoots_every_active_slot_and_pays_their_sum_times_the_factor()
+    {
+        var volley = Fire(Moving, CannonAndMissile(), new WeaponInput(true, new Vec2(300, 0)), activeMask: 3);
+
+        Assert.Single(volley.Rounds);
+        Assert.Single(volley.Missiles);
+        Assert.Equal(70, volley.Ship.Energy.Amount, 9);
+        Assert.Equal([0.5, 1.0], volley.Armament.Slots.Select(slot => slot.ReloadLeft));
+    }
+
+    [Theory]
+    [InlineData(1, 0, 100, 1, 0, 90)]
+    [InlineData(2, 0, 100, 0, 1, 90)]
+    [InlineData(3, 0, 100, 1, 1, 70)]
+    [InlineData(3, 0.3, 100, 0, 1, 85)]
+    [InlineData(3, 0, 30, 1, 1, 0)]
+    [InlineData(3, 0, 29.9, 0, 0, 29.9)]
+    [InlineData(3, 0.3, 14.9, 0, 0, 14.9)]
+    public void While_combined_every_shot_costs_the_factor_and_without_the_whole_sum_nothing_fires(
+        int activeMask, double cannonReloadLeft, double energy, int expectedRounds, int expectedMissiles, double expectedEnergy)
+    {
+        var ship = Moving with { Energy = new EnergyBar(energy, 100) };
+
+        var volley = Fire(ship, CannonAndMissile(cannonReloadLeft), new WeaponInput(true, new Vec2(300, 0)), activeMask);
+
+        Assert.Equal(expectedRounds, volley.Rounds.Count);
+        Assert.Equal(expectedMissiles, volley.Missiles.Count);
+        Assert.Equal(expectedEnergy, volley.Ship.Energy.Amount, 9);
+    }
+
+    [Fact]
+    public void A_combined_beam_that_the_bar_cannot_pay_goes_out_and_the_cannon_fires_on_alone()
+    {
+        // Beam 2 per step plus a cannon shot of 10, times 1.5: 18 is more than the 17 in the bar.
+        var ship = Moving with { Energy = new EnergyBar(17, 100) };
+        var aim = new WeaponInput(true, new Vec2(300, 0));
+        var dry = Fire(ship, [new WeaponSlot(TestWeapons.Beam, 0), new WeaponSlot(TestWeapons.Cannon, 0)], aim, activeMask: 3);
+
+        var next = Fire(dry.Ship, dry.Armament.Slots, aim, activeMask: 3);
+
+        Assert.Empty(dry.Beams);
+        Assert.Empty(dry.Rounds);
+        Assert.True(dry.Armament.Slots[0].LockedOut);
+        Assert.Empty(next.Beams);
+        Assert.Single(next.Rounds);
+        Assert.Equal(2, next.Ship.Energy.Amount, 9);
     }
 
     [Theory]
