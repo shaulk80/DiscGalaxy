@@ -1,0 +1,65 @@
+using DiscGalaxy.Core;
+
+namespace DiscGalaxy.Game;
+
+/// <summary>The words of the tactical pause overlay: its title and keys, each target's mark and each weapon slot.</summary>
+public static class PauseTexts
+{
+    public const string Title = "TACTICAL PAUSE";
+
+    public const string ResumeKeys = "Space or Esc: resume the fight";
+
+    public const string SlotKeys = "1, 2: pick one slot    Alt+1, Alt+2: add or remove one";
+
+    /// <summary>A target's mark: its kind and the hull it has left, such as "Turret 45/60"; how to beat it is the player's to find out (owner).</summary>
+    public static string TargetName(Drone drone)
+    {
+        var kind = drone.Placement.Gun is null ? "Drone" : "Turret";
+        return $"{kind} {System.Math.Ceiling(drone.Hull):0}/{drone.Placement.Hull:0}";
+    }
+
+    /// <summary>A target off the screen: its kind, hull and how far it is.</summary>
+    public static string TargetFar(Drone drone, double distance)
+    {
+        return $"{TargetName(drone)}  {distance:0} px";
+    }
+
+    public static string OutOfViewKey(bool shown)
+    {
+        return shown ? "T: hide the targets out of view" : "T: show the targets out of view";
+    }
+
+    /// <param name="outOfView">How many of those left are out of view.</param>
+    public static string TargetsLeft(int left, int all, int outOfView)
+    {
+        return $"Targets left: {left} of {all}, {outOfView} out of view";
+    }
+
+    /// <summary>A slot's first line: key, weapon, whether it fires, and its reload.</summary>
+    public static string SlotLine(int index, WeaponSlot slot, bool active)
+    {
+        var fires = active ? "active" : "idle";
+        var reload = slot.LockedOut ? "out of energy, release the button" : slot.IsReady ? "ready" : $"reloading {slot.ReloadLeft:0.0} s";
+        return $"{index + 1}  {slot.Weapon.Name}  ({fires}, {reload})";
+    }
+
+    /// <summary>A slot's second line: what the weapon does and what it costs.</summary>
+    public static string SlotDetails(WeaponParameters weapon)
+    {
+        return weapon.Kind switch
+        {
+            WeaponKind.Cannon when weapon.Cannon is { } cannon =>
+                $"{cannon.Damage:0} damage a round, every {cannon.Reload:0.##} s, {cannon.EnergyPerShot:0.#} energy, reach {cannon.Range:0} px",
+            WeaponKind.Beam when weapon.Beam is { } beam =>
+                $"{beam.DamagePerSecond:0} damage a second, {beam.EnergyPerSecond:0.#} energy a second, reach {beam.Range:0} px",
+            WeaponKind.Missile when weapon.Missile is { } missile =>
+                $"{missile.Damage:0} damage in {missile.BlastRadius:0} px, every {missile.Reload:0.##} s, {missile.EnergyPerShot:0.#} energy, locks near the mouse",
+            _ => string.Empty,
+        };
+    }
+
+    public static string CombinedFire(double factor)
+    {
+        return $"Combined fire: every shot costs x{factor:0.##} energy";
+    }
+}

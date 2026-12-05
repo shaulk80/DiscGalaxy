@@ -7,7 +7,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Root of the arena scene: loads the fight data, hands it to the fight and the field, and updates the HUD. The
 /// fight ends a moment after it is won or lost (<see cref="Fight.Outcome"/>), so the last break-up shows; until the
-/// exit portal exists (M5), Esc leaves the fight.
+/// exit portal exists (M5), Esc leaves the fight. The arena runs on during the tactical pause (Arena.tscn: the root
+/// always processes, the world's nodes are pausable), so the HUD and the pause overlay follow the weapon keys.
 /// </summary>
 public partial class ArenaScreen : Node2D, IFlowScreen
 {
@@ -64,7 +65,11 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         _nodes.Hull.SetLevel(ship.Hull, hull, hull < LowHull);
         if (fight.State is { } state)
         {
-            _nodes.Weapons.SetArmament(state.Armament, fight.CombinedFireFactor ?? 1);
+            var combinedFireFactor = fight.CombinedFireFactor ?? 1;
+            _nodes.Weapons.SetArmament(state.Armament, combinedFireFactor);
+            _nodes.Pause.Show(state, combinedFireFactor);
+            _nodes.Hint.Visible = !state.Paused;
+            _nodes.Status.Visible = !state.Paused;
             WatchOutcome(state.Outcome, delta);
         }
     }

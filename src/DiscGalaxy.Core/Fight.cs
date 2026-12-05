@@ -5,7 +5,8 @@ namespace DiscGalaxy.Core;
 /// drones and turrets, the rounds and missiles in flight (the turrets' rounds apart), and the time since the start.
 /// <see cref="Step"/> flies the ship, moves the drones along their patrols, bumps ship and drones apart, fires,
 /// applies the beams' hits, moves the rounds and the missiles and applies theirs, then lets the turrets fire and
-/// their rounds hit. Once the fight has an <see cref="Outcome"/>, nothing moves any more.
+/// their rounds hit. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
+/// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
 /// <param name="HostileRounds">The turrets' rounds in flight; they hurt only the player's ship.</param>
 /// <param name="Seconds">Time since the fight started; the drones' patrols follow it.</param>
@@ -35,6 +36,20 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<Drone> Dr
         }
     }
 
+    /// <summary>True during the tactical pause (Space): <see cref="Step"/> leaves the fight as it is, while the slot keys still work.</summary>
+    public bool Paused { get; init; }
+
+    /// <summary>Starts the tactical pause or ends it; a decided fight is not paused any more, since it waits only for the result screen.</summary>
+    public Fight TogglePause()
+    {
+        if (!Paused && Outcome is not null)
+        {
+            return this;
+        }
+
+        return this with { Paused = !Paused };
+    }
+
     /// <summary>Only this slot fires from now on (keys 1 to 4); a slot the ship does not have changes nothing.</summary>
     public Fight SelectSlot(int slot)
     {
@@ -49,7 +64,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<Drone> Dr
 
     public FightStep Step(ShipInput flight, WeaponInput weapons, ShipParameters ship, ArenaLayout arena, double deltaSeconds)
     {
-        if (Outcome is not null)
+        if (Paused || Outcome is not null)
         {
             return FightStep.Still(this);
         }

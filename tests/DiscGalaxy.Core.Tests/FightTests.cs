@@ -198,6 +198,55 @@ public class FightTests
         Assert.Empty(step.Hits);
     }
 
+    [Fact]
+    public void A_paused_fight_stands_still_while_the_keys_are_held()
+    {
+        var moving = Run(Start(), new WeaponInput(true, new Vec2(400, 0)), 0.5);
+        var paused = moving.TogglePause();
+        var held = ShipInput.None with { Thrust = 1, Afterburner = true, Shield = true };
+
+        var step = paused.Step(held, new WeaponInput(true, new Vec2(400, 0)), Parameters, Arena, Step);
+
+        Assert.True(paused.Paused);
+        Assert.Same(paused, step.Fight);
+        Assert.Empty(step.Hits);
+    }
+
+    [Fact]
+    public void The_slot_keys_change_the_active_weapons_during_the_pause()
+    {
+        var paused = Start().TogglePause();
+
+        var changed = paused.SelectSlot(1).ToggleSlot(0);
+
+        Assert.True(changed.Paused);
+        Assert.Equal(new ActiveSlots(3), changed.Armament.Active);
+    }
+
+    [Fact]
+    public void Ending_the_pause_lets_the_fight_go_on_where_it_stood()
+    {
+        var paused = Run(Start(), WeaponInput.None, 0.5).TogglePause();
+
+        var resumed = Run(paused.TogglePause(), WeaponInput.None, 0.5);
+
+        Assert.False(resumed.Paused);
+        Assert.Equal(1.0, resumed.Seconds, 9);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_decided_fight_cannot_be_paused_but_a_pause_can_always_end(bool pausedBefore)
+    {
+        var fight = pausedBefore ? Start().TogglePause() : Start();
+        var lost = fight with { Ship = fight.Ship with { Hull = 0 } };
+
+        var toggled = lost.TogglePause();
+
+        Assert.False(toggled.Paused);
+    }
+
     [Theory]
     [InlineData(false, 90.0)]
     [InlineData(true, 100.0)]

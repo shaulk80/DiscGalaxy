@@ -343,6 +343,8 @@ try {
     Invoke-Godot 'gunnery check' @('--headless', '--path', 'game', 'res://checks/GunneryCheck.tscn')
     # Puts the ship in the practice turret's range: a hit takes hull points, then with the right button held the shield takes the next one.
     Invoke-Godot 'shield check' @('--headless', '--path', 'game', 'res://checks/ShieldCheck.tscn')
+    # Space pauses the fight: nothing moves with W and fire held, 2 and Alt+1 still work, Esc resumes without leaving.
+    Invoke-Godot 'pause check' @('--headless', '--path', 'game', 'res://checks/PauseCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {
