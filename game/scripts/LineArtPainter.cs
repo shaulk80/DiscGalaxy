@@ -12,6 +12,14 @@ public sealed class LineArtPainter : StylePainter
     /// <summary>Pixels of a round's streak.</summary>
     private const float RoundLength = 10;
 
+    /// <summary>Pixels of a missile's body.</summary>
+    private const float MissileLength = 12;
+
+    private const int LockCorners = 4;
+
+    /// <summary>Half the angle of each arc of a lock mark, in radians.</summary>
+    private const float LockArcHalf = 0.35f;
+
     /// <summary>Pixels of the turret barrel from the ship's center; past the hull, so it shows the aim at a glance.</summary>
     private const float TurretLength = 24;
 
@@ -38,6 +46,8 @@ public sealed class LineArtPainter : StylePainter
     private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
 
     private static readonly Color BeamColor = new(0.55f, 0.85f, 1f);
+
+    private static readonly Color MissileColor = new(1f, 0.45f, 0.85f);
 
     public override Color Background => new(0.02f, 0.03f, 0.06f);
 
@@ -87,6 +97,35 @@ public sealed class LineArtPainter : StylePainter
     public override void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity)
     {
         canvas.DrawLine(position - (velocity.Normalized() * RoundLength), position, RoundColor, 2, true);
+    }
+
+    public override void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity)
+    {
+        var forward = velocity.Normalized();
+        var tail = position - (forward * MissileLength);
+        canvas.DrawLine(tail, position, MissileColor, 3, true);
+        canvas.DrawCircle(tail - (forward * 2), Engine.GetProcessFrames() % 4 < 2 ? 2.5f : 1.5f, RoundColor);
+    }
+
+    public override void DrawLock(CanvasItem canvas, Vector2 center, float radius, bool locked)
+    {
+        // Four short arcs around the drone, outside its hull ring.
+        var color = MissileColor with { A = locked ? 1f : 0.45f };
+        var reach = radius + 11;
+        for (var corner = 0; corner < LockCorners; corner++)
+        {
+            var middle = (Mathf.Tau * corner / LockCorners) + (Mathf.Pi / 4);
+            canvas.DrawArc(center, reach, middle - LockArcHalf, middle + LockArcHalf, 6, color, locked ? 2 : 1.5f, true);
+        }
+    }
+
+    public override void DrawBlast(CanvasItem canvas, FadingMark blast)
+    {
+        var fade = 1 - blast.Progress;
+        var radius = blast.Size * (0.4f + (0.6f * Mathf.Sqrt(blast.Progress)));
+        canvas.DrawCircle(blast.Position, radius, MissileColor with { A = 0.18f * fade });
+        canvas.DrawArc(blast.Position, radius, 0, Mathf.Tau, 32, MissileColor with { A = fade }, 2.5f, true);
+        canvas.DrawArc(blast.Position, blast.Size, 0, Mathf.Tau, 32, MissileColor with { A = 0.3f * fade }, 1, true);
     }
 
     public override void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to)

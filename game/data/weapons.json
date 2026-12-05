@@ -21,6 +21,21 @@
         "damagePerSecond": 40,
         "energyPerSecond": 30
       }
+    },
+    {
+      "id": "missile",
+      "name": "Blast missile",
+      "kind": "missile",
+      "missile": {
+        "reload": 1.5,
+        "energyPerShot": 12,
+        "damage": 20,
+        "blastRadius": 70,
+        "speed": 700,
+        "turnRate": 4,
+        "range": 1400,
+        "lockRadius": 150
+      }
     }
   ]
 }

@@ -1,7 +1,8 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// What a shot's path runs into, shared by rounds (<see cref="RoundFlight"/>) and beams (<see cref="BeamStrike"/>):
+/// What a shot's path runs into, shared by rounds (<see cref="RoundFlight"/>), beams (<see cref="BeamStrike"/>) and
+/// missiles (<see cref="MissileFlight"/>):
 /// the first drone that is not yet broken, asteroid (cover) or the arena wall. Shots do not hit the player's ship.
 /// </summary>
 public static class ShotImpacts

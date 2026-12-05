@@ -24,6 +24,15 @@ public class WeaponCatalogTests
               "name": "Beam",
               "kind": "beam",
               "beam": { "range": 450, "damagePerSecond": 40, "energyPerSecond": 30 }
+            },
+            {
+              "id": "missile",
+              "name": "Blast missile",
+              "kind": "missile",
+              "missile": {
+                "reload": 1.5, "energyPerShot": 12, "damage": 20, "blastRadius": 70,
+                "speed": 700, "turnRate": 4, "range": 1200, "lockRadius": 150
+              }
             }
           ]
         }
@@ -41,6 +50,9 @@ public class WeaponCatalogTests
         Assert.Equal(new WeaponParameters("autocannon", "Autocannon", WeaponKind.Cannon, new CannonParameters(0.2, 2, 5, 1100, 1400)), autocannon);
         Assert.Equal(1400.0 / 1100, autocannon.Cannon!.RoundSeconds, 9);
         Assert.Equal(new WeaponParameters("beam", "Beam", WeaponKind.Beam, Beam: new BeamParameters(450, 40, 30)), result.Value.Weapons[2]);
+        var missile = new MissileParameters(1.5, 12, 20, 70, 700, 4, 1200, 150);
+        Assert.Equal(new WeaponParameters("missile", "Blast missile", WeaponKind.Missile, Missile: missile), result.Value.Weapons[3]);
+        Assert.Equal(1200.0 / 700, missile.FlightSeconds, 9);
     }
 
     [Fact]
@@ -103,6 +115,17 @@ public class WeaponCatalogTests
     [InlineData("\"range\": 450", "\"range\": 0")]
     [InlineData("\"damagePerSecond\": 40", "\"damagePerSecond\": 0")]
     [InlineData("\"energyPerSecond\": 30", "\"energyPerSecond\": -1")]
+    [InlineData("\"kind\": \"missile\"", "\"kind\": \"beam\"")]
+    [InlineData("\"missile\": {", "\"missile\": null, \"unused\": {")]
+    [InlineData("\"reload\": 1.5", "\"reload\": 0")]
+    [InlineData("\"energyPerShot\": 12", "\"energyPerShot\": -1")]
+    [InlineData("\"damage\": 20", "\"damage\": 0")]
+    [InlineData("\"blastRadius\": 70", "\"blastRadius\": 0")]
+    [InlineData("\"speed\": 700", "\"speed\": 0")]
+    [InlineData("\"turnRate\": 4", "\"turnRate\": -1")]
+    [InlineData("\"range\": 1200", "\"range\": 0")]
+    [InlineData("\"lockRadius\": 150", "\"lockRadius\": -1")]
+    [InlineData("\"lockRadius\": 150", "\"unused\": 150")]
     public void Bad_or_missing_values_return_an_error_naming_the_weapon_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

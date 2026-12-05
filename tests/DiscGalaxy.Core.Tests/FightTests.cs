@@ -46,7 +46,44 @@ public class FightTests
         Assert.Equal([0.0, 0.0], fight.Slots.Select(slot => slot.ReloadLeft));
         Assert.Equal([20.0, 20.0], fight.Drones.Select(drone => drone.Hull));
         Assert.Empty(fight.Rounds);
+        Assert.Empty(fight.Missiles);
         Assert.Equal(Parameters.Energy.Capacity, fight.Ship.Energy.Amount);
+    }
+
+    [Fact]
+    public void Holding_missiles_on_a_still_drone_breaks_it_with_one_blast_per_reload()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.Missile, TestWeapons.Cannon], Arena);
+        var hits = new List<ShotHit>();
+
+        // Launches at 0, 1 and 2 s; each flies 390 px at 500 px/s, so the third blast lands at about 2.8 s.
+        var broken = Run(fight, new WeaponInput(true, new Vec2(400, 0)), 2.9, hits);
+
+        Assert.True(broken.Drones[0].IsBroken);
+        Assert.Equal(3, hits.Count(hit => hit.DroneIndex == 0));
+        Assert.Single(hits, hit => hit.BrokeDrone);
+        Assert.Equal(20, broken.Drones[1].Hull);
+    }
+
+    [Fact]
+    public void A_locked_missile_turns_after_a_patrolling_drone_it_was_not_aimed_straight_at()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.Missile, TestWeapons.Cannon], Arena);
+
+        // The mouse is 90 px east of the patrolling drone (lock radius 100): a straight flight would pass it by.
+        var launched = fight.Step(ShipInput.None, new WeaponInput(true, new Vec2(90, -300)), Parameters, Arena, Step).Fight;
+        Assert.Equal(1, Assert.Single(launched.Missiles).Target);
+        var blasts = new List<Blast>();
+        for (var step = 0; step < 60 && blasts.Count == 0; step++)
+        {
+            var next = launched.Step(ShipInput.None, WeaponInput.None, Parameters, Arena, Step);
+            blasts.AddRange(next.Blasts);
+            launched = next.Fight;
+        }
+
+        Assert.Single(blasts);
+        Assert.Equal(12, launched.Drones[1].Hull);
+        Assert.Equal(20, launched.Drones[0].Hull);
     }
 
     [Fact]

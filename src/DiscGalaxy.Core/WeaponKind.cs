@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// How a weapon behaves, the "kind" of a weapon in game/data/weapons.json (decision 0007). Each kind reads its
-/// values from an object of the same name. The blast missile joins in M3 task 3.
+/// values from an object of the same name.
 /// </summary>
 public enum WeaponKind
 {
@@ -11,4 +11,7 @@ public enum WeaponKind
 
     /// <summary>Hits at once along a short ray while the button is held, paid per second.</summary>
     Beam,
+
+    /// <summary>Launches a missile that homes on the drone nearest the mouse and damages everything in its blast.</summary>
+    Missile,
 }
