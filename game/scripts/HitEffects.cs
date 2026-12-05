@@ -6,8 +6,9 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// What the hits of the fight look like for a moment: a drone that is hit flashes, every hit throws a spark, and a
-/// drone that breaks up bursts into pieces. Only drawing; the hits themselves are Core rules.
+/// What the hits of the fight look like for a moment: a drone that is hit flashes, every hit throws a spark, a
+/// drone that breaks up bursts into pieces, and a missile's blast flares as a ring. Only drawing; the hits
+/// themselves are Core rules.
 /// </summary>
 public sealed class HitEffects
 {
@@ -17,6 +18,8 @@ public sealed class HitEffects
 
     private const double BurstSeconds = 0.7;
 
+    private const double BlastSeconds = 0.45;
+
     private const float SparkSize = 6;
 
     private readonly Dictionary<int, double> _flashes = [];
@@ -25,11 +28,21 @@ public sealed class HitEffects
 
     private List<FadingMark> _bursts = [];
 
+    private List<FadingMark> _blasts = [];
+
     public IReadOnlyList<FadingMark> Sparks => _sparks;
 
     public IReadOnlyList<FadingMark> Bursts => _bursts;
 
-    public bool IsEmpty => _flashes.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0;
+    public IReadOnlyList<FadingMark> Blasts => _blasts;
+
+    public bool IsEmpty => _flashes.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0;
+
+    /// <summary>A missile's blast: a ring of its radius that flares and fades.</summary>
+    public void Add(Blast blast)
+    {
+        _blasts.Add(new FadingMark(blast.Center.ToGodot(), (float)blast.Radius, 0, BlastSeconds));
+    }
 
     /// <param name="drones">The drones after the hit, for the place and size of a break-up.</param>
     public void Add(ShotHit hit, IReadOnlyList<Drone> drones)
@@ -66,6 +79,7 @@ public sealed class HitEffects
 
         _sparks = Aged(_sparks, delta);
         _bursts = Aged(_bursts, delta);
+        _blasts = Aged(_blasts, delta);
     }
 
     private static List<FadingMark> Aged(List<FadingMark> marks, double delta)

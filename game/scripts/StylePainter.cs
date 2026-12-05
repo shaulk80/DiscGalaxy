@@ -47,6 +47,18 @@ public abstract class StylePainter
     /// <summary>Draws a cannon round at its position, streaked along its velocity.</summary>
     public abstract void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
 
+    /// <summary>Draws a blast missile at its position, pointing along its velocity.</summary>
+    public abstract void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity);
+
+    /// <summary>
+    /// Draws a lock mark around a drone: solid when a missile in flight homes on it, faint when the next launch
+    /// would lock it.
+    /// </summary>
+    public abstract void DrawLock(CanvasItem canvas, Vector2 center, float radius, bool locked);
+
+    /// <summary>Draws a missile's blast: a ring of the blast radius (the mark's size) that flares and fades as the mark ages.</summary>
+    public abstract void DrawBlast(CanvasItem canvas, FadingMark blast);
+
     /// <summary>Draws a beam from the ship to where it stopped.</summary>
     public abstract void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to);
 

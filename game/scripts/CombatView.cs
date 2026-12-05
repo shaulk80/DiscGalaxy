@@ -4,7 +4,10 @@ using Godot;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>Draws what the fight puts in the arena besides the ship: the practice drones, the rounds in flight, the beams and the hits.</summary>
+/// <summary>
+/// Draws what the fight puts in the arena besides the ship: the practice drones, the rounds and missiles in flight
+/// with their locks, the beams, the hits and the blasts.
+/// </summary>
 public partial class CombatView : Node2D
 {
     private readonly StylePainter _painter = StylePainters.Default;
@@ -15,14 +18,23 @@ public partial class CombatView : Node2D
 
     private IReadOnlyList<Segment> _beams = [];
 
-    /// <param name="beams">The beams of the last step, each from the ship to where it stopped.</param>
-    public void Show(Fight fight, IReadOnlyList<ShotHit> hits, IReadOnlyList<Segment> beams)
+    private int? _lockPreview;
+
+    /// <param name="step">The last step: the fight, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
+    /// <param name="lockPreview">The drone a missile would lock if launched now, or null.</param>
+    public void Show(FightStep step, int? lockPreview)
     {
-        _fight = fight;
-        _beams = beams;
-        foreach (var hit in hits)
+        _fight = step.Fight;
+        _beams = step.Beams;
+        _lockPreview = lockPreview;
+        foreach (var hit in step.Hits)
         {
-            _effects.Add(hit, fight.Drones);
+            _effects.Add(hit, step.Fight.Drones);
+        }
+
+        foreach (var blast in step.Blasts)
+        {
+            _effects.Add(blast);
         }
 
         QueueRedraw();
@@ -46,18 +58,15 @@ public partial class CombatView : Node2D
             return;
         }
 
-        for (var index = 0; index < _fight.Drones.Count; index++)
-        {
-            var drone = _fight.Drones[index];
-            if (!drone.IsBroken)
-            {
-                _painter.DrawDrone(this, drone.Position.ToGodot(), (float)drone.Placement.Radius, (float)drone.Condition, _effects.IsFlashing(index));
-            }
-        }
-
+        DrawDrones(_fight);
         foreach (var round in _fight.Rounds)
         {
             _painter.DrawRound(this, round.Position.ToGodot(), round.Velocity.ToGodot());
+        }
+
+        foreach (var missile in _fight.Missiles)
+        {
+            _painter.DrawMissile(this, missile.Position.ToGodot(), missile.Velocity.ToGodot());
         }
 
         foreach (var beam in _beams)
@@ -73,6 +82,41 @@ public partial class CombatView : Node2D
         foreach (var burst in _effects.Bursts)
         {
             _painter.DrawBurst(this, burst);
+        }
+
+        foreach (var blast in _effects.Blasts)
+        {
+            _painter.DrawBlast(this, blast);
+        }
+    }
+
+    /// <summary>The drones that are not broken, each with a lock mark when a missile in flight homes on it or the next launch would.</summary>
+    private void DrawDrones(Fight fight)
+    {
+        var locked = new HashSet<int>();
+        foreach (var missile in fight.Missiles)
+        {
+            if (missile.Target is { } target)
+            {
+                locked.Add(target);
+            }
+        }
+
+        for (var index = 0; index < fight.Drones.Count; index++)
+        {
+            var drone = fight.Drones[index];
+            if (drone.IsBroken)
+            {
+                continue;
+            }
+
+            var center = drone.Position.ToGodot();
+            var radius = (float)drone.Placement.Radius;
+            _painter.DrawDrone(this, center, radius, (float)drone.Condition, _effects.IsFlashing(index));
+            if (locked.Contains(index) || _lockPreview == index)
+            {
+                _painter.DrawLock(this, center, radius, locked.Contains(index));
+            }
         }
     }
 }

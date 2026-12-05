@@ -6,7 +6,7 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the weapon in the first slot (a cannon or a beam), run headless by scripts/build.ps1: in a fresh
+/// UI check of the weapon in the first slot (a cannon, a beam or a blast missile), run headless by scripts/build.ps1: in a fresh
 /// arena the mouse is kept on a still practice drone in the weapon's range that the ship, at its start, has a clear
 /// shot at. With the button up nothing fires; with the left button held the weapon hits the drone until it breaks
 /// up. The drone is found in the arena data, so the check holds for any layout that has such a drone. Firing must
@@ -60,8 +60,9 @@ public partial class GunneryCheck : Node
     {
         await AimAt(fight, target, IdleFrames);
         var state = fight.State!;
-        var passed = state.Rounds.Count == 0 && state.Drones[target].Condition == 1;
-        Report(passed, $"Mouse on drone {target}, button up: no rounds ({state.Rounds.Count}), drone whole ({state.Drones[target].Condition:0.00}).");
+        var shots = state.Rounds.Count + state.Missiles.Count;
+        var passed = shots == 0 && state.Drones[target].Condition == 1;
+        Report(passed, $"Mouse on drone {target}, button up: no rounds or missiles ({shots}), drone whole ({state.Drones[target].Condition:0.00}).");
         return passed;
     }
 
@@ -103,7 +104,7 @@ public partial class GunneryCheck : Node
     {
         var start = fight.Ship.Motion.Position;
         var weapon = fight.Slots[0].Weapon;
-        var range = weapon.Cannon?.Range ?? weapon.Beam?.Range ?? 0;
+        var range = weapon.Cannon?.Range ?? weapon.Beam?.Range ?? weapon.Missile?.Range ?? 0;
         for (var index = 0; index < fight.Drones.Count; index++)
         {
             var drone = fight.Drones[index];

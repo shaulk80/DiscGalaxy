@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -6,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Runs the fight: each physics step it reads the flight keys (<see cref="ShipControls"/>), the left mouse button
-/// and the mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, rounds), and hands the result to
+/// and the mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, rounds, missiles), and hands the result to
 /// the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data.
 /// </summary>
 public partial class FightNode : Node
@@ -44,7 +43,7 @@ public partial class FightNode : Node
         _camera = camera;
         _fight = Fight.Start(data.Ship, data.Weapons, data.Arena);
         ship.SetHull(data.Ship.HullShape);
-        Show([], []);
+        Show(FightStep.Still(_fight));
     }
 
     public override void _PhysicsProcess(double delta)
@@ -58,7 +57,7 @@ public partial class FightNode : Node
         var weapons = new WeaponInput(Input.IsMouseButtonPressed(MouseButton.Left), AimPoint(_fight.Ship));
         var step = _fight.Step(_input, weapons, _data.Ship, _data.Arena, delta);
         _fight = step.Fight;
-        Show(step.Hits, step.Beams);
+        Show(step);
     }
 
     /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>
@@ -70,7 +69,7 @@ public partial class FightNode : Node
         }
 
         _fight = _fight with { Ship = _fight.Ship with { Motion = motion } };
-        Show([], []);
+        Show(FightStep.Still(_fight));
     }
 
     /// <summary>The world point under the mouse; before the mouse first moved, the ship itself, which aims along the nose.</summary>
@@ -84,15 +83,11 @@ public partial class FightNode : Node
         return (GetViewport().GetCanvasTransform().AffineInverse() * mouse).ToCore();
     }
 
-    private void Show(IReadOnlyList<ShotHit> hits, IReadOnlyList<Segment> beams)
+    private void Show(FightStep step)
     {
-        if (_fight is null)
-        {
-            return;
-        }
-
-        var aim = Gunnery.AimDirection(_fight.Ship.Motion, AimPoint(_fight.Ship));
-        _ship?.Show(_fight.Ship, aim);
-        _combat?.Show(_fight, hits, beams);
+        var fight = step.Fight;
+        var aimPoint = AimPoint(fight.Ship);
+        _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint));
+        _combat?.Show(step, Gunnery.LockPreview(fight.Slots, fight.Drones, aimPoint));
     }
 }
