@@ -14,10 +14,11 @@
     { "x": -8, "y": 0 },
     { "x": -14, "y": 12 }
   ],
-  "slots": ["missile", "autocannon"],
+  "slots": ["autocannon", "missile"],
   "energy": {
     "capacity": 100,
-    "rechargePerSecond": 12
+    "rechargePerSecond": 12,
+    "combinedFireFactor": 1.5
   },
   "afterburner": {
     "acceleration": 1000,

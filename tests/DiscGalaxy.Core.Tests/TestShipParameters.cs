@@ -15,7 +15,7 @@ public static class TestShipParameters
         AssistMode: FlightAssistMode.Drag,
         AssistGrip: 3,
         AssistSteerRate: 2,
-        Energy: new EnergyParameters(Capacity: 100, RechargePerSecond: 10),
+        Energy: new EnergyParameters(Capacity: 100, RechargePerSecond: 10, CombinedFireFactor: 1.5),
         Afterburner: new AfterburnerParameters(Acceleration: 300, MaxSpeed: 400, EnergyPerSecond: 30, Slowdown: 100),
         Hull: TestHulls.Diamond,
         Slots: ["cannon", "cannon"]);
