@@ -19,6 +19,16 @@ public static class TestWeapons
         WeaponKind.Beam,
         Beam: new BeamParameters(Range: 500, DamagePerSecond: 10, EnergyPerSecond: 20));
 
+    /// <summary>
+    /// One launch a second, 10 energy, 8 damage in a blast of radius 50; flies 500 px/s for one second, turns 2 rad/s,
+    /// locks a drone up to 100 px from the mouse.
+    /// </summary>
+    public static readonly WeaponParameters Missile = new(
+        "missile",
+        "Missile",
+        WeaponKind.Missile,
+        Missile: new MissileParameters(Reload: 1, EnergyPerShot: 10, Damage: 8, BlastRadius: 50, Speed: 500, TurnRate: 2, Range: 500, LockRadius: 100));
+
     public static IReadOnlyList<WeaponSlot> Slots(params double[] reloadsLeft)
     {
         return [.. reloadsLeft.Select(left => new WeaponSlot(Cannon, left))];

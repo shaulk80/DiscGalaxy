@@ -12,10 +12,22 @@ public class GunneryTests
         Motion = new ShipState(Vec2.Zero, new Vec2(100, 0), 0),
     };
 
+    /// <summary>Two drones of radius 10 east of the ship: one 40 px south of the x axis, one 120 px north of it.</summary>
+    private static readonly IReadOnlyList<Drone> Drones =
+    [
+        Drone.Start(new DronePlacement(300, 40, 10, 20)),
+        Drone.Start(new DronePlacement(300, -120, 10, 20)),
+    ];
+
+    private static Volley Fire(Ship ship, IReadOnlyList<WeaponSlot> slots, WeaponInput input)
+    {
+        return Gunnery.Fire(ship, slots, Drones, input, Step);
+    }
+
     [Fact]
     public void A_shot_flies_toward_the_aim_plus_the_ships_velocity_and_costs_energy_and_a_reload()
     {
-        var volley = Gunnery.Fire(Moving, TestWeapons.Slots(0, 0), new WeaponInput(true, new Vec2(0, 300)), Step);
+        var volley = Fire(Moving, TestWeapons.Slots(0, 0), new WeaponInput(true, new Vec2(0, 300)));
 
         var round = Assert.Single(volley.Rounds);
         Assert.Equal(new Round(Vec2.Zero, new Vec2(100, 1000), 0.5, 5), round);
@@ -33,7 +45,7 @@ public class GunneryTests
     {
         var ship = Moving with { Energy = new EnergyBar(energy, 100) };
 
-        var volley = Gunnery.Fire(ship, TestWeapons.Slots(reloadLeft, 0), new WeaponInput(fire, new Vec2(300, 0)), Step);
+        var volley = Fire(ship, TestWeapons.Slots(reloadLeft, 0), new WeaponInput(fire, new Vec2(300, 0)));
 
         Assert.Equal(expectedRounds, volley.Rounds.Count);
         Assert.Equal(expectedRounds == 0 ? energy : energy - 10, volley.Ship.Energy.Amount, 9);
@@ -42,7 +54,7 @@ public class GunneryTests
     [Fact]
     public void Every_slot_reloads_on_its_own_clock_and_only_the_first_fires()
     {
-        var volley = Gunnery.Fire(Moving, TestWeapons.Slots(0.3, 0.25), new WeaponInput(true, new Vec2(300, 0)), Step);
+        var volley = Fire(Moving, TestWeapons.Slots(0.3, 0.25), new WeaponInput(true, new Vec2(300, 0)));
 
         Assert.Empty(volley.Rounds);
         Assert.Equal(0.2, volley.Slots[0].ReloadLeft, 9);
@@ -52,7 +64,7 @@ public class GunneryTests
     [Fact]
     public void A_beam_fires_a_ray_of_its_range_toward_the_aim_and_pays_per_second()
     {
-        var volley = Gunnery.Fire(Moving, [new WeaponSlot(TestWeapons.Beam, 0)], new WeaponInput(true, new Vec2(0, -300)), Step);
+        var volley = Fire(Moving, [new WeaponSlot(TestWeapons.Beam, 0)], new WeaponInput(true, new Vec2(0, -300)));
 
         Assert.Empty(volley.Rounds);
         var beam = Assert.Single(volley.Beams);
@@ -70,11 +82,57 @@ public class GunneryTests
     {
         var ship = Moving with { Energy = new EnergyBar(energy, 100) };
 
-        var volley = Gunnery.Fire(ship, [new WeaponSlot(TestWeapons.Beam, 0, lockedOut)], new WeaponInput(fire, new Vec2(300, 0)), Step);
+        var volley = Fire(ship, [new WeaponSlot(TestWeapons.Beam, 0, lockedOut)], new WeaponInput(fire, new Vec2(300, 0)));
 
         Assert.Equal(expectedBeams, volley.Beams.Count);
         Assert.Equal(expectedLockedOut, volley.Slots[0].LockedOut);
         Assert.Equal(expectedBeams == 0 ? energy : energy - 2, volley.Ship.Energy.Amount, 9);
+    }
+
+    [Fact]
+    public void A_missile_leaves_toward_the_aim_at_its_own_speed_locked_on_the_drone_nearest_the_aim()
+    {
+        var volley = Fire(Moving, [new WeaponSlot(TestWeapons.Missile, 0)], new WeaponInput(true, new Vec2(300, 0)));
+
+        var missile = Assert.Single(volley.Missiles);
+        Assert.Equal(new Missile(Vec2.Zero, 0, 1, 0, TestWeapons.Missile.Missile!), missile);
+        Assert.Equal(new Vec2(500, 0), missile.Velocity);
+        Assert.Equal(90, volley.Ship.Energy.Amount);
+        Assert.Equal(1, volley.Slots[0].ReloadLeft);
+    }
+
+    [Theory]
+    [InlineData(false, 0, 100, 0)]
+    [InlineData(true, 0.5, 100, 0)]
+    [InlineData(true, 0, 9.9, 0)]
+    [InlineData(true, 0, 10, 1)]
+    public void A_missile_needs_the_button_a_loaded_launcher_and_the_energy(bool fire, double reloadLeft, double energy, int expectedMissiles)
+    {
+        var ship = Moving with { Energy = new EnergyBar(energy, 100) };
+
+        var volley = Fire(ship, [new WeaponSlot(TestWeapons.Missile, reloadLeft)], new WeaponInput(fire, new Vec2(300, 0)));
+
+        Assert.Equal(expectedMissiles, volley.Missiles.Count);
+        Assert.Equal(expectedMissiles == 0 ? energy : energy - 10, volley.Ship.Energy.Amount, 9);
+    }
+
+    [Fact]
+    public void A_missile_with_no_drone_near_the_aim_has_no_lock()
+    {
+        var volley = Fire(Moving, [new WeaponSlot(TestWeapons.Missile, 0)], new WeaponInput(true, new Vec2(0, 300)));
+
+        Assert.Null(Assert.Single(volley.Missiles).Target);
+    }
+
+    [Theory]
+    [InlineData(WeaponKind.Missile, 300, -100, 1)]
+    [InlineData(WeaponKind.Missile, 0, 300, null)]
+    [InlineData(WeaponKind.Cannon, 300, -100, null)]
+    public void The_lock_preview_names_the_drone_a_missile_from_the_firing_slot_would_lock(WeaponKind kind, double aimX, double aimY, int? expected)
+    {
+        var weapon = kind == WeaponKind.Missile ? TestWeapons.Missile : TestWeapons.Cannon;
+
+        Assert.Equal(expected, Gunnery.LockPreview([new WeaponSlot(weapon, 0)], Drones, new Vec2(aimX, aimY)));
     }
 
     [Theory]

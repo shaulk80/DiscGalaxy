@@ -8,15 +8,17 @@ namespace DiscGalaxy.Core;
 /// </summary>
 /// <param name="Id">Unique key, such as "autocannon".</param>
 /// <param name="Name">Shown to the player, such as "Autocannon".</param>
-/// <param name="Kind">How it behaves: "cannon" or "beam".</param>
+/// <param name="Kind">How it behaves: "cannon", "beam" or "missile".</param>
 /// <param name="Cannon">The values of a cannon; required when the kind is "cannon".</param>
 /// <param name="Beam">The values of a beam; required when the kind is "beam".</param>
+/// <param name="Missile">The values of a blast missile; required when the kind is "missile".</param>
 public sealed record WeaponParameters(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
     [property: JsonPropertyName("kind"), JsonRequired, JsonConverter(typeof(JsonStringEnumConverter<WeaponKind>))] WeaponKind Kind,
     [property: JsonPropertyName("cannon")] CannonParameters? Cannon = null,
-    [property: JsonPropertyName("beam")] BeamParameters? Beam = null)
+    [property: JsonPropertyName("beam")] BeamParameters? Beam = null,
+    [property: JsonPropertyName("missile")] MissileParameters? Missile = null)
 {
     /// <param name="name">How error messages name this entry, such as "weapons[0]".</param>
     internal string? Error(string name)
@@ -32,9 +34,10 @@ public sealed record WeaponParameters(
         {
             WeaponKind.Cannon => Cannon is null ? DataChecks.Missing($"{name}.cannon") : Cannon.Error($"{name}.cannon"),
             WeaponKind.Beam => Beam is null ? DataChecks.Missing($"{name}.beam") : Beam.Error($"{name}.beam"),
+            WeaponKind.Missile => Missile is null ? DataChecks.Missing($"{name}.missile") : Missile.Error($"{name}.missile"),
 
             // The enum converter also accepts numbers, so a value outside the enum can arrive here.
-            _ => $"'{name}.kind' must be \"cannon\" or \"beam\".",
+            _ => $"'{name}.kind' must be \"cannon\", \"beam\" or \"missile\".",
         };
     }
 }

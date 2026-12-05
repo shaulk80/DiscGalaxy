@@ -1,5 +1,13 @@
 namespace DiscGalaxy.Core;
 
-/// <summary>The fight after one step (<see cref="Fight.Step"/>), the hits of that step, and the beams that burned in it.</summary>
+/// <summary>The fight after one step (<see cref="Fight.Step"/>), the hits of that step, the beams that burned in it and the missiles that exploded.</summary>
 /// <param name="Beams">Each beam from the ship to where it stopped; empty when no beam fired.</param>
-public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOnlyList<Segment> Beams);
+/// <param name="Blasts">The missiles that exploded in the step.</param>
+public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOnlyList<Segment> Beams, IReadOnlyList<Blast> Blasts)
+{
+    /// <summary>The fight as it is, with nothing fired or hit; for showing it before the first step.</summary>
+    public static FightStep Still(Fight fight)
+    {
+        return new FightStep(fight, [], [], []);
+    }
+}
