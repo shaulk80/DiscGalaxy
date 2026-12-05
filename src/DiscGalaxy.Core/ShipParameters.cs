@@ -27,6 +27,11 @@ namespace DiscGalaxy.Core;
 /// The weapon slots ("slots" list of weapon ids from game/data/weapons.json, 2 to 4, repeats allowed), in the
 /// order of the keys 1 to 4.
 /// </param>
+/// <param name="HullPoints">
+/// Hull points ("hullPoints"); every fight starts with all of them, and the fight is lost when they are gone.
+/// Damage lasts until the fight ends.
+/// </param>
+/// <param name="Shield">The shield, right button held ("shield" object).</param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
@@ -40,7 +45,9 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("energy"), JsonRequired] EnergyParameters Energy,
     [property: JsonPropertyName("afterburner"), JsonRequired] AfterburnerParameters Afterburner,
     [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull,
-    [property: JsonPropertyName("slots"), JsonRequired] IReadOnlyList<string> Slots)
+    [property: JsonPropertyName("slots"), JsonRequired] IReadOnlyList<string> Slots,
+    [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
+    [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield)
 {
     private const int MinHullCorners = 3;
 
@@ -67,11 +74,13 @@ public sealed record ShipParameters(
             ?? DataChecks.NonNegative("assistDrag", AssistDrag)
             ?? DataChecks.NonNegative("assistGrip", AssistGrip)
             ?? DataChecks.NonNegative("assistSteerRate", AssistSteerRate)
+            ?? DataChecks.Positive("hullPoints", HullPoints)
             ?? HullError()
             ?? SlotsError()
             ?? AssistModeError()
             ?? EnergyError()
-            ?? AfterburnerError();
+            ?? AfterburnerError()
+            ?? (Shield is null ? DataChecks.Missing("shield") : Shield.Error(HullShape.Reach));
     }
 
     private string? HullError()

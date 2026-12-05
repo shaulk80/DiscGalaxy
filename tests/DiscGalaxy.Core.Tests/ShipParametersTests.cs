@@ -17,6 +17,8 @@ public class ShipParametersTests
           "assistSteerRate": 2.5,
           "hull": [ { "x": 20, "y": 0 }, { "x": -14, "y": -12 }, { "x": -8, "y": 0 }, { "x": -14, "y": 12 } ],
           "slots": [ "autocannon", "beam" ],
+          "hullPoints": 80,
+          "shield": { "energyPerSecond": 12, "energyPerDamage": 1.5, "radius": 28 },
           "energy": {
             "capacity": 120,
             "rechargePerSecond": 15,
@@ -40,7 +42,7 @@ public class ShipParametersTests
 
         Assert.True(result.IsSuccess);
         var expected = new ShipParameters(
-            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots);
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots, 80, new ShieldParameters(12, 1.5, 28));
         Assert.Equal(TestHulls.Dart, result.Value!.Hull);
         Assert.Equal(Slots, result.Value.Slots);
         // Lists compare by reference inside a record, so the rest is compared with the expected lists put in.
@@ -63,6 +65,7 @@ public class ShipParametersTests
     [InlineData("\"assistSteerRate\": 2.5", "\"assistSteerRate\": 0")]
     [InlineData("\"rechargePerSecond\": 15,", "\"rechargePerSecond\": 0,")]
     [InlineData("\"combinedFireFactor\": 1.5", "\"combinedFireFactor\": 1")]
+    [InlineData("\"energyPerDamage\": 1.5", "\"energyPerDamage\": 0")]
     public void Zero_assist_and_recharge_values_are_allowed(string validText, string zeroText)
     {
         var result = ShipParameters.Parse(ValidJson.Replace(validText, zeroText));
@@ -132,6 +135,14 @@ public class ShipParametersTests
     [InlineData("\"autocannon\", \"beam\"", "\"a\", \"b\", \"c\", \"d\", \"e\"")]
     [InlineData("\"beam\" ]", "null ]")]
     [InlineData("\"beam\" ]", "\" \" ]")]
+    [InlineData("\"hullPoints\": 80", "\"hullPoints\": 0")]
+    [InlineData("\"hullPoints\": 80,", "")]
+    [InlineData("\"shield\": {", "\"shield\": null, \"unused\": {")]
+    [InlineData("\"shield\": {", "\"unused\": {")]
+    [InlineData("\"energyPerSecond\": 12", "\"energyPerSecond\": 0")]
+    [InlineData("\"energyPerDamage\": 1.5", "\"energyPerDamage\": -1")]
+    [InlineData("\"radius\": 28", "\"radius\": 20")]
+    [InlineData(", \"radius\": 28", "")]
     public void Bad_or_missing_values_return_an_error_instead_of_throwing(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

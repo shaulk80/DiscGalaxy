@@ -2,9 +2,10 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// A practice drone during a fight: where it is now, the hull points it has left, and how far a bump from the
-/// ship has knocked it off its lane (<see cref="Offset"/>, moving at <see cref="Drift"/>).
+/// ship has knocked it off its lane (<see cref="Offset"/>, moving at <see cref="Drift"/>). A turret, a drone with a
+/// gun, also has its gun's cycle (<see cref="Gun"/>).
 /// </summary>
-public readonly record struct Drone(DronePlacement Placement, Vec2 Position, double Hull, Vec2 Offset, Vec2 Drift)
+public readonly record struct Drone(DronePlacement Placement, Vec2 Position, double Hull, Vec2 Offset, Vec2 Drift, GunState Gun = default)
 {
     public static Drone Start(DronePlacement placement)
     {
@@ -17,6 +18,21 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
     public double Condition => Math.Max(0, Hull) / Placement.Hull;
 
     public Circle Shape => new(Position, Placement.Radius);
+
+    /// <summary>How far a turret's wind-up has come, 0 to 1; always 0 for a drone without a gun.</summary>
+    public double WindUpFraction => Placement.Gun is { } gun ? Math.Clamp(Gun.WindUp / gun.WindUp, 0, 1) : 0;
+
+    /// <summary>One step of a turret's gun toward the ship; a broken drone or one without a gun does not fire.</summary>
+    public DroneShot Aimed(Vec2 ship, double deltaSeconds)
+    {
+        if (IsBroken || Placement.Gun is not { } gun)
+        {
+            return new DroneShot(this, null);
+        }
+
+        var step = Gun.Step(gun, Position, ship, deltaSeconds);
+        return new DroneShot(this with { Gun = step.Gun }, step.Round);
+    }
 
     /// <summary>The drone where its patrol puts it at that time of the fight, plus its knock offset.</summary>
     public Drone At(double seconds)

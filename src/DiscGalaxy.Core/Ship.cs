@@ -1,28 +1,48 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The player's ship for one step: its motion, its shared energy bar and its afterburner. <see cref="Step"/>
-/// pays the afterburner from the bar, recharges the bar, moves the ship, then bounces it off the arena's wall
-/// and asteroids.
+/// The player's ship for one step: its motion, its shared energy bar, its afterburner and shield, and the hull
+/// points it has left. <see cref="Step"/> pays the afterburner and the shield from the bar, recharges the bar,
+/// moves the ship, then bounces it off the arena's wall and asteroids. <see cref="Struck"/> takes a hit.
 /// </summary>
-public readonly record struct Ship(ShipState Motion, EnergyBar Energy, AfterburnerState Afterburner)
+public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSystem Afterburner, HeldSystem Shield, double Hull)
 {
-    /// <summary>At the origin, at rest, nose along +X, with a full bar.</summary>
+    /// <summary>At the origin, at rest, nose along +X, with a full bar and a whole hull.</summary>
     public static Ship Start(ShipParameters parameters)
     {
-        return new Ship(new ShipState(Vec2.Zero, Vec2.Zero, 0), EnergyBar.Full(parameters.Energy.Capacity), AfterburnerState.Off);
+        var motion = new ShipState(Vec2.Zero, Vec2.Zero, 0);
+        return new Ship(motion, EnergyBar.Full(parameters.Energy.Capacity), HeldSystem.Off, HeldSystem.Off, parameters.HullPoints);
     }
+
+    public bool IsDestroyed => Hull <= 0;
 
     public Ship Step(ShipInput input, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
     {
-        var held = input.Afterburner;
-        var burning = held && !Afterburner.LockedOut && !Energy.IsEmpty;
-        var cost = burning ? parameters.Afterburner.EnergyPerSecond * deltaSeconds : 0;
-        var spent = Energy.Spend(cost);
-        var afterburner = new AfterburnerState(burning, held && (Afterburner.LockedOut || spent.IsEmpty));
-        var energy = spent.Recharge(parameters.Energy.RechargePerSecond * deltaSeconds);
-        var flown = ShipMotion.Step(Motion, input, burning, parameters, deltaSeconds);
+        var afterburner = Afterburner.Step(input.Afterburner, Energy, parameters.Afterburner.EnergyPerSecond, deltaSeconds);
+        var shield = Shield.Step(input.Shield, afterburner.Energy, parameters.Shield.EnergyPerSecond, deltaSeconds);
+        var energy = shield.Energy.Recharge(parameters.Energy.RechargePerSecond * deltaSeconds);
+        var flown = ShipMotion.Step(Motion, input, afterburner.System.On, parameters, deltaSeconds);
         var motion = ArenaCollisions.Resolve(flown, parameters.HullShape, arena);
-        return new Ship(motion, energy, afterburner);
+        return new Ship(motion, energy, afterburner.System, shield.System, Hull);
+    }
+
+    /// <summary>
+    /// A hit for that much damage. A raised shield absorbs as much of it as the bar can pay at the shield's energy
+    /// per damage; the rest, or all of it with the shield down, comes off the hull.
+    /// </summary>
+    /// <param name="position">Where the shot met the hull or the raised shield's ring, for the hit the game shows.</param>
+    public ShipStruck Struck(double damage, Vec2 position, ShieldParameters shield)
+    {
+        var absorbed = 0.0;
+        var energy = Energy;
+        if (Shield.On)
+        {
+            var price = shield.EnergyPerDamage;
+            absorbed = price > 0 ? Math.Min(damage, Energy.Amount / price) : damage;
+            energy = Energy.Spend(absorbed * price);
+        }
+
+        var ship = this with { Energy = energy, Hull = Math.Max(0, Hull - (damage - absorbed)) };
+        return new ShipStruck(ship, new ShipHit(position, damage, absorbed, ship.IsDestroyed));
     }
 }

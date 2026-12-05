@@ -18,7 +18,9 @@ public static class TestShipParameters
         Energy: new EnergyParameters(Capacity: 100, RechargePerSecond: 10, CombinedFireFactor: 1.5),
         Afterburner: new AfterburnerParameters(Acceleration: 300, MaxSpeed: 400, EnergyPerSecond: 30, Slowdown: 100),
         Hull: TestHulls.Diamond,
-        Slots: ["cannon", "cannon"]);
+        Slots: ["cannon", "cannon"],
+        HullPoints: 100,
+        Shield: new ShieldParameters(EnergyPerSecond: 20, EnergyPerDamage: 2, Radius: 15));
 
     /// <summary>The same ship without aether drag, so speeds add up exactly.</summary>
     public static readonly ShipParameters NoDrag = Default with { AssistDrag = 0 };
