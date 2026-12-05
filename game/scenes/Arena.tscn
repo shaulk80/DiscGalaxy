@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/GridBackground.cs" id="2_grid"]
@@ -10,8 +10,10 @@
 [ext_resource type="Script" path="res://scripts/CombatView.cs" id="8_combat"]
 [ext_resource type="Script" path="res://scripts/FightNode.cs" id="9_fight"]
 [ext_resource type="Script" path="res://scripts/WeaponsHudView.cs" id="10_weapons"]
+[ext_resource type="Script" path="res://scripts/PauseOverlay.cs" id="11_pause"]
 
 [node name="Arena" type="Node2D"]
+process_mode = 3
 script = ExtResource("1_arena")
 
 [node name="Background" type="CanvasLayer" parent="."]
@@ -27,21 +29,26 @@ mouse_filter = 2
 color = Color(0.02, 0.03, 0.06, 1)
 
 [node name="Grid" type="Node2D" parent="."]
+process_mode = 1
 script = ExtResource("2_grid")
 
 [node name="Dust" type="Node2D" parent="."]
+process_mode = 1
 script = ExtResource("4_dust")
 
 [node name="Field" type="Node2D" parent="."]
+process_mode = 1
 script = ExtResource("7_field")
 
 [node name="Combat" type="Node2D" parent="."]
+process_mode = 1
 script = ExtResource("8_combat")
 
 [node name="Fight" type="Node" parent="."]
 script = ExtResource("9_fight")
 
 [node name="Ship" type="Node2D" parent="."]
+process_mode = 1
 script = ExtResource("3_ship")
 
 [node name="Camera" type="Camera2D" parent="Ship"]
@@ -102,3 +109,14 @@ offset_bottom = -74.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("10_weapons")
+
+[node name="Pause" type="Control" parent="Hud"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_pause")

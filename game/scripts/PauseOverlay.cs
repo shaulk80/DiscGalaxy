@@ -1,0 +1,208 @@
+using System.Collections.Generic;
+using System.Linq;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game;
+
+/// <summary>
+/// The tactical pause on the HUD, shown only while the fight is paused: the world dims; a panel along the top, in
+/// place of the hint, names the keys and counts the targets left (left column) and lists the weapon slots (right
+/// column); every target in view that is not broken gets a mark with its hull in the field between the panel and the
+/// HUD (<see cref="TargetMarks"/>); T adds arrows at the field's edge to those out of view (<see cref="EdgeArrows"/>).
+/// </summary>
+public partial class PauseOverlay : Control
+{
+    private const float Margin = 16;
+
+    private const float PanelInset = 12;
+
+    private const float SlotColumn = 400;
+
+    private const int TitleSize = 24;
+
+    private const int LineSize = 14;
+
+    private const int DetailSize = 13;
+
+    private const float DetailIndent = 22;
+
+    /// <summary>Pixels between the panel and the field where targets are marked.</summary>
+    private const float FieldGap = 8;
+
+    /// <summary>The bottom left corner kept clear of marks for the HUD (slots, energy and hull bars, Arena.tscn).</summary>
+    private static readonly Vector2 HudCorner = new(352, 140);
+
+    private static readonly Color Dim = new(0, 0, 0, 0.35f);
+
+    private static readonly Color PanelFill = new(0.02f, 0.03f, 0.06f, 0.85f);
+
+    private static readonly Color PanelEdge = new(0.3f, 0.5f, 0.7f);
+
+    private static readonly Color TitleColor = new(1f, 0.85f, 0.3f);
+
+    private static readonly Color ActiveColor = new(1f, 0.85f, 0.3f);
+
+    private static readonly Color IdleColor = new(0.55f, 0.6f, 0.7f);
+
+    private static readonly Color TextColor = new(0.85f, 0.9f, 1f);
+
+    private Fight? _fight;
+
+    private double _combinedFireFactor = 1;
+
+    /// <summary>The key that shows or hides the arrows to targets out of view during the pause.</summary>
+    private const Key OutOfViewKey = Key.T;
+
+    /// <summary>
+    /// Arrows to the targets out of view are drawn; off at the start of every fight (owner: showing all can turn
+    /// into a mess), T in the pause switches it, and the choice holds for the rest of the fight.
+    /// </summary>
+    public bool ShowsOutOfView { get; private set; }
+
+    public override void _UnhandledInput(InputEvent inputEvent)
+    {
+        if (!Visible || inputEvent is not InputEventKey { Pressed: true, Echo: false } key || key.PhysicalKeycode != OutOfViewKey)
+        {
+            return;
+        }
+
+        ShowsOutOfView = !ShowsOutOfView;
+        QueueRedraw();
+        GetViewport().SetInputAsHandled();
+    }
+
+    /// <summary>Shows the overlay for a paused fight and hides it otherwise.</summary>
+    public void Show(Fight? fight, double combinedFireFactor)
+    {
+        var paused = fight is { Paused: true };
+        Visible = paused;
+        if (!paused)
+        {
+            return;
+        }
+
+        _fight = fight;
+        _combinedFireFactor = combinedFireFactor;
+        QueueRedraw();
+    }
+
+    public override void _Draw()
+    {
+        if (_fight is null)
+        {
+            return;
+        }
+
+        var screen = GetViewportRect();
+        var font = ThemeDB.FallbackFont;
+        var lineHeight = font.GetHeight(LineSize) + 2;
+
+        // The slot column is the taller one: two lines a slot and the combined fire line.
+        var slotLines = (2 * _fight.Armament.Slots.Count) + 1;
+        var panelHeight = font.GetHeight(TitleSize) + (lineHeight * slotLines) + (2 * PanelInset) - lineHeight;
+        var panel = new Rect2(Margin, Margin, screen.Size.X - (2 * Margin), panelHeight);
+        var fieldTop = panel.End.Y + FieldGap;
+        var field = new Rect2(0, fieldTop, screen.Size.X, screen.Size.Y - fieldTop);
+        var hud = new Rect2(0, screen.Size.Y - HudCorner.Y, HudCorner);
+
+        DrawRect(screen, Dim);
+        var outOfView = DrawTargets(_fight, field, hud);
+        DrawRect(panel, PanelFill);
+        DrawRect(panel, PanelEdge, false, 1);
+        var top = panel.Position + new Vector2(PanelInset, PanelInset);
+        DrawKeys(_fight, outOfView, top, font, lineHeight);
+        DrawSlots(_fight, top + new Vector2(SlotColumn, 0), font, lineHeight);
+    }
+
+    /// <summary>
+    /// The targets that are not broken, nearest first, so the nearest keep their labels in place; arrows to those out
+    /// of view only while <see cref="ShowsOutOfView"/>. Tells how many are out of view.
+    /// </summary>
+    private int DrawTargets(Fight fight, Rect2 field, Rect2 hud)
+    {
+        var toScreen = GetViewport().GetCanvasTransform();
+        var labels = new LabelBoard(this, field);
+        labels.Reserve(hud);
+        var marks = new TargetMarks(this, labels);
+        var arrows = new EdgeArrows(this, field, hud, labels);
+        var ship = fight.Ship.Motion.Position;
+        var standing = fight.Drones.Where(drone => !drone.IsBroken).OrderBy(drone => (drone.Position - ship).Length);
+        var inView = new List<Drone>();
+        var outOfView = 0;
+
+        // Marks and arrows take their places first, so no label covers one of them.
+        foreach (var drone in standing)
+        {
+            var center = toScreen * drone.Position.ToGodot();
+            if (InView(center, field, hud))
+            {
+                marks.Reserve(center, (float)drone.Placement.Radius * toScreen.Scale.X);
+                inView.Add(drone);
+            }
+            else
+            {
+                outOfView++;
+                if (ShowsOutOfView)
+                {
+                    arrows.Add(center, drone, (drone.Position - ship).Length);
+                }
+            }
+        }
+
+        arrows.Reserve();
+        foreach (var drone in inView)
+        {
+            marks.Draw(toScreen * drone.Position.ToGodot(), (float)drone.Placement.Radius * toScreen.Scale.X, drone);
+        }
+
+        arrows.Draw();
+        return outOfView;
+    }
+
+    private static bool InView(Vector2 center, Rect2 field, Rect2 hud)
+    {
+        return field.HasPoint(center) && !hud.HasPoint(center);
+    }
+
+    /// <summary>The left column: title, the keys, the targets left.</summary>
+    /// <param name="outOfView">How many targets left are out of view.</param>
+    private void DrawKeys(Fight fight, int outOfView, Vector2 top, Font font, float lineHeight)
+    {
+        var y = top.Y + font.GetAscent(TitleSize);
+        DrawString(font, new Vector2(top.X, y), PauseTexts.Title, HorizontalAlignment.Left, -1, TitleSize, TitleColor);
+        string[] lines =
+        [
+            PauseTexts.ResumeKeys,
+            PauseTexts.SlotKeys,
+            PauseTexts.OutOfViewKey(ShowsOutOfView),
+            PauseTexts.TargetsLeft(fight.Drones.Count(drone => !drone.IsBroken), fight.Drones.Count, outOfView),
+        ];
+        foreach (var line in lines)
+        {
+            y += lineHeight;
+            DrawString(font, new Vector2(top.X, y), line, HorizontalAlignment.Left, -1, LineSize, TextColor);
+        }
+    }
+
+    /// <summary>The right column: each slot with its details, then combined fire when both are active.</summary>
+    private void DrawSlots(Fight fight, Vector2 top, Font font, float lineHeight)
+    {
+        var slots = fight.Armament.Slots;
+        var active = fight.Armament.Active;
+        var y = top.Y + font.GetAscent(LineSize);
+        for (var index = 0; index < slots.Count; index++)
+        {
+            var isActive = active.Contains(index);
+            DrawString(font, new Vector2(top.X, y), PauseTexts.SlotLine(index, slots[index], isActive), HorizontalAlignment.Left, -1, LineSize, isActive ? ActiveColor : IdleColor);
+            y += lineHeight;
+            DrawString(font, new Vector2(top.X + DetailIndent, y), PauseTexts.SlotDetails(slots[index].Weapon), HorizontalAlignment.Left, -1, DetailSize, TextColor);
+            y += lineHeight;
+        }
+
+        if (active.IsCombined)
+        {
+            DrawString(font, new Vector2(top.X, y), PauseTexts.CombinedFire(_combinedFireFactor), HorizontalAlignment.Left, -1, LineSize, ActiveColor);
+        }
+    }
+}

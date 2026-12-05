@@ -8,11 +8,15 @@ namespace DiscGalaxy.Game;
 /// Runs the fight: the weapon keys (<see cref="WeaponKeys"/>) change the set of firing slots when pressed; each
 /// physics step it reads the flight keys and the shield button (<see cref="ShipControls"/>), the left mouse button and the
 /// mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, turrets, rounds, missiles), and hands the result
-/// to the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data, and once the
-/// fight has an outcome (the Core fight stands still then).
+/// to the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data, once the
+/// fight has an outcome, and during the tactical pause (Space starts and ends it, Esc ends it), when only the weapon
+/// keys work.
 /// </summary>
 public partial class FightNode : Node
 {
+    /// <summary>The tactical pause key of the brief; physical, like the other keys.</summary>
+    private const Key PauseKey = Key.Space;
+
     private FightData? _data;
 
     private Fight? _fight;
@@ -58,7 +62,7 @@ public partial class FightNode : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_data is null || _fight is null || _fight.Outcome is not null)
+        if (_data is null || _fight is null || _fight.Outcome is not null || _fight.Paused)
         {
             return;
         }
@@ -77,13 +81,36 @@ public partial class FightNode : Node
             return;
         }
 
-        if (WeaponKeys.SlotOf(key.PhysicalKeycode) is not { } slot)
+        if (WeaponKeys.SlotOf(key.PhysicalKeycode) is { } slot)
         {
+            _fight = key.AltPressed ? _fight.ToggleSlot(slot) : _fight.SelectSlot(slot);
+            GetViewport().SetInputAsHandled();
             return;
         }
 
-        _fight = key.AltPressed ? _fight.ToggleSlot(slot) : _fight.SelectSlot(slot);
-        GetViewport().SetInputAsHandled();
+        // Esc during the pause ends the pause, so it does not leave the fight by mistake (the arena handles Esc otherwise).
+        var endsPause = _fight.Paused && key.IsAction("ui_cancel");
+        if (key.PhysicalKeycode == PauseKey || endsPause)
+        {
+            TogglePause();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        // The pause belongs to the fight: the screens after it must not start frozen.
+        GetTree().Paused = false;
+    }
+
+    /// <summary>
+    /// Starts or ends the tactical pause in Core and freezes or frees the scene tree to match, so the world's
+    /// nodes (effects, dust, camera) stop with the fight; the arena keeps this node and the HUD running (Arena.tscn).
+    /// </summary>
+    private void TogglePause()
+    {
+        _fight = _fight!.TogglePause();
+        GetTree().Paused = _fight.Paused;
     }
 
     /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>

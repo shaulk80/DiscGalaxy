@@ -66,6 +66,21 @@ public static class CheckTools
         }
     }
 
+    /// <summary>Prints a passed step, or pushes a failed one as an error; returns whether it passed.</summary>
+    public static bool Report(bool passed, string text)
+    {
+        if (passed)
+        {
+            GD.Print($"Pass. {text}");
+        }
+        else
+        {
+            GD.PushError($"FAIL. {text}");
+        }
+
+        return passed;
+    }
+
     private static InputEventKey KeyEvent(Key key, bool pressed)
     {
         return new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = pressed };
