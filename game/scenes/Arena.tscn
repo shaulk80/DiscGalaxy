@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/GridBackground.cs" id="2_grid"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/ArenaField.cs" id="7_field"]
 [ext_resource type="Script" path="res://scripts/CombatView.cs" id="8_combat"]
 [ext_resource type="Script" path="res://scripts/FightNode.cs" id="9_fight"]
+[ext_resource type="Script" path="res://scripts/WeaponsHudView.cs" id="10_weapons"]
 
 [node name="Arena" type="Node2D"]
 script = ExtResource("1_arena")
@@ -72,3 +73,16 @@ offset_bottom = -20.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("6_energy")
+
+[node name="Weapons" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -106.0
+offset_right = 336.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("10_weapons")

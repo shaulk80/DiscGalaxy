@@ -6,8 +6,9 @@ namespace DiscGalaxy.Game;
 /// <summary>The data a fight runs on: the ship, the arena, and the weapons in the ship's slots.</summary>
 public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnlyList<WeaponParameters> Weapons)
 {
-    /// <summary>Reads ship.json, arena.json and weapons.json and arms the ship's slots; the first error wins.</summary>
-    public static Result<FightData> Load()
+    /// <summary>Reads ship.json, arena.json and weapons.json and arms the slots; the first error wins.</summary>
+    /// <param name="loadout">The weapon ids picked on the loadout screen, or null for ship.json's slots.</param>
+    public static Result<FightData> Load(Loadout? loadout = null)
     {
         var ship = DataFiles.LoadShip();
         var arena = DataFiles.LoadArena();
@@ -17,7 +18,7 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
             return Result<FightData>.Fail(ship.Error ?? arena.Error ?? catalog.Error ?? "Fight data did not load.");
         }
 
-        var weapons = catalog.Value.Arm(ship.Value.Slots);
+        var weapons = catalog.Value.Arm(loadout?.Slots ?? ship.Value.Slots);
         if (weapons.Value is null)
         {
             return Result<FightData>.Fail(weapons.Error ?? "The ship's slots could not be armed.");
