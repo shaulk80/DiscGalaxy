@@ -59,9 +59,9 @@ Combat is about reading the enemy and answering with the right ship, weapons and
 
 | Input | Action |
 |---|---|
-| W / S | Thrust / brake |
+| W / S | Thrust / brake; double-tap W to dash forward |
 | A / D | Turn |
-| Q / E | Strafe |
+| Q / E | Strafe; double-tap to dash |
 | Shift (hold) | Afterburner |
 | Ctrl (hold) | Drift: turn off flight assist |
 | Mouse | Aim turrets |
@@ -76,10 +76,11 @@ This is a typical layout and may be tuned during development.
 ### Combat Rules
 
 - **Flight:** ships have inertia, and the hull sets how fast a ship turns.
+- **Dash:** a short sideways or forward burst paid from the energy bar at once, with a short cooldown, for dodging a signaled attack.
 - **Weapons:** 2–4 slots depending on the hull. Each weapon behaves differently: beam, cannon, homing missile, mines, area blast. Weapons aim with the mouse as turrets; some hulls also carry heavy fixed forward guns that reward good piloting.
 - **Switching and combining:** you select one installed weapon or combine several, in real time or in pause. The combination stays until you change it. Each weapon keeps its own reload. A very short switching delay may be added if quick switching proves too strong.
 - **Combined fire:** costs more energy than the sum of the weapons' own costs, so it is a burst for the right moment. The exact penalty comes from playtesting.
-- **Energy:** one shared energy bar recharges over time and feeds weapons, shields and afterburner.
+- **Energy:** one shared energy bar recharges over time and feeds weapons, shields, afterburner and dash.
 - **Shields:** protect only while raised, draining energy while held and more when hit. You can fire while shielded if you have the energy.
 - **Counters come from behavior** more than from damage percentages. A frontal shield makes you flank, a swarm calls for area damage, and a rammer punishes standing still.
 - **Preparation:** scanners reveal enemies before contact, so you can refit at a station, pick another route or run.
@@ -224,7 +225,7 @@ The goal is to prove that flying and fighting are fun before building anything a
 
 - A human ship with two weapon slots, filled from three weapons. Duplicates are allowed.
 - Keys 1 and 2 select a weapon, and Alt combines them.
-- The shared energy bar recharges over time and feeds weapons, shields and afterburner.
+- The shared energy bar recharges over time and feeds weapons, shields, afterburner and dash.
 - Shields protect only while raised. Hull damage lasts until the fight ends, unless a repair pickup restores it.
 
 ### Weapons
