@@ -9,7 +9,8 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
 /// through every screen and path, checks the About text, picks the beam for slot 1 on the first loadout screen and
-/// checks that every fight after it is armed with the picked loadout, wins one fight and loses another by deciding
+/// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the last loadout
+/// screen and checks that the fights before it hold no enemy and the one after it does, wins one fight and loses another by deciding
 /// it (every drone broken, the hull gone) and waits for the result screen, and exits with code 0 when each key led to the expected screen, 1 otherwise.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -22,6 +23,12 @@ public partial class ShellFlowCheck : Node
     private const float CenterTolerance = 2;
 
     private const string PickedWeapon = "beam";
+
+    /// <summary>The fight picked on the loadout screen before the last fight (fights.json).</summary>
+    private const string PickedFight = "pirate";
+
+    /// <summary>The visit to the loadout screen (counted from 1) on which the fight is picked: the last one in <see cref="Steps"/>.</summary>
+    private const int FightPickVisit = 4;
 
     /// <summary>Longest wait for a decided fight to show the result screen: the arena waits 1.5 s.</summary>
     private const ulong MaxEndWaitMilliseconds = 5000;
@@ -58,6 +65,8 @@ public partial class ShellFlowCheck : Node
     private SubViewport? _screen;
 
     private bool _picked;
+
+    private int _loadoutVisits;
 
     public override async void _Ready()
     {
@@ -111,7 +120,12 @@ public partial class ShellFlowCheck : Node
                 return false;
             }
 
-            if (step.Expected == Screen.Arena && !ExpectArmedWithTheLoadout())
+            if (step.Expected == Screen.Loadout && ++_loadoutVisits == FightPickVisit && !PickTheFight())
+            {
+                return false;
+            }
+
+            if (step.Expected == Screen.Arena && !(ExpectArmedWithTheLoadout() && ExpectThePickedFight()))
             {
                 return false;
             }
@@ -207,6 +221,42 @@ public partial class ShellFlowCheck : Node
         }
 
         GD.Print($"Loadout: picked {PickedWeapon} for slot 1, the loadout is {string.Join(", ", slots)}.");
+        return true;
+    }
+
+    private bool PickTheFight()
+    {
+        if (_router!.FindChild(LoadoutPanel.NodeName, true, false) is not LoadoutPanel panel)
+        {
+            GD.PushError("Loadout: the screen shows no fight list.");
+            return false;
+        }
+
+        panel.PickFight(PickedFight);
+        if (_router.FightId != PickedFight)
+        {
+            GD.PushError($"Loadout: the fight is {_router.FightId ?? "the first"} after picking {PickedFight}.");
+            return false;
+        }
+
+        GD.Print($"Loadout: picked the {PickedFight} fight.");
+        return true;
+    }
+
+    /// <summary>The training fight holds only drones; the picked enemy fight holds an enemy.</summary>
+    private bool ExpectThePickedFight()
+    {
+        var fight = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.GetNodeOrNull<FightNode>("Fight");
+        var targets = fight?.State?.Targets ?? [];
+        var enemies = targets.OfType<Enemy>().Count();
+        var expectsEnemy = _router.FightId == PickedFight;
+        if (targets.Count == 0 || (enemies > 0) != expectsEnemy)
+        {
+            GD.PushError($"Arena: fight {_router.FightId ?? "the first"} holds {targets.Count} targets, {enemies} of them enemies.");
+            return false;
+        }
+
+        GD.Print($"Arena: fight {_router.FightId ?? "the first"} holds {targets.Count} targets, {enemies} of them enemies.");
         return true;
     }
 

@@ -6,10 +6,10 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets, the one with a red barrel shoots back.\n" +
+        "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets, the one with a red barrel shoots back; pink ships are enemies.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
-        "Hold the right button to raise the shield when the turret glows red. Space: tactical pause. Break every drone to win; lose the hull and you lose; Esc leaves.";
+        "Hold the right button to raise the shield when a turret or an enemy's nose glows red. Space: tactical pause. Break every target to win; lose the hull and you lose; Esc leaves.";
 
     public static string ArenaStatus(FightNode fight)
     {
@@ -55,7 +55,7 @@ public static class ScreenTexts
                 null),
             Screen.Loadout => new MenuContent(
                 "Loadout",
-                "Fill the two weapon slots; a weapon may fill both.\nIn the fight, 1 and 2 select a slot and Alt+1 and Alt+2 combine them.\nThe enemy preview comes in M4.",
+                "Pick a fight and fill the two weapon slots; a weapon may fill both.\nIn the fight, 1 and 2 select a slot and Alt+1 and Alt+2 combine them.",
                 actions,
                 FlowAction.Back),
             _ => new MenuContent(

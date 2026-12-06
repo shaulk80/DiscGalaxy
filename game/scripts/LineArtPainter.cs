@@ -49,6 +49,8 @@ public sealed class LineArtPainter : StylePainter
 
     private static readonly Color DroneColor = new(1f, 0.6f, 0.2f);
 
+    private static readonly Color EnemyColor = new(1f, 0.4f, 0.55f);
+
     private static readonly Color FlashColor = new(1f, 1f, 1f);
 
     private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
@@ -104,10 +106,27 @@ public sealed class LineArtPainter : StylePainter
 
         canvas.DrawPolyline(corners, flashing ? FlashColor : DroneColor, flashing ? 3 : 2, true);
         canvas.DrawCircle(center, radius * 0.25f, DroneColor);
+        DrawCondition(canvas, center, radius, condition, DroneColor);
+    }
+
+    public override void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing)
+    {
+        canvas.DrawPolyline([.. outline, outline[0]], flashing ? FlashColor : EnemyColor, flashing ? 3 : 2, true);
+        DrawCondition(canvas, center, radius, condition, EnemyColor);
+    }
+
+    public override void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float windUp)
+    {
+        canvas.DrawCircle(nose, 2 + (5 * windUp), HostileColor with { A = 0.35f + (0.5f * windUp) });
+        canvas.DrawDashedLine(nose, nose + (forward * WarningLength), HostileColor with { A = windUp }, 1.5f, 8, true, true);
+    }
+
+    /// <summary>The hull left, as a ring that shrinks clockwise from the top; none while the target is whole.</summary>
+    private static void DrawCondition(CanvasItem canvas, Vector2 center, float radius, float condition, Color color)
+    {
         if (condition < 1)
         {
-            // The hull left, as a ring that shrinks clockwise from the top.
-            canvas.DrawArc(center, radius + 5, -Mathf.Pi / 2, (-Mathf.Pi / 2) + (Mathf.Tau * condition), 24, DroneColor with { A = 0.7f }, 2, true);
+            canvas.DrawArc(center, radius + 5, -Mathf.Pi / 2, (-Mathf.Pi / 2) + (Mathf.Tau * condition), 24, color with { A = 0.7f }, 2, true);
         }
     }
 
@@ -126,7 +145,7 @@ public sealed class LineArtPainter : StylePainter
 
     public override void DrawLock(CanvasItem canvas, Vector2 center, float radius, bool locked)
     {
-        // Four short arcs around the drone, outside its hull ring.
+        // Four short arcs around the target, outside its hull ring.
         var color = MissileColor with { A = locked ? 1f : 0.45f };
         var reach = radius + 11;
         for (var corner = 0; corner < LockCorners; corner++)

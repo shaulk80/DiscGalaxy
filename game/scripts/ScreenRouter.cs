@@ -5,8 +5,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
-/// It keeps the loadout for the session: it starts as ship.json's slots, the loadout screen changes it and every
-/// fight is armed with it.
+/// It keeps the loadout and the picked fight for the session: the loadout starts as ship.json's slots, the fight as
+/// the first of fights.json; the loadout screen changes them and every fight is set up with them.
 /// </summary>
 public partial class ScreenRouter : Node
 {
@@ -20,11 +20,18 @@ public partial class ScreenRouter : Node
 
     private Loadout? _loadout;
 
+    private FightList? _fights;
+
+    private string? _fightId;
+
     /// <summary>The current screen and last fight outcome; read by the shell flow check.</summary>
     public FlowState State => _state;
 
     /// <summary>The weapons picked for the slots, or null when the data did not load; read by the shell flow check.</summary>
     public Loadout? Loadout => _loadout;
+
+    /// <summary>The id of the fight picked on the loadout screen, or null before any pick (the first fight); read by the shell flow check.</summary>
+    public string? FightId => _fightId;
 
     public override void _Ready()
     {
@@ -33,7 +40,10 @@ public partial class ScreenRouter : Node
         ShowCurrentScreen();
     }
 
-    /// <summary>The weapon list and ship.json's slots for the loadout screen; without them it shows no slots and the error is logged.</summary>
+    /// <summary>
+    /// The weapon list, ship.json's slots and the fight list for the loadout screen; without them it shows no slots or
+    /// no fight list and the error is logged.
+    /// </summary>
     private void LoadLoadout()
     {
         var ship = DataFiles.LoadShip();
@@ -46,6 +56,20 @@ public partial class ScreenRouter : Node
 
         _catalog = catalog.Value;
         _loadout = new Loadout(ship.Value.Slots);
+        var fights = DataFiles.LoadFightList();
+        if (fights.Value is null)
+        {
+            GD.PushError(fights.Error);
+            return;
+        }
+
+        _fights = fights.Value;
+    }
+
+    private void OnFightPicked(string fightId)
+    {
+        _fightId = fightId;
+        GD.Print($"DiscGalaxy: fight {fightId} picked.");
     }
 
     private void OnSlotPicked(int slot, string weaponId)
@@ -119,8 +143,9 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new LoadoutPanel();
-        panel.Setup(_catalog.Weapons, _loadout);
+        panel.Setup(_catalog.Weapons, _loadout, _fights?.Fights ?? [], _fightId);
         panel.SlotPicked += OnSlotPicked;
+        panel.FightPicked += OnFightPicked;
         return panel;
     }
 
@@ -132,10 +157,7 @@ public partial class ScreenRouter : Node
             return Result<Node>.Fail($"Cannot load {ArenaScenePath} as an arena screen.");
         }
 
-        if (_loadout is not null)
-        {
-            arena.Setup(_loadout);
-        }
+        arena.Setup(_loadout, _fightId);
 
         return Result<Node>.Ok(arena);
     }

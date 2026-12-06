@@ -45,6 +45,19 @@ public abstract class StylePainter
     /// </summary>
     public abstract void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing);
 
+    /// <summary>
+    /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows the hull
+    /// it has left around its center (<paramref name="condition"/>, 0 to 1); a flashing one was just hit.
+    /// </summary>
+    public abstract void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing);
+
+    /// <summary>
+    /// Draws the glow of an enemy's fixed gun at its nose while it winds up (<paramref name="windUp"/> from 0 to 1, 1
+    /// through the burst), with a dashed line along the nose, where the burst will fly.
+    /// </summary>
+    /// <param name="forward">Unit vector along the nose.</param>
+    public abstract void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float windUp);
+
     /// <summary>Draws a cannon round at its position, streaked along its velocity.</summary>
     public abstract void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
 
@@ -69,10 +82,10 @@ public abstract class StylePainter
     /// <summary>Draws the spark of a hit, fading as the mark ages.</summary>
     public abstract void DrawSpark(CanvasItem canvas, FadingMark spark);
 
-    /// <summary>Draws a drone, or the player's ship, breaking up: pieces flying apart from its center as the mark ages.</summary>
+    /// <summary>Draws a target, or the player's ship, breaking up: pieces flying apart from its center as the mark ages.</summary>
     public abstract void DrawBurst(CanvasItem canvas, FadingMark burst, bool ship);
 
-    /// <summary>Draws a turret's round, which hurts the player, at its position, streaked along its velocity.</summary>
+    /// <summary>Draws a hostile round (a turret's or an enemy's), which hurts the player, at its position, streaked along its velocity.</summary>
     public abstract void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
 
     /// <summary>

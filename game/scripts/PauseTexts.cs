@@ -16,6 +16,7 @@ public static class PauseTexts
     {
         var kind = target switch
         {
+            Enemy enemy => enemy.Kind.Name,
             Drone { Placement.Gun: not null } => "Turret",
             _ => "Drone",
         };
