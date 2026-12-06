@@ -173,6 +173,56 @@ public class ShipMotionTests
         Assert.Equal(expectedSpeed, next.Velocity.Length, precision: 6);
     }
 
+    [Theory]
+    [InlineData(0.0, 0.0, 0.0, DashDirection.Right, 0.0, 300.0)]
+    [InlineData(0.0, 0.0, 0.0, DashDirection.Left, 0.0, -300.0)]
+    [InlineData(100.0, 0.0, 0.0, DashDirection.Right, 100.0, 300.0)]
+    [InlineData(0.0, 400.0, 0.0, DashDirection.Right, 0.0, 400.0)]
+    [InlineData(0.0, -200.0, 0.0, DashDirection.Right, 0.0, 300.0)]
+    [InlineData(50.0, 60.0, 0.0, DashDirection.None, 50.0, 60.0)]
+    [InlineData(0.0, 0.0, Math.PI / 2, DashDirection.Right, -300.0, 0.0)]
+    [InlineData(0.0, 0.0, 0.0, DashDirection.Forward, 300.0, 0.0)]
+    [InlineData(100.0, 50.0, 0.0, DashDirection.Forward, 300.0, 50.0)]
+    [InlineData(500.0, 0.0, 0.0, DashDirection.Forward, 500.0, 0.0)]
+    [InlineData(-200.0, 0.0, 0.0, DashDirection.Forward, 300.0, 0.0)]
+    [InlineData(0.0, 0.0, Math.PI / 2, DashDirection.Forward, 0.0, 300.0)]
+    public void Kick_sets_the_speed_along_the_dash_and_keeps_the_speed_across_it(
+        double velocityX, double velocityY, double heading, DashDirection direction, double expectedX, double expectedY)
+    {
+        var start = new ShipState(Vec2.Zero, new Vec2(velocityX, velocityY), heading);
+
+        var kicked = ShipMotion.Kick(start, direction, 300);
+
+        Assert.Equal(expectedX, kicked.Velocity.X, precision: 6);
+        Assert.Equal(expectedY, kicked.Velocity.Y, precision: 6);
+    }
+
+    [Theory]
+    [InlineData(FlightAssistMode.SideGrip, true, 300.0)]
+    [InlineData(FlightAssistMode.Steering, true, 300.0)]
+    [InlineData(FlightAssistMode.SideGrip, false, 14.936)]
+    public void A_dash_burst_pauses_the_side_grip_and_steering(FlightAssistMode mode, bool dashing, double expectedSideSpeed)
+    {
+        // Side grip 3 per second for 1 s leaves e^-3 of the sideways speed.
+        var sliding = new ShipState(Vec2.Zero, new Vec2(0, 300), 0);
+
+        var next = ShipMotion.Step(sliding, ShipInput.None, false, NoDrag with { AssistMode = mode }, 1, dashing);
+
+        Assert.Equal(expectedSideSpeed, next.Velocity.Y, precision: 3);
+    }
+
+    [Theory]
+    [InlineData(true, 500.0)]
+    [InlineData(false, 450.0)]
+    public void A_dash_burst_keeps_speed_above_the_limit_from_fading(bool dashing, double expectedSpeed)
+    {
+        var fast = new ShipState(Vec2.Zero, new Vec2(0, 500), 0);
+
+        var next = ShipMotion.Step(fast, ShipInput.None with { Thrust = 1 }, false, NoDrag, 0.5, dashing);
+
+        Assert.Equal(expectedSpeed, next.Velocity.Length, precision: 6);
+    }
+
     [Fact]
     public void Position_follows_the_velocity()
     {

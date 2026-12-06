@@ -29,6 +29,13 @@ public class ShipParametersTests
             "maxSpeed": 800,
             "energyPerSecond": 25,
             "slowdown": 250
+          },
+          "dash": {
+            "energyPerDash": 20,
+            "speed": 700,
+            "seconds": 0.2,
+            "cooldown": 0.8,
+            "doubleTapSeconds": 0.25
           }
         }
         """;
@@ -42,7 +49,7 @@ public class ShipParametersTests
 
         Assert.True(result.IsSuccess);
         var expected = new ShipParameters(
-            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots, 80, new ShieldParameters(12, 1.5, 28));
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots, 80, new ShieldParameters(12, 1.5, 28), new DashParameters(20, 700, 0.2, 0.8, 0.25));
         Assert.Equal(TestHulls.Dart, result.Value!.Hull);
         Assert.Equal(Slots, result.Value.Slots);
         // Lists compare by reference inside a record, so the rest is compared with the expected lists put in.
@@ -143,6 +150,15 @@ public class ShipParametersTests
     [InlineData("\"energyPerDamage\": 1.5", "\"energyPerDamage\": -1")]
     [InlineData("\"radius\": 28", "\"radius\": 20")]
     [InlineData(", \"radius\": 28", "")]
+    [InlineData("\"dash\": {", "\"unused\": {")]
+    [InlineData("\"dash\": {", "\"dash\": null, \"unused\": {")]
+    [InlineData("\"energyPerDash\": 20", "\"energyPerDash\": 0")]
+    [InlineData("\"energyPerDash\": 20", "\"energyPerDash\": 121")]
+    [InlineData("\"speed\": 700", "\"speed\": 0")]
+    [InlineData("\"seconds\": 0.2", "\"seconds\": -0.2")]
+    [InlineData("\"cooldown\": 0.8", "\"cooldown\": 0")]
+    [InlineData("\"doubleTapSeconds\": 0.25", "\"doubleTapSeconds\": 0")]
+    [InlineData("\"cooldown\": 0.8,", "")]
     public void Bad_or_missing_values_return_an_error_instead_of_throwing(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

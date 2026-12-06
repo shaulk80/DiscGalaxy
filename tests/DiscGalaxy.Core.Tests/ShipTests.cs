@@ -128,6 +128,57 @@ public class ShipTests
     }
 
     [Theory]
+    [InlineData(false, FlightAssistMode.Drag)]
+    [InlineData(false, FlightAssistMode.SideGrip)]
+    [InlineData(true, FlightAssistMode.SideGrip)]
+    public void A_double_tap_of_e_dashes_right_while_assisted_or_drifting(bool drift, FlightAssistMode mode)
+    {
+        // Tap E, release, tap again: the dash takes 25 at once, the bar recharges 1 per 0.1 s step.
+        var parameters = Parameters with { AssistMode = mode };
+        var ship = Ship.Start(parameters);
+        foreach (var strafe in new[] { 1.0, 0.0, 1.0 })
+        {
+            ship = ship.Step(ShipInput.None with { Strafe = strafe, Drift = drift }, parameters, TestArenas.Open, 0.1);
+        }
+
+        Assert.True(ship.Dash.Active);
+        // 300 from the kick, a little from E held, a little lost to the aether drag unless drifting.
+        Assert.InRange(ship.Motion.Velocity.Y, 280, 310);
+        Assert.Equal(0, ship.Motion.Heading);
+        Assert.Equal(76, ship.Energy.Amount, precision: 6);
+    }
+
+    [Fact]
+    public void A_double_tap_of_w_dashes_along_the_nose()
+    {
+        var ship = Ship.Start(Parameters);
+        foreach (var thrust in new[] { 1.0, 0.0, 1.0 })
+        {
+            ship = ship.Step(ShipInput.None with { Thrust = thrust }, Parameters, TestArenas.Open, 0.1);
+        }
+
+        Assert.Equal(DashDirection.Forward, ship.Dash.Direction);
+        // 300 from the kick, held there by the burst's speed cap, less a little aether drag; no sideways speed.
+        Assert.InRange(ship.Motion.Velocity.X, 280, 310);
+        Assert.Equal(0, ship.Motion.Velocity.Y, precision: 6);
+        Assert.Equal(76, ship.Energy.Amount, precision: 6);
+    }
+
+    [Fact]
+    public void A_double_tap_with_too_little_energy_only_strafes()
+    {
+        var ship = Ship.Start(Parameters) with { Energy = new EnergyBar(20, 100) };
+        foreach (var strafe in new[] { 1.0, 0.0, 1.0 })
+        {
+            ship = ship.Step(ShipInput.None with { Strafe = strafe }, Parameters, TestArenas.Open, 0.1);
+        }
+
+        Assert.False(ship.Dash.Active);
+        Assert.InRange(ship.Motion.Velocity.Y, 0, 10);
+        Assert.Equal(23, ship.Energy.Amount, precision: 6);
+    }
+
+    [Theory]
     [InlineData(60)]
     [InlineData(144)]
     public void A_full_bar_burns_for_capacity_over_net_drain_seconds_at_any_frame_rate(int stepsPerSecond)

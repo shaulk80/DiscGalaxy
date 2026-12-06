@@ -31,5 +31,12 @@
     "maxSpeed": 900,
     "energyPerSecond": 30,
     "slowdown": 300
+  },
+  "dash": {
+    "energyPerDash": 20,
+    "speed": 900,
+    "seconds": 0.2,
+    "cooldown": 1.0,
+    "doubleTapSeconds": 0.25
   }
 }
