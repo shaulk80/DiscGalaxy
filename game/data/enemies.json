@@ -30,7 +30,7 @@
         "shots": 3,
         "shotInterval": 0.12
       },
-      "behavior": {
+      "passes": {
         "fireCone": 0.15,
         "passDistance": 650,
         "breakDistance": 300,
@@ -39,6 +39,51 @@
         "spacing": 50,
         "clearance": 60,
         "phaseSeconds": 4
+      }
+    },
+    {
+      "id": "brakk-gunship",
+      "name": "Brakk gunship",
+      "hull": [
+        { "x": 55, "y": 0 },
+        { "x": 35, "y": -18 },
+        { "x": 10, "y": -22 },
+        { "x": -30, "y": -32 },
+        { "x": -42, "y": -16 },
+        { "x": -42, "y": 16 },
+        { "x": -30, "y": 32 },
+        { "x": 10, "y": 22 },
+        { "x": 35, "y": 18 }
+      ],
+      "hullPoints": 160,
+      "mass": 4,
+      "flight": {
+        "acceleration": 150,
+        "brakeDeceleration": 200,
+        "strafeAcceleration": 100,
+        "maxSpeed": 250,
+        "turnRate": 1.2,
+        "assistDrag": 0.3,
+        "assistMode": "sideGrip",
+        "assistGrip": 2.0,
+        "assistSteerRate": 1.0
+      },
+      "gun": {
+        "range": 1000,
+        "windUp": 1.2,
+        "cooldown": 2.5,
+        "damage": 25,
+        "roundSpeed": 1000,
+        "aimLine": 1000
+      },
+      "frontShield": {
+        "radius": 68,
+        "halfAngle": 1.1
+      },
+      "standoff": {
+        "fireCone": 0.08,
+        "keepDistance": 550,
+        "clearance": 60
       }
     }
   ]

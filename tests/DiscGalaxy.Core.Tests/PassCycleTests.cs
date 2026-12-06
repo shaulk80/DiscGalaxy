@@ -20,7 +20,7 @@ public class PassCycleTests
 
     private static PassState Next(IReadOnlyList<ITarget> targets, int self)
     {
-        return PassCycle.Next((Enemy)targets[self], new Surroundings(Ship, targets, self, TestArenas.Open, 0), Step);
+        return PassCycle.Next((Enemy)targets[self], TestEnemies.Passes, new Surroundings(Ship, targets, self, TestArenas.Open, 0), Step);
     }
 
     /// <summary>

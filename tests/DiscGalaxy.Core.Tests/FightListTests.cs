@@ -18,7 +18,7 @@ public class FightListTests
             "assistDrag": 0.3, "assistMode": "sideGrip", "assistGrip": 3, "assistSteerRate": 2
           },
           "gun": { "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 5, "roundSpeed": 500, "shots": 3, "shotInterval": 0.1 },
-          "behavior": {
+          "passes": {
             "fireCone": 0.2, "passDistance": 400, "breakDistance": 100, "regroupDistance": 300, "arriveRadius": 50,
             "spacing": 40, "clearance": 20, "phaseSeconds": 4
           }
@@ -58,17 +58,23 @@ public class FightListTests
         Assert.Equal(3, kind.Gun.Shots);
         Assert.Equal(FlightAssistMode.SideGrip, kind.Flight.AssistMode);
         Assert.Null(kind.Flight.Afterburner);
-        Assert.Equal(400, kind.Behavior.PassDistance);
-        Assert.Equal(4, kind.Behavior.PhaseSeconds);
+        Assert.Equal(400, kind.Passes?.PassDistance);
+        Assert.Equal(4, kind.Passes?.PhaseSeconds);
     }
 
     [Theory]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 0", "'enemies[0].hullPoints' must be a positive number.")]
     [InlineData("\"shots\": 3, \"shotInterval\": 0.1", "\"shots\": 3", "'enemies[0].gun.shotInterval' must be a positive number.")]
     [InlineData("\"turnRate\": 2", "\"turnRate\": -2", "'enemies[0].flight.turnRate' must be a positive number.")]
-    [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].behavior.fireCone' must be a positive number.")]
-    [InlineData("\"phaseSeconds\": 4", "\"phaseSeconds\": 0", "'enemies[0].behavior.phaseSeconds' must be a positive number.")]
-    [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].behavior.spacing' must be zero or a positive number.")]
+    [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].passes.fireCone' must be a positive number.")]
+    [InlineData("\"phaseSeconds\": 4", "\"phaseSeconds\": 0", "'enemies[0].passes.phaseSeconds' must be a positive number.")]
+    [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].passes.spacing' must be zero or a positive number.")]
+    [InlineData("\"passes\": {", "\"other\": {", "'enemies[0]' must have one behavior, 'passes' or 'standoff'.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }", "'enemies[0]' must have one behavior, 'passes' or 'standoff'.")]
+    [InlineData("\"passes\": {", "\"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 }, \"other\": {", "'enemies[0].standoff.keepDistance' must be a positive number.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"radius\": 0, \"halfAngle\": 1 }", "'enemies[0].frontShield.radius' must be a positive number.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'enemies[0].mass' must be a positive number.")]
+    [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'enemies[0].gun.aimLine' must be a positive number.")]
     [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
     public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {

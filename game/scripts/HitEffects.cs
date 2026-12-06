@@ -6,7 +6,8 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// What the hits of the fight look like for a moment: a target that is hit flashes, every hit throws a spark, a
+/// What the hits of the fight look like for a moment: a target that is hit flashes (its hull, or the shield that
+/// stopped the shot), every hit throws a spark, a
 /// target that breaks up bursts into pieces, and a missile's blast flares as a ring. A hostile round on the ship
 /// flares where it struck, the shield's ring or the hull, and the ship bursts when its hull is gone. Only drawing;
 /// the hits themselves are Core rules.
@@ -28,6 +29,8 @@ public sealed class HitEffects
     private const float ImpactSize = 18;
 
     private readonly Dictionary<int, double> _flashes = [];
+
+    private readonly Dictionary<int, double> _shieldFlashes = [];
 
     private List<FadingMark> _sparks = [];
 
@@ -57,7 +60,7 @@ public sealed class HitEffects
     public IReadOnlyList<FadingMark> ShieldImpacts => _shieldImpacts;
 
     public bool IsEmpty =>
-        _flashes.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0
+        _flashes.Count == 0 && _shieldFlashes.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0
         && _wrecks.Count == 0 && _hullImpacts.Count == 0 && _shieldImpacts.Count == 0;
 
     /// <summary>
@@ -91,7 +94,7 @@ public sealed class HitEffects
             return;
         }
 
-        _flashes[index] = FlashSeconds;
+        (hit.Target == HitTarget.Shield ? _shieldFlashes : _flashes)[index] = FlashSeconds;
         if (hit.BrokeTarget)
         {
             var target = targets[index];
@@ -104,16 +107,16 @@ public sealed class HitEffects
         return _flashes.ContainsKey(targetIndex);
     }
 
+    /// <summary>True for a moment after the target's shield stopped a shot.</summary>
+    public bool IsShieldFlashing(int targetIndex)
+    {
+        return _shieldFlashes.ContainsKey(targetIndex);
+    }
+
     public void Advance(double delta)
     {
-        foreach (var index in _flashes.Keys.ToList())
-        {
-            _flashes[index] -= delta;
-            if (_flashes[index] <= 0)
-            {
-                _flashes.Remove(index);
-            }
-        }
+        Fade(_flashes, delta);
+        Fade(_shieldFlashes, delta);
 
         _sparks = Aged(_sparks, delta);
         _bursts = Aged(_bursts, delta);
@@ -121,6 +124,18 @@ public sealed class HitEffects
         _wrecks = Aged(_wrecks, delta);
         _hullImpacts = Aged(_hullImpacts, delta);
         _shieldImpacts = Aged(_shieldImpacts, delta);
+    }
+
+    private static void Fade(Dictionary<int, double> flashes, double delta)
+    {
+        foreach (var index in flashes.Keys.ToList())
+        {
+            flashes[index] -= delta;
+            if (flashes[index] <= 0)
+            {
+                flashes.Remove(index);
+            }
+        }
     }
 
     private static List<FadingMark> Aged(List<FadingMark> marks, double delta)

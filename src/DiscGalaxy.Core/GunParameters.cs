@@ -17,6 +17,7 @@ namespace DiscGalaxy.Core;
 /// <param name="RoundSpeed">Pixels per second of its rounds.</param>
 /// <param name="Shots">Rounds in a burst; left out, 1.</param>
 /// <param name="ShotInterval">Seconds between the rounds of a burst; needed when there is more than one.</param>
+/// <param name="AimLine">Pixels of the dashed line along an enemy's nose through its wind-up; left out, a short one.</param>
 public sealed record GunParameters(
     [property: JsonPropertyName("range"), JsonRequired] double Range,
     [property: JsonPropertyName("windUp"), JsonRequired] double WindUp,
@@ -24,7 +25,8 @@ public sealed record GunParameters(
     [property: JsonPropertyName("damage"), JsonRequired] double Damage,
     [property: JsonPropertyName("roundSpeed"), JsonRequired] double RoundSpeed,
     [property: JsonPropertyName("shots")] int Shots = 1,
-    [property: JsonPropertyName("shotInterval")] double ShotInterval = 0)
+    [property: JsonPropertyName("shotInterval")] double ShotInterval = 0,
+    [property: JsonPropertyName("aimLine")] double? AimLine = null)
 {
     /// <summary>How long a round lives: it flies <see cref="Range"/> pixels.</summary>
     [JsonIgnore]
@@ -39,6 +41,7 @@ public sealed record GunParameters(
             ?? DataChecks.Positive($"{name}.damage", Damage)
             ?? DataChecks.Positive($"{name}.roundSpeed", RoundSpeed)
             ?? DataChecks.AtLeast($"{name}.shots", Shots, 1)
-            ?? (Shots > 1 ? DataChecks.Positive($"{name}.shotInterval", ShotInterval) : null);
+            ?? (Shots > 1 ? DataChecks.Positive($"{name}.shotInterval", ShotInterval) : null)
+            ?? (AimLine is { } line ? DataChecks.Positive($"{name}.aimLine", line) : null);
     }
 }

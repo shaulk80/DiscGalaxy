@@ -17,7 +17,13 @@ public sealed record DroneKnockParameters(
 {
     /// <summary>The share of an overlap, and of a bump's impulse, that moves the ship; the drone takes the rest.</summary>
     [JsonIgnore]
-    public double ShipShare => Mass / (1 + Mass);
+    public double ShipShare => ShipShareOf(Mass);
+
+    /// <summary>The ship's share of a bump with a body of that mass (as a share of the ship's).</summary>
+    public static double ShipShareOf(double mass)
+    {
+        return mass / (1 + mass);
+    }
 
     internal string? Error()
     {

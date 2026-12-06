@@ -1,0 +1,33 @@
+namespace DiscGalaxy.Core;
+
+/// <summary>
+/// Flies an enemy that holds off at a middle distance (<see cref="StandoffBehavior"/>). It means to fly while the ship
+/// is farther than the keep distance plus what braking takes, or while an asteroid blocks its line to the ship
+/// (owner's hand test: it waited behind a rock the ship hid behind); then its nose turns onto the way to the lead
+/// point (<see cref="EnemyPilot.LeadPoint"/>), bent around asteroids, and the engine thrusts while that way is ahead.
+/// Otherwise it brakes and holds, its nose straight on the lead point, so the bend off a nearby asteroid cannot keep
+/// its gun off the ship (owner's hand test: it sat by a rock, nose away, and never fired). It never backs away: a
+/// ship that comes nearer meets a slow turn.
+/// </summary>
+public static class StandoffPilot
+{
+    public static ShipInput Steer(Enemy enemy, StandoffBehavior behavior, Surroundings around, double deltaSeconds)
+    {
+        var toShip = around.Ship.Position - enemy.Position;
+        var distance = toShip.Length;
+        var closingSpeed = distance > 0 ? (enemy.Velocity - around.Ship.Velocity).Dot(toShip) / distance : 0;
+        var toGoal = EnemyPilot.LeadPoint(enemy, around.Ship) - enemy.Position;
+        var way = EnemyPilot.Way(enemy, toGoal, EnemyPilot.Asteroids(enemy, around.Arena), behavior.Clearance, 0, around);
+        var room = distance - behavior.KeepDistance - EnemyPilot.StoppingDistance(enemy, closingSpeed);
+        var moving = room > 0 || Blocked(enemy.Position, around.Ship.Position, around.Arena);
+        var flies = moving && Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
+        return EnemyPilot.Turned(enemy, moving ? way : toGoal, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
+    }
+
+    /// <summary>True when an asteroid lies on the straight line from the enemy to the ship, so its rounds would stop there.</summary>
+    private static bool Blocked(Vec2 enemy, Vec2 ship, ArenaLayout arena)
+    {
+        var line = new Segment(enemy, ship);
+        return arena.Asteroids.Any(asteroid => line.EntersAt(asteroid.Shape) is not null);
+    }
+}
