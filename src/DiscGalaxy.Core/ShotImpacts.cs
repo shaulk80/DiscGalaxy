@@ -3,7 +3,8 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// What a shot's path runs into, shared by rounds (<see cref="RoundFlight"/>), beams (<see cref="BeamStrike"/>) and
 /// missiles (<see cref="MissileFlight"/>):
-/// the first target (drone or enemy) that is not yet broken, asteroid (cover) or the arena wall. The player's shots
+/// the first target (drone or enemy) that is not yet broken, where its hull or its shield meets the path
+/// (<see cref="ITarget.Meets"/>), asteroid (cover) or the arena wall. A shield takes no damage. The player's shots
 /// do not hit the player's ship; hostile rounds use it with no targets (<see cref="HostileFire"/>).
 /// </summary>
 public static class ShotImpacts
@@ -14,9 +15,9 @@ public static class ShotImpacts
         var impacts = new List<ShotImpact>();
         for (var index = 0; index < targets.Count; index++)
         {
-            if (!targets[index].IsBroken && path.EntersAt(targets[index].Shape) is { } fraction)
+            if (!targets[index].IsBroken && targets[index].Meets(path) is { } contact)
             {
-                impacts.Add(new ShotImpact(fraction, HitTarget.Target, index));
+                impacts.Add(new ShotImpact(contact.Fraction, contact.Shielded ? HitTarget.Shield : HitTarget.Target, index));
             }
         }
 
@@ -36,13 +37,13 @@ public static class ShotImpacts
         return impacts.Count == 0 ? null : impacts.MinBy(impact => impact.Fraction);
     }
 
-    /// <summary>Applies the damage to the target the impact names, if any, and tells what the hit looks like.</summary>
+    /// <summary>Applies the damage to the target whose hull the impact met, if any, and tells what the hit looks like.</summary>
     /// <param name="targets">The targets, changed in place.</param>
     /// <param name="position">Where the shot met the surface.</param>
     public static ShotHit Strike(ITarget[] targets, ShotImpact impact, Vec2 position, double damage)
     {
         var broke = false;
-        if (impact.TargetIndex is { } index)
+        if (impact.Target == HitTarget.Target && impact.TargetIndex is { } index)
         {
             targets[index] = targets[index].Damaged(damage);
             broke = targets[index].IsBroken;

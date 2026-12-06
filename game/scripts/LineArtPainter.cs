@@ -51,6 +51,8 @@ public sealed class LineArtPainter : StylePainter
 
     private static readonly Color EnemyColor = new(1f, 0.4f, 0.55f);
 
+    private static readonly Color EnemyShieldColor = new(1f, 0.75f, 0.85f, 0.8f);
+
     private static readonly Color FlashColor = new(1f, 1f, 1f);
 
     private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
@@ -115,10 +117,16 @@ public sealed class LineArtPainter : StylePainter
         DrawCondition(canvas, center, radius, condition, EnemyColor);
     }
 
-    public override void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float windUp)
+    public override void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float size, float windUp, float? aimLine)
     {
-        canvas.DrawCircle(nose, 2 + (5 * windUp), HostileColor with { A = 0.35f + (0.5f * windUp) });
-        canvas.DrawDashedLine(nose, nose + (forward * WarningLength), HostileColor with { A = windUp }, 1.5f, 8, true, true);
+        // A pirate fighter (size 15) gets a glow of 2 px growing to 7 px; larger hulls get a larger one.
+        canvas.DrawCircle(nose, size * (0.13f + (0.33f * windUp)), HostileColor with { A = 0.35f + (0.5f * windUp) });
+        canvas.DrawDashedLine(nose, nose + (forward * (aimLine ?? WarningLength)), HostileColor with { A = windUp }, 1.5f, 8, true, true);
+    }
+
+    public override void DrawFrontShield(CanvasItem canvas, Vector2 center, float radius, float heading, float halfAngle, bool flashing)
+    {
+        canvas.DrawArc(center, radius, heading - halfAngle, heading + halfAngle, 24, flashing ? FlashColor : EnemyShieldColor, flashing ? 4 : 3, true);
     }
 
     /// <summary>The hull left, as a ring that shrinks clockwise from the top; none while the target is whole.</summary>

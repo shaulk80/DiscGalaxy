@@ -1,3 +1,4 @@
+using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game;
@@ -53,10 +54,18 @@ public abstract class StylePainter
 
     /// <summary>
     /// Draws the glow of an enemy's fixed gun at its nose while it winds up (<paramref name="windUp"/> from 0 to 1, 1
-    /// through the burst), with a dashed line along the nose, where the burst will fly.
+    /// through the burst), growing with the enemy's size, with a dashed line along the nose, where the burst will fly.
     /// </summary>
     /// <param name="forward">Unit vector along the nose.</param>
-    public abstract void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float windUp);
+    /// <param name="size">Pixels from the enemy's center to its farthest corner.</param>
+    /// <param name="aimLine">Pixels of the dashed line (<see cref="GunParameters.AimLine"/>); null for the painter's short one.</param>
+    public abstract void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float size, float windUp, float? aimLine);
+
+    /// <summary>
+    /// Draws an enemy's front shield: an arc of the radius around its center, <paramref name="halfAngle"/> radians to
+    /// each side of its heading; bright for a moment after it stopped a shot.
+    /// </summary>
+    public abstract void DrawFrontShield(CanvasItem canvas, Vector2 center, float radius, float heading, float halfAngle, bool flashing);
 
     /// <summary>Draws a cannon round at its position, streaked along its velocity.</summary>
     public abstract void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity);

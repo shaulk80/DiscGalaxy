@@ -12,7 +12,7 @@ public class EnemyPilotTests
 
     private static ShipInput Steer(Enemy enemy, ShipState ship)
     {
-        return EnemyPilot.Steer(enemy, TestEnemies.Alone(enemy, ship, TestArenas.Open), 0.1);
+        return EnemyPilot.Steer(enemy, TestEnemies.Passes, TestEnemies.Alone(enemy, ship, TestArenas.Open), 0.1);
     }
 
     /// <summary>In a run-in: ahead it thrusts; behind it brakes and turns first; to the right (south) it turns clockwise.</summary>
@@ -81,6 +81,6 @@ public class EnemyPilotTests
     {
         var enemy = TestEnemies.At(Vec2.Zero, 0, pass: PassState.Begin(phase, 0));
 
-        Assert.Equal(expected, EnemyPilot.InReach(enemy, ShipAt(shipX, shipY)));
+        Assert.Equal(expected, TestEnemies.Passes.MayFire(enemy, ShipAt(shipX, shipY)));
     }
 }

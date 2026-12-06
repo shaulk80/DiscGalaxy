@@ -3,11 +3,11 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// How an enemy flies and when it shoots: the "behavior" object of its entry in game/data/enemies.json. It attacks
-/// in passes (<see cref="PassCycle"/>): run in at the player's ship with the nose on a lead point and fire one burst,
-/// break away past the ship, regroup behind the ship with the rest of its swarm (the enemies of its kind), swing out
-/// to its own bearing around the ship, run in again. On the way it steers around asteroids and keeps apart from the
-/// other enemies (<see cref="Steering"/>).
+/// Attack passes in a swarm: the "passes" object of an enemy's entry in game/data/enemies.json (the pirate fighter).
+/// It attacks in passes (<see cref="PassCycle"/>): run in at the player's ship with the nose on a lead point and fire
+/// one burst, break away past the ship, regroup behind the ship with the rest of its swarm (the enemies of its kind),
+/// swing out to its own bearing around the ship, run in again. On the way it steers around asteroids and keeps apart
+/// from the other enemies (<see cref="Steering"/>).
 /// </summary>
 /// <param name="FireCone">Radians the lead point may be off the nose for a wind-up to start (half the cone); only in a run-in.</param>
 /// <param name="PassDistance">Pixels from the ship to the bearings the run-ins start from.</param>
@@ -17,7 +17,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Spacing">Pixels it keeps from other enemies.</param>
 /// <param name="Clearance">Pixels it keeps from asteroids, and from the ship when not running in.</param>
 /// <param name="PhaseSeconds">The longest a swing-out, run-in or break-away lasts, and how long the swarm waits at the gathering point for its last one.</param>
-public sealed record EnemyBehavior(
+public sealed record PassBehavior(
     [property: JsonPropertyName("fireCone"), JsonRequired] double FireCone,
     [property: JsonPropertyName("passDistance"), JsonRequired] double PassDistance,
     [property: JsonPropertyName("breakDistance"), JsonRequired] double BreakDistance,
@@ -25,9 +25,25 @@ public sealed record EnemyBehavior(
     [property: JsonPropertyName("arriveRadius"), JsonRequired] double ArriveRadius,
     [property: JsonPropertyName("spacing"), JsonRequired] double Spacing,
     [property: JsonPropertyName("clearance"), JsonRequired] double Clearance,
-    [property: JsonPropertyName("phaseSeconds"), JsonRequired] double PhaseSeconds)
+    [property: JsonPropertyName("phaseSeconds"), JsonRequired] double PhaseSeconds) : IEnemyBehavior
 {
-    /// <param name="name">How error messages name this object, such as "enemies[0].behavior".</param>
+    public Enemy Advanced(Enemy enemy, Surroundings around, double deltaSeconds)
+    {
+        return enemy with { Pass = PassCycle.Next(enemy, this, around, deltaSeconds) };
+    }
+
+    public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
+    {
+        return EnemyPilot.Steer(enemy, this, around, deltaSeconds);
+    }
+
+    /// <summary>Only in a run-in, with the ship in range and the lead point within the fire cone.</summary>
+    public bool MayFire(Enemy enemy, ShipState ship)
+    {
+        return enemy.Pass.Phase == PassPhase.RunIn && EnemyPilot.Aims(enemy, ship, FireCone);
+    }
+
+    /// <param name="name">How error messages name this object, such as "enemies[0].passes".</param>
     internal string? Error(string name)
     {
         return DataChecks.Positive($"{name}.fireCone", FireCone)

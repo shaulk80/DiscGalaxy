@@ -21,6 +21,8 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
 
     public Circle Shape => new(Position, Placement.Radius);
 
+    public double? Mass => null;
+
     /// <summary>How far a turret's wind-up has come, 0 to 1; always 0 for a drone without a gun.</summary>
     public double WindUpFraction => Placement.Gun is { } gun ? Math.Clamp(Gun.WindUp / gun.WindUp, 0, 1) : 0;
 
@@ -71,6 +73,27 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
     public Drone Damaged(double damage)
     {
         return this with { Hull = Math.Max(0, Hull - damage) };
+    }
+
+    public TargetContact? Meets(Segment path)
+    {
+        return path.EntersAt(Shape) is { } fraction ? new TargetContact(fraction, false) : null;
+    }
+
+    public Vec2 NearestPoint(Vec2 point)
+    {
+        return Shape.NearestPoint(point);
+    }
+
+    /// <summary>A drone has no shield.</summary>
+    public bool Guards(Vec2 point)
+    {
+        return false;
+    }
+
+    public HullContact? Contact(ShipState ship, Polygon hull)
+    {
+        return ArenaCollisions.CircleContact(ship, hull, Shape);
     }
 
     ITarget ITarget.Knocked(Vec2 shift, Vec2 velocityChange)

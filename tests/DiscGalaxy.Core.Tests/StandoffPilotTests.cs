@@ -1,0 +1,110 @@
+using DiscGalaxy.Core;
+
+namespace DiscGalaxy.Core.Tests;
+
+/// <summary>
+/// The <see cref="TestEnemies.Gunship"/> at the origin, nose east, flying its standoff (closes in to 300 px, fires
+/// within 0.1 rad, gun range 500) against a still ship, in steps of 0.1 s.
+/// </summary>
+public class StandoffPilotTests
+{
+    private static ShipInput Steer(Enemy gunship, double shipX, double shipY)
+    {
+        var ship = new ShipState(new Vec2(shipX, shipY), Vec2.Zero, 0);
+        return StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, TestArenas.Open), 0.1);
+    }
+
+    /// <summary>Far ahead it closes in; within the keep distance it brakes; with the ship off to a side it brakes and turns there at its full rate.</summary>
+    [Theory]
+    [InlineData(800, 0, 1, 0)]
+    [InlineData(200, 0, 0, 0)]
+    [InlineData(-100, 800, 0, 1)]
+    [InlineData(-100, -800, 0, -1)]
+    public void It_closes_in_to_the_keep_distance_and_turns_toward_the_ship(double shipX, double shipY, double thrust, double turn)
+    {
+        var input = Steer(TestEnemies.GunshipAtOrigin(), shipX, shipY);
+
+        Assert.Equal(thrust, input.Thrust);
+        Assert.Equal(1 - thrust, input.Brake);
+        Assert.Equal(turn, input.Turn);
+    }
+
+    /// <summary>The ship 450 px ahead: at rest it closes in; at 200 px/s it needs 200 px to stop, which would take it past 300 px, so it brakes.</summary>
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(200, 0)]
+    public void It_brakes_in_time_to_stop_at_the_keep_distance(double speed, double thrust)
+    {
+        var input = Steer(TestEnemies.GunshipAtOrigin(new Vec2(speed, 0)), 450, 0);
+
+        Assert.Equal(thrust, input.Thrust);
+    }
+
+    /// <summary>
+    /// Owner's hand test: hiding behind an asteroid within the keep distance left the gunship still. With the ship
+    /// 280 px ahead and the asteroid of <see cref="TestArenas.OneAsteroid"/> (at 300, 0, radius 50) between them, it
+    /// flies on; with the line clear it brakes.
+    /// </summary>
+    [Theory]
+    [InlineData(100, 1)]
+    [InlineData(-100, 0)]
+    public void It_flies_on_while_an_asteroid_blocks_its_line_to_the_ship(double gunshipX, double thrust)
+    {
+        var gunship = TestEnemies.GunshipAtOrigin() with { Motion = new ShipState(new Vec2(gunshipX, 0), Vec2.Zero, 0) };
+        var shipX = gunshipX + 280;
+        var ship = new ShipState(new Vec2(shipX, 0), Vec2.Zero, 0);
+        var arena = gunshipX > 0 ? TestArenas.OneAsteroid : TestArenas.OneAsteroid with { Asteroids = [] };
+
+        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, arena), 0.1);
+
+        Assert.Equal(thrust, input.Thrust);
+    }
+
+    /// <summary>From (100, 0), with the ship hiding at (380, 0) behind the asteroid at (300, 0), it comes around the rock within 15 s until its line to the ship is clear.</summary>
+    [Fact]
+    public void It_comes_around_an_asteroid_the_ship_hides_behind()
+    {
+        ITarget gunship = TestEnemies.GunshipAtOrigin() with { Motion = new ShipState(new Vec2(100, 0), Vec2.Zero, 0) };
+        var ship = new ShipState(new Vec2(380, 0), Vec2.Zero, Math.PI);
+        var asteroid = TestArenas.OneAsteroid.Asteroids[0].Shape;
+        var clear = false;
+        for (var step = 0; step < 900 && !clear; step++)
+        {
+            gunship = gunship.Moved(new Surroundings(ship, [gunship], 0, TestArenas.OneAsteroid, step / 60.0), 1.0 / 60);
+            clear = new Segment(gunship.Position, ship.Position).EntersAt(asteroid) is null;
+        }
+
+        Assert.True(clear, $"The gunship is still behind the asteroid at {gunship.Position}.");
+    }
+
+    /// <summary>
+    /// Owner's hand test (screenshots): holding still next to an asteroid, it kept its nose turned off the rock, away
+    /// from the ship, and never fired. At (300, -96), 46 px off the asteroid of <see cref="TestArenas.OneAsteroid"/>,
+    /// with the ship 214 px away at (500, -20) in plain view and its nose on it, it keeps its nose there.
+    /// </summary>
+    [Fact]
+    public void Holding_next_to_an_asteroid_it_keeps_its_nose_on_the_ship()
+    {
+        var position = new Vec2(300, -96);
+        var ship = new ShipState(new Vec2(500, -20), Vec2.Zero, 0);
+        var gunship = TestEnemies.GunshipAtOrigin() with { Motion = new ShipState(position, Vec2.Zero, (ship.Position - position).Angle) };
+
+        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, TestArenas.OneAsteroid), 0.1);
+
+        Assert.Equal(0, input.Thrust);
+        Assert.Equal(0, input.Turn, 9);
+    }
+
+    /// <summary>The gun may wind up with the ship in range (500) and within 0.1 rad of the nose, at any distance in range.</summary>
+    [Theory]
+    [InlineData(400, 0, true)]
+    [InlineData(100, 5, true)]
+    [InlineData(400, 100, false)]
+    [InlineData(600, 0, false)]
+    public void It_may_fire_when_the_ship_is_in_range_and_in_its_cone(double shipX, double shipY, bool expected)
+    {
+        var ship = new ShipState(new Vec2(shipX, shipY), Vec2.Zero, 0);
+
+        Assert.Equal(expected, TestEnemies.Standoff.MayFire(TestEnemies.GunshipAtOrigin(), ship));
+    }
+}

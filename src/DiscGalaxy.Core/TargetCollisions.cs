@@ -1,9 +1,9 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The ship and the targets (drones and enemies) bump like two bodies: where the hull overlaps a target, both are
-/// pushed apart by their mass shares (<see cref="DroneKnockParameters"/>, the same for every target until a heavier
-/// enemy needs its own), and their closing speed bounces back by the arena's <see cref="ArenaLayout.Bounce"/>, as off
+/// The ship and the targets (drones and enemies) bump like two bodies: where the hull overlaps a target
+/// (<see cref="ITarget.Contact"/>), both are pushed apart by their mass shares (<see cref="ITarget.Mass"/>, a drone's
+/// from <see cref="DroneKnockParameters"/>), and their closing speed bounces back by the arena's <see cref="ArenaLayout.Bounce"/>, as off
 /// an asteroid. No damage. A knocked drone also bounces off the asteroids and the wall, then settles back onto its
 /// lane (<see cref="Drone.Recovered"/>); an enemy bounces off them in its own next step. Broken targets are gone.
 /// </summary>
@@ -14,15 +14,15 @@ public static class TargetCollisions
     {
         var state = ship;
         var bumped = targets.ToArray();
-        var share = arena.DroneKnock.ShipShare;
         for (var index = 0; index < bumped.Length; index++)
         {
             var target = bumped[index];
-            if (target.IsBroken || ArenaCollisions.CircleContact(state, hull, target.Shape) is not { } contact)
+            if (target.IsBroken || target.Contact(state, hull) is not { } contact)
             {
                 continue;
             }
 
+            var share = target.Mass is { } mass ? DroneKnockParameters.ShipShareOf(mass) : arena.DroneKnock.ShipShare;
             var into = (state.Velocity - target.Velocity).Dot(contact.Normal);
             var change = into < 0 ? contact.Normal * (-(1 + arena.Bounce) * into) : Vec2.Zero;
             state = state with { Position = state.Position + (contact.Push * share), Velocity = state.Velocity + (change * share) };
