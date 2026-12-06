@@ -257,7 +257,7 @@ Starting points for tuning the Rustborn raider (proposed):
 - A bounded field with asteroids for cover, a few energy and repair pickups, and an exit portal for fleeing.
 - You pick a loadout, preview the enemies, fight for 1–3 minutes, then refit and repeat.
 - You first meet each enemy alone, then in mixed fights where two slots can't cover everything. A random mode follows.
-- Tactical pause shows enemies, their weaknesses and their condition. The only action it allows is changing the active weapons.
+- Tactical pause shows each enemy's kind and condition; how to beat it is for the player to find out. The only action it allows is changing the active weapons.
 
 ### Done When
 
