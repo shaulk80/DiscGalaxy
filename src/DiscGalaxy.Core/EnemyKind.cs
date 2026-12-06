@@ -3,20 +3,22 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// One kind of enemy ship, an entry of the "enemies" list of game/data/enemies.json (decisions 0011, 0013): it flies
-/// with the player's flight model on its own values, has a hull outline and hull points, a fixed forward gun, one
-/// behavior (<see cref="Passes"/> or <see cref="Standoff"/>), and may have a shield over its nose. Shots, blasts and
-/// bumps meet its hull outline.
+/// One kind of enemy ship, an entry of the "enemies" list of game/data/enemies.json (decisions 0011, 0013, 0014): it
+/// flies with the player's flight model on its own values, has a hull outline and hull points, one behavior
+/// (<see cref="Passes"/>, <see cref="Standoff"/> or <see cref="Raid"/>), a fixed forward gun for the behaviors that
+/// shoot, and may have a shield over its nose and self-repair. Shots, blasts and bumps meet its hull outline.
 /// </summary>
 /// <param name="Id">How game/data/fights.json names it, such as "pirate".</param>
 /// <param name="Name">How the pause marks name it.</param>
 /// <param name="Hull">The hull outline (x, y corners, nose along +X): drawn, hit, and its shape against the wall and asteroids.</param>
 /// <param name="HullPoints">Hull points; it breaks up when they are gone.</param>
 /// <param name="Flight">Its engines, speed limit, turn rate and flight assist; it has no afterburner.</param>
-/// <param name="Gun">Its gun, fixed along the nose.</param>
-/// <param name="Passes">Attack passes in a swarm; given when it has no <paramref name="Standoff"/>.</param>
-/// <param name="Standoff">Holding off at a middle distance; given when it has no <paramref name="Passes"/>.</param>
+/// <param name="Gun">Its gun, fixed along the nose; needed for <paramref name="Passes"/> and <paramref name="Standoff"/>, left out for a <paramref name="Raid"/>.</param>
+/// <param name="Passes">Attack passes in a swarm.</param>
+/// <param name="Standoff">Holding off at a middle distance and firing.</param>
+/// <param name="Raid">Hit and run: rushing in to ram the ship, then retreating.</param>
 /// <param name="FrontShield">A shield over its nose; left out, none.</param>
+/// <param name="Repair">Self-repair after some time without a hit; left out, none.</param>
 /// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (arena.json's droneKnock.mass).</param>
 public sealed record EnemyKind(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
@@ -24,10 +26,12 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull,
     [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
     [property: JsonPropertyName("flight"), JsonRequired] FlightParameters Flight,
-    [property: JsonPropertyName("gun"), JsonRequired] GunParameters Gun,
+    [property: JsonPropertyName("gun")] GunParameters? Gun = null,
     [property: JsonPropertyName("passes")] PassBehavior? Passes = null,
     [property: JsonPropertyName("standoff")] StandoffBehavior? Standoff = null,
+    [property: JsonPropertyName("raid")] RaidBehavior? Raid = null,
     [property: JsonPropertyName("frontShield")] FrontShieldParameters? FrontShield = null,
+    [property: JsonPropertyName("repair")] RepairParameters? Repair = null,
     [property: JsonPropertyName("mass")] double? Mass = null)
 {
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
@@ -36,7 +40,15 @@ public sealed record EnemyKind(
 
     /// <summary>How it flies and when it may fire; null only for a kind the data checks would refuse, which then sits still.</summary>
     [JsonIgnore]
-    public IEnemyBehavior? Behavior => Standoff ?? (IEnemyBehavior?)Passes;
+    public IEnemyBehavior? Behavior => Standoff ?? Raid ?? (IEnemyBehavior?)Passes;
+
+    /// <summary>The speed a lead point is worked out for (<see cref="EnemyPilot.LeadPoint"/>): its rounds', or without a gun its own top speed, for a ram.</summary>
+    [JsonIgnore]
+    public double LeadSpeed => Gun?.RoundSpeed ?? Flight.MaxSpeed;
+
+    /// <summary>Pixels of the dashed line along its nose while it signals: its gun's aim line, or a raid's rush range; null for the short one.</summary>
+    [JsonIgnore]
+    public double? AimLine => Gun is null ? Raid?.RushRange : Gun.AimLine;
 
     /// <param name="name">How error messages name this entry, such as "enemies[0]".</param>
     internal string? Error(string name)
@@ -46,19 +58,26 @@ public sealed record EnemyKind(
             ?? HullPoint.OutlineError($"{name}.hull", Hull)
             ?? DataChecks.Positive($"{name}.hullPoints", HullPoints)
             ?? (Flight is null ? DataChecks.Missing($"{name}.flight") : Flight.Error($"{name}.flight"))
-            ?? (Gun is null ? DataChecks.Missing($"{name}.gun") : Gun.Error($"{name}.gun"))
+            ?? Gun?.Error($"{name}.gun")
             ?? BehaviorError(name)
             ?? FrontShield?.Error($"{name}.frontShield")
+            ?? Repair?.Error($"{name}.repair")
             ?? (Mass is { } mass ? DataChecks.Positive($"{name}.mass", mass) : null);
     }
 
     private string? BehaviorError(string name)
     {
-        if ((Passes is null) == (Standoff is null))
+        object?[] behaviors = [Passes, Standoff, Raid];
+        if (behaviors.Count(behavior => behavior is not null) != 1)
         {
-            return $"'{name}' must have one behavior, 'passes' or 'standoff'.";
+            return $"'{name}' must have one behavior, 'passes', 'standoff' or 'raid'.";
         }
 
-        return Passes?.Error($"{name}.passes") ?? Standoff?.Error($"{name}.standoff");
+        if ((Raid is null) == (Gun is null))
+        {
+            return Raid is null ? DataChecks.Missing($"{name}.gun") : $"'{name}.gun' must be left out: a 'raid' has no gun.";
+        }
+
+        return Passes?.Error($"{name}.passes") ?? Standoff?.Error($"{name}.standoff") ?? Raid?.Error($"{name}.raid");
     }
 }

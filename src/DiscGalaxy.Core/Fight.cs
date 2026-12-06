@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// Everything that changes during a fight: the player's ship, its weapon slots and the set that fires, the targets
 /// (practice drones and turrets, enemy ships), the rounds and missiles in flight (the hostile rounds apart), and the
 /// time since the start. <see cref="Step"/> flies the ship, moves the targets (drones along their patrols, enemies
-/// as their behavior steers them), bumps ship and targets apart, fires, applies the beams' hits, moves the rounds
+/// as their behavior steers them), bumps ship and targets apart and lets the rams strike the ship, fires, applies the beams' hits, moves the rounds
 /// and the missiles and applies theirs, then lets the targets' guns fire and their rounds hit. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
@@ -77,13 +77,14 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
         // A bump may press the ship into an asteroid or the wall; they win, as they do in the ship's own step.
         var bumped = flown with { Motion = ArenaCollisions.Resolve(bump.Ship, ship.HullShape, arena) };
-        var volley = Gunnery.Fire(bumped, Armament, bump.Targets, weapons, ship.Energy.CombinedFireFactor, deltaSeconds);
+        var rams = Ramming.Strike(bumped, bump.Rams, ship.Shield);
+        var volley = Gunnery.Fire(rams.Ship, Armament, bump.Targets, weapons, ship.Energy.CombinedFireFactor, deltaSeconds);
         var burned = BeamStrike.Resolve(volley.Beams, bump.Targets, arena);
         var shots = RoundFlight.Step([.. Rounds, .. volley.Rounds], burned.Targets, arena, deltaSeconds);
         var missiles = MissileFlight.Step([.. Missiles, .. volley.Missiles], shots.Targets, arena, deltaSeconds);
         var shipMove = volley.Ship.Motion.Position - Ship.Motion.Position;
         var hostile = HostileFire.Step(volley.Ship, shipMove, missiles.Targets, HostileRounds, ship, arena, deltaSeconds);
         var fight = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds);
-        return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, hostile.ShipHits);
+        return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, [.. rams.Hits, .. hostile.ShipHits]);
     }
 }

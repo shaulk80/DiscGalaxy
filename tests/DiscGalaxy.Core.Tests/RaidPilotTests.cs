@@ -1,0 +1,77 @@
+using DiscGalaxy.Core;
+
+namespace DiscGalaxy.Core.Tests;
+
+/// <summary>
+/// The <see cref="TestEnemies.Raider"/> at the origin, nose east, steered by its raid (hold distance 300 px, the hold
+/// point counts as reached within 30 px) against a ship, in steps of 0.1 s.
+/// </summary>
+public class RaidPilotTests
+{
+    private static ShipInput Steer(RaidPhase phase, Vec2 velocity, ShipState ship, ArenaLayout? arena = null)
+    {
+        var raider = TestEnemies.RaiderAt(Vec2.Zero, 0, velocity, new RaidState(phase, 0));
+        return RaidPilot.Steer(raider, TestEnemies.Raid, TestEnemies.Alone(raider, ship, arena ?? TestArenas.Open), 0.1);
+    }
+
+    private static ShipState ShipAt(double x, double y, double velocityY = 0)
+    {
+        return new ShipState(new Vec2(x, y), new Vec2(0, velocityY), 0);
+    }
+
+    /// <summary>
+    /// Holding or retreating, it flies to the hold point: from 600 px it closes in; from 300 px it holds and brakes
+    /// off any closing speed (10 px short of it); from 100 px the hold point is behind it, so it brakes and turns around.
+    /// </summary>
+    [Theory]
+    [InlineData(RaidPhase.Hold, 600, 0, 1, 0)]
+    [InlineData(RaidPhase.Hold, 300, 0, 0, 0)]
+    [InlineData(RaidPhase.Hold, 310, 50, 0, 1)]
+    [InlineData(RaidPhase.Retreat, 100, 0, 0, 1)]
+    public void Holding_or_retreating_it_flies_to_the_hold_distance(RaidPhase phase, double shipX, double speed, double thrust, double brake)
+    {
+        var input = Steer(phase, new Vec2(speed, 0), ShipAt(shipX, 0));
+
+        Assert.Equal(thrust, input.Thrust);
+        Assert.Equal(brake, input.Brake);
+    }
+
+    /// <summary>At the hold point with the ship off to its side, it turns its nose toward the ship at its full rate.</summary>
+    [Theory]
+    [InlineData(300, 1)]
+    [InlineData(-300, -1)]
+    public void At_the_hold_point_it_turns_its_nose_onto_the_ship(double shipY, double turn)
+    {
+        var input = Steer(RaidPhase.Hold, Vec2.Zero, ShipAt(0, shipY));
+
+        Assert.Equal(turn, input.Turn);
+    }
+
+    /// <summary>Signaling, it brakes and turns onto the ship; rushing, it thrusts at full and turns onto where it meets a ship moving south.</summary>
+    [Theory]
+    [InlineData(RaidPhase.Signal, 0, 0, 0, 0)]
+    [InlineData(RaidPhase.Signal, 0, 300, 0, 1)]
+    [InlineData(RaidPhase.Rush, 0, 0, 1, 0)]
+    [InlineData(RaidPhase.Rush, 200, 0, 1, 1)]
+    public void It_signals_still_then_rushes_at_the_lead_point(RaidPhase phase, double shipVelocityY, double shipY, double thrust, double turn)
+    {
+        var input = Steer(phase, Vec2.Zero, ShipAt(300, shipY, shipVelocityY));
+
+        Assert.Equal(thrust, input.Thrust);
+        Assert.Equal(1 - thrust, input.Brake);
+        Assert.Equal(turn, input.Turn);
+    }
+
+    /// <summary>With the ship 100 px from the wall's center and the raider between, its hold point is pulled inside the wall (1000 px, less 30 px of hull and clearance).</summary>
+    [Fact]
+    public void The_hold_point_stays_inside_the_wall()
+    {
+        var raider = TestEnemies.RaiderAt(new Vec2(900, 0), 0);
+        var around = TestEnemies.Alone(raider, ShipAt(800, 0), TestArenas.OneAsteroid with { Asteroids = [] });
+
+        var point = RaidPilot.HoldPoint(raider, TestEnemies.Raid, around);
+
+        Assert.Equal(970, point.X, 9);
+        Assert.Equal(0, point.Y, 9);
+    }
+}

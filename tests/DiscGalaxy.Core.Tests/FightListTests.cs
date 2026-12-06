@@ -55,7 +55,7 @@ public class FightListTests
         var catalog = EnemyCatalog.Parse(Enemies(Fighter));
 
         var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
-        Assert.Equal(3, kind.Gun.Shots);
+        Assert.Equal(3, kind.Gun?.Shots);
         Assert.Equal(FlightAssistMode.SideGrip, kind.Flight.AssistMode);
         Assert.Null(kind.Flight.Afterburner);
         Assert.Equal(400, kind.Passes?.PassDistance);
@@ -69,12 +69,15 @@ public class FightListTests
     [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].passes.fireCone' must be a positive number.")]
     [InlineData("\"phaseSeconds\": 4", "\"phaseSeconds\": 0", "'enemies[0].passes.phaseSeconds' must be a positive number.")]
     [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].passes.spacing' must be zero or a positive number.")]
-    [InlineData("\"passes\": {", "\"other\": {", "'enemies[0]' must have one behavior, 'passes' or 'standoff'.")]
-    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }", "'enemies[0]' must have one behavior, 'passes' or 'standoff'.")]
+    [InlineData("\"passes\": {", "\"other\": {", "'enemies[0]' must have one behavior, 'passes', 'standoff' or 'raid'.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }", "'enemies[0]' must have one behavior, 'passes', 'standoff' or 'raid'.")]
     [InlineData("\"passes\": {", "\"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 }, \"other\": {", "'enemies[0].standoff.keepDistance' must be a positive number.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"radius\": 0, \"halfAngle\": 1 }", "'enemies[0].frontShield.radius' must be a positive number.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'enemies[0].mass' must be a positive number.")]
     [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'enemies[0].gun.aimLine' must be a positive number.")]
+    [InlineData("\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500, \"shots\": 3, \"shotInterval\": 0.1 },", "", "'enemies[0].gun' must be an object.")]
+    [InlineData("\"passes\": {", "\"raid\": { \"holdDistance\": 300, \"holdSeconds\": 1, \"rushRange\": 400, \"signalSeconds\": 1, \"runSeconds\": 2, \"ramDamage\": 10, \"clearance\": 20 }, \"other\": {", "'enemies[0].gun' must be left out: a 'raid' has no gun.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"repair\": { \"delay\": 1, \"perSecond\": 1, \"share\": 2 }", "'enemies[0].repair.share' must be a number from 0 to 1.")]
     [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
     public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {

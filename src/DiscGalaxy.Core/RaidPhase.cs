@@ -1,0 +1,20 @@
+namespace DiscGalaxy.Core;
+
+/// <summary>
+/// Where a raider is in its raid cycle (<see cref="RaidCycle"/>), in the cycle's order. A fight starts with a hold, the
+/// default value.
+/// </summary>
+public enum RaidPhase
+{
+    /// <summary>Comes to its hold distance from the player's ship and waits there, nose on the ship.</summary>
+    Hold,
+
+    /// <summary>Brakes and points its nose at the ship; the nose glows and a line shows where the rush goes.</summary>
+    Signal,
+
+    /// <summary>Flies at the ship at full thrust to ram it.</summary>
+    Rush,
+
+    /// <summary>Flies back out to its hold distance.</summary>
+    Retreat,
+}
