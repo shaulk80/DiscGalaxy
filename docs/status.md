@@ -6,7 +6,7 @@ Updated: 2026-12-06. Keep this file under 3 KB. History belongs in git, pull req
 
 M0 is closed: PR #1, `v0.0.1` pre-release on 2026-12-02 (`docs/history/plan-M0.md`).
 
-M1 is closed on 2026-12-03: PRs #3 (screen flow), #4 (camera and style), #5 (product basics); all owner hand tests pass (`docs/manual/M1.md`, plan text in `docs/history/plan-M1.md`). The game has a main menu (Start, About, Quit), loadout, arena and result screens. The arena flies with W, A, D; the view is north up with mouse lead and line art (decision 0003), with dust as the speed cue; F2, F3, F4 still switch camera, style and trails until M2 closes. The exe has its icon and file properties; the zip holds `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`.
+M1 is closed on 2026-12-03: PRs #3 (screen flow), #4 (camera and style), #5 (product basics); all owner hand tests pass (`docs/manual/M1.md`, plan text in `docs/history/plan-M1.md`). The arena flies with W, A, D; the view is north up with mouse lead and line art (decision 0003); F2, F3, F4 still switch camera, style and trails until M2 closes. The exe has its icon and file properties; the zip holds `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt`.
 
 `build.ps1` runs headless UI checks (`game/checks/`: shell flow, arena view, flight, gunnery, shield, pause), checks the exe's file properties and writes the notices (`game/tools/`). The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (decision 0002); a Godot hang at exit is mitigated by timeouts and retries (issue #2).
 
@@ -16,8 +16,9 @@ M3 (weapons, shields, pause) is closed on 2026-12-05: PRs #14, #15, #17, #20, #2
 
 ## Next
 
-- M4 (enemies) started on 2026-12-05: six tasks and the owner's answers in `docs/plan.md`.
-- Task 1, the dash (#6), done on 2026-12-06 in the `m4-dash` pull request: a double tap of W, Q or E, values in the `dash` object of `ship.json` (decision 0010); owner hand tests pass, cooldown raised to 1 s (`docs/manual/M4.md`). Next: task 2, enemy ships and the fight list.
+- M4 (enemies) started 2026-12-05: tasks and the owner's answers in `docs/plan.md`.
+- Task 1, the dash (#6), done 2026-12-06, PR #23: double tap of W, Q or E (decision 0010); hand tests pass (`docs/manual/M4.md`).
+- Task 2 is two pull requests: `m4-target-rules` gives drones and enemies one set of target rules (Core `ITarget`), flight values of their own (`FlightParameters`) and burst guns, with no change in play; `m4-enemy-ship` on top of it adds the pirate fighter and the fight list. Next: merge both, then task 3, the pirate swarm.
 - Backlog: drift toggle #7, camera lead #12 (M6); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
