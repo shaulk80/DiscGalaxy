@@ -112,6 +112,18 @@ public abstract class StylePainter
         canvas.DrawPolyline(flame, FlameColor, 2, true);
     }
 
+    /// <summary>
+    /// Draws the side dash's jet (nose along +X): a flame out of the flank opposite the side the ship dashes to
+    /// (1 right, -1 left), flickering like the afterburner's.
+    /// </summary>
+    public void DrawSideDash(CanvasItem canvas, int side)
+    {
+        var length = Engine.GetProcessFrames() % 4 < 2 ? 24f : 18f;
+        var flank = -side;
+        Vector2[] flame = [new(-10, flank * 7), new(-4, flank * (7 + length)), new(2, flank * 7)];
+        canvas.DrawPolyline(flame, FlameColor, 2, true);
+    }
+
     protected abstract void DrawArrow(CanvasItem canvas, Vector2 tip);
 
     /// <summary>The three corners of an arrow head at the tip, pointing away from the origin.</summary>

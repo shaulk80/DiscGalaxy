@@ -4,7 +4,8 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe, Ctrl (hold) drift,
+/// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe (a double tap dashes, which
+/// Core spots from the strafe axis, <see cref="Dash"/>), Ctrl (hold) drift,
 /// Shift (hold) afterburner, and the right mouse button (hold) for the shield. Physical keys, so the layout stays in place on any keyboard language.
 /// </summary>
 public static class ShipControls
