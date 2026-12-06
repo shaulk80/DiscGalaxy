@@ -4,9 +4,9 @@ namespace DiscGalaxy.Core.Tests;
 
 public class ShipMotionTests
 {
-    private static readonly ShipParameters Parameters = TestShipParameters.Default;
+    private static readonly FlightParameters Parameters = TestShipParameters.Default.Flight;
 
-    private static readonly ShipParameters NoDrag = TestShipParameters.NoDrag;
+    private static readonly FlightParameters NoDrag = TestShipParameters.NoDrag.Flight;
 
     private static readonly ShipState AtRest = new(Vec2.Zero, Vec2.Zero, 0);
 
@@ -232,5 +232,19 @@ public class ShipMotionTests
 
         Assert.Equal(25, next.Position.X, precision: 6);
         Assert.Equal(0, next.Position.Y, precision: 6);
+    }
+
+    /// <summary>Without an afterburner (an enemy) Shift does nothing and speed above the limit is cut at once.</summary>
+    [Theory]
+    [InlineData(false, 300)]
+    [InlineData(true, 0)]
+    public void A_ship_without_an_afterburner_is_held_to_its_limit(bool afterburning, double startSpeed)
+    {
+        var flight = NoDrag with { Afterburner = null };
+        var start = new ShipState(Vec2.Zero, new Vec2(startSpeed, 0), 0);
+
+        var next = ShipMotion.Step(start, ShipInput.None with { Thrust = 0.5 }, afterburning, flight, 1);
+
+        Assert.Equal(Math.Min(startSpeed + 50, flight.MaxSpeed), next.Velocity.X, precision: 6);
     }
 }

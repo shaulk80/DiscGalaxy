@@ -6,7 +6,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the rounds and missiles
-/// in flight with their locks, the turrets' rounds, the beams, the hits, the blasts and the ship breaking up.
+/// in flight with their locks, the hostile rounds, the beams, the hits, the blasts and the ship breaking up.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -24,7 +24,7 @@ public partial class CombatView : Node2D
     public float ShipSize { get; set; }
 
     /// <param name="step">The last step: the fight, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
-    /// <param name="lockPreview">The drone a missile would lock if launched now, or null.</param>
+    /// <param name="lockPreview">The target a missile would lock if launched now, or null.</param>
     public void Show(FightStep step, int? lockPreview)
     {
         _fight = step.Fight;
@@ -32,7 +32,7 @@ public partial class CombatView : Node2D
         _lockPreview = lockPreview;
         foreach (var hit in step.Hits)
         {
-            _effects.Add(hit, step.Fight.Drones);
+            _effects.Add(hit, step.Fight.Targets);
         }
 
         foreach (var blast in step.Blasts)
@@ -66,7 +66,7 @@ public partial class CombatView : Node2D
             return;
         }
 
-        DrawDrones(_fight);
+        DrawTargets(_fight);
         foreach (var round in _fight.Rounds)
         {
             _painter.DrawRound(this, round.Position.ToGodot(), round.Velocity.ToGodot());
@@ -119,10 +119,10 @@ public partial class CombatView : Node2D
     }
 
     /// <summary>
-    /// The drones that are not broken, each with a lock mark when a missile in flight homes on it or the next launch
+    /// The targets that are not broken, each with a lock mark when a missile in flight homes on it or the next launch
     /// would, and a turret's gun aimed at the ship.
     /// </summary>
-    private void DrawDrones(Fight fight)
+    private void DrawTargets(Fight fight)
     {
         var locked = new HashSet<int>();
         foreach (var missile in fight.Missiles)
@@ -133,21 +133,23 @@ public partial class CombatView : Node2D
             }
         }
 
-        for (var index = 0; index < fight.Drones.Count; index++)
+        for (var index = 0; index < fight.Targets.Count; index++)
         {
-            var drone = fight.Drones[index];
-            if (drone.IsBroken)
+            var target = fight.Targets[index];
+            if (target.IsBroken)
             {
                 continue;
             }
 
-            var center = drone.Position.ToGodot();
-            var radius = (float)drone.Placement.Radius;
-            _painter.DrawDrone(this, center, radius, (float)drone.Condition, _effects.IsFlashing(index));
-            if (drone.Placement.Gun is not null)
+            var center = target.Position.ToGodot();
+            var radius = (float)target.Shape.Radius;
+            var flashing = _effects.IsFlashing(index);
+            _painter.DrawDrone(this, center, radius, (float)target.Condition, flashing);
+
+            if (target is Drone { Placement.Gun: not null })
             {
-                var aim = (fight.Ship.Motion.Position - drone.Position).ToGodot().Normalized();
-                _painter.DrawGun(this, center, radius, aim, (float)drone.WindUpFraction);
+                var aim = (fight.Ship.Motion.Position - target.Position).ToGodot().Normalized();
+                _painter.DrawGun(this, center, radius, aim, (float)target.WindUpFraction);
             }
 
             if (locked.Contains(index) || _lockPreview == index)

@@ -34,7 +34,8 @@ public sealed class EdgeArrows(CanvasItem canvas, Rect2 field, Rect2 hud, LabelB
 
     /// <param name="target">The target's center in screen pixels, outside the field.</param>
     /// <param name="distance">World pixels from the ship to the target.</param>
-    public void Add(Vector2 target, Drone drone, double distance)
+    /// <param name="mark">The target the arrow points to.</param>
+    public void Add(Vector2 target, ITarget mark, double distance)
     {
         var middle = field.GetCenter();
         var toTarget = target - middle;
@@ -45,7 +46,7 @@ public sealed class EdgeArrows(CanvasItem canvas, Rect2 field, Rect2 hud, LabelB
             tip.Y = hud.Position.Y - EdgeMargin;
         }
 
-        var line = new Line(PauseTexts.TargetFar(drone, distance), TargetMarks.ConditionColor(drone.Condition));
+        var line = new Line(PauseTexts.TargetFar(mark, distance), TargetMarks.ConditionColor(mark.Condition));
         var group = _groups.Find(other => other.Tip.DistanceTo(tip) < ShareDistance);
         if (group is null)
         {

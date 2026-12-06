@@ -44,16 +44,16 @@ public sealed class TargetMarks(CanvasItem canvas, LabelBoard labels)
 
     /// <param name="center">The target's center in screen pixels.</param>
     /// <param name="radius">Its radius in screen pixels.</param>
-    public void Draw(Vector2 center, float radius, Drone drone)
+    public void Draw(Vector2 center, float radius, ITarget target)
     {
-        var color = ConditionColor(drone.Condition);
+        var color = ConditionColor(target.Condition);
         var half = radius + BracketGap;
         DrawBrackets(center, half, color);
 
         var bar = new Rect2(center.X - half, center.Y + half + 4, 2 * half, HullBarHeight);
         canvas.DrawRect(bar, BarBack);
-        canvas.DrawRect(bar with { Size = new Vector2(bar.Size.X * (float)drone.Condition, bar.Size.Y) }, color);
-        labels.DrawAbove(PauseTexts.TargetName(drone), new Vector2(center.X, center.Y - half - 2), color);
+        canvas.DrawRect(bar with { Size = new Vector2(bar.Size.X * (float)target.Condition, bar.Size.Y) }, color);
+        labels.DrawAbove(PauseTexts.TargetName(target), new Vector2(center.X, center.Y - half - 2), color);
     }
 
     private void DrawBrackets(Vector2 center, float half, Color color)

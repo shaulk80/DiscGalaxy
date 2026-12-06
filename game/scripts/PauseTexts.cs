@@ -12,16 +12,20 @@ public static class PauseTexts
     public const string SlotKeys = "1, 2: pick one slot    Alt+1, Alt+2: add or remove one";
 
     /// <summary>A target's mark: its kind and the hull it has left, such as "Turret 45/60"; how to beat it is the player's to find out (owner).</summary>
-    public static string TargetName(Drone drone)
+    public static string TargetName(ITarget target)
     {
-        var kind = drone.Placement.Gun is null ? "Drone" : "Turret";
-        return $"{kind} {System.Math.Ceiling(drone.Hull):0}/{drone.Placement.Hull:0}";
+        var kind = target switch
+        {
+            Drone { Placement.Gun: not null } => "Turret",
+            _ => "Drone",
+        };
+        return $"{kind} {System.Math.Ceiling(target.Hull):0}/{target.FullHull:0}";
     }
 
     /// <summary>A target off the screen: its kind, hull and how far it is.</summary>
-    public static string TargetFar(Drone drone, double distance)
+    public static string TargetFar(ITarget target, double distance)
     {
-        return $"{TargetName(drone)}  {distance:0} px";
+        return $"{TargetName(target)}  {distance:0} px";
     }
 
     public static string OutOfViewKey(bool shown)

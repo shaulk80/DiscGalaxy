@@ -12,7 +12,7 @@ public class RoundFlightTests
 
     private static readonly Round East = new(Vec2.Zero, new Vec2(1000, 0), 1, 5);
 
-    private static ShotsResolved Fly(Round round, params Drone[] drones)
+    private static ShotsResolved Fly(Round round, params ITarget[] drones)
     {
         return RoundFlight.Step([round], drones, TestArenas.OneAsteroid, Step);
     }
@@ -43,8 +43,8 @@ public class RoundFlightTests
         var resolved = Fly(East, DroneAt(60, 0));
 
         Assert.Empty(resolved.Rounds);
-        Assert.Equal(15, resolved.Drones[0].Hull);
-        Assert.Equal(new ShotHit(new Vec2(50, 0), HitTarget.Drone, 0, false), Assert.Single(resolved.Hits));
+        Assert.Equal(15, resolved.Targets[0].Hull);
+        Assert.Equal(new ShotHit(new Vec2(50, 0), HitTarget.Target, 0, false), Assert.Single(resolved.Hits));
     }
 
     [Fact]
@@ -52,8 +52,8 @@ public class RoundFlightTests
     {
         var resolved = Fly(East, DroneAt(60, 0, hull: 4));
 
-        Assert.True(resolved.Drones[0].IsBroken);
-        Assert.True(Assert.Single(resolved.Hits).BrokeDrone);
+        Assert.True(resolved.Targets[0].IsBroken);
+        Assert.True(Assert.Single(resolved.Hits).BrokeTarget);
     }
 
     [Fact]
@@ -61,8 +61,8 @@ public class RoundFlightTests
     {
         var resolved = Fly(East, DroneAt(80, 0), DroneAt(40, 0));
 
-        Assert.Equal(1, Assert.Single(resolved.Hits).DroneIndex);
-        Assert.Equal(20, resolved.Drones[0].Hull);
+        Assert.Equal(1, Assert.Single(resolved.Hits).TargetIndex);
+        Assert.Equal(20, resolved.Targets[0].Hull);
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class RoundFlightTests
         var resolved = Fly(East with { Position = new Vec2(200, 0) }, DroneAt(290, 0));
 
         Assert.Equal(new ShotHit(new Vec2(250, 0), HitTarget.Asteroid, null, false), Assert.Single(resolved.Hits));
-        Assert.Equal(20, resolved.Drones[0].Hull);
+        Assert.Equal(20, resolved.Targets[0].Hull);
     }
 
     [Fact]

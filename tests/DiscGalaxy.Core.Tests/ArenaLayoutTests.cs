@@ -33,7 +33,7 @@ public class ArenaLayoutTests
         Assert.Equal(new DronePlacement(300, 300, 15, 20), result.Value.Drones[0]);
         Assert.Equal(new DronePatrol(0, -400, 100), result.Value.Drones[1].Patrol);
         Assert.Null(result.Value.Drones[1].Gun);
-        Assert.Equal(new DroneGun(600, 1, 2, 15, 500), result.Value.Drones[2].Gun);
+        Assert.Equal(new GunParameters(600, 1, 2, 15, 500), result.Value.Drones[2].Gun);
         Assert.Equal(new DroneKnockParameters(0.5, 3), result.Value.DroneKnock);
     }
 

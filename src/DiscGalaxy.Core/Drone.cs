@@ -5,16 +5,18 @@ namespace DiscGalaxy.Core;
 /// ship has knocked it off its lane (<see cref="Offset"/>, moving at <see cref="Drift"/>). A turret, a drone with a
 /// gun, also has its gun's cycle (<see cref="Gun"/>).
 /// </summary>
-public readonly record struct Drone(DronePlacement Placement, Vec2 Position, double Hull, Vec2 Offset, Vec2 Drift, GunState Gun = default)
+/// <param name="Velocity">Along the lane plus the drift of a knock, as of the last <see cref="At"/>.</param>
+public readonly record struct Drone(DronePlacement Placement, Vec2 Position, double Hull, Vec2 Offset, Vec2 Drift, GunState Gun = default, Vec2 Velocity = default) : ITarget
 {
     public static Drone Start(DronePlacement placement)
     {
-        return new Drone(placement, placement.Start, placement.Hull, Vec2.Zero, Vec2.Zero);
+        return new Drone(placement, placement.Start, placement.Hull, Vec2.Zero, Vec2.Zero, default, placement.VelocityAt(0));
     }
 
     public bool IsBroken => Hull <= 0;
 
-    /// <summary>Hull left, 0 to 1.</summary>
+    public double FullHull => Placement.Hull;
+
     public double Condition => Math.Max(0, Hull) / Placement.Hull;
 
     public Circle Shape => new(Position, Placement.Radius);
@@ -22,28 +24,31 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
     /// <summary>How far a turret's wind-up has come, 0 to 1; always 0 for a drone without a gun.</summary>
     public double WindUpFraction => Placement.Gun is { } gun ? Math.Clamp(Gun.WindUp / gun.WindUp, 0, 1) : 0;
 
-    /// <summary>One step of a turret's gun toward the ship; a broken drone or one without a gun does not fire.</summary>
-    public DroneShot Aimed(Vec2 ship, double deltaSeconds)
+    /// <summary>One step of a turret's gun: within range it winds up, then fires one round at where the ship is.</summary>
+    public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {
         if (IsBroken || Placement.Gun is not { } gun)
         {
-            return new DroneShot(this, null);
+            return new TargetShot(this, null);
         }
 
-        var step = Gun.Step(gun, Position, ship, deltaSeconds);
-        return new DroneShot(this with { Gun = step.Gun }, step.Round);
+        var offset = ship.Position - Position;
+        var direction = offset.Length > 0 ? offset * (1 / offset.Length) : new Vec2(1, 0);
+        var step = Gun.Step(gun, offset.Length <= gun.Range, new Muzzle(Position, direction, Vec2.Zero), deltaSeconds);
+        return new TargetShot(this with { Gun = step.Gun }, step.Round);
+    }
+
+    /// <summary>Settles back toward the lane, follows the patrol and keeps clear of the asteroids and the wall.</summary>
+    public ITarget Moved(ShipState ship, ArenaLayout arena, double seconds, double deltaSeconds)
+    {
+        var recovered = Recovered(arena.DroneKnock.Recovery, deltaSeconds).At(seconds);
+        return TargetCollisions.KeepClear(recovered, arena);
     }
 
     /// <summary>The drone where its patrol puts it at that time of the fight, plus its knock offset.</summary>
     public Drone At(double seconds)
     {
-        return this with { Position = Placement.PositionAt(seconds) + Offset };
-    }
-
-    /// <summary>Its velocity at that time: along the lane, plus the drift of a knock.</summary>
-    public Vec2 VelocityAt(double seconds)
-    {
-        return Placement.VelocityAt(seconds) + Drift;
+        return this with { Position = Placement.PositionAt(seconds) + Offset, Velocity = Placement.VelocityAt(seconds) + Drift };
     }
 
     /// <summary>
@@ -60,11 +65,21 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
     /// <summary>Moved by the shift, off its lane, with the velocity change added to its drift.</summary>
     public Drone Knocked(Vec2 shift, Vec2 velocityChange)
     {
-        return this with { Position = Position + shift, Offset = Offset + shift, Drift = Drift + velocityChange };
+        return this with { Position = Position + shift, Offset = Offset + shift, Drift = Drift + velocityChange, Velocity = Velocity + velocityChange };
     }
 
     public Drone Damaged(double damage)
     {
         return this with { Hull = Math.Max(0, Hull - damage) };
+    }
+
+    ITarget ITarget.Knocked(Vec2 shift, Vec2 velocityChange)
+    {
+        return Knocked(shift, velocityChange);
+    }
+
+    ITarget ITarget.Damaged(double damage)
+    {
+        return Damaged(damage);
     }
 }

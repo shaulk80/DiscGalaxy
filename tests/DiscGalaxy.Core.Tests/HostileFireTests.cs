@@ -105,7 +105,7 @@ public class HostileFireTests
         var through = Fly(wreck, Vec2.Zero, TestArenas.Open, Westward(30, 0));
 
         Assert.Single(past.ShipHits);
-        Assert.Equal(20, Assert.Single(past.Drones).Hull);
+        Assert.Equal(20, Assert.Single(past.Targets).Hull);
         Assert.Empty(through.ShipHits);
         Assert.Single(through.Rounds);
     }
@@ -120,8 +120,8 @@ public class HostileFireTests
         var silent = HostileFire.Step(AtOrigin, Vec2.Zero, [broken], [], Parameters, TestArenas.Open, Step);
 
         Assert.Equal(new Vec2(150, 0), Assert.Single(firing.Rounds).Position);
-        Assert.Equal(2, firing.Drones[0].Gun.Cooldown);
+        Assert.Equal(2, ((Drone)firing.Targets[0]).Gun.Cooldown);
         Assert.Empty(silent.Rounds);
-        Assert.Equal(default, silent.Drones[0].Gun);
+        Assert.Equal(default, ((Drone)silent.Targets[0]).Gun);
     }
 }

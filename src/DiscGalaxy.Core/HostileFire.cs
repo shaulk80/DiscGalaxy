@@ -1,25 +1,25 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The turrets' side of a fight step: each turret's gun steps toward the ship (<see cref="Drone.Aimed"/>), then
-/// the hostile rounds fly. A round's path is checked as a swept segment against the asteroids, the wall and the
+/// The targets' side of a fight step: each target's gun steps toward the ship (<see cref="ITarget.Aimed"/>; the
+/// practice turrets and the enemies have guns), then the hostile rounds fly. A round's path is checked as a swept segment against the asteroids, the wall and the
 /// ship: its hull outline, or the shield's ring while the shield is up (<see cref="ShieldParameters.Radius"/>), so
 /// a shielded hit stops at the ring. Against the ship it is swept relative to the ship's own move in the step, so a
 /// fast ship cannot slip through a round between two frames. The first thing on the path stops it. Hostile rounds
-/// pass through drones. A round that meets the ship strikes it (<see cref="Ship.Struck"/>).
+/// pass through targets. A round that meets the ship strikes it (<see cref="Ship.Struck"/>).
 /// </summary>
 public static class HostileFire
 {
     /// <param name="ship">The ship after its step, its weapons and the bumps.</param>
     /// <param name="shipMove">How far the ship moved in the step.</param>
-    public static HostileFireResolved Step(Ship ship, Vec2 shipMove, IReadOnlyList<Drone> drones, IReadOnlyList<Round> rounds, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
+    public static HostileFireResolved Step(Ship ship, Vec2 shipMove, IReadOnlyList<ITarget> targets, IReadOnlyList<Round> rounds, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
     {
-        var armed = new List<Drone>();
+        var armed = new List<ITarget>();
         var flying = new List<Round>(rounds);
-        foreach (var drone in drones)
+        foreach (var target in targets)
         {
-            var shot = drone.Aimed(ship.Motion.Position, deltaSeconds);
-            armed.Add(shot.Drone);
+            var shot = target.Aimed(ship.Motion, deltaSeconds);
+            armed.Add(shot.Target);
             if (shot.Round is { } round)
             {
                 flying.Add(round);
@@ -29,7 +29,7 @@ public static class HostileFire
         return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds);
     }
 
-    private static HostileFireResolved Fly(Ship ship, Vec2 shipMove, IReadOnlyList<Drone> drones, IReadOnlyList<Round> rounds, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
+    private static HostileFireResolved Fly(Ship ship, Vec2 shipMove, IReadOnlyList<ITarget> targets, IReadOnlyList<Round> rounds, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
     {
         var struck = ship;
         var hull = parameters.HullShape.Placed(ship.Motion.Position, ship.Motion.Heading);
@@ -58,7 +58,7 @@ public static class HostileFire
             }
         }
 
-        return new HostileFireResolved(struck, drones, left, shipHits, hits);
+        return new HostileFireResolved(struck, targets, left, shipHits, hits);
     }
 
     /// <summary>Where the path meets the raised shield's ring or, with the shield down, the hull; null when it misses or the ship is destroyed.</summary>

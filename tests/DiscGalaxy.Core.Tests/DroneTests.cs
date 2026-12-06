@@ -29,7 +29,7 @@ public class DroneTests
     [InlineData(4.5, 50)]
     public void A_patrolling_drone_moves_at_its_speed_along_the_lane(double seconds, double expectedX)
     {
-        var velocity = Drone.Start(Patrolling).VelocityAt(seconds);
+        var velocity = Drone.Start(Patrolling).At(seconds).Velocity;
 
         Assert.Equal(new Vec2(expectedX, 0), velocity);
     }

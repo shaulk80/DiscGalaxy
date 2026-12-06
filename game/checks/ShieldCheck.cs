@@ -57,7 +57,7 @@ public partial class ShieldCheck : Node
     private static bool PlaceInTurretRange(FightNode fight)
     {
         var state = fight.State!;
-        var turret = state.Drones.FirstOrDefault(drone => drone.Placement.Gun is not null);
+        var turret = state.Targets.OfType<Drone>().FirstOrDefault(drone => drone.Placement.Gun is not null);
         var arena = DataFiles.LoadArena().Value;
         var ship = DataFiles.LoadShip().Value;
         if (turret.Placement?.Gun is not { } gun || arena is null || ship is null)
@@ -85,7 +85,7 @@ public partial class ShieldCheck : Node
         var windUpSeen = false;
         var frames = await WaitUntil(fight, () =>
         {
-            windUpSeen |= fight.State!.Drones.Any(drone => drone.WindUpFraction > 0);
+            windUpSeen |= fight.State!.Targets.Any(target => target.WindUpFraction > 0);
             return fight.Current.Hull < start;
         });
 

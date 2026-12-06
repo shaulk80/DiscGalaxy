@@ -6,8 +6,8 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// What the hits of the fight look like for a moment: a drone that is hit flashes, every hit throws a spark, a
-/// drone that breaks up bursts into pieces, and a missile's blast flares as a ring. A turret's round on the ship
+/// What the hits of the fight look like for a moment: a target that is hit flashes, every hit throws a spark, a
+/// target that breaks up bursts into pieces, and a missile's blast flares as a ring. A hostile round on the ship
 /// flares where it struck, the shield's ring or the hull, and the ship bursts when its hull is gone. Only drawing;
 /// the hits themselves are Core rules.
 /// </summary>
@@ -50,10 +50,10 @@ public sealed class HitEffects
     /// <summary>The player's ship breaking up.</summary>
     public IReadOnlyList<FadingMark> Wrecks => _wrecks;
 
-    /// <summary>Turrets' rounds that reached the hull.</summary>
+    /// <summary>Hostile rounds that reached the hull.</summary>
     public IReadOnlyList<FadingMark> HullImpacts => _hullImpacts;
 
-    /// <summary>Turrets' rounds that the shield stopped at its ring.</summary>
+    /// <summary>Hostile rounds that the shield stopped at its ring.</summary>
     public IReadOnlyList<FadingMark> ShieldImpacts => _shieldImpacts;
 
     public bool IsEmpty =>
@@ -61,7 +61,7 @@ public sealed class HitEffects
         && _wrecks.Count == 0 && _hullImpacts.Count == 0 && _shieldImpacts.Count == 0;
 
     /// <summary>
-    /// A turret's round on the player's ship: an impact flare where it met the shield's ring or the hull, and a
+    /// A hostile round on the player's ship: an impact flare where it met the shield's ring or the hull, and a
     /// break-up when it was the last hit.
     /// </summary>
     /// <param name="ship">The ship's center.</param>
@@ -82,26 +82,26 @@ public sealed class HitEffects
         _blasts.Add(new FadingMark(blast.Center.ToGodot(), (float)blast.Radius, 0, BlastSeconds));
     }
 
-    /// <param name="drones">The drones after the hit, for the place and size of a break-up.</param>
-    public void Add(ShotHit hit, IReadOnlyList<Drone> drones)
+    /// <param name="targets">The targets after the hit, for the place and size of a break-up.</param>
+    public void Add(ShotHit hit, IReadOnlyList<ITarget> targets)
     {
         _sparks.Add(new FadingMark(hit.Position.ToGodot(), SparkSize, 0, SparkSeconds));
-        if (hit.DroneIndex is not { } index)
+        if (hit.TargetIndex is not { } index)
         {
             return;
         }
 
         _flashes[index] = FlashSeconds;
-        if (hit.BrokeDrone)
+        if (hit.BrokeTarget)
         {
-            var drone = drones[index];
-            _bursts.Add(new FadingMark(drone.Position.ToGodot(), (float)drone.Placement.Radius, 0, BurstSeconds));
+            var target = targets[index];
+            _bursts.Add(new FadingMark(target.Position.ToGodot(), (float)target.Shape.Radius, 0, BurstSeconds));
         }
     }
 
-    public bool IsFlashing(int droneIndex)
+    public bool IsFlashing(int targetIndex)
     {
-        return _flashes.ContainsKey(droneIndex);
+        return _flashes.ContainsKey(targetIndex);
     }
 
     public void Advance(double delta)

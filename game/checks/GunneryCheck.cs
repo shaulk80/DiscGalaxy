@@ -120,8 +120,8 @@ public partial class GunneryCheck : Node
         await AimAt(fight, target, IdleFrames);
         var state = fight.State!;
         var shots = state.Rounds.Count + state.Missiles.Count;
-        var passed = shots == 0 && state.Drones[target].Condition == 1;
-        Report(passed, $"Mouse on drone {target}, button up: no rounds or missiles ({shots}), drone whole ({state.Drones[target].Condition:0.00}).");
+        var passed = shots == 0 && state.Targets[target].Condition == 1;
+        Report(passed, $"Mouse on drone {target}, button up: no rounds or missiles ({shots}), drone whole ({state.Targets[target].Condition:0.00}).");
         return passed;
     }
 
@@ -131,10 +131,10 @@ public partial class GunneryCheck : Node
         var frames = 0;
         var hitSeen = false;
         var lowestEnergy = fight.State!.Ship.Energy.Amount;
-        while (frames < MaxFireFrames && !fight.State!.Drones[target].IsBroken)
+        while (frames < MaxFireFrames && !fight.State!.Targets[target].IsBroken)
         {
             await AimAt(fight, target, 1);
-            hitSeen |= fight.State!.Drones[target].Condition < 1;
+            hitSeen |= fight.State!.Targets[target].Condition < 1;
             lowestEnergy = System.Math.Min(lowestEnergy, fight.State.Ship.Energy.Amount);
             frames++;
         }
@@ -142,20 +142,15 @@ public partial class GunneryCheck : Node
         CheckTools.SetMouseHeld(MouseButton.Left, false);
         var state = fight.State!;
         // The bar may refill between cannon shots, so each shot shows as a dip rather than in the final amount.
-        var passed = hitSeen && state.Drones[target].IsBroken && lowestEnergy < state.Ship.Energy.Capacity;
+        var passed = hitSeen && state.Targets[target].IsBroken && lowestEnergy < state.Ship.Energy.Capacity;
         Report(passed, $"Left button held on drone {target}: hit and broken after {frames} frames, energy as low as {lowestEnergy:0.0}.");
         return passed;
     }
 
-    /// <summary>Keeps the mouse on the drone's spot on screen (the camera leads toward the mouse, so the spot moves).</summary>
-    private async Task AimAt(FightNode fight, int target, int frames)
+    /// <summary>Keeps the mouse on the drone.</summary>
+    private Task AimAt(FightNode fight, int target, int frames)
     {
-        for (var frame = 0; frame < frames; frame++)
-        {
-            var world = fight.State!.Drones[target].Position.ToGodot();
-            _screen!.PushInput(new InputEventMouseMotion { Position = _screen.GetCanvasTransform() * world });
-            await CheckTools.WaitPhysicsFrames(this, 1);
-        }
+        return CheckTools.AimAt(this, _screen!, () => fight.State!.Targets[target].Position, frames);
     }
 
     /// <summary>The first still drone within the first slot's range with no asteroid or other drone between it and the ship.</summary>
@@ -164,13 +159,13 @@ public partial class GunneryCheck : Node
         var start = fight.Ship.Motion.Position;
         var weapon = fight.Armament.Slots[0].Weapon;
         var range = weapon.Cannon?.Range ?? weapon.Beam?.Range ?? weapon.Missile?.Range ?? 0;
-        for (var index = 0; index < fight.Drones.Count; index++)
+        for (var index = 0; index < fight.Targets.Count; index++)
         {
-            var drone = fight.Drones[index];
-            var line = new Segment(start, drone.Position);
-            var others = fight.Drones.Where((_, other) => other != index).Select(other => other.Shape);
+            var target = fight.Targets[index];
+            var line = new Segment(start, target.Position);
+            var others = fight.Targets.Where((_, other) => other != index).Select(other => other.Shape);
             var blocked = arena.Asteroids.Select(asteroid => asteroid.Shape).Concat(others).Any(shape => line.EntersAt(shape) is not null);
-            if (drone.Placement.Patrol is null && (drone.Position - start).Length < range && !blocked)
+            if (target is Drone { Placement.Patrol: null } && (target.Position - start).Length < range && !blocked)
             {
                 return index;
             }

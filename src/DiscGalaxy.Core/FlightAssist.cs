@@ -7,13 +7,13 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public static class FlightAssist
 {
-    public static Vec2 Apply(Vec2 velocity, double heading, bool strafing, ShipParameters parameters, double deltaSeconds)
+    public static Vec2 Apply(Vec2 velocity, double heading, bool strafing, FlightParameters parameters, double deltaSeconds)
     {
         var held = strafing ? velocity : Hold(velocity, heading, parameters, deltaSeconds);
         return held * Math.Exp(-parameters.AssistDrag * deltaSeconds);
     }
 
-    private static Vec2 Hold(Vec2 velocity, double heading, ShipParameters parameters, double deltaSeconds)
+    private static Vec2 Hold(Vec2 velocity, double heading, FlightParameters parameters, double deltaSeconds)
     {
         return parameters.AssistMode switch
         {

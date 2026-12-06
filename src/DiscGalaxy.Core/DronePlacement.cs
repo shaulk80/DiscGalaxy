@@ -19,7 +19,7 @@ public sealed record DronePlacement(
     [property: JsonPropertyName("radius"), JsonRequired] double Radius,
     [property: JsonPropertyName("hull"), JsonRequired] double Hull,
     [property: JsonPropertyName("patrol")] DronePatrol? Patrol = null,
-    [property: JsonPropertyName("gun")] DroneGun? Gun = null)
+    [property: JsonPropertyName("gun")] GunParameters? Gun = null)
 {
     [JsonIgnore]
     public Vec2 Start => new(X, Y);

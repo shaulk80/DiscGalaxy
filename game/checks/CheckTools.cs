@@ -1,4 +1,6 @@
+using System;
 using System.Threading.Tasks;
+using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game.Checks;
@@ -63,6 +65,19 @@ public static class CheckTools
         for (var frame = 0; frame < frames; frame++)
         {
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
+        }
+    }
+
+    /// <summary>
+    /// Keeps the mouse on a world point for some physics frames, asking for the point every frame (the camera leads
+    /// toward the mouse and the target may move, so its spot on the screen moves).
+    /// </summary>
+    public static async Task AimAt(Node host, SubViewport screen, Func<Vec2> point, int frames)
+    {
+        for (var frame = 0; frame < frames; frame++)
+        {
+            screen.PushInput(new InputEventMouseMotion { Position = screen.GetCanvasTransform() * point().ToGodot() });
+            await WaitPhysicsFrames(host, 1);
         }
     }
 

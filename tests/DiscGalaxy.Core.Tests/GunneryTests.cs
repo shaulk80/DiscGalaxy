@@ -16,7 +16,7 @@ public class GunneryTests
     };
 
     /// <summary>Two drones of radius 10 east of the ship: one 40 px south of the x axis, one 120 px north of it.</summary>
-    private static readonly IReadOnlyList<Drone> Drones =
+    private static readonly IReadOnlyList<ITarget> Drones =
     [
         Drone.Start(new DronePlacement(300, 40, 10, 20)),
         Drone.Start(new DronePlacement(300, -120, 10, 20)),
