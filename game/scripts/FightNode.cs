@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Runs the fight: the weapon keys (<see cref="WeaponKeys"/>) change the set of firing slots when pressed; each
 /// physics step it reads the flight keys and the shield button (<see cref="ShipControls"/>), the left mouse button and the
-/// mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones, turrets, rounds, missiles), and hands the result
+/// mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones and enemies, rounds, missiles), and hands the result
 /// to the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data, once the
 /// fight has an outcome, and during the tactical pause (Space starts and ends it, Esc ends it), when only the weapon
 /// keys work.
@@ -54,7 +54,7 @@ public partial class FightNode : Node
         _ship = ship;
         _combat = combat;
         _camera = camera;
-        _fight = Fight.Start(data.Ship, data.Weapons, data.Arena);
+        _fight = Fight.Start(data.Ship, data.Weapons, data.Targets);
         ship.SetHull(data.Ship.HullShape, data.Ship.Shield.Radius);
         combat.ShipSize = (float)data.Ship.HullShape.Reach;
         Show(FightStep.Still(_fight));
@@ -147,6 +147,6 @@ public partial class FightNode : Node
         var fight = step.Fight;
         var aimPoint = AimPoint(fight.Ship);
         _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint), step.ShipHits);
-        _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Drones, aimPoint));
+        _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Targets, aimPoint));
     }
 }

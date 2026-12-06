@@ -128,7 +128,7 @@ public partial class ShellFlowCheck : Node
         var fight = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.GetNodeOrNull<FightNode>("Fight");
         fight?.Change(state => outcome == FightOutcome.Lost
             ? state with { Ship = state.Ship with { Hull = 0 } }
-            : state with { Drones = [.. state.Drones.Select(drone => drone.Damaged(drone.Hull))] });
+            : state with { Targets = [.. state.Targets.Select(target => target.Damaged(target.Hull))] });
         var start = Time.GetTicksMsec();
         while (_router.State.Screen == Screen.Arena && Time.GetTicksMsec() - start < MaxEndWaitMilliseconds)
         {

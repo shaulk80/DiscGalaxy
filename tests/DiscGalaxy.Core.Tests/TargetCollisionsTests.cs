@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core.Tests;
 /// into the nose, in an arena with bounce 0.5 (<see cref="TestArenas.OneAsteroid"/>: an asteroid of radius 50 at
 /// (300, 0), wall at 1000).
 /// </summary>
-public class DroneCollisionsTests
+public class TargetCollisionsTests
 {
     private static readonly Polygon Diamond = TestHulls.Shape(TestHulls.Diamond);
 
@@ -18,10 +18,10 @@ public class DroneCollisionsTests
         return Drone.Start(new DronePlacement(19, 0, 10, 20, patrol));
     }
 
-    private static DroneBump Bump(ShipState ship, Drone drone, double mass = 1)
+    private static TargetBump Bump(ShipState ship, Drone drone, double mass = 1)
     {
         var arena = TestArenas.OneAsteroid with { DroneKnock = TestArenas.EvenKnock with { Mass = mass } };
-        return DroneCollisions.Bump(ship, Diamond, [drone], arena, 0);
+        return TargetCollisions.Bump(ship, Diamond, [drone], arena);
     }
 
     /// <summary>Closing at 100 px/s with bounce 0.5 makes 150 px/s of change, shared like the 1 px overlap.</summary>
@@ -34,10 +34,10 @@ public class DroneCollisionsTests
         var bump = Bump(EastAt100, Ahead(), mass);
 
         Assert.Equal(shipSpeed, bump.Ship.Velocity.X, 9);
-        Assert.Equal(droneSpeed, bump.Drones[0].Drift.X, 9);
+        Assert.Equal(droneSpeed, ((Drone)bump.Targets[0]).Drift.X, 9);
         Assert.Equal(shipX, bump.Ship.Position.X, 9);
-        Assert.Equal(droneX, bump.Drones[0].Position.X, 9);
-        Assert.Equal(droneX - 19, bump.Drones[0].Offset.X, 9);
+        Assert.Equal(droneX, ((Drone)bump.Targets[0]).Position.X, 9);
+        Assert.Equal(droneX - 19, ((Drone)bump.Targets[0]).Offset.X, 9);
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public class DroneCollisionsTests
         var bump = Bump(EastAt100 with { Velocity = Vec2.Zero }, Ahead(new DronePatrol(-100, 0, 100)));
 
         Assert.Equal(-75, bump.Ship.Velocity.X, 9);
-        Assert.Equal(75, bump.Drones[0].Drift.X, 9);
+        Assert.Equal(75, ((Drone)bump.Targets[0]).Drift.X, 9);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class DroneCollisionsTests
         var bump = Bump(EastAt100 with { Velocity = new Vec2(-100, 0) }, Ahead());
 
         Assert.Equal(new Vec2(-100, 0), bump.Ship.Velocity);
-        Assert.Equal(Vec2.Zero, bump.Drones[0].Drift);
+        Assert.Equal(Vec2.Zero, ((Drone)bump.Targets[0]).Drift);
         Assert.Equal(-0.5, bump.Ship.Position.X, 9);
     }
 
@@ -69,7 +69,7 @@ public class DroneCollisionsTests
         var bump = Bump(EastAt100, drone);
 
         Assert.Equal(EastAt100, bump.Ship);
-        Assert.Equal(drone, bump.Drones[0]);
+        Assert.Equal(drone, bump.Targets[0]);
     }
 
     /// <summary>A drone knocked 5 px into the asteroid or the wall at 100 px/s is put back and bounces at 50 px/s.</summary>
@@ -83,7 +83,7 @@ public class DroneCollisionsTests
         var direction = new Vec2(directionX, directionY);
         var knocked = start.Knocked(new Vec2(x, y) - start.Position, direction * 100);
 
-        var clear = DroneCollisions.KeepClear(knocked, TestArenas.OneAsteroid);
+        var clear = TargetCollisions.KeepClear(knocked, TestArenas.OneAsteroid);
 
         Assert.Equal(expectedX, clear.Position.X, 9);
         Assert.Equal(expectedY, clear.Position.Y, 9);

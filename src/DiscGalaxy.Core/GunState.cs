@@ -1,24 +1,36 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Where a turret's gun (<see cref="DroneGun"/>) is in its cycle: winding up (<see cref="WindUp"/> above 0),
-/// cooling down (<see cref="Cooldown"/> above 0), or ready, waiting for the ship to come within range.
+/// Where a gun (<see cref="GunParameters"/>) is in its cycle: winding up (<see cref="WindUp"/> above 0), firing a
+/// burst (<see cref="ShotsLeft"/> above 0), cooling down (<see cref="Cooldown"/> above 0), or ready, waiting for
+/// the ship to come within reach. A wind-up once begun ends in a burst, and a burst once begun is fired whole.
 /// </summary>
 /// <param name="WindUp">Seconds of wind-up so far; 0 when not winding up.</param>
 /// <param name="Cooldown">Seconds left before it can wind up again.</param>
-public readonly record struct GunState(double WindUp, double Cooldown)
+/// <param name="ShotsLeft">Rounds of the burst still to fire after the last one.</param>
+/// <param name="NextShot">Seconds until the burst's next round.</param>
+public readonly record struct GunState(double WindUp, double Cooldown, int ShotsLeft = 0, double NextShot = 0)
 {
-    /// <summary>One step toward the ship at <paramref name="target"/>.</summary>
-    /// <param name="position">The turret's center.</param>
-    public GunStep Step(DroneGun gun, Vec2 position, Vec2 target, double deltaSeconds)
+    /// <summary>True while a burst is being fired.</summary>
+    public bool Firing => ShotsLeft > 0;
+
+    /// <summary>One step of the gun; at most one round a step.</summary>
+    /// <param name="inReach">The ship is where a wind-up may start: in range, and for a fixed gun in its cone.</param>
+    /// <param name="muzzle">Where a round fired in this step leaves and where it flies.</param>
+    public GunStep Step(GunParameters gun, bool inReach, Muzzle muzzle, double deltaSeconds)
     {
+        if (Firing)
+        {
+            var wait = NextShot - deltaSeconds;
+            return wait > 0 ? new GunStep(this with { NextShot = wait }, null) : Fire(gun, ShotsLeft, muzzle);
+        }
+
         if (Cooldown > 0)
         {
             return new GunStep(this with { Cooldown = Math.Max(0, Cooldown - deltaSeconds) }, null);
         }
 
-        var offset = target - position;
-        if (WindUp == 0 && offset.Length > gun.Range)
+        if (WindUp == 0 && !inReach)
         {
             return new GunStep(this, null);
         }
@@ -29,8 +41,15 @@ public readonly record struct GunState(double WindUp, double Cooldown)
             return new GunStep(this with { WindUp = windUp }, null);
         }
 
-        var direction = offset.Length > 0 ? offset * (1 / offset.Length) : new Vec2(1, 0);
-        var round = new Round(position, direction * gun.RoundSpeed, gun.RoundSeconds, gun.Damage);
-        return new GunStep(new GunState(0, gun.Cooldown), round);
+        return Fire(gun, gun.Shots, muzzle);
+    }
+
+    /// <summary>The next round of a burst of <paramref name="shots"/> still to fire; after the last, the cooldown starts.</summary>
+    private static GunStep Fire(GunParameters gun, int shots, Muzzle muzzle)
+    {
+        var round = new Round(muzzle.Position, (muzzle.Direction * gun.RoundSpeed) + muzzle.Velocity, gun.RoundSeconds, gun.Damage);
+        var left = shots - 1;
+        var state = left > 0 ? new GunState(0, 0, left, gun.ShotInterval) : new GunState(0, gun.Cooldown);
+        return new GunStep(state, round);
     }
 }

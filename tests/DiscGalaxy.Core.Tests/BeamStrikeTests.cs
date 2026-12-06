@@ -8,7 +8,7 @@ namespace DiscGalaxy.Core.Tests;
 /// </summary>
 public class BeamStrikeTests
 {
-    private static BeamsResolved Burn(Vec2 from, Vec2 to, params Drone[] drones)
+    private static BeamsResolved Burn(Vec2 from, Vec2 to, params ITarget[] drones)
     {
         return BeamStrike.Resolve([new BeamShot(new Segment(from, to), 1)], drones, TestArenas.OneAsteroid);
     }
@@ -33,8 +33,8 @@ public class BeamStrikeTests
         var resolved = Burn(Vec2.Zero, new Vec2(0, 200), DroneAt(0, 150), DroneAt(0, 100));
 
         Assert.Equal(new Segment(Vec2.Zero, new Vec2(0, 90)), Assert.Single(resolved.Beams));
-        Assert.Equal(new ShotHit(new Vec2(0, 90), HitTarget.Drone, 1, false), Assert.Single(resolved.Hits));
-        Assert.Equal([20.0, 19.0], resolved.Drones.Select(drone => drone.Hull));
+        Assert.Equal(new ShotHit(new Vec2(0, 90), HitTarget.Target, 1, false), Assert.Single(resolved.Hits));
+        Assert.Equal([20.0, 19.0], resolved.Targets.Select(drone => drone.Hull));
     }
 
     [Fact]
@@ -42,8 +42,8 @@ public class BeamStrikeTests
     {
         var resolved = Burn(Vec2.Zero, new Vec2(0, 200), DroneAt(0, 100, hull: 0.5));
 
-        Assert.True(resolved.Drones[0].IsBroken);
-        Assert.True(Assert.Single(resolved.Hits).BrokeDrone);
+        Assert.True(resolved.Targets[0].IsBroken);
+        Assert.True(Assert.Single(resolved.Hits).BrokeTarget);
     }
 
     [Fact]
@@ -65,6 +65,6 @@ public class BeamStrikeTests
 
         Assert.Equal(new Vec2(endX, endY), Assert.Single(resolved.Beams).To);
         Assert.Equal(new ShotHit(new Vec2(endX, endY), target, null, false), Assert.Single(resolved.Hits));
-        Assert.Equal(20, resolved.Drones[0].Hull);
+        Assert.Equal(20, resolved.Targets[0].Hull);
     }
 }

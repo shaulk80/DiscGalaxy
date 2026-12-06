@@ -3,20 +3,20 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// What a shot's path runs into, shared by rounds (<see cref="RoundFlight"/>), beams (<see cref="BeamStrike"/>) and
 /// missiles (<see cref="MissileFlight"/>):
-/// the first drone that is not yet broken, asteroid (cover) or the arena wall. The player's shots do not hit the
-/// player's ship; the turrets' rounds use it with no drones (<see cref="HostileFire"/>).
+/// the first target (drone or enemy) that is not yet broken, asteroid (cover) or the arena wall. The player's shots
+/// do not hit the player's ship; hostile rounds use it with no targets (<see cref="HostileFire"/>).
 /// </summary>
 public static class ShotImpacts
 {
     /// <summary>The first thing the path meets, or null when it is clear.</summary>
-    public static ShotImpact? First(Segment path, IReadOnlyList<Drone> drones, ArenaLayout arena)
+    public static ShotImpact? First(Segment path, IReadOnlyList<ITarget> targets, ArenaLayout arena)
     {
         var impacts = new List<ShotImpact>();
-        for (var index = 0; index < drones.Count; index++)
+        for (var index = 0; index < targets.Count; index++)
         {
-            if (!drones[index].IsBroken && path.EntersAt(drones[index].Shape) is { } fraction)
+            if (!targets[index].IsBroken && path.EntersAt(targets[index].Shape) is { } fraction)
             {
-                impacts.Add(new ShotImpact(fraction, HitTarget.Drone, index));
+                impacts.Add(new ShotImpact(fraction, HitTarget.Target, index));
             }
         }
 
@@ -36,18 +36,18 @@ public static class ShotImpacts
         return impacts.Count == 0 ? null : impacts.MinBy(impact => impact.Fraction);
     }
 
-    /// <summary>Applies the damage to the drone the impact names, if any, and tells what the hit looks like.</summary>
-    /// <param name="drones">The drones, changed in place.</param>
+    /// <summary>Applies the damage to the target the impact names, if any, and tells what the hit looks like.</summary>
+    /// <param name="targets">The targets, changed in place.</param>
     /// <param name="position">Where the shot met the surface.</param>
-    public static ShotHit Strike(Drone[] drones, ShotImpact impact, Vec2 position, double damage)
+    public static ShotHit Strike(ITarget[] targets, ShotImpact impact, Vec2 position, double damage)
     {
         var broke = false;
-        if (impact.DroneIndex is { } index)
+        if (impact.TargetIndex is { } index)
         {
-            drones[index] = drones[index].Damaged(damage);
-            broke = drones[index].IsBroken;
+            targets[index] = targets[index].Damaged(damage);
+            broke = targets[index].IsBroken;
         }
 
-        return new ShotHit(position, impact.Target, impact.DroneIndex, broke);
+        return new ShotHit(position, impact.Target, impact.TargetIndex, broke);
     }
 }

@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core.Tests;
 /// <summary>Drones of radius 10 at (0, 0) and (60, 0), and a broken one at (20, 0).</summary>
 public class MissileLockTests
 {
-    private static readonly IReadOnlyList<Drone> Drones =
+    private static readonly IReadOnlyList<ITarget> Drones =
     [
         Drone.Start(new DronePlacement(0, 0, 10, 20)),
         Drone.Start(new DronePlacement(60, 0, 10, 20)),

@@ -3,21 +3,21 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Moves rounds for one step. Each round's path in the step is checked as a swept segment, so a fast round cannot
 /// pass through a thin target between two frames. The first thing on the path stops it (<see cref="ShotImpacts"/>):
-/// a drone that is not yet broken (it loses the round's damage), an asteroid (cover) or the arena wall.
+/// a target that is not yet broken (it loses the round's damage), an asteroid (cover) or the arena wall.
 /// </summary>
 public static class RoundFlight
 {
-    public static ShotsResolved Step(IReadOnlyList<Round> rounds, IReadOnlyList<Drone> drones, ArenaLayout arena, double deltaSeconds)
+    public static ShotsResolved Step(IReadOnlyList<Round> rounds, IReadOnlyList<ITarget> targets, ArenaLayout arena, double deltaSeconds)
     {
-        var targets = drones.ToArray();
+        var struck = targets.ToArray();
         var flying = new List<Round>();
         var hits = new List<ShotHit>();
         foreach (var round in rounds)
         {
             var path = new Segment(round.Position, round.Position + (round.Velocity * Math.Min(deltaSeconds, round.SecondsLeft)));
-            if (ShotImpacts.First(path, targets, arena) is { } impact)
+            if (ShotImpacts.First(path, struck, arena) is { } impact)
             {
-                hits.Add(ShotImpacts.Strike(targets, impact, path.PointAt(impact.Fraction), round.Damage));
+                hits.Add(ShotImpacts.Strike(struck, impact, path.PointAt(impact.Fraction), round.Damage));
                 continue;
             }
 
@@ -28,6 +28,6 @@ public static class RoundFlight
             }
         }
 
-        return new ShotsResolved(flying, targets, hits);
+        return new ShotsResolved(flying, struck, hits);
     }
 }

@@ -10,9 +10,9 @@ namespace DiscGalaxy.Core;
 public static class Gunnery
 {
     /// <param name="ship">The ship after its own step, so shots leave from where it is now.</param>
-    /// <param name="drones">The drones now, for a missile's lock.</param>
+    /// <param name="targets">The targets now, for a missile's lock.</param>
     /// <param name="combinedFireFactor">The ship's <see cref="EnergyParameters.CombinedFireFactor"/>.</param>
-    public static Volley Fire(Ship ship, Armament armament, IReadOnlyList<Drone> drones, WeaponInput input, double combinedFireFactor, double deltaSeconds)
+    public static Volley Fire(Ship ship, Armament armament, IReadOnlyList<ITarget> targets, WeaponInput input, double combinedFireFactor, double deltaSeconds)
     {
         var slots = armament.Slots.Select(slot => slot.Reloaded(deltaSeconds, input.Fire)).ToList();
         // The returned armament holds this list, so the lockouts and reloads set below are in it.
@@ -34,19 +34,19 @@ public static class Gunnery
         var weapons = due.Select(index => slots[index].Weapon).ToList();
         due.ForEach(index => slots[index] = slots[index].Fired());
         var paid = ship with { Energy = ship.Energy.Spend(cost) };
-        return Shoot(paid, reloaded, weapons, drones, input.Aim, deltaSeconds);
+        return Shoot(paid, reloaded, weapons, targets, input.Aim, deltaSeconds);
     }
 
     /// <summary>
-    /// The drone a missile from an active slot would lock if it were launched now, for the game to mark; null when
-    /// no active slot holds a missile or no drone is near the aim.
+    /// The target a missile from an active slot would lock if it were launched now, for the game to mark; null when
+    /// no active slot holds a missile or no target is near the aim.
     /// </summary>
-    public static int? LockPreview(Armament armament, IReadOnlyList<Drone> drones, Vec2 aim)
+    public static int? LockPreview(Armament armament, IReadOnlyList<ITarget> targets, Vec2 aim)
     {
         var launcher = armament.Active.Slots(armament.Slots.Count)
             .Select(index => armament.Slots[index].Weapon.Missile)
             .FirstOrDefault(missile => missile is not null);
-        return launcher is null ? null : MissileLock.Target(drones, aim, launcher.LockRadius);
+        return launcher is null ? null : MissileLock.Target(targets, aim, launcher.LockRadius);
     }
 
     /// <summary>Unit vector from the ship toward the aim; along the nose when the aim is on the ship itself.</summary>
@@ -58,7 +58,7 @@ public static class Gunnery
     }
 
     /// <summary>The shots of the given weapons; the energy is paid and the reloads started already.</summary>
-    private static Volley Shoot(Ship ship, Armament armament, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<Drone> drones, Vec2 aimPoint, double deltaSeconds)
+    private static Volley Shoot(Ship ship, Armament armament, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<ITarget> targets, Vec2 aimPoint, double deltaSeconds)
     {
         var aim = AimDirection(ship.Motion, aimPoint);
         var from = ship.Motion.Position;
@@ -76,7 +76,7 @@ public static class Gunnery
                     beams.Add(new BeamShot(new Segment(from, from + (aim * beam.Range)), beam.DamagePerSecond * deltaSeconds));
                     break;
                 case WeaponKind.Missile when weapon.Missile is { } missile:
-                    var target = MissileLock.Target(drones, aimPoint, missile.LockRadius);
+                    var target = MissileLock.Target(targets, aimPoint, missile.LockRadius);
                     missiles.Add(new Missile(from, aim.Angle, missile.FlightSeconds, target, missile));
                     break;
             }

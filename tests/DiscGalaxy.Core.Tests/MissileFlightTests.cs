@@ -13,7 +13,7 @@ public class MissileFlightTests
 
     private static readonly Missile East = new(Vec2.Zero, 0, 1, null, TestWeapons.Missile.Missile!);
 
-    private static MissilesResolved Fly(Missile missile, params Drone[] drones)
+    private static MissilesResolved Fly(Missile missile, params ITarget[] drones)
     {
         return MissileFlight.Step([missile], drones, TestArenas.OneAsteroid, Step);
     }
@@ -61,9 +61,9 @@ public class MissileFlightTests
 
         Assert.Empty(resolved.Missiles);
         Assert.Equal(new Blast(new Vec2(30, 0), 50), Assert.Single(resolved.Blasts));
-        Assert.Equal([12.0, 12.0, 20.0, 0.0], resolved.Drones.Select(drone => drone.Hull));
+        Assert.Equal([12.0, 12.0, 20.0, 0.0], resolved.Targets.Select(drone => drone.Hull));
         Assert.Equal(
-            [new ShotHit(new Vec2(30, 0), HitTarget.Drone, 0, false), new ShotHit(new Vec2(30, 45), HitTarget.Drone, 1, false)],
+            [new ShotHit(new Vec2(30, 0), HitTarget.Target, 0, false), new ShotHit(new Vec2(30, 45), HitTarget.Target, 1, false)],
             resolved.Hits);
     }
 
@@ -72,8 +72,8 @@ public class MissileFlightTests
     {
         var resolved = Fly(East, DroneAt(40, 0, hull: 8));
 
-        Assert.True(resolved.Drones[0].IsBroken);
-        Assert.True(Assert.Single(resolved.Hits).BrokeDrone);
+        Assert.True(resolved.Targets[0].IsBroken);
+        Assert.True(Assert.Single(resolved.Hits).BrokeTarget);
     }
 
     [Theory]
@@ -96,6 +96,6 @@ public class MissileFlightTests
 
         Assert.Empty(resolved.Missiles);
         Assert.Equal(new Blast(new Vec2(25, 0), 50), Assert.Single(resolved.Blasts));
-        Assert.Equal(12, resolved.Drones[0].Hull);
+        Assert.Equal(12, resolved.Targets[0].Hull);
     }
 }

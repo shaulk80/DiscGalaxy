@@ -127,33 +127,33 @@ public partial class PauseOverlay : Control
         var marks = new TargetMarks(this, labels);
         var arrows = new EdgeArrows(this, field, hud, labels);
         var ship = fight.Ship.Motion.Position;
-        var standing = fight.Drones.Where(drone => !drone.IsBroken).OrderBy(drone => (drone.Position - ship).Length);
-        var inView = new List<Drone>();
+        var standing = fight.Targets.Where(target => !target.IsBroken).OrderBy(target => (target.Position - ship).Length);
+        var inView = new List<ITarget>();
         var outOfView = 0;
 
         // Marks and arrows take their places first, so no label covers one of them.
-        foreach (var drone in standing)
+        foreach (var target in standing)
         {
-            var center = toScreen * drone.Position.ToGodot();
+            var center = toScreen * target.Position.ToGodot();
             if (InView(center, field, hud))
             {
-                marks.Reserve(center, (float)drone.Placement.Radius * toScreen.Scale.X);
-                inView.Add(drone);
+                marks.Reserve(center, (float)target.Shape.Radius * toScreen.Scale.X);
+                inView.Add(target);
             }
             else
             {
                 outOfView++;
                 if (ShowsOutOfView)
                 {
-                    arrows.Add(center, drone, (drone.Position - ship).Length);
+                    arrows.Add(center, target, (target.Position - ship).Length);
                 }
             }
         }
 
         arrows.Reserve();
-        foreach (var drone in inView)
+        foreach (var target in inView)
         {
-            marks.Draw(toScreen * drone.Position.ToGodot(), (float)drone.Placement.Radius * toScreen.Scale.X, drone);
+            marks.Draw(toScreen * target.Position.ToGodot(), (float)target.Shape.Radius * toScreen.Scale.X, target);
         }
 
         arrows.Draw();
@@ -176,7 +176,7 @@ public partial class PauseOverlay : Control
             PauseTexts.ResumeKeys,
             PauseTexts.SlotKeys,
             PauseTexts.OutOfViewKey(ShowsOutOfView),
-            PauseTexts.TargetsLeft(fight.Drones.Count(drone => !drone.IsBroken), fight.Drones.Count, outOfView),
+            PauseTexts.TargetsLeft(fight.Targets.Count(target => !target.IsBroken), fight.Targets.Count, outOfView),
         ];
         foreach (var line in lines)
         {

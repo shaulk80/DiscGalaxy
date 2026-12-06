@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>The data a fight runs on: the ship, the arena, and the weapons in the ship's slots.</summary>
-public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnlyList<WeaponParameters> Weapons)
+/// <summary>The data a fight runs on: the ship, the arena, the weapons in the ship's slots, and the targets at their start (the arena's drones).</summary>
+public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnlyList<WeaponParameters> Weapons, IReadOnlyList<ITarget> Targets)
 {
     /// <summary>Reads ship.json, arena.json and weapons.json and arms the slots; the first error wins.</summary>
     /// <param name="loadout">The weapon ids picked on the loadout screen, or null for ship.json's slots.</param>
@@ -24,6 +25,7 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
             return Result<FightData>.Fail(weapons.Error ?? "The ship's slots could not be armed.");
         }
 
-        return Result<FightData>.Ok(new FightData(ship.Value, arena.Value, weapons.Value));
+        var targets = arena.Value.Drones.Select(placement => (ITarget)Drone.Start(placement)).ToList();
+        return Result<FightData>.Ok(new FightData(ship.Value, arena.Value, weapons.Value, targets));
     }
 }

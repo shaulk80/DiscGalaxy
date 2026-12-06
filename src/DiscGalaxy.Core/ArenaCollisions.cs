@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// turned with the ship; where it overlaps an asteroid or crosses the wall, the ship is put back against the
 /// surface, and its speed into the surface bounces back by the arena's <see cref="ArenaLayout.Bounce"/> share.
 /// Speed along the surface is kept, so a glancing hit slides. Turning a wing into a rock pushes the ship off it.
-/// No damage (decision 0006). Practice drones bump the ship too (<see cref="DroneCollisions"/>).
+/// No damage (decision 0006). Practice drones bump the ship too (<see cref="TargetCollisions"/>).
 /// </summary>
 public static class ArenaCollisions
 {
