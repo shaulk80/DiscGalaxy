@@ -13,3 +13,4 @@ Date: 2026-12-06. Proposed by Claude in M4 task 2, following the ground rules th
 - **Rejected:** an abstract base class for targets (drones are value records; an interface keeps them so); a separate enemy gun with its own cycle (it would copy the turret's wind-up and cooldown); enemy values in `arena.json` (one file per concern, decision 0004); polygon hits now (task 4 needs them, the fighter does not).
 - **Revisit when:** task 3 needs a `count` per enemy entry or spread starts; task 4 needs polygon hits and a heavier bump; the owner's hand test finds the fighter too easy or too hard to read.
 - **Changed by 0012 (task 3):** the chase and `keepDistance` gave way to attack passes; fights.json entries took `count` and `spread`; targets move with their surroundings (`Surroundings`) instead of the ship alone.
+- **Changed by 0013 (task 4):** enemies are hit by their hull outline, not the circle; an enemy kind may give its own `mass`.
