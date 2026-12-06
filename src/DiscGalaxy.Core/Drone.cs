@@ -39,10 +39,10 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
     }
 
     /// <summary>Settles back toward the lane, follows the patrol and keeps clear of the asteroids and the wall.</summary>
-    public ITarget Moved(ShipState ship, ArenaLayout arena, double seconds, double deltaSeconds)
+    public ITarget Moved(Surroundings around, double deltaSeconds)
     {
-        var recovered = Recovered(arena.DroneKnock.Recovery, deltaSeconds).At(seconds);
-        return TargetCollisions.KeepClear(recovered, arena);
+        var recovered = Recovered(around.Arena.DroneKnock.Recovery, deltaSeconds).At(around.Seconds);
+        return TargetCollisions.KeepClear(recovered, around.Arena);
     }
 
     /// <summary>The drone where its patrol puts it at that time of the fight, plus its knock offset.</summary>

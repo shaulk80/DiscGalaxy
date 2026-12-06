@@ -2,10 +2,10 @@
   "fights": [
     { "id": "training", "name": "Training: practice drones", "drones": true },
     {
-      "id": "pirate",
-      "name": "Pirate fighter",
+      "id": "pirate-swarm",
+      "name": "Pirate swarm",
       "enemies": [
-        { "enemy": "pirate", "x": 0, "y": -1400 }
+        { "enemy": "pirate", "x": 0, "y": -1400, "count": 5, "spread": 70 }
       ]
     }
   ]

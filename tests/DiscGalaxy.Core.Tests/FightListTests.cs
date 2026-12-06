@@ -18,7 +18,10 @@ public class FightListTests
             "assistDrag": 0.3, "assistMode": "sideGrip", "assistGrip": 3, "assistSteerRate": 2
           },
           "gun": { "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 5, "roundSpeed": 500, "shots": 3, "shotInterval": 0.1 },
-          "behavior": { "keepDistance": 100, "fireCone": 0.2 }
+          "behavior": {
+            "fireCone": 0.2, "passDistance": 400, "breakDistance": 100, "regroupDistance": 300, "arriveRadius": 50,
+            "spacing": 40, "clearance": 20, "phaseSeconds": 4
+          }
         }
         """;
 
@@ -55,7 +58,8 @@ public class FightListTests
         Assert.Equal(3, kind.Gun.Shots);
         Assert.Equal(FlightAssistMode.SideGrip, kind.Flight.AssistMode);
         Assert.Null(kind.Flight.Afterburner);
-        Assert.Equal(100, kind.Behavior.KeepDistance);
+        Assert.Equal(400, kind.Behavior.PassDistance);
+        Assert.Equal(4, kind.Behavior.PhaseSeconds);
     }
 
     [Theory]
@@ -63,6 +67,8 @@ public class FightListTests
     [InlineData("\"shots\": 3, \"shotInterval\": 0.1", "\"shots\": 3", "'enemies[0].gun.shotInterval' must be a positive number.")]
     [InlineData("\"turnRate\": 2", "\"turnRate\": -2", "'enemies[0].flight.turnRate' must be a positive number.")]
     [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].behavior.fireCone' must be a positive number.")]
+    [InlineData("\"phaseSeconds\": 4", "\"phaseSeconds\": 0", "'enemies[0].behavior.phaseSeconds' must be a positive number.")]
+    [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].behavior.spacing' must be zero or a positive number.")]
     [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
     public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
@@ -97,6 +103,19 @@ public class FightListTests
         Assert.Equal(0, enemy.Motion.Heading, 9);
     }
 
+    [Fact]
+    public void Several_enemies_of_one_entry_start_in_a_row_across_the_line_to_the_center()
+    {
+        var json = Fights("""{ "id": "row", "name": "Row", "enemies": [ { "enemy": "fighter", "x": -500, "y": 0, "count": 3, "spread": 50 } ] }""");
+
+        var targets = FightList.Parse(json, Arena, TestEnemies.Catalog).Value!.Find("row").Targets(Arena, TestEnemies.Catalog);
+
+        var enemies = targets.Cast<Enemy>().ToList();
+        Assert.Equal([50.0, 0.0, -50.0], enemies.Select(enemy => Math.Round(enemy.Position.Y, 9)));
+        Assert.All(enemies, enemy => Assert.Equal(-500, enemy.Position.X, 9));
+        Assert.All(enemies, enemy => Assert.Equal((enemy.Position * -1).Angle, enemy.Motion.Heading, 9));
+    }
+
     [Theory]
     [InlineData("mixed", "mixed")]
     [InlineData("unknown", "training")]
@@ -118,6 +137,9 @@ public class FightListTests
     [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 290, "y": 0 } ] }""", "'fights[0].enemies[0]' must start inside the wall and clear of the asteroids.")]
     [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 995, "y": 0 } ] }""", "'fights[0].enemies[0]' must start inside the wall and clear of the asteroids.")]
     [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 5, "y": 0 } ] }""", "'fights[0].enemies[0]' must not cover the arena center, where the ship starts.")]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": -500, "y": 0, "count": 0 } ] }""", "'fights[0].enemies[0].count' must be a number of at least 1.")]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": -500, "y": 0, "count": 2 } ] }""", "'fights[0].enemies[0].spread' must be a positive number.")]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 300, "y": -120, "count": 3, "spread": 100 } ] }""", "'fights[0].enemies[0]' must start inside the wall and clear of the asteroids.")]
     [InlineData("""{ "id": "a", "name": "A" }""", "'fights[0]' must have a target: practice drones ('drones': true, with drones in arena data) or 'enemies'.")]
     [InlineData("""{ "id": "a", "name": "A", "drones": true }, { "id": "a", "name": "B", "drones": true }""", "The id 'a' is used by more than one fight.")]
     public void A_fight_list_with_a_bad_fight_is_refused_with_its_name(string entries, string message)

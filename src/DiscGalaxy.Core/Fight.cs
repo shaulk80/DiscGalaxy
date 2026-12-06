@@ -72,7 +72,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
         var seconds = Seconds + deltaSeconds;
         var flown = Ship.Step(flight, ship, arena, deltaSeconds);
-        var targets = Targets.Select(target => target.Moved(flown.Motion, arena, seconds, deltaSeconds)).ToList();
+        var targets = Targets.Select((target, index) => target.Moved(new Surroundings(flown.Motion, Targets, index, arena, seconds), deltaSeconds)).ToList();
         var bump = TargetCollisions.Bump(flown.Motion, ship.HullShape, targets, arena);
 
         // A bump may press the ship into an asteroid or the wall; they win, as they do in the ship's own step.

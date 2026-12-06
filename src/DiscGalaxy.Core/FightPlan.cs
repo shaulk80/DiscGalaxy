@@ -31,7 +31,7 @@ public sealed record FightPlan(
             // Parsing refused unknown ids (FightList.Parse), so every kind is found.
             if (catalog.Find(placement.Enemy) is { } kind)
             {
-                targets.Add(Enemy.Start(kind, placement.Start));
+                targets.AddRange(placement.Starts.Select(start => (ITarget)Enemy.Start(kind, start)));
             }
         }
 

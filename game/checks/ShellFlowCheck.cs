@@ -25,7 +25,7 @@ public partial class ShellFlowCheck : Node
     private const string PickedWeapon = "beam";
 
     /// <summary>The fight picked on the loadout screen before the last fight (fights.json).</summary>
-    private const string PickedFight = "pirate";
+    private const string PickedFight = "pirate-swarm";
 
     /// <summary>The visit to the loadout screen (counted from 1) on which the fight is picked: the last one in <see cref="Steps"/>.</summary>
     private const int FightPickVisit = 4;
