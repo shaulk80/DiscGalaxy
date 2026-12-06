@@ -1,0 +1,55 @@
+using System.Text.Json.Serialization;
+
+namespace DiscGalaxy.Core;
+
+/// <summary>
+/// One fight the loadout screen offers, an entry of the "fights" list of game/data/fights.json (decision 0011): the
+/// practice drones of game/data/arena.json, enemies, or both. It must have at least one target, or it could never
+/// be won.
+/// </summary>
+/// <param name="Id">Its own id, such as "pirate".</param>
+/// <param name="Name">How the fight list shows it.</param>
+/// <param name="Drones">True to bring the practice drones and turrets of arena.json; left out, false.</param>
+/// <param name="Enemies">The enemies and where they start; left out, none.</param>
+public sealed record FightPlan(
+    [property: JsonPropertyName("id"), JsonRequired] string Id,
+    [property: JsonPropertyName("name"), JsonRequired] string Name,
+    [property: JsonPropertyName("drones")] bool Drones = false,
+    [property: JsonPropertyName("enemies")] IReadOnlyList<EnemyPlacement>? Enemies = null)
+{
+    /// <summary>The fight's targets at their start: the drones first, if it brings them, then the enemies in their order.</summary>
+    public IReadOnlyList<ITarget> Targets(ArenaLayout arena, EnemyCatalog catalog)
+    {
+        var targets = new List<ITarget>();
+        if (Drones)
+        {
+            targets.AddRange(arena.Drones.Select(placement => (ITarget)Drone.Start(placement)));
+        }
+
+        foreach (var placement in Enemies ?? [])
+        {
+            // Parsing refused unknown ids (FightList.Parse), so every kind is found.
+            if (catalog.Find(placement.Enemy) is { } kind)
+            {
+                targets.Add(Enemy.Start(kind, placement.Start));
+            }
+        }
+
+        return targets;
+    }
+
+    /// <param name="name">How error messages name this entry, such as "fights[1]".</param>
+    internal string? Error(string name, ArenaLayout arena, EnemyCatalog catalog)
+    {
+        var error = DataChecks.Text($"{name}.id", Id)
+            ?? DataChecks.Text($"{name}.name", Name)
+            ?? DataChecks.Entries($"{name}.enemies", Enemies ?? [], (placement, entry) => placement.Error(entry, arena, catalog));
+        if (error is not null)
+        {
+            return error;
+        }
+
+        var hasTargets = (Drones && arena.Drones.Count > 0) || (Enemies?.Count ?? 0) > 0;
+        return hasTargets ? null : $"'{name}' must have a target: practice drones ('drones': true, with drones in arena data) or 'enemies'.";
+    }
+}

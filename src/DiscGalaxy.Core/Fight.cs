@@ -8,13 +8,13 @@ namespace DiscGalaxy.Core;
 /// and the missiles and applies theirs, then lets the targets' guns fire and their rounds hit. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
-/// <param name="Targets">The drones and enemies, in the order the fight was set up with.</param>
+/// <param name="Targets">The drones and enemies, in the order the fight plan lists them (<see cref="FightPlan.Targets"/>).</param>
 /// <param name="HostileRounds">The targets' rounds in flight; they hurt only the player's ship.</param>
 /// <param name="Seconds">Time since the fight started; the drones' patrols follow it.</param>
 public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> Targets, IReadOnlyList<Round> Rounds, IReadOnlyList<Missile> Missiles, IReadOnlyList<Round> HostileRounds, double Seconds)
 {
     /// <param name="weapons">The weapons in the ship's slots, in slot order (<see cref="WeaponCatalog.Arm"/>); all start loaded, the first one active.</param>
-    /// <param name="targets">The drones and enemies at their start.</param>
+    /// <param name="targets">The drones and enemies at their start (<see cref="FightPlan.Targets"/>).</param>
     public static Fight Start(ShipParameters ship, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<ITarget> targets)
     {
         return new Fight(Ship.Start(ship), Armament.Loaded(weapons), targets, [], [], [], 0);

@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Something in a fight that the player's weapons hit and must break to win: a practice drone (<see cref="Drone"/>)
-/// or, from M4 task 2 on, an enemy ship. Rounds, beams, missile locks, blasts, bumps, pause marks and the fight's
+/// or an enemy ship (<see cref="Enemy"/>). Rounds, beams, missile locks, blasts, bumps, pause marks and the fight's
 /// end treat every target by these rules; how it moves and shoots is its own.
 /// </summary>
 public interface ITarget

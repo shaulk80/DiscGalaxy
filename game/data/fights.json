@@ -1,0 +1,12 @@
+{
+  "fights": [
+    { "id": "training", "name": "Training: practice drones", "drones": true },
+    {
+      "id": "pirate",
+      "name": "Pirate fighter",
+      "enemies": [
+        { "enemy": "pirate", "x": 0, "y": -1400 }
+      ]
+    }
+  ]
+}
