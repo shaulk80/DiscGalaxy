@@ -345,6 +345,8 @@ try {
     Invoke-Godot 'shield check' @('--headless', '--path', 'game', 'res://checks/ShieldCheck.tscn')
     # Space pauses the fight: nothing moves with W and fire held, 2 and Alt+1 still work, Esc resumes without leaving.
     Invoke-Godot 'pause check' @('--headless', '--path', 'game', 'res://checks/PauseCheck.tscn')
+    # Sets up the pirate fight: the fighter flies in, its nose glows and it fires; then autocannon rounds held on it break it and win.
+    Invoke-Godot 'enemy check' @('--headless', '--path', 'game', 'res://checks/EnemyCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

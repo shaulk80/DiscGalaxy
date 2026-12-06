@@ -18,7 +18,7 @@ M3 (weapons, shields, pause) is closed on 2026-12-05: PRs #14, #15, #17, #20, #2
 
 - M4 (enemies) started 2026-12-05: tasks and the owner's answers in `docs/plan.md`.
 - Task 1, the dash (#6), done 2026-12-06, PR #23: double tap of W, Q or E (decision 0010); hand tests pass (`docs/manual/M4.md`).
-- Task 2 is two pull requests: `m4-target-rules` gives drones and enemies one set of target rules (Core `ITarget`), flight values of their own (`FlightParameters`) and burst guns, with no change in play; `m4-enemy-ship` on top of it adds the pirate fighter and the fight list. Next: merge both, then task 3, the pirate swarm.
+- Task 2, enemy ships and the fight list, built 2026-12-06 in PR #24 and the `m4-enemy-ship` pull request on top of it: shared target rules (`ITarget`), `enemies.json` and `fights.json` (decision 0011), a Fight row on the loadout screen, a pirate fighter that chases and fires signaled bursts; `EnemyCheck` in `build.ps1`. Owner hand tests pass, no tuning changes (`docs/manual/M4.md`). Next: task 3, the pirate swarm.
 - Backlog: drift toggle #7, camera lead #12 (M6); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open

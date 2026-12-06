@@ -1,12 +1,14 @@
 using System.Collections.Generic;
+using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the rounds and missiles
-/// in flight with their locks, the hostile rounds, the beams, the hits, the blasts and the ship breaking up.
+/// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the enemy ships, the
+/// rounds and missiles in flight with their locks, the hostile rounds, the beams, the hits, the blasts and the ship
+/// breaking up.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -120,7 +122,7 @@ public partial class CombatView : Node2D
 
     /// <summary>
     /// The targets that are not broken, each with a lock mark when a missile in flight homes on it or the next launch
-    /// would, and a turret's gun aimed at the ship.
+    /// would; a turret's gun aimed at the ship, an enemy's nose glowing before its burst.
     /// </summary>
     private void DrawTargets(Fight fight)
     {
@@ -144,7 +146,14 @@ public partial class CombatView : Node2D
             var center = target.Position.ToGodot();
             var radius = (float)target.Shape.Radius;
             var flashing = _effects.IsFlashing(index);
-            _painter.DrawDrone(this, center, radius, (float)target.Condition, flashing);
+            if (target is Enemy enemy)
+            {
+                DrawEnemy(enemy, center, radius, flashing);
+            }
+            else
+            {
+                _painter.DrawDrone(this, center, radius, (float)target.Condition, flashing);
+            }
 
             if (target is Drone { Placement.Gun: not null })
             {
@@ -156,6 +165,18 @@ public partial class CombatView : Node2D
             {
                 _painter.DrawLock(this, center, radius, locked.Contains(index));
             }
+        }
+    }
+
+    private void DrawEnemy(Enemy enemy, Vector2 center, float radius, bool flashing)
+    {
+        var motion = enemy.Motion;
+        var outline = enemy.Kind.HullShape.Placed(motion.Position, motion.Heading).Corners.Select(corner => corner.ToGodot()).ToArray();
+        _painter.DrawEnemy(this, outline, center, radius, (float)enemy.Condition, flashing);
+        if (enemy.WindUpFraction > 0)
+        {
+            var forward = Vec2.FromAngle(motion.Heading).ToGodot();
+            _painter.DrawNoseGlow(this, center + (forward * radius), forward, (float)enemy.WindUpFraction);
         }
     }
 }

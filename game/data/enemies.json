@@ -1,0 +1,39 @@
+{
+  "enemies": [
+    {
+      "id": "pirate",
+      "name": "Pirate fighter",
+      "hull": [
+        { "x": 15, "y": 0 },
+        { "x": -9, "y": -11 },
+        { "x": -5, "y": 0 },
+        { "x": -9, "y": 11 }
+      ],
+      "hullPoints": 30,
+      "flight": {
+        "acceleration": 450,
+        "brakeDeceleration": 500,
+        "strafeAcceleration": 400,
+        "maxSpeed": 520,
+        "turnRate": 3.0,
+        "assistDrag": 0.3,
+        "assistMode": "sideGrip",
+        "assistGrip": 3.0,
+        "assistSteerRate": 2.5
+      },
+      "gun": {
+        "range": 700,
+        "windUp": 0.5,
+        "cooldown": 2.0,
+        "damage": 6,
+        "roundSpeed": 900,
+        "shots": 3,
+        "shotInterval": 0.12
+      },
+      "behavior": {
+        "keepDistance": 300,
+        "fireCone": 0.15
+      }
+    }
+  ]
+}

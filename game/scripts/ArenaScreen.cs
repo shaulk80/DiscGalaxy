@@ -27,12 +27,19 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
     private Loadout? _loadout;
 
+    private string? _fightId;
+
     public event Action<FlowAction>? ActionRequested;
 
-    /// <summary>The weapons picked on the loadout screen; call it before the arena enters the tree. Without it the ship carries ship.json's slots.</summary>
-    public void Setup(Loadout loadout)
+    /// <summary>
+    /// The weapons and the fight picked on the loadout screen; call it before the arena enters the tree. Without it
+    /// the ship carries ship.json's slots into the first fight of fights.json.
+    /// </summary>
+    /// <param name="fightId">The id of the fight in fights.json, or null for the first.</param>
+    public void Setup(Loadout? loadout, string? fightId)
     {
         _loadout = loadout;
+        _fightId = fightId;
     }
 
     public override void _Ready()
@@ -47,7 +54,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         _nodes = found.Value;
         _nodes.Hint.Text = ScreenTexts.ArenaHint;
         _nodes.Background.Color = StylePainters.Default.Background;
-        LoadFight(_nodes, _loadout);
+        LoadFight(_nodes, _loadout, _fightId);
     }
 
     public override void _Process(double delta)
@@ -113,9 +120,9 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     }
 
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>
-    private static void LoadFight(ArenaNodes nodes, Loadout? loadout)
+    private static void LoadFight(ArenaNodes nodes, Loadout? loadout, string? fightId)
     {
-        var data = FightData.Load(loadout);
+        var data = FightData.Load(loadout, fightId);
         if (!data.IsSuccess || data.Value is null)
         {
             GD.PushError(data.Error);

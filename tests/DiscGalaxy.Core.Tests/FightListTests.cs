@@ -1,0 +1,129 @@
+using DiscGalaxy.Core;
+
+namespace DiscGalaxy.Core.Tests;
+
+/// <summary>
+/// game/data/enemies.json and game/data/fights.json read into <see cref="EnemyCatalog"/> and <see cref="FightList"/>,
+/// against an arena with one asteroid at (300, 0) and one practice drone at (0, 300).
+/// </summary>
+public class FightListTests
+{
+    private const string Fighter = """
+        {
+          "id": "fighter", "name": "Fighter",
+          "hull": [ { "x": 10, "y": 0 }, { "x": -8, "y": -6 }, { "x": -8, "y": 6 } ],
+          "hullPoints": 20,
+          "flight": {
+            "acceleration": 100, "brakeDeceleration": 50, "strafeAcceleration": 40, "maxSpeed": 200, "turnRate": 2,
+            "assistDrag": 0.3, "assistMode": "sideGrip", "assistGrip": 3, "assistSteerRate": 2
+          },
+          "gun": { "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 5, "roundSpeed": 500, "shots": 3, "shotInterval": 0.1 },
+          "behavior": { "keepDistance": 100, "fireCone": 0.2 }
+        }
+        """;
+
+    private static readonly ArenaLayout Arena = TestArenas.OneAsteroid with { Drones = [new DronePlacement(0, 300, 10, 20)] };
+
+    private static string Enemies(string entries)
+    {
+        return $$"""{ "enemies": [ {{entries}} ] }""";
+    }
+
+    private static string Fights(string entries)
+    {
+        return $$"""{ "fights": [ {{entries}} ] }""";
+    }
+
+    [Fact]
+    public void The_games_enemy_and_fight_data_are_valid()
+    {
+        var arena = ArenaLayout.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "arena.json")));
+        var catalog = EnemyCatalog.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "enemies.json")));
+        Assert.True(catalog.IsSuccess, catalog.Error);
+
+        var fights = FightList.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fights.json")), arena.Value!, catalog.Value!);
+
+        Assert.True(fights.IsSuccess, fights.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_every_value()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Fighter));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(3, kind.Gun.Shots);
+        Assert.Equal(FlightAssistMode.SideGrip, kind.Flight.AssistMode);
+        Assert.Null(kind.Flight.Afterburner);
+        Assert.Equal(100, kind.Behavior.KeepDistance);
+    }
+
+    [Theory]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 0", "'enemies[0].hullPoints' must be a positive number.")]
+    [InlineData("\"shots\": 3, \"shotInterval\": 0.1", "\"shots\": 3", "'enemies[0].gun.shotInterval' must be a positive number.")]
+    [InlineData("\"turnRate\": 2", "\"turnRate\": -2", "'enemies[0].flight.turnRate' must be a positive number.")]
+    [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].behavior.fireCone' must be a positive number.")]
+    [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
+    public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Fighter.Replace(good, bad)));
+
+        Assert.Equal($"Enemy data: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void Two_enemies_with_one_id_are_refused()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies($"{Fighter}, {Fighter}"));
+
+        Assert.Equal("Enemy data: The id 'fighter' is used by more than one enemy.", catalog.Error);
+    }
+
+    [Fact]
+    public void A_fight_brings_the_drones_first_then_its_enemies_facing_the_center()
+    {
+        var json = Fights("""
+            { "id": "training", "name": "Training", "drones": true },
+            { "id": "mixed", "name": "Mixed", "drones": true, "enemies": [ { "enemy": "fighter", "x": -500, "y": 0 } ] }
+            """);
+
+        var list = FightList.Parse(json, Arena, TestEnemies.Catalog);
+        var targets = list.Value!.Find("mixed").Targets(Arena, TestEnemies.Catalog);
+
+        Assert.Equal(["training", "mixed"], list.Value.Fights.Select(fight => fight.Id));
+        Assert.IsType<Drone>(targets[0]);
+        var enemy = Assert.IsType<Enemy>(targets[1]);
+        Assert.Equal(new Vec2(-500, 0), enemy.Position);
+        Assert.Equal(0, enemy.Motion.Heading, 9);
+    }
+
+    [Theory]
+    [InlineData("mixed", "mixed")]
+    [InlineData("unknown", "training")]
+    [InlineData(null, "training")]
+    public void An_unknown_fight_id_picks_the_first_fight(string? id, string expected)
+    {
+        var json = Fights("""
+            { "id": "training", "name": "Training", "drones": true },
+            { "id": "mixed", "name": "Mixed", "enemies": [ { "enemy": "fighter", "x": -500, "y": 0 } ] }
+            """);
+
+        var list = FightList.Parse(json, Arena, TestEnemies.Catalog).Value!;
+
+        Assert.Equal(expected, list.Find(id).Id);
+    }
+
+    [Theory]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "ghost", "x": -500, "y": 0 } ] }""", "'fights[0].enemies[0].enemy' names 'ghost', which enemy data does not have.")]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 290, "y": 0 } ] }""", "'fights[0].enemies[0]' must start inside the wall and clear of the asteroids.")]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 995, "y": 0 } ] }""", "'fights[0].enemies[0]' must start inside the wall and clear of the asteroids.")]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 5, "y": 0 } ] }""", "'fights[0].enemies[0]' must not cover the arena center, where the ship starts.")]
+    [InlineData("""{ "id": "a", "name": "A" }""", "'fights[0]' must have a target: practice drones ('drones': true, with drones in arena data) or 'enemies'.")]
+    [InlineData("""{ "id": "a", "name": "A", "drones": true }, { "id": "a", "name": "B", "drones": true }""", "The id 'a' is used by more than one fight.")]
+    public void A_fight_list_with_a_bad_fight_is_refused_with_its_name(string entries, string message)
+    {
+        var list = FightList.Parse(Fights(entries), Arena, TestEnemies.Catalog);
+
+        Assert.Equal($"Fight data: {message}", list.Error);
+    }
+}
