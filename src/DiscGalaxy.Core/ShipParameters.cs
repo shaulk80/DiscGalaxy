@@ -51,15 +51,20 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield,
     [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash)
 {
-    private const int MinHullCorners = 3;
-
     private const int MinSlots = 2;
 
     private const int MaxSlots = 4;
 
+    /// <summary>What the flight model needs: the values above and the afterburner (<see cref="ShipMotion"/>).</summary>
+    [JsonIgnore]
+    public FlightParameters Flight => new(Acceleration, BrakeDeceleration, StrafeAcceleration, MaxSpeed, TurnRate, AssistDrag, AssistMode, AssistGrip, AssistSteerRate)
+    {
+        Afterburner = Afterburner,
+    };
+
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
     [JsonIgnore]
-    public Polygon HullShape => new(Hull.Select(corner => corner.Point).ToList());
+    public Polygon HullShape => HullPoint.Outline(Hull);
 
     public static Result<ShipParameters> Parse(string json)
     {
@@ -68,44 +73,14 @@ public sealed record ShipParameters(
 
     private string? Error()
     {
-        return DataChecks.Positive("acceleration", Acceleration)
-            ?? DataChecks.Positive("brakeDeceleration", BrakeDeceleration)
-            ?? DataChecks.Positive("strafeAcceleration", StrafeAcceleration)
-            ?? DataChecks.Positive("maxSpeed", MaxSpeed)
-            ?? DataChecks.Positive("turnRate", TurnRate)
-            ?? DataChecks.NonNegative("assistDrag", AssistDrag)
-            ?? DataChecks.NonNegative("assistGrip", AssistGrip)
-            ?? DataChecks.NonNegative("assistSteerRate", AssistSteerRate)
+        return Flight.Error(string.Empty)
             ?? DataChecks.Positive("hullPoints", HullPoints)
-            ?? HullError()
+            ?? HullPoint.OutlineError("hull", Hull)
             ?? SlotsError()
-            ?? AssistModeError()
             ?? EnergyError()
             ?? AfterburnerError()
             ?? (Shield is null ? DataChecks.Missing("shield") : Shield.Error(HullShape.Reach))
             ?? (Dash is null ? DataChecks.Missing("dash") : Dash.Error(Energy.Capacity));
-    }
-
-    private string? HullError()
-    {
-        // "hull": null and null entries pass JsonRequired, so they can be null here despite the types.
-        if (Hull is null || Hull.Count < MinHullCorners)
-        {
-            return $"'hull' must be a list of at least {MinHullCorners} corners.";
-        }
-
-        var error = DataChecks.Entries("hull", Hull, (corner, name) => corner.Error(name));
-        if (error is not null)
-        {
-            return error;
-        }
-
-        if (HullShape.Area <= 0)
-        {
-            return "'hull' must enclose an area (its corners must not lie on one line).";
-        }
-
-        return null;
     }
 
     private string? SlotsError()
@@ -117,17 +92,6 @@ public sealed record ShipParameters(
         }
 
         return Slots.Select((id, index) => DataChecks.Text($"slots[{index}]", id)).FirstOrDefault(error => error is not null);
-    }
-
-    private string? AssistModeError()
-    {
-        // The enum converter also accepts numbers, so a value outside the enum can arrive here.
-        if (Enum.IsDefined(AssistMode))
-        {
-            return null;
-        }
-
-        return "'assistMode' must be \"drag\", \"sideGrip\" or \"steering\".";
     }
 
     private string? EnergyError()

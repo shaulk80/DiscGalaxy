@@ -23,7 +23,7 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
         var dash = Dash.Step(input, shield.Energy, parameters.Dash, deltaSeconds);
         var energy = dash.Energy.Recharge(parameters.Energy.RechargePerSecond * deltaSeconds);
         var kicked = ShipMotion.Kick(Motion, dash.Started, parameters.Dash.Speed);
-        var flown = ShipMotion.Step(kicked, input, afterburner.System.On, parameters, deltaSeconds, dash.Dash.Active);
+        var flown = ShipMotion.Step(kicked, input, afterburner.System.On, parameters.Flight, deltaSeconds, dash.Dash.Active);
         var motion = ArenaCollisions.Resolve(flown, parameters.HullShape, arena);
         return new Ship(motion, energy, afterburner.System, shield.System, Hull, dash.Dash);
     }
