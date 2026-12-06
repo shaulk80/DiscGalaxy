@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-05. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-06. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -16,8 +16,9 @@ M3 (weapons, shields, pause) is closed on 2026-12-05: PRs #14, #15, #17, #20, #2
 
 ## Next
 
-- M4 (enemies): write its tasks in `docs/plan.md` with the owner, then start task 1.
-- Backlog: dash #6 (M4), drift toggle #7, camera lead #12 (M6); later: blast cover #16, turret hardpoints #18, saved loadout #19.
+- M4 (enemies) started on 2026-12-05: six tasks and the owner's answers in `docs/plan.md`.
+- Task 1, the dash (#6), done on 2026-12-06 in the `m4-dash` pull request: a double tap of W, Q or E, values in the `dash` object of `ship.json` (decision 0010); owner hand tests pass, cooldown raised to 1 s (`docs/manual/M4.md`). Next: task 2, enemy ships and the fight list.
+- Backlog: drift toggle #7, camera lead #12 (M6); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
 

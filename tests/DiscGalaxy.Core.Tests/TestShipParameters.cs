@@ -20,7 +20,8 @@ public static class TestShipParameters
         Hull: TestHulls.Diamond,
         Slots: ["cannon", "cannon"],
         HullPoints: 100,
-        Shield: new ShieldParameters(EnergyPerSecond: 20, EnergyPerDamage: 2, Radius: 15));
+        Shield: new ShieldParameters(EnergyPerSecond: 20, EnergyPerDamage: 2, Radius: 15),
+        Dash: new DashParameters(EnergyPerDash: 25, Speed: 300, Seconds: 0.2, Cooldown: 1, DoubleTapSeconds: 0.3));
 
     /// <summary>The same ship without aether drag, so speeds add up exactly.</summary>
     public static readonly ShipParameters NoDrag = Default with { AssistDrag = 0 };

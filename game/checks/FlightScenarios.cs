@@ -17,6 +17,9 @@ public static class FlightScenarios
     /// <summary>A short turn (well under 90 degrees at any sane turn rate), so the nose still points ahead.</summary>
     private const int ShortTurnFrames = 12;
 
+    /// <summary>Physics frames after the last tap before the ship is checked, well inside a dash burst.</summary>
+    private const int AfterTapFrames = 1;
+
     /// <summary>Below this speed (px/s) the ship counts as standing still.</summary>
     private const double AtRestSpeed = 1;
 
@@ -40,7 +43,32 @@ public static class FlightScenarios
         Hold("Shift burns forward and draws energy", None, [Key.Shift], BurnsForwardOnEnergy),
         Hold("Energy recharges once Shift is released", [Key.Shift], None, (before, after) => !after.Afterburner.On && Gained(before, after)),
         TurnWhileCoasting(assist),
+        Tap("Double-tap E dashes right and pays from the bar", Key.E, 2, (before, after) => Dashes(before, after, Right(after))),
+        Tap("Double-tap Q dashes left and pays from the bar", Key.Q, 2, (before, after) => Dashes(before, after, Right(after) * -1)),
+        Tap("Double-tap W dashes forward and pays from the bar", Key.W, 2, (before, after) => Dashes(before, after, Forward(after))),
+        Tap("A single tap of E only strafes", Key.E, 1, (before, after) => !after.Dash.Active && after.Dash.Cooldown == 0 && !Spent(before, after)),
     ];
+
+    /// <summary>Taps the key from rest, then checks the ship right after the last tap.</summary>
+    private static FlightScenario Tap(string name, Key key, int taps, Func<Ship, Ship, bool> passes)
+    {
+        return new FlightScenario(name, None, [key], AfterTapFrames, passes, Taps: taps);
+    }
+
+    /// <summary>
+    /// A dash started: its cooldown runs, the ship flies that way, and the bar paid. The cooldown is checked
+    /// rather than the burst, since the burst may be tuned shorter than the taps take.
+    /// </summary>
+    /// <param name="direction">Unit vector in world directions the dash should throw the ship.</param>
+    private static bool Dashes(Ship before, Ship after, Vec2 direction)
+    {
+        return after.Dash.Cooldown > 0 && MovesAlong(after, direction) && Spent(before, after);
+    }
+
+    private static bool Spent(Ship before, Ship after)
+    {
+        return after.Energy.Amount < before.Energy.Amount;
+    }
 
     private static FlightScenario Hold(string name, Key[] warmup, Key[] keys, Func<Ship, Ship, bool> passes)
     {

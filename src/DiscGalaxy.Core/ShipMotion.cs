@@ -5,21 +5,52 @@ namespace DiscGalaxy.Core;
 /// With flight assist on, the thin aether holds the ship (<see cref="FlightAssist"/>); drifting slips free of it,
 /// so the ship keeps its momentum. Brake works in both modes, because it is the pilot's own engines.
 /// The afterburner pushes harder along the nose and raises the speed limit; whether it burns is decided by
-/// <see cref="Ship.Step"/>, which pays for it.
+/// <see cref="Ship.Step"/>, which pays for it. The dash (<see cref="Dash"/>) gives a sideways or forward <see cref="Kick"/>;
+/// while its burst runs, side grip pauses as it does while strafing, and the ship keeps the speed it has.
 /// </summary>
 public static class ShipMotion
 {
-    public static ShipState Step(ShipState state, ShipInput input, bool afterburning, ShipParameters parameters, double deltaSeconds)
+    /// <param name="dashing">A dash burst runs (<see cref="Dash.Active"/>).</param>
+    public static ShipState Step(ShipState state, ShipInput input, bool afterburning, ShipParameters parameters, double deltaSeconds, bool dashing = false)
     {
         var heading = state.Heading + (Math.Clamp(input.Turn, -1, 1) * parameters.TurnRate * deltaSeconds);
         var pushed = state.Velocity + (EnginePush(input, afterburning, parameters, heading) * deltaSeconds);
         var braked = Brake(pushed, Math.Clamp(input.Brake, 0, 1) * parameters.BrakeDeceleration * deltaSeconds);
-        var strafing = Math.Clamp(input.Strafe, -1, 1) != 0;
+        var strafing = Math.Clamp(input.Strafe, -1, 1) != 0 || dashing;
         var assisted = input.Drift ? braked : FlightAssist.Apply(braked, heading, strafing, parameters, deltaSeconds);
-        var velocity = LimitSpeed(assisted, SpeedCap(state, afterburning, parameters, deltaSeconds));
+        var velocity = LimitSpeed(assisted, SpeedCap(state, afterburning, dashing, parameters, deltaSeconds));
         var position = state.Position + (velocity * deltaSeconds);
 
         return new ShipState(position, velocity, heading);
+    }
+
+    /// <summary>
+    /// The dash's push: the part of the velocity along the dash direction (left, right or along the nose) becomes
+    /// <paramref name="speed"/>, unless it is already faster that way; the part across it stays.
+    /// <see cref="DashDirection.None"/> changes nothing.
+    /// </summary>
+    public static ShipState Kick(ShipState state, DashDirection direction, double speed)
+    {
+        if (direction == DashDirection.None)
+        {
+            return state;
+        }
+
+        var axis = Vec2.FromAngle(state.Heading + AngleFromNose(direction));
+        var along = state.Velocity.Dot(axis);
+        var velocity = state.Velocity + (axis * (Math.Max(speed, along) - along));
+        return state with { Velocity = velocity };
+    }
+
+    /// <summary>Radians from the nose to the dash direction; positive turns clockwise on screen, toward the right.</summary>
+    private static double AngleFromNose(DashDirection direction)
+    {
+        return direction switch
+        {
+            DashDirection.Left => -Math.PI / 2,
+            DashDirection.Right => Math.PI / 2,
+            _ => 0,
+        };
     }
 
     /// <summary>Acceleration from thrust or afterburner (forward) and strafe (to the ship's right for positive input).</summary>
@@ -46,12 +77,13 @@ public static class ShipMotion
 
     /// <summary>
     /// The speed limit of this step: the afterburner's or the normal one. Speed left above it from an earlier burn
-    /// fades at the afterburner's slowdown rate instead of being cut at once.
+    /// fades at the afterburner's slowdown rate instead of being cut at once; during a dash burst it does not fade.
     /// </summary>
-    private static double SpeedCap(ShipState state, bool afterburning, ShipParameters parameters, double deltaSeconds)
+    private static double SpeedCap(ShipState state, bool afterburning, bool dashing, ShipParameters parameters, double deltaSeconds)
     {
         var limit = afterburning ? parameters.Afterburner.MaxSpeed : parameters.MaxSpeed;
-        var fading = state.Velocity.Length - (parameters.Afterburner.Slowdown * deltaSeconds);
+        var fadeRate = dashing ? 0 : parameters.Afterburner.Slowdown;
+        var fading = state.Velocity.Length - (fadeRate * deltaSeconds);
         return Math.Max(limit, fading);
     }
 

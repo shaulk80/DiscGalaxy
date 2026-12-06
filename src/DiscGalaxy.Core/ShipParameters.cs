@@ -32,6 +32,7 @@ namespace DiscGalaxy.Core;
 /// Damage lasts until the fight ends.
 /// </param>
 /// <param name="Shield">The shield, right button held ("shield" object).</param>
+/// <param name="Dash">The dash, a double tap of Q or E ("dash" object).</param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
@@ -47,7 +48,8 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull,
     [property: JsonPropertyName("slots"), JsonRequired] IReadOnlyList<string> Slots,
     [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
-    [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield)
+    [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield,
+    [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash)
 {
     private const int MinHullCorners = 3;
 
@@ -80,7 +82,8 @@ public sealed record ShipParameters(
             ?? AssistModeError()
             ?? EnergyError()
             ?? AfterburnerError()
-            ?? (Shield is null ? DataChecks.Missing("shield") : Shield.Error(HullShape.Reach));
+            ?? (Shield is null ? DataChecks.Missing("shield") : Shield.Error(HullShape.Reach))
+            ?? (Dash is null ? DataChecks.Missing("dash") : Dash.Error(Energy.Capacity));
     }
 
     private string? HullError()

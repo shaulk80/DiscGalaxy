@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame,
-/// an arrow of its velocity, the turret pointing at the aim and the raised shield. A hit flashes the shield's ring
+/// the dash's side jet (a forward dash shows the afterburner flame), an arrow of its velocity, the turret pointing at the aim and the raised shield. A hit flashes the shield's ring
 /// or, when it reached the hull, the hull. Draws nothing until it has its hull, and nothing once the hull is gone
 /// (the combat view draws it breaking up).
 /// </summary>
@@ -93,9 +93,14 @@ public partial class ShipNode : Node2D
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawVelocity(this, _ship.Motion.Velocity.ToGodot());
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        if (_ship.Afterburner.On)
+        if (_ship.Afterburner.On || _ship.Dash.Direction == DashDirection.Forward)
         {
             _painter.DrawAfterburner(this);
+        }
+
+        if (_ship.Dash.Direction is DashDirection.Left or DashDirection.Right)
+        {
+            _painter.DrawSideDash(this, _ship.Dash.Direction == DashDirection.Right ? 1 : -1);
         }
 
         _painter.DrawShip(this, _hull, Rotation, _hullFlash > 0);
