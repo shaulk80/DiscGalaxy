@@ -9,7 +9,7 @@
         { "x": -5, "y": 0 },
         { "x": -9, "y": 11 }
       ],
-      "hullPoints": 30,
+      "hullPoints": 24,
       "flight": {
         "acceleration": 450,
         "brakeDeceleration": 500,
@@ -25,14 +25,20 @@
         "range": 700,
         "windUp": 0.5,
         "cooldown": 2.0,
-        "damage": 6,
+        "damage": 4,
         "roundSpeed": 900,
         "shots": 3,
         "shotInterval": 0.12
       },
       "behavior": {
-        "keepDistance": 300,
-        "fireCone": 0.15
+        "fireCone": 0.15,
+        "passDistance": 650,
+        "breakDistance": 300,
+        "regroupDistance": 450,
+        "arriveRadius": 150,
+        "spacing": 50,
+        "clearance": 60,
+        "phaseSeconds": 4
       }
     }
   ]

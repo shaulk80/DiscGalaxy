@@ -1,0 +1,11 @@
+namespace DiscGalaxy.Core;
+
+/// <summary>
+/// What a target sees when it moves (<see cref="ITarget.Moved"/>): the player's ship after its step, every target as
+/// it was at the start of the step (itself among them), the arena and the fight's time. All targets of one step see
+/// the same list, so a swarm decides together.
+/// </summary>
+/// <param name="Targets">The fight's targets at the start of the step (<see cref="Fight.Targets"/>).</param>
+/// <param name="Self">The moving target's own index in <see cref="Targets"/>.</param>
+/// <param name="Seconds">Time since the fight started, after this step.</param>
+public sealed record Surroundings(ShipState Ship, IReadOnlyList<ITarget> Targets, int Self, ArenaLayout Arena, double Seconds);

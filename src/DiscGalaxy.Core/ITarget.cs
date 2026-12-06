@@ -35,9 +35,8 @@ public interface ITarget
     ITarget Knocked(Vec2 shift, Vec2 velocityChange);
 
     /// <summary>One step of its own motion, before the bumps; a broken target stays where it is.</summary>
-    /// <param name="ship">The player's ship after its own step.</param>
-    /// <param name="seconds">Time since the fight started.</param>
-    ITarget Moved(ShipState ship, ArenaLayout arena, double seconds, double deltaSeconds);
+    /// <param name="around">The player's ship after its own step, the other targets, the arena and the time.</param>
+    ITarget Moved(Surroundings around, double deltaSeconds);
 
     /// <summary>One step of its gun; a target without a gun, or a broken one, does not fire.</summary>
     /// <param name="ship">The player's ship after its step, its weapons and the bumps.</param>

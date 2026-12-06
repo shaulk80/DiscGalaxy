@@ -3,21 +3,40 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// How an enemy flies and when it shoots: the "behavior" object of its entry in game/data/enemies.json. The pilot
-/// (<see cref="EnemyPilot"/>) turns the nose onto a lead point on the player's ship, closes in to
-/// <see cref="KeepDistance"/> and holds there, and starts its gun's wind-up when the ship is in range and the nose
-/// is within <see cref="FireCone"/> of the lead point.
+/// How an enemy flies and when it shoots: the "behavior" object of its entry in game/data/enemies.json. It attacks
+/// in passes (<see cref="PassCycle"/>): run in at the player's ship with the nose on a lead point and fire one burst,
+/// break away past the ship, regroup behind the ship with the rest of its swarm (the enemies of its kind), swing out
+/// to its own bearing around the ship, run in again. On the way it steers around asteroids and keeps apart from the
+/// other enemies (<see cref="Steering"/>).
 /// </summary>
-/// <param name="KeepDistance">Pixels from the player's ship it closes to; nearer, it brakes.</param>
-/// <param name="FireCone">Radians the lead point may be off the nose for a wind-up to start (half the cone).</param>
+/// <param name="FireCone">Radians the lead point may be off the nose for a wind-up to start (half the cone); only in a run-in.</param>
+/// <param name="PassDistance">Pixels from the ship to the bearings the run-ins start from.</param>
+/// <param name="BreakDistance">A run-in breaks off nearer than this, or after its burst; the break-away ends past the ship, this far from it.</param>
+/// <param name="RegroupDistance">Pixels behind the ship (against its nose) to the point the swarm gathers at.</param>
+/// <param name="ArriveRadius">A point counts as reached within this; the swarm is gathered when all are this near the gathering point.</param>
+/// <param name="Spacing">Pixels it keeps from other enemies.</param>
+/// <param name="Clearance">Pixels it keeps from asteroids, and from the ship when not running in.</param>
+/// <param name="PhaseSeconds">The longest a swing-out, run-in or break-away lasts, and how long the swarm waits at the gathering point for its last one.</param>
 public sealed record EnemyBehavior(
-    [property: JsonPropertyName("keepDistance"), JsonRequired] double KeepDistance,
-    [property: JsonPropertyName("fireCone"), JsonRequired] double FireCone)
+    [property: JsonPropertyName("fireCone"), JsonRequired] double FireCone,
+    [property: JsonPropertyName("passDistance"), JsonRequired] double PassDistance,
+    [property: JsonPropertyName("breakDistance"), JsonRequired] double BreakDistance,
+    [property: JsonPropertyName("regroupDistance"), JsonRequired] double RegroupDistance,
+    [property: JsonPropertyName("arriveRadius"), JsonRequired] double ArriveRadius,
+    [property: JsonPropertyName("spacing"), JsonRequired] double Spacing,
+    [property: JsonPropertyName("clearance"), JsonRequired] double Clearance,
+    [property: JsonPropertyName("phaseSeconds"), JsonRequired] double PhaseSeconds)
 {
     /// <param name="name">How error messages name this object, such as "enemies[0].behavior".</param>
     internal string? Error(string name)
     {
-        return DataChecks.NonNegative($"{name}.keepDistance", KeepDistance)
-            ?? DataChecks.Positive($"{name}.fireCone", FireCone);
+        return DataChecks.Positive($"{name}.fireCone", FireCone)
+            ?? DataChecks.Positive($"{name}.passDistance", PassDistance)
+            ?? DataChecks.Positive($"{name}.breakDistance", BreakDistance)
+            ?? DataChecks.Positive($"{name}.regroupDistance", RegroupDistance)
+            ?? DataChecks.Positive($"{name}.arriveRadius", ArriveRadius)
+            ?? DataChecks.NonNegative($"{name}.spacing", Spacing)
+            ?? DataChecks.NonNegative($"{name}.clearance", Clearance)
+            ?? DataChecks.Positive($"{name}.phaseSeconds", PhaseSeconds);
     }
 }

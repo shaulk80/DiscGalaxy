@@ -28,7 +28,7 @@ public class EnemyTests
     {
         var enemy = TestEnemies.At(new Vec2(-400, 0), 0);
 
-        var moved = (Enemy)enemy.Moved(new ShipState(Vec2.Zero, Vec2.Zero, 0), TestArenas.Open, 1, 1);
+        var moved = (Enemy)enemy.Moved(TestEnemies.Alone(enemy, new ShipState(Vec2.Zero, Vec2.Zero, 0), TestArenas.Open), 1);
 
         Assert.Equal(new Vec2(100, 0), moved.Velocity);
         Assert.Equal(new Vec2(-300, 0), moved.Position);
@@ -39,7 +39,7 @@ public class EnemyTests
     {
         var enemy = TestEnemies.At(new Vec2(235, 0), 0, new Vec2(100, 0));
 
-        var moved = (Enemy)enemy.Moved(new ShipState(new Vec2(-400, 0), Vec2.Zero, 0), TestArenas.OneAsteroid, 1, 0.1);
+        var moved = (Enemy)enemy.Moved(TestEnemies.Alone(enemy, new ShipState(new Vec2(-400, 0), Vec2.Zero, 0), TestArenas.OneAsteroid), 0.1);
 
         Assert.True(moved.Velocity.X < 0, $"{moved.Velocity}");
         Assert.True(ArenaCollisions.IsClear(moved.Motion, TestEnemies.Fighter.HullShape, TestArenas.OneAsteroid), $"{moved.Position}");
@@ -67,7 +67,7 @@ public class EnemyTests
         var broken = (Enemy)TestEnemies.At(Vec2.Zero, 0, new Vec2(50, 0)).Damaged(20);
 
         Assert.True(broken.IsBroken);
-        Assert.Equal(broken, broken.Moved(ship, TestArenas.Open, 1, 0.5));
+        Assert.Equal(broken, broken.Moved(TestEnemies.Alone(broken, ship, TestArenas.Open), 0.5));
         Assert.Null(broken.Aimed(ship, 1).Round);
     }
 
