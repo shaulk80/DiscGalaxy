@@ -347,6 +347,8 @@ try {
     Invoke-Godot 'pause check' @('--headless', '--path', 'game', 'res://checks/PauseCheck.tscn')
     # Sets up the pirate fight: the fighter flies in, its nose glows and it fires; then autocannon rounds held on it break it and win.
     Invoke-Godot 'enemy check' @('--headless', '--path', 'game', 'res://checks/EnemyCheck.tscn')
+    # Sets up the gunship fight: it comes in, winds up and fires; autocannon rounds into its front stop on its shield.
+    Invoke-Godot 'gunship check' @('--headless', '--path', 'game', 'res://checks/GunshipCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {
