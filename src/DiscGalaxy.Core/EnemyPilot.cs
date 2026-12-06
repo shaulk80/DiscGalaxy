@@ -44,16 +44,17 @@ public static class EnemyPilot
     public static bool Aims(Enemy enemy, ShipState ship, double fireCone)
     {
         var distance = (ship.Position - enemy.Position).Length;
-        return distance <= enemy.Kind.Gun.Range && Math.Abs(Gap(enemy, LeadPoint(enemy, ship) - enemy.Position)) <= fireCone;
+        return enemy.Kind.Gun is { } gun && distance <= gun.Range && Math.Abs(Gap(enemy, LeadPoint(enemy, ship) - enemy.Position)) <= fireCone;
     }
 
     /// <summary>
     /// Where a round fired now would meet the ship: the ship's position plus its velocity relative to the enemy (a
-    /// round carries the enemy's velocity) over the round's flight time to the ship's present distance.
+    /// round carries the enemy's velocity) over the round's flight time to the ship's present distance. For a kind
+    /// without a gun, where it would meet the ship flying at its top speed (<see cref="EnemyKind.LeadSpeed"/>).
     /// </summary>
     public static Vec2 LeadPoint(Enemy enemy, ShipState ship)
     {
-        var flightSeconds = (ship.Position - enemy.Position).Length / enemy.Kind.Gun.RoundSpeed;
+        var flightSeconds = (ship.Position - enemy.Position).Length / enemy.Kind.LeadSpeed;
         return ship.Position + ((ship.Velocity - enemy.Velocity) * flightSeconds);
     }
 
@@ -78,6 +79,30 @@ public static class EnemyPilot
     {
         var reach = enemy.Kind.HullShape.Reach;
         return arena.Asteroids.Select(asteroid => new Circle(asteroid.Shape.Center, asteroid.Radius + reach));
+    }
+
+    /// <summary>
+    /// The point, moved where the enemy's hull and clearance are inside the wall and clear of the asteroids: pulled in
+    /// from the wall, then pushed straight out of each asteroid it is too near.
+    /// </summary>
+    internal static Vec2 Clear(Enemy enemy, double clearance, Vec2 point, ArenaLayout arena)
+    {
+        var margin = clearance + enemy.Kind.HullShape.Reach;
+        var limit = Math.Max(0, arena.Radius - margin);
+        var free = point.Length <= limit ? point : point * (limit / point.Length);
+        foreach (var asteroid in arena.Asteroids)
+        {
+            var offset = free - asteroid.Shape.Center;
+            var room = asteroid.Radius + margin;
+            if (offset.Length < room)
+            {
+                // The data keeps asteroids off the arena center, so a point on one goes toward the center.
+                var away = offset.Length > 0 ? offset * (1 / offset.Length) : asteroid.Shape.Center * (-1 / asteroid.Shape.Center.Length);
+                free = asteroid.Shape.Center + (away * room);
+            }
+        }
+
+        return free;
     }
 
     /// <summary>How far braking takes to bring the closing speed to nothing; 0 when it does not close in.</summary>

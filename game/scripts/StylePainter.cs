@@ -48,9 +48,10 @@ public abstract class StylePainter
 
     /// <summary>
     /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows the hull
-    /// it has left around its center (<paramref name="condition"/>, 0 to 1); a flashing one was just hit.
+    /// it has left around its center (<paramref name="condition"/>, 0 to 1), in another color while it repairs itself;
+    /// a flashing one was just hit.
     /// </summary>
-    public abstract void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing);
+    public abstract void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing, bool repairing);
 
     /// <summary>
     /// Draws the glow of an enemy's fixed gun at its nose while it winds up (<paramref name="windUp"/> from 0 to 1, 1

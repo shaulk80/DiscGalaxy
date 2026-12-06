@@ -171,7 +171,7 @@ public partial class CombatView : Node2D
     {
         var heading = (float)enemy.Motion.Heading;
         var outline = enemy.Outline.Corners.Select(corner => corner.ToGodot()).ToArray();
-        _painter.DrawEnemy(this, outline, center, radius, (float)enemy.Condition, _effects.IsFlashing(index));
+        _painter.DrawEnemy(this, outline, center, radius, (float)enemy.Condition, _effects.IsFlashing(index), enemy.Repairing);
         if (enemy.Kind.FrontShield is { } shield)
         {
             _painter.DrawFrontShield(this, center, (float)shield.Radius, heading, (float)shield.HalfAngle, _effects.IsShieldFlashing(index));
@@ -180,7 +180,7 @@ public partial class CombatView : Node2D
         if (enemy.WindUpFraction > 0)
         {
             var forward = Vector2.Right.Rotated(heading);
-            var aimLine = (float?)enemy.Kind.Gun.AimLine;
+            var aimLine = (float?)enemy.Kind.AimLine;
             _painter.DrawNoseGlow(this, center + (forward * radius), forward, radius, (float)enemy.WindUpFraction, aimLine);
         }
     }

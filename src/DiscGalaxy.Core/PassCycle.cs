@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// regroup waits behind the ship until the whole swarm (the unbroken enemies of its kind) is there and gathered, or
 /// until the last one to arrive has waited <see cref="PassBehavior.PhaseSeconds"/>; then they all leave in the
 /// same step, each to its own bearing, spread evenly around the ship in the order they sit around it, so their
-/// paths do not cross. The swing-out ends at the bearing. Goals are kept inside the wall.
+/// paths do not cross. The swing-out ends at the bearing. Goals are kept inside the wall and off the asteroids (<see cref="EnemyPilot.Clear"/>).
 /// </summary>
 public static class PassCycle
 {
@@ -37,9 +37,9 @@ public static class PassCycle
         return enemy.Pass.Phase switch
         {
             PassPhase.RunIn => EnemyPilot.LeadPoint(enemy, around.Ship),
-            PassPhase.BreakAway => Inside(enemy, behavior, ship - (Vec2.FromAngle(enemy.Pass.Bearing) * (2 * behavior.BreakDistance)), around.Arena),
+            PassPhase.BreakAway => EnemyPilot.Clear(enemy, behavior.Clearance, ship - (Vec2.FromAngle(enemy.Pass.Bearing) * (2 * behavior.BreakDistance)), around.Arena),
             PassPhase.Regroup => GatheringPoint(enemy, behavior, around),
-            _ => Inside(enemy, behavior, ship + (Vec2.FromAngle(enemy.Pass.Bearing) * behavior.PassDistance), around.Arena),
+            _ => EnemyPilot.Clear(enemy, behavior.Clearance, ship + (Vec2.FromAngle(enemy.Pass.Bearing) * behavior.PassDistance), around.Arena),
         };
     }
 
@@ -48,7 +48,7 @@ public static class PassCycle
     {
         var ship = around.Ship;
         var behind = Vec2.FromAngle(ship.Heading + Math.PI) * behavior.RegroupDistance;
-        return Inside(enemy, behavior, ship.Position + behind, around.Arena);
+        return EnemyPilot.Clear(enemy, behavior.Clearance, ship.Position + behind, around.Arena);
     }
 
     /// <summary>The unbroken enemies of its kind, itself among them, as they were at the start of the step.</summary>
@@ -123,29 +123,5 @@ public static class PassCycle
     private static double AngleFromBehind(Vec2 offset, double behind)
     {
         return Math.IEEERemainder(offset.Angle - behind, Math.Tau);
-    }
-
-    /// <summary>
-    /// The point, moved where the enemy's hull and clearance are inside the wall and clear of the asteroids: pulled in
-    /// from the wall, then pushed straight out of each asteroid it is too near.
-    /// </summary>
-    private static Vec2 Inside(Enemy enemy, PassBehavior behavior, Vec2 point, ArenaLayout arena)
-    {
-        var margin = behavior.Clearance + enemy.Kind.HullShape.Reach;
-        var limit = Math.Max(0, arena.Radius - margin);
-        var free = point.Length <= limit ? point : point * (limit / point.Length);
-        foreach (var asteroid in arena.Asteroids)
-        {
-            var offset = free - asteroid.Shape.Center;
-            var room = asteroid.Radius + margin;
-            if (offset.Length < room)
-            {
-                // The data keeps asteroids off the arena center, so a point on one goes toward the center.
-                var away = offset.Length > 0 ? offset * (1 / offset.Length) : asteroid.Shape.Center * (-1 / asteroid.Shape.Center.Length);
-                free = asteroid.Shape.Center + (away * room);
-            }
-        }
-
-        return free;
     }
 }

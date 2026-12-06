@@ -85,6 +85,47 @@
         "keepDistance": 550,
         "clearance": 60
       }
+    },
+    {
+      "id": "rustborn-raider",
+      "name": "Rustborn raider",
+      "hull": [
+        { "x": 24, "y": 0 },
+        { "x": 8, "y": -10 },
+        { "x": -14, "y": -16 },
+        { "x": -8, "y": -4 },
+        { "x": -16, "y": 0 },
+        { "x": -8, "y": 4 },
+        { "x": -14, "y": 16 },
+        { "x": 8, "y": 10 }
+      ],
+      "hullPoints": 80,
+      "mass": 1.5,
+      "flight": {
+        "acceleration": 700,
+        "brakeDeceleration": 600,
+        "strafeAcceleration": 300,
+        "maxSpeed": 680,
+        "turnRate": 2.5,
+        "assistDrag": 0.3,
+        "assistMode": "sideGrip",
+        "assistGrip": 3.0,
+        "assistSteerRate": 2.5
+      },
+      "raid": {
+        "holdDistance": 850,
+        "holdSeconds": 2.5,
+        "rushRange": 1100,
+        "signalSeconds": 1.0,
+        "runSeconds": 3,
+        "ramDamage": 20,
+        "clearance": 60
+      },
+      "repair": {
+        "delay": 3,
+        "perSecond": 6,
+        "share": 0.5
+      }
     }
   ]
 }

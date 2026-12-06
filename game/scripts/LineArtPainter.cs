@@ -53,6 +53,9 @@ public sealed class LineArtPainter : StylePainter
 
     private static readonly Color EnemyShieldColor = new(1f, 0.75f, 0.85f, 0.8f);
 
+    /// <summary>An enemy's condition ring while it repairs itself.</summary>
+    private static readonly Color RepairColor = new(0.55f, 1f, 0.4f);
+
     private static readonly Color FlashColor = new(1f, 1f, 1f);
 
     private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
@@ -111,10 +114,10 @@ public sealed class LineArtPainter : StylePainter
         DrawCondition(canvas, center, radius, condition, DroneColor);
     }
 
-    public override void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing)
+    public override void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing, bool repairing)
     {
         canvas.DrawPolyline([.. outline, outline[0]], flashing ? FlashColor : EnemyColor, flashing ? 3 : 2, true);
-        DrawCondition(canvas, center, radius, condition, EnemyColor);
+        DrawCondition(canvas, center, radius, condition, repairing ? RepairColor : EnemyColor);
     }
 
     public override void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float size, float windUp, float? aimLine)

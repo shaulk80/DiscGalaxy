@@ -349,6 +349,8 @@ try {
     Invoke-Godot 'enemy check' @('--headless', '--path', 'game', 'res://checks/EnemyCheck.tscn')
     # Sets up the gunship fight: it comes in, winds up and fires; autocannon rounds into its front stop on its shield.
     Invoke-Godot 'gunship check' @('--headless', '--path', 'game', 'res://checks/GunshipCheck.tscn')
+    # Sets up the raider fight: it signals, rushes and rams the still ship, then retreats; hit by the check, it repairs part of it.
+    Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

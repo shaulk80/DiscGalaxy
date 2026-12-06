@@ -95,5 +95,47 @@ public static class TestEnemies
         return new Surroundings(ship, [enemy], 0, arena, 0);
     }
 
+    /// <summary>
+    /// The raid: holds 300 px off for 1 s, signals 0.5 s when the ship is within 400 px, rushes or retreats at most
+    /// 2 s, rams for 10 damage, keeps 20 px from obstacles.
+    /// </summary>
+    public static readonly RaidBehavior Raid = new(
+        HoldDistance: 300,
+        HoldSeconds: 1,
+        RushRange: 400,
+        SignalSeconds: 0.5,
+        RunSeconds: 2,
+        RamDamage: 10,
+        Clearance: 20);
+
+    /// <summary>
+    /// The diamond hull (reach 10), 40 hull points, no drag; acceleration and braking 400, top speed 300 (the test ship's
+    /// 200, its afterburner's 400), turn rate 3; no gun; flies the <see cref="Raid"/>; repairs 5 points a second after
+    /// 2 s without a hit, half of each hit's damage at most.
+    /// </summary>
+    public static readonly EnemyKind Raider = new(
+        Id: "raider",
+        Name: "Test raider",
+        Hull: TestHulls.Diamond,
+        HullPoints: 40,
+        Flight: new FlightParameters(
+            Acceleration: 400,
+            BrakeDeceleration: 400,
+            StrafeAcceleration: 100,
+            MaxSpeed: 300,
+            TurnRate: 3,
+            AssistDrag: 0,
+            AssistMode: FlightAssistMode.Drag,
+            AssistGrip: 0,
+            AssistSteerRate: 0),
+        Raid: Raid,
+        Repair: new RepairParameters(Delay: 2, PerSecond: 5, Share: 0.5));
+
+    /// <summary>The raider at the position, nose along the heading, in the raid state (the start of a hold by default).</summary>
+    public static Enemy RaiderAt(Vec2 position, double heading, Vec2 velocity = default, RaidState raid = default)
+    {
+        return new Enemy(Raider, new ShipState(position, velocity, heading), Raider.HullPoints, Raid: raid);
+    }
+
     public static readonly EnemyCatalog Catalog = new([Fighter]);
 }

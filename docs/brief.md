@@ -246,7 +246,7 @@ Each enemy tests a different skill and can be beaten in at least two ways. Signa
 | Brakk renegade gunship | Frontal shield, slow turning, a heavy gun with a visible wind-up | Out-turn it and hit the flanks, or detonate a missile behind it |
 | Rustborn raider | Rushes in, strikes, retreats and partly repairs while away | Save energy, wait for the approach, hit with everything and chase it down; or keep long-range pressure on it so it can't recover |
 
-Starting points for tuning the Rustborn raider (proposed):
+Starting points for tuning the Rustborn raider (taken up in decision 0014; its strike is a ram):
 
 - Attack runs come every few seconds and are clearly signaled, so waiting never gets dull.
 - Repairs start only after a short time without being hit, and restore only part of the damage.
