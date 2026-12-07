@@ -17,7 +17,7 @@ public partial class ShipNode : Node2D
 
     private const double HullFlashSeconds = 0.25;
 
-    private readonly StylePainter _painter = StylePainters.Default;
+    private readonly StylePainter _painter = StylePainters.Current;
 
     private Ship _ship;
 
@@ -92,7 +92,8 @@ public partial class ShipNode : Node2D
         // The arrow and the turret are in world directions, so undo the ship's own rotation while drawing them.
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawVelocity(this, _ship.Motion.Velocity.ToGodot());
-        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+        // The flames are drawn for the hull in the data, so they grow with the spike's hull size (M5).
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One * (float)SpikeSettings.HullSize);
         if (_ship.Afterburner.On || _ship.Dash.Direction == DashDirection.Forward)
         {
             _painter.DrawAfterburner(this);
@@ -103,6 +104,7 @@ public partial class ShipNode : Node2D
             _painter.DrawSideDash(this, _ship.Dash.Direction == DashDirection.Right ? 1 : -1);
         }
 
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         _painter.DrawShip(this, _hull, Rotation, _hullFlash > 0);
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawTurret(this, _aim.ToGodot());

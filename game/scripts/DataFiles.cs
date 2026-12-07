@@ -4,7 +4,10 @@ using Godot;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>Reads the tuning data files under res://data and hands their text to the Core parser (decision 0004).</summary>
+/// <summary>
+/// Reads the tuning data files under res://data and hands their text to the Core parser (decision 0004). During the
+/// M5 spike the ship, enemy and arena data grow by the hull size picked on the loadout screen (<see cref="HullScale"/>).
+/// </summary>
 public static class DataFiles
 {
     private const string ShipPath = "res://data/ship.json";
@@ -19,12 +22,12 @@ public static class DataFiles
 
     public static Result<ShipParameters> LoadShip()
     {
-        return Load(ShipPath, ShipParameters.Parse);
+        return Scaled(Load(ShipPath, ShipParameters.Parse), HullScale.Ship);
     }
 
     public static Result<ArenaLayout> LoadArena()
     {
-        return Load(ArenaPath, ArenaLayout.Parse);
+        return Scaled(Load(ArenaPath, ArenaLayout.Parse), HullScale.Arena);
     }
 
     public static Result<WeaponCatalog> LoadWeapons()
@@ -34,7 +37,18 @@ public static class DataFiles
 
     public static Result<EnemyCatalog> LoadEnemies()
     {
-        return Load(EnemiesPath, EnemyCatalog.Parse);
+        return Scaled(Load(EnemiesPath, EnemyCatalog.Parse), HullScale.Enemies);
+    }
+
+    /// <summary>The loaded data grown by the spike's hull size; an error stays as it is.</summary>
+    private static Result<T> Scaled<T>(Result<T> loaded, Func<T, double, T> scale)
+    {
+        if (loaded.Value is null)
+        {
+            return loaded;
+        }
+
+        return Result<T>.Ok(scale(loaded.Value, SpikeSettings.HullSize));
     }
 
     /// <summary>The fight list; its enemies are checked against the arena and the enemy data.</summary>

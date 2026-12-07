@@ -2,8 +2,11 @@ using Godot;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>Vector-display look: thin glowing lines on near black, dust as short streaks.</summary>
-public sealed class LineArtPainter : StylePainter
+/// <summary>
+/// Vector-display look: thin glowing lines on near black, dust as short streaks. Not sealed during the M5 spike:
+/// <see cref="RichLineArtPainter"/> keeps its effects and redraws the ships, asteroids and backdrop.
+/// </summary>
+public class LineArtPainter : StylePainter
 {
     private const int DroneCorners = 6;
 
@@ -120,7 +123,7 @@ public sealed class LineArtPainter : StylePainter
         DrawCondition(canvas, center, radius, condition, DroneColor);
     }
 
-    public override void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing, bool repairing)
+    public override void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
     {
         canvas.DrawPolyline([.. outline, outline[0]], flashing ? FlashColor : EnemyColor, flashing ? 3 : 2, true);
         DrawCondition(canvas, center, radius, condition, repairing ? RepairColor : EnemyColor);
@@ -159,7 +162,7 @@ public sealed class LineArtPainter : StylePainter
     }
 
     /// <summary>The hull left, as a ring that shrinks clockwise from the top; none while the target is whole.</summary>
-    private static void DrawCondition(CanvasItem canvas, Vector2 center, float radius, float condition, Color color)
+    protected static void DrawCondition(CanvasItem canvas, Vector2 center, float radius, float condition, Color color)
     {
         if (condition < 1)
         {

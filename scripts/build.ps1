@@ -351,6 +351,8 @@ try {
     Invoke-Godot 'gunship check' @('--headless', '--path', 'game', 'res://checks/GunshipCheck.tscn')
     # Sets up the raider fight: it signals, rushes and rams the still ship, then retreats; hit by the check, it repairs part of it.
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
+    # M5 art spike: each style and hull size starts the training and gunship fights with the hulls grown by the size.
+    Invoke-Godot 'spike check' @('--headless', '--path', 'game', 'res://checks/SpikeCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

@@ -5,7 +5,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the arena's elements in one visual style. Nodes decide where things are; the painter decides how
-/// they look. Line art (<see cref="LineArtPainter"/>) is the one style since decision 0003.
+/// they look. Line art (<see cref="LineArtPainter"/>) is the style since decision 0003; the M5 spike adds a richer
+/// line art (<see cref="RichLineArtPainter"/>).
 /// </summary>
 public abstract class StylePainter
 {
@@ -21,6 +22,21 @@ public abstract class StylePainter
     private static readonly Color FlameColor = new(1f, 0.55f, 0.15f);
 
     public abstract Color Background { get; }
+
+    /// <summary>True when the style draws a backdrop that moves with the camera (<see cref="DrawBackdrop"/>).</summary>
+    public virtual bool HasBackdrop => false;
+
+    /// <summary>True when the style's brightest colors should bloom (Godot's 2D glow).</summary>
+    public virtual bool Glows => false;
+
+    /// <summary>
+    /// Draws the backdrop behind everything around the camera's center, far enough to fill the view; nothing unless
+    /// the style has one.
+    /// </summary>
+    /// <param name="halfSize">Pixels from the center to the farthest corner of the view.</param>
+    public virtual void DrawBackdrop(CanvasItem canvas, Vector2 center, float halfSize)
+    {
+    }
 
     public abstract void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis);
 
@@ -49,9 +65,9 @@ public abstract class StylePainter
     /// <summary>
     /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows the hull
     /// it has left around its center (<paramref name="condition"/>, 0 to 1), in another color while it repairs itself;
-    /// a flashing one was just hit.
+    /// a flashing one was just hit. Its nose points along <paramref name="heading"/> (radians).
     /// </summary>
-    public abstract void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float radius, float condition, bool flashing, bool repairing);
+    public abstract void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing);
 
     /// <summary>
     /// Draws the glow of an enemy's fixed gun at its nose while it winds up (<paramref name="windUp"/> from 0 to 1, 1

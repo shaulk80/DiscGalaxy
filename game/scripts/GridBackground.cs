@@ -12,7 +12,7 @@ public partial class GridBackground : Node2D
 
     private const int Spacing = 200;
 
-    private readonly StylePainter _painter = StylePainters.Default;
+    private readonly StylePainter _painter = StylePainters.Current;
 
     public override void _Draw()
     {

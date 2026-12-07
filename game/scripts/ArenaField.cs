@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game;
 /// <summary>Draws the arena from its data: the wall around the center and the asteroids. The ship's bounces are Core rules.</summary>
 public partial class ArenaField : Node2D
 {
-    private readonly StylePainter _painter = StylePainters.Default;
+    private readonly StylePainter _painter = StylePainters.Current;
 
     private ArenaLayout? _layout;
 
