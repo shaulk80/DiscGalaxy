@@ -16,7 +16,8 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 ## Next
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
-- Next session: plan M5 (art direction): write its tasks in `docs/plan.md`, starting with the spike that flies rendered sprites (local ComfyUI) against richer line art.
+- M5 (art direction) planned on 2026-12-07: seven tasks in `docs/plan.md`; the spike flies richer line art and rendered sprites (local ComfyUI) at three hull sizes, and the owner picks style and size.
+- Next: M5 task 1, the spike setting with hull sizes and the richer line-art painter.
 - Backlog: drift toggle #7, camera lead #12 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
