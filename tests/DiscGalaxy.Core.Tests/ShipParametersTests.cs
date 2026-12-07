@@ -36,11 +36,18 @@ public class ShipParametersTests
             "seconds": 0.2,
             "cooldown": 0.8,
             "doubleTapSeconds": 0.25
+          },
+          "mounts": {
+            "pods": [ { "x": -6, "y": -5 }, { "x": -6, "y": 5 } ],
+            "engine": { "x": -6, "y": 0 },
+            "thrusters": [ { "x": 8, "y": -2 }, { "x": 8, "y": 2 } ]
           }
         }
         """;
 
     private static readonly IReadOnlyList<string> Slots = ["autocannon", "beam"];
+
+    private static readonly ShipMounts Mounts = new([new(-6, -5), new(-6, 5)], new(-6, 0), [new(8, -2), new(8, 2)]);
 
     [Fact]
     public void Valid_json_is_parsed()
@@ -49,11 +56,14 @@ public class ShipParametersTests
 
         Assert.True(result.IsSuccess);
         var expected = new ShipParameters(
-            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots, 80, new ShieldParameters(12, 1.5, 28), new DashParameters(20, 700, 0.2, 0.8, 0.25));
+            300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots, 80, new ShieldParameters(12, 1.5, 28), new DashParameters(20, 700, 0.2, 0.8, 0.25), Mounts);
         Assert.Equal(TestHulls.Dart, result.Value!.Hull);
         Assert.Equal(Slots, result.Value.Slots);
+        Assert.Equal(Mounts.Pods, result.Value.Mounts.Pods);
+        Assert.Equal(Mounts.Engine, result.Value.Mounts.Engine);
+        Assert.Equal(Mounts.Thrusters, result.Value.Mounts.Thrusters);
         // Lists compare by reference inside a record, so the rest is compared with the expected lists put in.
-        Assert.Equal(expected, result.Value with { Hull = TestHulls.Dart, Slots = Slots });
+        Assert.Equal(expected, result.Value with { Hull = TestHulls.Dart, Slots = Slots, Mounts = Mounts });
     }
 
     [Fact]
@@ -85,7 +95,12 @@ public class ShipParametersTests
     [InlineData("\"autocannon\", \"beam\", \"beam\", \"missile\"", 4)]
     public void Two_to_four_slots_are_allowed_with_repeats(string slots, int count)
     {
-        var result = ShipParameters.Parse(ValidJson.Replace("\"autocannon\", \"beam\"", slots));
+        var pods = string.Join(", ", Enumerable.Repeat("{ \"x\": -6, \"y\": 0 }", count));
+        var json = ValidJson
+            .Replace("\"autocannon\", \"beam\"", slots)
+            .Replace("{ \"x\": -6, \"y\": -5 }, { \"x\": -6, \"y\": 5 }", pods);
+
+        var result = ShipParameters.Parse(json);
 
         Assert.True(result.IsSuccess, result.Error);
         Assert.Equal(count, result.Value!.Slots.Count);
@@ -159,6 +174,19 @@ public class ShipParametersTests
     [InlineData("\"cooldown\": 0.8", "\"cooldown\": 0")]
     [InlineData("\"doubleTapSeconds\": 0.25", "\"doubleTapSeconds\": 0")]
     [InlineData("\"cooldown\": 0.8,", "")]
+    [InlineData("\"mounts\": {", "\"unused\": {")]
+    [InlineData("\"mounts\": {", "\"mounts\": null, \"unused\": {")]
+    [InlineData("\"pods\": [", "\"unused\": [")]
+    [InlineData("\"pods\": [", "\"pods\": null, \"unused\": [")]
+    [InlineData(", { \"x\": -6, \"y\": 5 } ]", " ]")]
+    [InlineData("{ \"x\": -6, \"y\": -5 }", "null")]
+    [InlineData("{ \"x\": -6, \"y\": -5 }", "{ \"x\": -6, \"y\": -20 }")]
+    [InlineData("\"engine\": { \"x\": -6, \"y\": 0 }", "\"engine\": null")]
+    [InlineData("\"engine\": { \"x\": -6, \"y\": 0 }", "\"engine\": { \"x\": -12, \"y\": 0 }")]
+    [InlineData("\"engine\": { \"x\": -6, \"y\": 0 }", "\"engine\": { \"x\": -6 }")]
+    [InlineData("\"thrusters\": [", "\"thrusters\": null, \"unused\": [")]
+    [InlineData("{ \"x\": 8, \"y\": 2 }", "{ \"x\": 8, \"y\": -1 }")]
+    [InlineData("{ \"x\": 8, \"y\": 2 }", "{ \"x\": 30, \"y\": 2 }")]
     public void Bad_or_missing_values_return_an_error_instead_of_throwing(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

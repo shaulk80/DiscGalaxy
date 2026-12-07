@@ -33,6 +33,7 @@ namespace DiscGalaxy.Core;
 /// </param>
 /// <param name="Shield">The shield, right button held ("shield" object).</param>
 /// <param name="Dash">The dash, a double tap of Q or E ("dash" object).</param>
+/// <param name="Mounts">Where the gun pods, the engine and the side thrusters sit on the hull ("mounts" object).</param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
@@ -49,7 +50,8 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("slots"), JsonRequired] IReadOnlyList<string> Slots,
     [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
     [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield,
-    [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash)
+    [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash,
+    [property: JsonPropertyName("mounts"), JsonRequired] ShipMounts Mounts)
 {
     private const int MinSlots = 2;
 
@@ -80,7 +82,8 @@ public sealed record ShipParameters(
             ?? EnergyError()
             ?? AfterburnerError()
             ?? (Shield is null ? DataChecks.Missing("shield") : Shield.Error(HullShape.Reach))
-            ?? (Dash is null ? DataChecks.Missing("dash") : Dash.Error(Energy.Capacity));
+            ?? (Dash is null ? DataChecks.Missing("dash") : Dash.Error(Energy.Capacity))
+            ?? (Mounts is null ? DataChecks.Missing("mounts") : Mounts.Error(HullShape, Slots.Count));
     }
 
     private string? SlotsError()

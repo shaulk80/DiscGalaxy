@@ -21,7 +21,8 @@ public static class TestShipParameters
         Slots: ["cannon", "cannon"],
         HullPoints: 100,
         Shield: new ShieldParameters(EnergyPerSecond: 20, EnergyPerDamage: 2, Radius: 15),
-        Dash: new DashParameters(EnergyPerDash: 25, Speed: 300, Seconds: 0.2, Cooldown: 1, DoubleTapSeconds: 0.3));
+        Dash: new DashParameters(EnergyPerDash: 25, Speed: 300, Seconds: 0.2, Cooldown: 1, DoubleTapSeconds: 0.3),
+        Mounts: new ShipMounts(Pods: [new(0, -4), new(0, 4)], Engine: new(-5, 0), Thrusters: [new(2, -3), new(2, 3)]));
 
     /// <summary>The same ship without aether drag, so speeds add up exactly.</summary>
     public static readonly ShipParameters NoDrag = Default with { AssistDrag = 0 };

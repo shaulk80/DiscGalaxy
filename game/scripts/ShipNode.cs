@@ -6,8 +6,8 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame,
-/// the dash's side jet (a forward dash shows the afterburner flame), an arrow of its velocity, the turret pointing at the aim and the raised shield. A hit flashes the shield's ring
+/// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame from
+/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, the turret pointing at the aim and the raised shield. A hit flashes the shield's ring
 /// or, when it reached the hull, the hull. Draws nothing until it has its hull, and nothing once the hull is gone
 /// (the combat view draws it breaking up).
 /// </summary>
@@ -30,17 +30,28 @@ public partial class ShipNode : Node2D
     /// <summary>Pixels of the shield ring from the ship's center (<see cref="ShieldParameters.Radius"/>).</summary>
     private float _shieldRadius;
 
+    /// <summary>Where the afterburner's flame leaves the hull (<see cref="ShipMounts.Engine"/>).</summary>
+    private Vector2 _engine;
+
+    /// <summary>The side thrusters on the left (-Y) and the right (+Y) flank (<see cref="ShipMounts.Thrusters"/>).</summary>
+    private Vector2[] _leftThrusters = [];
+
+    private Vector2[] _rightThrusters = [];
+
     /// <summary>Seconds the shield ring stays bright after a hit.</summary>
     private double _shieldFlash;
 
     /// <summary>Seconds the hull stays bright after a hit that reached it.</summary>
     private double _hullFlash;
 
-    /// <param name="shieldRadius">Pixels from the ship's center to the shield's ring.</param>
-    public void SetHull(Polygon hull, double shieldRadius)
+    /// <summary>The hull outline, the shield ring and the mounts the flames leave from, from the ship data.</summary>
+    public void SetHull(ShipParameters ship)
     {
-        _hull = [.. hull.Corners.Select(corner => corner.ToGodot())];
-        _shieldRadius = (float)shieldRadius;
+        _hull = [.. ship.HullShape.Corners.Select(corner => corner.ToGodot())];
+        _shieldRadius = (float)ship.Shield.Radius;
+        _engine = ship.Mounts.Engine.Point.ToGodot();
+        _leftThrusters = Points(ship.Mounts.ThrustersOn(-1));
+        _rightThrusters = Points(ship.Mounts.ThrustersOn(1));
         QueueRedraw();
     }
 
@@ -95,12 +106,17 @@ public partial class ShipNode : Node2D
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         if (_ship.Afterburner.On || _ship.Dash.Direction == DashDirection.Forward)
         {
-            _painter.DrawAfterburner(this);
+            _painter.DrawAfterburner(this, _engine);
         }
 
-        if (_ship.Dash.Direction is DashDirection.Left or DashDirection.Right)
+        // A dash to the right pushes off the left flank, and the other way round.
+        if (_ship.Dash.Direction == DashDirection.Right)
         {
-            _painter.DrawSideDash(this, _ship.Dash.Direction == DashDirection.Right ? 1 : -1);
+            _painter.DrawSideDash(this, _leftThrusters, -1);
+        }
+        else if (_ship.Dash.Direction == DashDirection.Left)
+        {
+            _painter.DrawSideDash(this, _rightThrusters, 1);
         }
 
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
@@ -108,5 +124,10 @@ public partial class ShipNode : Node2D
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawTurret(this, _aim.ToGodot());
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+    }
+
+    private static Vector2[] Points(IEnumerable<HullPoint> points)
+    {
+        return [.. points.Select(point => point.Point.ToGodot())];
     }
 }
