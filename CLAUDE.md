@@ -1,6 +1,6 @@
 # DiscGalaxy
 
-A single-player 2D space shooter/trader (inspired by Space Rangers, 2002) in a flat, disc-shaped galaxy. Built solo with Claude, starting with stage 1: a combat sandbox. Platform for v1: Windows PC, mouse and keyboard. Name working title, availability checked on 2026-12-02 (web, GitHub), trademark registers not yet checked (docs/decisions/0001-scope-and-name.md).
+A single-player 2D space shooter/trader (inspired by Space Rangers, 2002) in a flat, disc-shaped galaxy. Built solo with Claude: stage 0 is a combat POC, stage 1 a full combat sandbox (decision 0016). Platform for v1: Windows PC, mouse and keyboard. Name working title, availability checked on 2026-12-02 (web, GitHub), trademark registers not yet checked (docs/decisions/0001-scope-and-name.md).
 
 Your global rules in `~/.claude` (language, code quality, tests, commits, reviews) apply. This file only adds what is specific to this repository.
 

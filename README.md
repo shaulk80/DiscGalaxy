@@ -4,7 +4,7 @@ A single-player 2D space shooter and trader in a flat, disc-shaped galaxy, inspi
 
 ## Status
 
-Early development, stage 1: a combat sandbox to prove that flying and fighting are fun. So far there is the game shell (menus, an About screen) and an empty arena to fly in; there is no combat yet. See `docs/status.md` for the current state and `docs/brief.md` for the full outline.
+Early development. Stage 0, a combat proof of concept, is done: one ship, three weapons, shields, tactical pause and three enemy types, each fought alone. Stage 1, a full combat sandbox with more ships, arenas, difficulty levels, art and sound, comes next. See `docs/status.md` for the current state and `docs/brief.md` for the full outline.
 
 ## Download and run
 
