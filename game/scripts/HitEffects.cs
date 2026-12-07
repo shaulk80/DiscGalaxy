@@ -8,7 +8,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// What the hits of the fight look like for a moment: a target that is hit flashes (its hull, or the shield that
 /// stopped the shot), every hit throws a spark, a
-/// target that breaks up bursts into pieces, and a missile's blast flares as a ring. A hostile round on the ship
+/// target that breaks up bursts into pieces, and a missile's blast flares as a ring. A raider's strike flashes as a
+/// white ring around it. A hostile round or a strike on the ship
 /// flares where it struck, the shield's ring or the hull, and the ship bursts when its hull is gone. Only drawing;
 /// the hits themselves are Core rules.
 /// </summary>
@@ -24,6 +25,8 @@ public sealed class HitEffects
 
     private const double ImpactSeconds = 0.5;
 
+    private const double DischargeSeconds = 0.35;
+
     private const float SparkSize = 6;
 
     private const float ImpactSize = 18;
@@ -31,6 +34,8 @@ public sealed class HitEffects
     private readonly Dictionary<int, double> _flashes = [];
 
     private readonly Dictionary<int, double> _shieldFlashes = [];
+
+    private readonly Dictionary<int, double> _discharges = [];
 
     private List<FadingMark> _sparks = [];
 
@@ -60,7 +65,7 @@ public sealed class HitEffects
     public IReadOnlyList<FadingMark> ShieldImpacts => _shieldImpacts;
 
     public bool IsEmpty =>
-        _flashes.Count == 0 && _shieldFlashes.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0
+        _flashes.Count == 0 && _shieldFlashes.Count == 0 && _discharges.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0
         && _wrecks.Count == 0 && _hullImpacts.Count == 0 && _shieldImpacts.Count == 0;
 
     /// <summary>
@@ -102,6 +107,18 @@ public sealed class HitEffects
         }
     }
 
+    /// <summary>A target struck the ship (<see cref="FightStep.Strikers"/>): its discharge ring flashes around it.</summary>
+    public void AddStrike(int targetIndex)
+    {
+        _discharges[targetIndex] = DischargeSeconds;
+    }
+
+    /// <summary>How far the target's discharge ring has faded, 0 at the strike to 1; null when it shows none.</summary>
+    public float? DischargeProgress(int targetIndex)
+    {
+        return _discharges.TryGetValue(targetIndex, out var left) ? (float)(1 - (left / DischargeSeconds)) : null;
+    }
+
     public bool IsFlashing(int targetIndex)
     {
         return _flashes.ContainsKey(targetIndex);
@@ -117,6 +134,7 @@ public sealed class HitEffects
     {
         Fade(_flashes, delta);
         Fade(_shieldFlashes, delta);
+        Fade(_discharges, delta);
 
         _sparks = Aged(_sparks, delta);
         _bursts = Aged(_bursts, delta);
