@@ -12,7 +12,8 @@ namespace DiscGalaxy.Game.Tools;
 /// <c>godot --headless --path game res://tools/SpriteBake.tscn -- &lt;step&gt; [--only=&lt;id&gt;] [--comfyui=&lt;address&gt;]</c>.
 /// Steps: "blockouts" writes each hull's blockout from the data; "render" sends blockouts and texture prompts to the
 /// local ComfyUI and keeps the raw renders; "cut" makes the game's sprites and textures from the renders; "all" runs
-/// the three. Subjects and workflows are in game/art/spike/source. Exit code 0 on success. Not exported
+/// the three. Subjects and workflows are in game/art/spike/source; a candidate outline's sprite stays there, in
+/// "candidates". Exit code 0 on success. Not exported
 /// (export_presets.cfg excludes tools/).
 /// </summary>
 public partial class SpriteBake : Node
@@ -62,7 +63,7 @@ public partial class SpriteBake : Node
     {
         foreach (var subject in subjects.Hulls.Where(Picked))
         {
-            var hull = SpikeHulls.Find(subject.Id);
+            var hull = SpikeHulls.Find(subject);
             var written = hull.Value is null ? Result<string>.Fail(hull.Error!) : BlockoutWriter.Write(subject.Id, hull.Value);
             if (written.Error is not null)
             {
@@ -137,8 +138,9 @@ public partial class SpriteBake : Node
     {
         foreach (var subject in subjects.Hulls.Where(Picked))
         {
-            var hull = SpikeHulls.Find(subject.Id);
-            var cut = hull.Value is null ? Result<string>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value);
+            var hull = SpikeHulls.Find(subject);
+            var target = subject.IsCandidate ? ArtPaths.Candidate(subject.Id) : ArtPaths.Game(SpikeSprites.Path(subject.Id));
+            var cut = hull.Value is null ? Result<string>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value.Shape, target);
             if (cut.Error is not null)
             {
                 return cut;

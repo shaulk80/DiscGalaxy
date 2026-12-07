@@ -4,10 +4,10 @@ Spike of M5 task 2 (`docs/plan.md`). Sprites won in task 3 (decision 0017), so i
 
 ## Contents
 
-- `subjects.json`: what is rendered: the hulls (`ship`, `brakk-gunship`) with prompt and seed, and the two textures (`rock`, `backdrop`) with prompt, seed and game size.
+- `subjects.json`: what is rendered: the hulls (`ship`, `brakk-gunship`) with prompt and seed, and the two textures (`rock`, `backdrop`) with prompt, seed and game size. A hull entry may carry its own `hull` and `mounts` (same format as `ship.json`): a candidate outline not in the data yet. Its sprite is cut into `candidates/` (not committed), not into the game.
 - `workflows/hull-edit.json`: ComfyUI workflow (API format) that renders a hull from its blockout with Qwen-Image-Edit 2511 and the Lightning 4-step LoRA.
 - `workflows/texture.json`: ComfyUI workflow that renders a texture from a prompt alone with Z-Image Turbo.
-- `blockouts/`: each hull's outline from the data, flat grey on black, nose along +X, written by the bake.
+- `blockouts/`: each hull's outline from the data, flat grey on black, nose along +X, written by the bake. The player's ship carries marks for its mounts in `ship.json`: a dark bar per gun pod, a light disc for the engine, a dark square per thruster; its prompt says what each mark is.
 - `renders/`: the raw images ComfyUI returned, kept so the cut can be rerun without rendering again.
 
 ## Running the bake

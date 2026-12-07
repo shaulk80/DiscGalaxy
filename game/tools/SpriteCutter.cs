@@ -14,7 +14,8 @@ public static class SpriteCutter
     /// <summary>Sprite pixels per arena pixel, so a sprite stays sharp on a large window.</summary>
     private const float TexelsPerPixel = 2;
 
-    public static Result<string> CutHull(string id, Polygon hull)
+    /// <param name="path">Where the sprite is written, on the file system.</param>
+    public static Result<string> CutHull(string id, Polygon hull, string path)
     {
         var render = LoadRender(id);
         if (render.Value is not { } image)
@@ -28,7 +29,7 @@ public static class SpriteCutter
         crop.Resize(Mathf.CeilToInt(pixels.X), Mathf.CeilToInt(pixels.Y), Image.Interpolation.Lanczos);
         crop.Convert(Image.Format.Rgba8);
         Mask(crop, new HullMask(hull, bounds, new Rect2I(Vector2I.Zero, crop.GetSize())));
-        return Save(crop, SpikeSprites.Path(id));
+        return Save(crop, path);
     }
 
     public static Result<string> CutTexture(string id, int size)
@@ -41,7 +42,7 @@ public static class SpriteCutter
 
         var texture = SeamlessTexture.From(image);
         texture.Resize(size, size, Image.Interpolation.Lanczos);
-        return Save(texture, SpikeSprites.Path(id));
+        return Save(texture, ArtPaths.Game(SpikeSprites.Path(id)));
     }
 
     private static Result<Image> LoadRender(string id)
@@ -68,9 +69,8 @@ public static class SpriteCutter
         }
     }
 
-    private static Result<string> Save(Image image, string resourcePath)
+    private static Result<string> Save(Image image, string path)
     {
-        var path = ArtPaths.Game(resourcePath);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var error = image.SavePng(path);
         return error == Error.Ok ? Result<string>.Ok(path) : Result<string>.Fail($"{path} not saved: {error}.");
