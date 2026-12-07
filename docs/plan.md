@@ -27,11 +27,11 @@ DoD: a spike draws the player ship, the Brakk gunship, asteroids and a backdrop 
 Ground rules: the spike is throwaway; what loses is deleted and stays in git history. Ships are about 34 px long today (pirate 24 px), too small for detail, so size is picked with the style: the hulls grow in the data (collisions follow), not by camera zoom. Sprites are rendered top-down, nose along +X, lit evenly from above, so a turning ship carries no fixed sun; each sprite is cut to its hull polygon, so nothing opaque lies outside the collision shape. Renders run on the owner's local ComfyUI (path outside the repo) through its HTTP API; only models whose licence allows commercial use of outputs are used. Effects (rounds, beams, blasts, explosions) stay for M6.
 
 Tasks (one pull request each):
-1. Spike, richer line art and hull size: a spike setting on the loadout screen picks style and hull size (1x, 1.5x, 2x), applied to hull outlines and shield rings as the data loads, so collisions match the drawing. A second painter draws line art in code: filled hulls with panel lines and engine glow, Godot's 2D HDR glow, shaded asteroids with craters, a star field and a nebula backdrop. Headless check: each style and size starts a fight.
-2. Spike, rendered sprites: licences of the installed image models checked first (Qwen-Image, Qwen-Image-Edit, Z-Image, Flux.2 klein), result noted for task 3's decision. A tool writes each hull's blockout from the data polygon at each size; a ComfyUI workflow renders the player ship and the gunship from it, plus a rock texture and a backdrop; a post-process cuts each sprite to its hull. A sprite painter draws ships from the textures, asteroids as their outline polygons filled with rock, and the backdrop. Spike files in `game/art/spike/`.
+1. Spike, richer line art and hull size: spike setting on the loadout screen, hulls grown as the data loads, a rich line art painter. Done 2026-12-07, PR #33.
+2. Spike, rendered sprites: model licences checked, a bake tool (blockouts from the data, local ComfyUI, cut to the hull), a sprite painter. Done 2026-12-07; the owner picked Sprites.
 3. Pick: the owner flies both styles at each size in the training and gunship fights; decision 0017 records style, size and the model licences (replaces the style part of 0003); the losing painter and the spike setting are removed.
-4. Hull size: the chosen size goes into the data for every hull and drone, with the values tied to it (shield radii, front shield, strike radius, distances where needed); Core tests follow; the owner plays each fight once and the retune is recorded.
-5. Pipeline: for sprites, workflows and scripts in the repo, steps in `docs/art-pipeline.md`, and a headless check that fails when a ship sprite has opaque pixels outside its hull or leaves part of it empty; for line art, each hull's panel lines and glow points move into the data, so a new ship is data only.
+4. Hull size and ship outline: the chosen size goes into the data for every hull and drone, with the values tied to it (shield radii, front shield, strike radius, distances where needed). The player's ship gets a new, wider outline (owner, 2026-12-07): swept-back wings with a gun pod per slot, a main engine at the back, side thrusters inside the outline; pods, engine and thrusters are points in `ship.json`, marked on the blockout, and the flames leave from them; two or three candidates rendered, the owner picks. Slots fire from the center until M8. Core tests follow; the owner plays each fight once and the retune is recorded.
+5. Pipeline: workflows and scripts in the repo, steps in `docs/art-pipeline.md`, and a headless check that fails when a ship sprite has opaque pixels outside its hull or leaves part of it empty.
 6. Ships in style: player, pirate, gunship, raider and the practice drone and turret, with their hit flash, damage and repair states.
 7. Arena in style: asteroids, debris, dust, backdrop and wall; the owner's hand test closes M5.
 
@@ -53,7 +53,7 @@ DoD: pickups (energy, repair), exit portal, training fight, single-enemy fights,
 
 Goal: three hulls that fly and fight differently, and a wider weapon list.
 
-DoD: hulls defined in data (slots, turret or fixed mount, signature system); balanced, heavy (fixed forward gun) and fast (strong shield, fragile) hulls, each with its own signature system; variants for each weapon family; mines; a few hull-specific weapons; the loadout screen shows hulls and their slots.
+DoD: hulls defined in data (slots, turret or fixed mount, signature system); balanced, heavy (fixed forward gun) and fast (strong shield, fragile) hulls, each with its own signature system; variants for each weapon family; mines; a few hull-specific weapons; the loadout screen shows hulls and their slots; each slot fires from its gun pod on the hull (issue #18).
 
 ### M9 Behavior parts and difficulty hooks
 

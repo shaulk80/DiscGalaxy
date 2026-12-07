@@ -9,9 +9,9 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the M5 art spike, run headless by scripts/build.ps1: for each style and hull size of the spike setting
 /// it starts the training fight and the gunship fight, as the loadout screen does, and checks that the arena draws
 /// with the style's painter, that the fight runs, and that the ship's hull and shield ring, the gunship's hull and front
-/// shield and the practice drones grew by the size. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a
-/// screenshot of each fight, with the gunship moved next to the ship. Exit code 0 on success. Not exported
-/// (export_presets.cfg excludes checks/).
+/// shield and the practice drones grew by the size; in the sprite style, that the sprites load. Run in a window with
+/// "-- --shots=&lt;folder&gt;", it also saves a screenshot of each fight, with the gunship moved next to the ship. Exit
+/// code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class SpikeCheck : Node
 {
@@ -67,7 +67,7 @@ public partial class SpikeCheck : Node
             {
                 SpikeSettings.Style = style;
                 SpikeSettings.HullSize = size;
-                if (!await TrainingFightGrew(sizes, size) || !await GunshipFightGrew(sizes, size))
+                if (!SpritesLoad(style, size) || !await TrainingFightGrew(sizes, size) || !await GunshipFightGrew(sizes, size))
                 {
                     return false;
                 }
@@ -75,6 +75,19 @@ public partial class SpikeCheck : Node
         }
 
         return true;
+    }
+
+    /// <summary>In the sprite style, the ship and gunship sprites of the size, the rock and the backdrop load, so nothing falls back to code.</summary>
+    private static bool SpritesLoad(SpikeStyle style, double size)
+    {
+        if (style != SpikeStyle.Sprites)
+        {
+            return true;
+        }
+
+        string[] paths = [SpikeSprites.HullPath(SpikeSprites.ShipId, size), SpikeSprites.HullPath(GunshipFight, size), SpikeSprites.TexturePath(SpikeSprites.RockId), SpikeSprites.TexturePath(SpikeSprites.BackdropId)];
+        var missing = paths.Where(path => SpikeSprites.Texture(path) is null).ToList();
+        return CheckTools.Report(missing.Count == 0, $"{Setting(size)}: {(missing.Count == 0 ? "the sprites load" : $"missing {string.Join(", ", missing)}")}.");
     }
 
     private async Task<bool> TrainingFightGrew(SpikeSizes sizes, double size)

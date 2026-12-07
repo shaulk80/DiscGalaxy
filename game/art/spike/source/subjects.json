@@ -1,0 +1,28 @@
+{
+  "hulls": [
+    {
+      "id": "ship",
+      "seed": 1101,
+      "prompt": "Turn the flat grey silhouette into a detailed sci-fi fighter spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Teal and white armored hull panels with fine panel lines, a small glass cockpit canopy toward the nose, two blue glowing engine nozzles on the back edges. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "brakk-gunship",
+      "seed": 2202,
+      "prompt": "Turn the flat grey silhouette into a heavy armored alien gunship seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Thick dark red and rust brown armor plates with rivets, a large cannon barrel along the nose, three orange glowing engine exhausts on the back edge. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    }
+  ],
+  "textures": [
+    {
+      "id": "rock",
+      "seed": 3303,
+      "size": 512,
+      "prompt": "Seamless top-down texture of an asteroid's rock surface filling the whole frame: grey brown rough stone, small craters, cracks and pebbles, evenly lit from above, no horizon, no sky, no objects. Hand-painted 2D game texture."
+    },
+    {
+      "id": "backdrop",
+      "seed": 4406,
+      "size": 1024,
+      "prompt": "Space art: a dark starfield with faint diffuse nebula gas in deep blue and purple, in uneven soft patches all over the image, nothing bright in the center, nearly black background, many tiny dim stars. Painted 2D game backdrop."
+    }
+  ]
+}

@@ -8,4 +8,7 @@ public enum SpikeStyle
 
     /// <summary>Filled hulls, panel lines, engine glow, shaded asteroids and a star field (<see cref="RichLineArtPainter"/>).</summary>
     RichLineArt,
+
+    /// <summary>Ship sprites, rock and backdrop rendered by an image model (<see cref="SpritePainter"/>).</summary>
+    Sprites,
 }

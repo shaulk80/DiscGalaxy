@@ -177,7 +177,7 @@ public partial class CombatView : Node2D
     {
         var heading = (float)enemy.Motion.Heading;
         var outline = enemy.Outline.Corners.Select(corner => corner.ToGodot()).ToArray();
-        _painter.DrawEnemy(this, outline, center, heading, radius, (float)enemy.Condition, _effects.IsFlashing(index), enemy.Repairing);
+        _painter.DrawEnemy(this, enemy.Kind.Id, outline, center, heading, radius, (float)enemy.Condition, _effects.IsFlashing(index), enemy.Repairing);
         if (enemy.Kind.FrontShield is { } shield)
         {
             _painter.DrawFrontShield(this, center, (float)shield.Radius, heading, (float)shield.HalfAngle, _effects.IsShieldFlashing(index));

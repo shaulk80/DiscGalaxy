@@ -1,0 +1,178 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game.Tools;
+
+/// <summary>
+/// Spike of M5, the sprite bake, run by hand (not by the build):
+/// <c>godot --headless --path game res://tools/SpriteBake.tscn -- &lt;step&gt; [--only=&lt;id&gt;] [--comfyui=&lt;address&gt;]</c>.
+/// Steps: "blockouts" writes each hull's blockout from the data; "render" sends blockouts and texture prompts to the
+/// local ComfyUI and keeps the raw renders; "cut" makes the game's sprites and textures from the renders; "all" runs
+/// the three. Subjects and workflows are in game/art/spike/source. Exit code 0 on success. Not exported
+/// (export_presets.cfg excludes tools/).
+/// </summary>
+public partial class SpriteBake : Node
+{
+    private const string OnlyArgument = "--only=";
+
+    private const string AddressArgument = "--comfyui=";
+
+    private string? _only;
+
+    public override async void _Ready()
+    {
+        var arguments = OS.GetCmdlineUserArgs();
+        _only = Option(arguments, OnlyArgument);
+        var step = arguments.FirstOrDefault(argument => !argument.StartsWith("--"));
+        var subjects = SpikeSubjects.Load(ArtPaths.Subjects);
+        var result = subjects.Value is null ? Result<string>.Fail(subjects.Error!) : await Run(step, subjects.Value, Option(arguments, AddressArgument) ?? ComfyClient.DefaultAddress);
+        if (result.Error is not null)
+        {
+            GD.PushError(result.Error);
+        }
+
+        GD.Print(result.Value ?? "Sprite bake FAILED.");
+        GetTree().Quit(result.IsSuccess ? 0 : 1);
+    }
+
+    private async Task<Result<string>> Run(string? step, SpikeSubjects subjects, string address)
+    {
+        switch (step)
+        {
+            case "blockouts":
+                return WriteBlockouts(subjects);
+            case "render":
+                return await Render(subjects, address);
+            case "cut":
+                return Cut(subjects);
+            case "all":
+                var blockouts = WriteBlockouts(subjects);
+                var renders = blockouts.IsSuccess ? await Render(subjects, address) : blockouts;
+                return renders.IsSuccess ? Cut(subjects) : renders;
+            default:
+                return Result<string>.Fail("Usage: godot --headless --path game res://tools/SpriteBake.tscn -- blockouts|render|cut|all [--only=<id>] [--comfyui=<address>]");
+        }
+    }
+
+    private Result<string> WriteBlockouts(SpikeSubjects subjects)
+    {
+        foreach (var subject in subjects.Hulls.Where(Picked))
+        {
+            var hull = SpikeHulls.Find(subject.Id);
+            var written = hull.Value is null ? Result<string>.Fail(hull.Error!) : BlockoutWriter.Write(subject.Id, hull.Value);
+            if (written.Error is not null)
+            {
+                return written;
+            }
+
+            GD.Print($"Blockout {written.Value} written.");
+        }
+
+        return Result<string>.Ok("Blockouts written.");
+    }
+
+    private async Task<Result<string>> Render(SpikeSubjects subjects, string address)
+    {
+        var hullWorkflow = WorkflowTemplate.Load(ArtPaths.HullWorkflow);
+        var textureWorkflow = WorkflowTemplate.Load(ArtPaths.TextureWorkflow);
+        if (hullWorkflow.Value is null || textureWorkflow.Value is null)
+        {
+            return Result<string>.Fail(hullWorkflow.Error ?? textureWorkflow.Error!);
+        }
+
+        using var comfy = new ComfyClient(address);
+        foreach (var subject in subjects.Hulls.Where(Picked))
+        {
+            var upload = await comfy.Upload(ArtPaths.Blockout(subject.Id));
+            var rendered = upload.Value is null ? Result<string>.Fail(upload.Error!) : await RenderOne(comfy, hullWorkflow.Value, subject.Id, subject.Prompt, subject.Seed, upload.Value);
+            if (rendered.Error is not null)
+            {
+                return rendered;
+            }
+        }
+
+        foreach (var subject in subjects.Textures.Where(texture => Picked(texture.Id)))
+        {
+            var rendered = await RenderOne(comfy, textureWorkflow.Value, subject.Id, subject.Prompt, subject.Seed, null);
+            if (rendered.Error is not null)
+            {
+                return rendered;
+            }
+        }
+
+        return Result<string>.Ok("Renders written.");
+    }
+
+    private static async Task<Result<string>> RenderOne(ComfyClient comfy, WorkflowTemplate template, string id, string prompt, long seed, string? image)
+    {
+        GD.Print($"Rendering {id}...");
+        var workflow = template.Fill(prompt, seed, image);
+        var png = workflow.Value is null ? Result<byte[]>.Fail(workflow.Error!) : await comfy.Run(workflow.Value);
+        if (png.Value is null)
+        {
+            return Result<string>.Fail($"{id}: {png.Error}");
+        }
+
+        var path = ArtPaths.Render(id);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllBytesAsync(path, png.Value);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            GD.PushError($"Writing {path} failed: {exception}");
+            return Result<string>.Fail($"Cannot write {path}: {exception.Message}");
+        }
+
+        GD.Print($"Render {path} written.");
+        return Result<string>.Ok(path);
+    }
+
+    private Result<string> Cut(SpikeSubjects subjects)
+    {
+        foreach (var subject in subjects.Hulls.Where(Picked))
+        {
+            var hull = SpikeHulls.Find(subject.Id);
+            var cut = hull.Value is null ? Result<int>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value, SpikeSettings.HullSizes);
+            if (cut.Error is not null)
+            {
+                return Result<string>.Fail(cut.Error);
+            }
+
+            GD.Print($"Sprites of {subject.Id} cut at {cut.Value} sizes.");
+        }
+
+        foreach (var subject in subjects.Textures.Where(texture => Picked(texture.Id)))
+        {
+            var cut = SpriteCutter.CutTexture(subject.Id, subject.Size);
+            if (cut.Error is not null)
+            {
+                return cut;
+            }
+
+            GD.Print($"Texture {cut.Value} written.");
+        }
+
+        return Result<string>.Ok("Sprites and textures cut.");
+    }
+
+    private bool Picked(HullSubject subject)
+    {
+        return Picked(subject.Id);
+    }
+
+    private bool Picked(string id)
+    {
+        return _only is null || _only == id;
+    }
+
+    private static string? Option(string[] arguments, string prefix)
+    {
+        return arguments.FirstOrDefault(argument => argument.StartsWith(prefix))?[prefix.Length..];
+    }
+}

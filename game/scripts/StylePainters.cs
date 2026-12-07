@@ -11,5 +11,12 @@ public static class StylePainters
 
     private static readonly StylePainter RichLineArt = new RichLineArtPainter();
 
-    public static StylePainter Current => SpikeSettings.Style == SpikeStyle.RichLineArt ? RichLineArt : LineArt;
+    private static readonly StylePainter Sprites = new SpritePainter();
+
+    public static StylePainter Current => SpikeSettings.Style switch
+    {
+        SpikeStyle.RichLineArt => RichLineArt,
+        SpikeStyle.Sprites => Sprites,
+        _ => LineArt,
+    };
 }

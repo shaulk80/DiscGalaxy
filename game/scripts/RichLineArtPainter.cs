@@ -9,7 +9,7 @@ namespace DiscGalaxy.Game;
 /// the sky is a nebula with stars (<see cref="StarBackdrop"/>), and the brightest colors bloom with Godot's 2D glow.
 /// Rounds, beams, blasts and the other effects stay line art until M6.
 /// </summary>
-public sealed class RichLineArtPainter : LineArtPainter
+public class RichLineArtPainter : LineArtPainter
 {
     private const int DroneCorners = 6;
 
@@ -35,9 +35,9 @@ public sealed class RichLineArtPainter : LineArtPainter
 
     private static readonly Color DroneCore = new(2f, 1.2f, 0.4f);
 
-    private static readonly Color EnemyRing = new(1f, 0.4f, 0.55f);
+    protected static readonly Color EnemyRing = new(1f, 0.4f, 0.55f);
 
-    private static readonly Color RepairRing = new(0.55f, 1f, 0.4f);
+    protected static readonly Color RepairRing = new(0.55f, 1f, 0.4f);
 
     private static readonly Color WallColor = new(1.6f, 0.45f, 0.7f);
 
@@ -82,7 +82,7 @@ public sealed class RichLineArtPainter : LineArtPainter
         canvas.DrawRect(new Rect2(position, Vector2.One * (near ? 1.5f : 1f)), near ? NearSpeck : FarSpeck);
     }
 
-    public override void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
+    public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
     {
         HullArt.Draw(canvas, outline, Vector2.Right.Rotated(heading), EnemyHull, flashing);
         DrawCondition(canvas, center, radius, condition, repairing ? RepairRing : EnemyRing);

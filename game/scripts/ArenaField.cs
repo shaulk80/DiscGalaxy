@@ -25,6 +25,12 @@ public partial class ArenaField : Node2D
         }
     }
 
+    public override void _Ready()
+    {
+        // A style may fill asteroids with a texture that repeats (RockSprite).
+        TextureRepeat = TextureRepeatEnum.Enabled;
+    }
+
     public override void _Draw()
     {
         if (_layout is null)

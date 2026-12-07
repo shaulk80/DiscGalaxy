@@ -30,7 +30,16 @@ public static class StarBackdrop
 
     public static void Draw(CanvasItem canvas, Vector2 center, float halfSize)
     {
-        DrawNebula(canvas, center, halfSize);
+        Draw(canvas, center, halfSize, NebulaTexture.Texture, NebulaTile, Colors.White);
+    }
+
+    /// <summary>
+    /// The stars over another sky: a seamless texture, repeated every <paramref name="tile"/> pixels of the arena and
+    /// multiplied by <paramref name="shade"/> (white keeps it as it is).
+    /// </summary>
+    public static void Draw(CanvasItem canvas, Vector2 center, float halfSize, Texture2D sky, float tile, Color shade)
+    {
+        DrawSky(canvas, center, halfSize, sky, tile, shade);
         foreach (var layer in Layers)
         {
             DrawStars(canvas, center, halfSize, layer);
@@ -38,16 +47,15 @@ public static class StarBackdrop
     }
 
     /// <summary>
-    /// The nebula over the view, placed as the parallax puts it: one rectangle whose texture repeats, so the
+    /// The sky texture over the view, placed as the parallax puts it: one rectangle whose texture repeats, so the
     /// seamless texture shows no edges (the canvas item must repeat its textures, <see cref="BackdropLayer"/>).
     /// </summary>
-    private static void DrawNebula(CanvasItem canvas, Vector2 center, float halfSize)
+    private static void DrawSky(CanvasItem canvas, Vector2 center, float halfSize, Texture2D texture, float tile, Color shade)
     {
-        var texture = NebulaTexture.Texture;
         var fieldCorner = (center * NebulaParallax) - (Vector2.One * halfSize);
         var view = new Rect2(center - (Vector2.One * halfSize), Vector2.One * halfSize * 2);
-        var texelsPerPixel = texture.GetSize() / NebulaTile;
-        canvas.DrawTextureRectRegion(texture, view, new Rect2(fieldCorner * texelsPerPixel, view.Size * texelsPerPixel));
+        var texelsPerPixel = texture.GetSize() / tile;
+        canvas.DrawTextureRectRegion(texture, view, new Rect2(fieldCorner * texelsPerPixel, view.Size * texelsPerPixel), shade);
     }
 
     private static void DrawStars(CanvasItem canvas, Vector2 center, float halfSize, StarLayer layer)
