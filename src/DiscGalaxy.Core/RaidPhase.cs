@@ -12,7 +12,7 @@ public enum RaidPhase
     /// <summary>Brakes and points its nose at the ship; the nose glows and a line shows where the rush goes.</summary>
     Signal,
 
-    /// <summary>Flies at the ship at full thrust to ram it.</summary>
+    /// <summary>Flies at the ship at full thrust to strike it at point-blank range.</summary>
     Rush,
 
     /// <summary>Flies back out to its hold distance.</summary>

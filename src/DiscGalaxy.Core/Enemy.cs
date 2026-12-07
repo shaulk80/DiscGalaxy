@@ -6,8 +6,8 @@ namespace DiscGalaxy.Core;
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
 /// Shots, blasts and bumps meet its hull outline; a shield over its nose (<see cref="EnemyKind.FrontShield"/>) stops
-/// shots from the front first and takes the blasts in front. A raider has no gun: it rams the ship in a rush
-/// (<see cref="RamDamage"/>), and may repair itself (<see cref="EnemyKind.Repair"/>).
+/// shots from the front first and takes the blasts in front. A raider has no gun: in a rush it strikes the ship at
+/// point-blank range with a discharge (<see cref="Strike"/>), and may repair itself (<see cref="EnemyKind.Repair"/>).
 /// </summary>
 /// <param name="Hull">Hull points left.</param>
 /// <param name="Pass">Where it is in its pass cycle, for a kind that attacks in passes; a fight starts with a run-in.</param>
@@ -57,9 +57,6 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>True while it repairs itself: long enough without a hit, with damage that repairs can still restore.</summary>
     public bool Repairing => Kind.Repair is { } repair && !IsBroken && Repair.Repairing(Hull, FullHull, repair);
 
-    /// <summary>A raider's ram damage while it rushes; 0 otherwise.</summary>
-    public double RamDamage => Raid.Phase == RaidPhase.Rush ? Kind.Raid?.RamDamage ?? 0 : 0;
-
     public ITarget Moved(Surroundings around, double deltaSeconds)
     {
         if (IsBroken || Kind.Behavior is not { } behavior)
@@ -95,10 +92,27 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return this with { Hull = hull, Repair = repair };
     }
 
-    /// <summary>After it rammed the ship, its rush ends in a retreat.</summary>
-    public ITarget Rammed()
+    /// <summary>
+    /// A rushing raider discharges once the ship's hull comes within its strike radius
+    /// (<see cref="RaidBehavior.StrikeRadius"/>, from its center): the strike hits the hull point nearest it, and the
+    /// rush ends in a retreat. Any other enemy, or a raider in another phase, does not strike.
+    /// </summary>
+    public TargetStrike Strike(ShipState ship, Polygon hull)
     {
-        return this with { Raid = RaidState.Begin(RaidPhase.Retreat) };
+        if (IsBroken || Raid.Phase != RaidPhase.Rush || Kind.Raid is not { } raid)
+        {
+            return new TargetStrike(this, null);
+        }
+
+        var placed = hull.Placed(ship.Position, ship.Heading);
+        var nearest = placed.Contains(Position) ? Position : placed.NearestPoint(Position);
+        if ((nearest - Position).Length > raid.StrikeRadius)
+        {
+            return new TargetStrike(this, null);
+        }
+
+        var retreating = this with { Raid = RaidState.Begin(RaidPhase.Retreat) };
+        return new TargetStrike(retreating, new StrikeHit(Position, nearest, raid.StrikeDamage));
     }
 
     public ITarget Knocked(Vec2 shift, Vec2 velocityChange)

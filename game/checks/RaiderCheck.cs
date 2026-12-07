@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the Rustborn raider fight, run headless by scripts/build.ps1: the arena is set up with that fight of
 /// fights.json, as the loadout screen's fight list does, and the ship waits at its start. The fight must hold one
-/// enemy on a raid; it must signal (its nose glows), rush in and ram the ship, which loses hull, then retreat. Then the
+/// enemy on a raid; it must signal (its nose glows), rush in and strike the ship at point-blank range, which loses hull, then retreat. Then the
 /// check takes hull off it, and left alone it must repair part of that, but not all. Exit code 0 on success. Not
 /// exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -19,10 +19,10 @@ public partial class RaiderCheck : Node
 
     private const int WarmupFrames = 10;
 
-    /// <summary>Upper limit for the raider to come in, signal, rush and ram: 20 s.</summary>
-    private const int MaxRamFrames = 1200;
+    /// <summary>Upper limit for the raider to come in, signal, rush and strike: 20 s.</summary>
+    private const int MaxStrikeFrames = 1200;
 
-    /// <summary>Upper limit for the retreat to start after the ram: 3 s.</summary>
+    /// <summary>Upper limit for the retreat to start after the strike: 3 s.</summary>
     private const int MaxRetreatFrames = 180;
 
     /// <summary>How much hull the check takes off the raider.</summary>
@@ -61,7 +61,7 @@ public partial class RaiderCheck : Node
             return false;
         }
 
-        return await ItSignalsRushesAndRams(fight) && await ItRetreats(fight) && await ItRepairsPartOfTheDamage(fight);
+        return await ItSignalsRushesAndStrikes(fight) && await ItRetreats(fight) && await ItRepairsPartOfTheDamage(fight);
     }
 
     private static Enemy Raider(FightNode fight)
@@ -69,20 +69,20 @@ public partial class RaiderCheck : Node
         return (Enemy)fight.State!.Targets[0];
     }
 
-    private async Task<bool> ItSignalsRushesAndRams(FightNode fight)
+    private async Task<bool> ItSignalsRushesAndStrikes(FightNode fight)
     {
         var full = fight.Current.Hull;
         var glowSeen = false;
         var frames = 0;
-        while (frames < MaxRamFrames && fight.Current.Hull == full)
+        while (frames < MaxStrikeFrames && fight.Current.Hull == full)
         {
             await CheckTools.WaitPhysicsFrames(this, 1);
             glowSeen |= Raider(fight).WindUpFraction > 0;
             frames++;
         }
 
-        var rammed = fight.Current.Hull < full;
-        return CheckTools.Report(glowSeen && rammed, $"In {frames} frames: signal {(glowSeen ? "seen" : "missing")}, ship hull {fight.Current.Hull:0}/{full:0}.");
+        var struck = fight.Current.Hull < full;
+        return CheckTools.Report(glowSeen && struck, $"In {frames} frames: signal {(glowSeen ? "seen" : "missing")}, ship hull {fight.Current.Hull:0}/{full:0}.");
     }
 
     private async Task<bool> ItRetreats(FightNode fight)
@@ -95,7 +95,7 @@ public partial class RaiderCheck : Node
         }
 
         var phase = Raider(fight).Raid.Phase;
-        return CheckTools.Report(phase == RaidPhase.Retreat, $"{frames} frames after the ram it is in its {phase} phase; it must retreat.");
+        return CheckTools.Report(phase == RaidPhase.Retreat, $"{frames} frames after the strike it is in its {phase} phase; it must retreat.");
     }
 
     private async Task<bool> ItRepairsPartOfTheDamage(FightNode fight)

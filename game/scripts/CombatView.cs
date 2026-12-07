@@ -7,8 +7,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the enemy ships, the
-/// rounds and missiles in flight with their locks, the hostile rounds, the beams, the hits, the blasts and the ship
-/// breaking up.
+/// rounds and missiles in flight with their locks, the hostile rounds, the beams, the hits, the blasts, a raider's
+/// discharge ring and the ship breaking up.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -40,6 +40,11 @@ public partial class CombatView : Node2D
         foreach (var blast in step.Blasts)
         {
             _effects.Add(blast);
+        }
+
+        foreach (var striker in step.Strikers)
+        {
+            _effects.AddStrike(striker);
         }
 
         foreach (var hit in step.ShipHits)
@@ -122,7 +127,8 @@ public partial class CombatView : Node2D
 
     /// <summary>
     /// The targets that are not broken, each with a lock mark when a missile in flight homes on it or the next launch
-    /// would; a turret's gun aimed at the ship, an enemy's shield over its nose and its nose glowing before its burst.
+    /// would; a turret's gun aimed at the ship, an enemy's shield over its nose, its nose glowing before its burst and
+    /// a raider's discharge ring.
     /// </summary>
     private void DrawTargets(Fight fight)
     {
@@ -182,6 +188,11 @@ public partial class CombatView : Node2D
             var forward = Vector2.Right.Rotated(heading);
             var aimLine = (float?)enemy.Kind.AimLine;
             _painter.DrawNoseGlow(this, center + (forward * radius), forward, radius, (float)enemy.WindUpFraction, aimLine);
+        }
+
+        if (_effects.DischargeProgress(index) is { } progress && enemy.Kind.Raid is { } raid)
+        {
+            _painter.DrawDischarge(this, center, (float)raid.StrikeRadius, progress);
         }
     }
 }

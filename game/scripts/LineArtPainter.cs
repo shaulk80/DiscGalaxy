@@ -31,6 +31,12 @@ public sealed class LineArtPainter : StylePainter
     /// <summary>Pixels of the dashed line that shows where a winding-up turret will shoot.</summary>
     private const float WarningLength = 140;
 
+    /// <summary>Kinks of the jagged arc on a discharge ring.</summary>
+    private const int DischargeKinks = 28;
+
+    /// <summary>How far a kink of the jagged arc strays from the ring, as a share of its radius.</summary>
+    private const float DischargeJitter = 0.07f;
+
     private static readonly Color GridColor = new(0.12f, 0.22f, 0.32f);
 
     private static readonly Color AxisColor = new(0.3f, 0.5f, 0.7f);
@@ -125,6 +131,26 @@ public sealed class LineArtPainter : StylePainter
         // A pirate fighter (size 15) gets a glow of 2 px growing to 7 px; larger hulls get a larger one.
         canvas.DrawCircle(nose, size * (0.13f + (0.33f * windUp)), HostileColor with { A = 0.35f + (0.5f * windUp) });
         canvas.DrawDashedLine(nose, nose + (forward * (aimLine ?? WarningLength)), HostileColor with { A = windUp }, 1.5f, 8, true, true);
+    }
+
+    public override void DrawDischarge(CanvasItem canvas, Vector2 center, float radius, float progress)
+    {
+        // A white disc and a thick ring that fade, with a jagged arc along the ring that changes every frame, so the
+        // strike reads as electric.
+        var fade = 1 - progress;
+        canvas.DrawCircle(center, radius, FlashColor with { A = 0.35f * fade * fade });
+        canvas.DrawArc(center, radius, 0, Mathf.Tau, 48, FlashColor with { A = fade }, 1 + (4 * fade), true);
+        var frame = Engine.GetProcessFrames();
+        var arc = new Vector2[DischargeKinks + 1];
+        for (var index = 0; index < DischargeKinks; index++)
+        {
+            var kink = (int)(((ulong)index * 7 + frame) % 5) - 2;
+            var reach = radius * (1 + (DischargeJitter * kink / 2));
+            arc[index] = center + (Vector2.Right.Rotated(Mathf.Tau * index / DischargeKinks) * reach);
+        }
+
+        arc[DischargeKinks] = arc[0];
+        canvas.DrawPolyline(arc, FlashColor with { A = 0.8f * fade }, 2, true);
     }
 
     public override void DrawFrontShield(CanvasItem canvas, Vector2 center, float radius, float heading, float halfAngle, bool flashing)

@@ -63,6 +63,12 @@ public abstract class StylePainter
     public abstract void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float size, float windUp, float? aimLine);
 
     /// <summary>
+    /// Draws a raider's high-voltage strike: a white ring of the strike radius around its center that flashes and
+    /// fades (<paramref name="progress"/> from 0 at the strike to 1).
+    /// </summary>
+    public abstract void DrawDischarge(CanvasItem canvas, Vector2 center, float radius, float progress);
+
+    /// <summary>
     /// Draws an enemy's front shield: an arc of the radius around its center, <paramref name="halfAngle"/> radians to
     /// each side of its heading; bright for a moment after it stopped a shot.
     /// </summary>

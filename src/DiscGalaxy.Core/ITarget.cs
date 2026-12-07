@@ -47,13 +47,14 @@ public interface ITarget
     /// <param name="hull">The ship's hull outline in ship coordinates (<see cref="ShipParameters.HullShape"/>).</param>
     HullContact? Contact(ShipState ship, Polygon hull);
 
-    /// <summary>Damage it does to the ship when it meets it now (a raider's ram, <see cref="TargetCollisions.Bump"/>); 0 for the others.</summary>
-    double RamDamage => 0;
-
-    /// <summary>After its ram met the ship; a target that does not ram stays as it is.</summary>
-    ITarget Rammed()
+    /// <summary>
+    /// Its strike at the ship, if it strikes now (a rushing raider's discharge, <see cref="Striking"/>): itself after
+    /// the strike and the hit. A target that does not strike stays as it is, with no hit.
+    /// </summary>
+    /// <param name="hull">The ship's hull outline in ship coordinates (<see cref="ShipParameters.HullShape"/>).</param>
+    TargetStrike Strike(ShipState ship, Polygon hull)
     {
-        return this;
+        return new TargetStrike(this, null);
     }
 
     /// <summary>Moved by the shift, with the velocity change added; a bump from the ship (<see cref="TargetCollisions.Bump"/>).</summary>

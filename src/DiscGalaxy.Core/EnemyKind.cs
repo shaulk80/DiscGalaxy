@@ -16,7 +16,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Gun">Its gun, fixed along the nose; needed for <paramref name="Passes"/> and <paramref name="Standoff"/>, left out for a <paramref name="Raid"/>.</param>
 /// <param name="Passes">Attack passes in a swarm.</param>
 /// <param name="Standoff">Holding off at a middle distance and firing.</param>
-/// <param name="Raid">Hit and run: rushing in to ram the ship, then retreating.</param>
+/// <param name="Raid">Hit and run: rushing in to strike the ship at point-blank range, then retreating.</param>
 /// <param name="FrontShield">A shield over its nose; left out, none.</param>
 /// <param name="Repair">Self-repair after some time without a hit; left out, none.</param>
 /// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (arena.json's droneKnock.mass).</param>
@@ -42,7 +42,7 @@ public sealed record EnemyKind(
     [JsonIgnore]
     public IEnemyBehavior? Behavior => Standoff ?? Raid ?? (IEnemyBehavior?)Passes;
 
-    /// <summary>The speed a lead point is worked out for (<see cref="EnemyPilot.LeadPoint"/>): its rounds', or without a gun its own top speed, for a ram.</summary>
+    /// <summary>The speed a lead point is worked out for (<see cref="EnemyPilot.LeadPoint"/>): its rounds', or without a gun its own top speed, for a rush.</summary>
     [JsonIgnore]
     public double LeadSpeed => Gun?.RoundSpeed ?? Flight.MaxSpeed;
 
