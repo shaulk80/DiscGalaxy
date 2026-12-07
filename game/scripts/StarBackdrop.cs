@@ -4,16 +4,13 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5: the rich line art's backdrop, far behind the arena: a nebula and two layers of stars, each moving a
-/// little with the camera, so the sky reads as deep and does not compete with the dust that shows speed. A few
-/// stars are brighter than white, so they bloom with the 2D glow.
+/// The backdrop, far behind the arena: a rendered sky and two layers of stars, each moving a little with the camera,
+/// so the sky reads as deep and does not compete with the dust that shows speed. A few stars are brighter than white,
+/// so they bloom with the 2D glow.
 /// </summary>
 public static class StarBackdrop
 {
-    /// <summary>Pixels of the arena one stretched nebula tile covers.</summary>
-    private const float NebulaTile = 4096;
-
-    private const float NebulaParallax = 0.05f;
+    private const float SkyParallax = 0.05f;
 
     /// <summary>Stars with a brightness above this are the bright ones that bloom.</summary>
     private const float BrightFrom = 0.94f;
@@ -28,18 +25,19 @@ public static class StarBackdrop
 
     private static readonly Color BrightStarColor = new(2.2f, 2.1f, 1.8f);
 
-    public static void Draw(CanvasItem canvas, Vector2 center, float halfSize)
-    {
-        Draw(canvas, center, halfSize, NebulaTexture.Texture, NebulaTile, Colors.White);
-    }
-
     /// <summary>
-    /// The stars over another sky: a seamless texture, repeated every <paramref name="tile"/> pixels of the arena and
+    /// The stars over a sky: a seamless texture, repeated every <paramref name="tile"/> pixels of the arena and
     /// multiplied by <paramref name="shade"/> (white keeps it as it is).
     /// </summary>
     public static void Draw(CanvasItem canvas, Vector2 center, float halfSize, Texture2D sky, float tile, Color shade)
     {
         DrawSky(canvas, center, halfSize, sky, tile, shade);
+        DrawStars(canvas, center, halfSize);
+    }
+
+    /// <summary>The two layers of stars alone.</summary>
+    public static void DrawStars(CanvasItem canvas, Vector2 center, float halfSize)
+    {
         foreach (var layer in Layers)
         {
             DrawStars(canvas, center, halfSize, layer);
@@ -52,7 +50,7 @@ public static class StarBackdrop
     /// </summary>
     private static void DrawSky(CanvasItem canvas, Vector2 center, float halfSize, Texture2D texture, float tile, Color shade)
     {
-        var fieldCorner = (center * NebulaParallax) - (Vector2.One * halfSize);
+        var fieldCorner = (center * SkyParallax) - (Vector2.One * halfSize);
         var view = new Rect2(center - (Vector2.One * halfSize), Vector2.One * halfSize * 2);
         var texelsPerPixel = texture.GetSize() / tile;
         canvas.DrawTextureRectRegion(texture, view, new Rect2(fieldCorner * texelsPerPixel, view.Size * texelsPerPixel), shade);

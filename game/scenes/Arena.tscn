@@ -1,7 +1,6 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
-[ext_resource type="Script" path="res://scripts/GridBackground.cs" id="2_grid"]
 [ext_resource type="Script" path="res://scripts/ShipNode.cs" id="3_ship"]
 [ext_resource type="Script" path="res://scripts/DustLayer.cs" id="4_dust"]
 [ext_resource type="Script" path="res://scripts/ShipCamera.cs" id="5_camera"]
@@ -32,10 +31,6 @@ color = Color(0.02, 0.03, 0.06, 1)
 [node name="Backdrop" type="Node2D" parent="."]
 process_mode = 1
 script = ExtResource("12_backdrop")
-
-[node name="Grid" type="Node2D" parent="."]
-process_mode = 1
-script = ExtResource("2_grid")
 
 [node name="Dust" type="Node2D" parent="."]
 process_mode = 1

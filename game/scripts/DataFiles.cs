@@ -5,8 +5,9 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Reads the tuning data files under res://data and hands their text to the Core parser (decision 0004). During the
-/// M5 spike the ship, enemy and arena data grow by the hull size picked on the loadout screen (<see cref="HullScale"/>).
+/// Reads the tuning data files under res://data and hands their text to the Core parser (decision 0004). The ship,
+/// enemy and arena data grow by the hull size of decision 0017 (<see cref="HullSize"/>, <see cref="HullScale"/>) until
+/// M5 task 4 writes it into the data.
 /// </summary>
 public static class DataFiles
 {
@@ -40,7 +41,7 @@ public static class DataFiles
         return Scaled(Load(EnemiesPath, EnemyCatalog.Parse), HullScale.Enemies);
     }
 
-    /// <summary>The loaded data grown by the spike's hull size; an error stays as it is.</summary>
+    /// <summary>The loaded data grown by the hull size; an error stays as it is.</summary>
     private static Result<T> Scaled<T>(Result<T> loaded, Func<T, double, T> scale)
     {
         if (loaded.Value is null)
@@ -48,7 +49,7 @@ public static class DataFiles
             return loaded;
         }
 
-        return Result<T>.Ok(scale(loaded.Value, SpikeSettings.HullSize));
+        return Result<T>.Ok(scale(loaded.Value, HullSize.Factor));
     }
 
     /// <summary>The fight list; its enemies are checked against the arena and the enemy data.</summary>

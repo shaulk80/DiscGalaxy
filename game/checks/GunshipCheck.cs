@@ -26,8 +26,11 @@ public partial class GunshipCheck : Node
     /// <summary>How long the rounds are fired into its front: 2 s.</summary>
     private const int FireFrames = 120;
 
-    /// <summary>A round this near the gunship's center has reached its shield, which stops it within the next frame.</summary>
-    private const double ReachedDistance = 120;
+    /// <summary>
+    /// A round this far past the radius of the gunship's front shield has reached the shield, which stops it within the
+    /// next frame.
+    /// </summary>
+    private const double ReachedMargin = 52;
 
     private SubViewport? _screen;
 
@@ -89,11 +92,12 @@ public partial class GunshipCheck : Node
     {
         CheckTools.SetMouseHeld(MouseButton.Left, true);
         var reached = false;
+        var reachedDistance = Gunship(fight).Kind.FrontShield!.Radius + ReachedMargin;
         for (var frame = 0; frame < FireFrames; frame++)
         {
             await CheckTools.AimAt(this, _screen!, () => Gunship(fight).Position, 1);
             var gunship = Gunship(fight).Position;
-            reached |= fight.State!.Rounds.Any(round => (round.Position - gunship).Length < ReachedDistance);
+            reached |= fight.State!.Rounds.Any(round => (round.Position - gunship).Length < reachedDistance);
         }
 
         CheckTools.SetMouseHeld(MouseButton.Left, false);

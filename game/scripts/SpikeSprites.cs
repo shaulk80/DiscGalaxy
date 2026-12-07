@@ -6,8 +6,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Spike of M5: the rendered sprites and textures in res://art/spike, made by the sprite bake (game/tools/SpriteBake).
-/// A hull has one sprite per hull size, cut to its outline at that size. A missing file is null, so the painter
-/// falls back to drawing that thing in code.
+/// A hull's sprite is cut to its outline at the hull size of decision 0017 (<see cref="HullSize"/>). A missing file is
+/// null, so the painter falls back to drawing that thing in code.
 /// </summary>
 public static class SpikeSprites
 {
@@ -21,7 +21,7 @@ public static class SpikeSprites
 
     private static readonly Dictionary<string, Texture2D?> Loaded = [];
 
-    /// <summary>The sprite of a hull ("ship" or an enemy's id) at a hull size, such as res://art/spike/ship-1.5x.png.</summary>
+    /// <summary>The sprite of a hull ("ship" or an enemy's id) at a hull size, such as res://art/spike/ship-2x.png.</summary>
     public static string HullPath(string id, double size)
     {
         return $"{Folder}/{id}-{size.ToString("0.#", CultureInfo.InvariantCulture)}x.png";
@@ -34,7 +34,7 @@ public static class SpikeSprites
 
     public static Texture2D? Hull(string id)
     {
-        return Texture(HullPath(id, SpikeSettings.HullSize));
+        return Texture(HullPath(id, HullSize.Factor));
     }
 
     public static Texture2D? Texture(string path)

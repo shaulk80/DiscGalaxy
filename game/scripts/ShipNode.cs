@@ -92,8 +92,8 @@ public partial class ShipNode : Node2D
         // The arrow and the turret are in world directions, so undo the ship's own rotation while drawing them.
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawVelocity(this, _ship.Motion.Velocity.ToGodot());
-        // The flames are drawn for the hull in the data, so they grow with the spike's hull size (M5).
-        DrawSetTransform(Vector2.Zero, 0, Vector2.One * (float)SpikeSettings.HullSize);
+        // The flames are drawn for the hull in the data, so they grow with the hull size (decision 0017).
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One * (float)HullSize.Factor);
         if (_ship.Afterburner.On || _ship.Dash.Direction == DashDirection.Forward)
         {
             _painter.DrawAfterburner(this);

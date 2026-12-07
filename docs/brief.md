@@ -309,7 +309,7 @@ Starting points for tuning the Rustborn raider (taken up in decision 0014; its s
 
 ### Look and Feel
 
-- The art style is chosen by flying both candidates in the arena: rendered ship sprites, or richer line art drawn by code (decision 0016). Ships always match their collision shapes.
+- The art style is rendered sprites, at twice the stage 0 hull size, chosen on 2026-12-07 by flying them against richer line art in the arena (decisions 0016, 0017). Ships always match their collision shapes.
 - Asteroids, debris, dust and space effects are drawn by code.
 - Explosions, hit-stop, clear hit feedback, sound effects and music.
 - No screen shake: the owner turns it off in every game.
@@ -344,7 +344,6 @@ None of these blocks stage 1.
 
 - Final title. A web search on 2026-11-29 showed no game, company or trademark named DiscGalaxy or Disc Galaxy, but disc golf brands use similar names and "disc galaxy" is an astronomy term. Check game stores, trademark registers and web domains directly before any public release.
 - Final race names.
-- Art style: rendered sprites or richer line art, chosen by a spike at the start of stage 1 (the camera is settled in decision 0003).
 - Sources for music and sound (they come in stage 1).
 - When the remaining non-playable races appear. The Rustborn arrive in stage 0, the Choir and Skarn in stage 1, the Vessk collectors in stage 3.
 - Race traits and what each captain background offers.
