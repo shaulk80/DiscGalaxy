@@ -5,9 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Reads the tuning data files under res://data and hands their text to the Core parser (decision 0004). The ship,
-/// enemy and arena data grow by the hull size of decision 0017 (<see cref="HullSize"/>, <see cref="HullScale"/>) until
-/// M5 task 4 writes it into the data.
+/// Reads the tuning data files under res://data and hands their text to the Core parser (decision 0004).
 /// </summary>
 public static class DataFiles
 {
@@ -23,12 +21,12 @@ public static class DataFiles
 
     public static Result<ShipParameters> LoadShip()
     {
-        return Scaled(Load(ShipPath, ShipParameters.Parse), HullScale.Ship);
+        return Load(ShipPath, ShipParameters.Parse);
     }
 
     public static Result<ArenaLayout> LoadArena()
     {
-        return Scaled(Load(ArenaPath, ArenaLayout.Parse), HullScale.Arena);
+        return Load(ArenaPath, ArenaLayout.Parse);
     }
 
     public static Result<WeaponCatalog> LoadWeapons()
@@ -38,18 +36,7 @@ public static class DataFiles
 
     public static Result<EnemyCatalog> LoadEnemies()
     {
-        return Scaled(Load(EnemiesPath, EnemyCatalog.Parse), HullScale.Enemies);
-    }
-
-    /// <summary>The loaded data grown by the hull size; an error stays as it is.</summary>
-    private static Result<T> Scaled<T>(Result<T> loaded, Func<T, double, T> scale)
-    {
-        if (loaded.Value is null)
-        {
-            return loaded;
-        }
-
-        return Result<T>.Ok(scale(loaded.Value, HullSize.Factor));
+        return Load(EnemiesPath, EnemyCatalog.Parse);
     }
 
     /// <summary>The fight list; its enemies are checked against the arena and the enemy data.</summary>

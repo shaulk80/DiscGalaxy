@@ -6,8 +6,8 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the art style (decision 0017), run headless by scripts/build.ps1: the ship and gunship sprites at the
-/// hull size, the rock texture and the backdrop load, so nothing falls back to code; then it starts the training fight
+/// UI check of the art style (decision 0017), run headless by scripts/build.ps1: the ship and gunship sprites, the
+/// rock texture and the backdrop load, so nothing falls back to code; then it starts the training fight
 /// and the gunship fight, as the loadout screen does, and checks that each runs with the sprite painter's background
 /// and glow. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each fight, with the
 /// gunship moved next to the ship. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
@@ -45,8 +45,8 @@ public partial class StyleCheck : Node
 
     private static bool SpritesLoad()
     {
-        string[] paths = [SpikeSprites.HullPath(SpikeSprites.ShipId, HullSize.Factor), SpikeSprites.HullPath(GunshipFight, HullSize.Factor), SpikeSprites.TexturePath(SpikeSprites.RockId), SpikeSprites.TexturePath(SpikeSprites.BackdropId)];
-        var missing = paths.Where(path => SpikeSprites.Texture(path) is null).ToList();
+        string[] ids = [SpikeSprites.ShipId, GunshipFight, SpikeSprites.RockId, SpikeSprites.BackdropId];
+        var missing = ids.Where(id => SpikeSprites.Sprite(id) is null).Select(SpikeSprites.Path).ToList();
         return CheckTools.Report(missing.Count == 0, missing.Count == 0 ? "The sprites load." : $"Missing sprites: {string.Join(", ", missing)}.");
     }
 

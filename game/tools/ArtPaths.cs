@@ -28,7 +28,7 @@ public static class ArtPaths
         return Path.Combine(Source, "renders", $"{id}.png");
     }
 
-    /// <summary>A game file, such as <see cref="SpikeSprites.HullPath"/> gives, on the file system.</summary>
+    /// <summary>A game file, such as <see cref="SpikeSprites.Path"/> gives, on the file system.</summary>
     public static string Game(string resourcePath)
     {
         return ProjectSettings.GlobalizePath(resourcePath);

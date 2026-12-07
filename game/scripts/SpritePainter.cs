@@ -24,7 +24,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawBackdrop(CanvasItem canvas, Vector2 center, float halfSize)
     {
-        if (SpikeSprites.Texture(SpikeSprites.TexturePath(SpikeSprites.BackdropId)) is { } sky)
+        if (SpikeSprites.Sprite(SpikeSprites.BackdropId) is { } sky)
         {
             StarBackdrop.Draw(canvas, center, halfSize, sky, BackdropTile, SkyShade);
             return;
@@ -35,7 +35,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawAsteroid(CanvasItem canvas, Vector2[] outline)
     {
-        if (SpikeSprites.Texture(SpikeSprites.TexturePath(SpikeSprites.RockId)) is { } rock)
+        if (SpikeSprites.Sprite(SpikeSprites.RockId) is { } rock)
         {
             RockSprite.Draw(canvas, outline, rock);
             return;
@@ -46,7 +46,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, bool flashing)
     {
-        if (SpikeSprites.Hull(SpikeSprites.ShipId) is { } sprite)
+        if (SpikeSprites.Sprite(SpikeSprites.ShipId) is { } sprite)
         {
             DrawSprite(canvas, hull, hull, sprite, flashing);
             return;
@@ -57,7 +57,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
     {
-        if (SpikeSprites.Hull(kindId) is not { } sprite)
+        if (SpikeSprites.Sprite(kindId) is not { } sprite)
         {
             base.DrawEnemy(canvas, kindId, outline, center, heading, radius, condition, flashing, repairing);
             return;

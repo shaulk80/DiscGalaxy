@@ -4,10 +4,10 @@
       "id": "pirate",
       "name": "Pirate fighter",
       "hull": [
-        { "x": 15, "y": 0 },
-        { "x": -9, "y": -11 },
-        { "x": -5, "y": 0 },
-        { "x": -9, "y": 11 }
+        { "x": 30, "y": 0 },
+        { "x": -18, "y": -22 },
+        { "x": -10, "y": 0 },
+        { "x": -18, "y": 22 }
       ],
       "hullPoints": 24,
       "flight": {
@@ -36,7 +36,7 @@
         "breakDistance": 300,
         "regroupDistance": 450,
         "arriveRadius": 150,
-        "spacing": 50,
+        "spacing": 100,
         "clearance": 60,
         "phaseSeconds": 4
       }
@@ -45,15 +45,15 @@
       "id": "brakk-gunship",
       "name": "Brakk gunship",
       "hull": [
-        { "x": 55, "y": 0 },
-        { "x": 35, "y": -18 },
-        { "x": 10, "y": -22 },
-        { "x": -30, "y": -32 },
-        { "x": -42, "y": -16 },
-        { "x": -42, "y": 16 },
-        { "x": -30, "y": 32 },
-        { "x": 10, "y": 22 },
-        { "x": 35, "y": 18 }
+        { "x": 110, "y": 0 },
+        { "x": 70, "y": -36 },
+        { "x": 20, "y": -44 },
+        { "x": -60, "y": -64 },
+        { "x": -84, "y": -32 },
+        { "x": -84, "y": 32 },
+        { "x": -60, "y": 64 },
+        { "x": 20, "y": 44 },
+        { "x": 70, "y": 36 }
       ],
       "hullPoints": 160,
       "mass": 4,
@@ -77,7 +77,7 @@
         "aimLine": 1000
       },
       "frontShield": {
-        "radius": 68,
+        "radius": 136,
         "halfAngle": 1.1
       },
       "standoff": {
@@ -90,14 +90,14 @@
       "id": "rustborn-raider",
       "name": "Rustborn raider",
       "hull": [
-        { "x": 24, "y": 0 },
-        { "x": 8, "y": -10 },
-        { "x": -14, "y": -16 },
-        { "x": -8, "y": -4 },
-        { "x": -16, "y": 0 },
-        { "x": -8, "y": 4 },
-        { "x": -14, "y": 16 },
-        { "x": 8, "y": 10 }
+        { "x": 48, "y": 0 },
+        { "x": 16, "y": -20 },
+        { "x": -28, "y": -32 },
+        { "x": -16, "y": -8 },
+        { "x": -32, "y": 0 },
+        { "x": -16, "y": 8 },
+        { "x": -28, "y": 32 },
+        { "x": 16, "y": 20 }
       ],
       "hullPoints": 80,
       "mass": 1.5,
@@ -118,7 +118,7 @@
         "rushRange": 1100,
         "signalSeconds": 1.0,
         "runSeconds": 3,
-        "strikeRadius": 70,
+        "strikeRadius": 85,
         "strikeDamage": 20,
         "clearance": 60
       },

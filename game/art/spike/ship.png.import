@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://iwcod5ytw1v8"
-path="res://.godot/imported/brakk-gunship-2x.png-73ff5b2ae92fa4a4cc2b776327c3d848.ctex"
+uid="uid://vmpquk0mst3f"
+path="res://.godot/imported/ship.png-e8cf9af149fdf490d3878c4ee325bd92.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/spike/brakk-gunship-2x.png"
-dest_files=["res://.godot/imported/brakk-gunship-2x.png-73ff5b2ae92fa4a4cc2b776327c3d848.ctex"]
+source_file="res://art/spike/ship.png"
+dest_files=["res://.godot/imported/ship.png-e8cf9af149fdf490d3878c4ee325bd92.ctex"]
 
 [params]
 

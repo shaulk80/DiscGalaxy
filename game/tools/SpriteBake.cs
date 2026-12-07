@@ -138,13 +138,13 @@ public partial class SpriteBake : Node
         foreach (var subject in subjects.Hulls.Where(Picked))
         {
             var hull = SpikeHulls.Find(subject.Id);
-            var cut = hull.Value is null ? Result<int>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value, [HullSize.Factor]);
+            var cut = hull.Value is null ? Result<string>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value);
             if (cut.Error is not null)
             {
-                return Result<string>.Fail(cut.Error);
+                return cut;
             }
 
-            GD.Print($"Sprites of {subject.Id} cut at {cut.Value} sizes.");
+            GD.Print($"Sprite {cut.Value} written.");
         }
 
         foreach (var subject in subjects.Textures.Where(texture => Picked(texture.Id)))
