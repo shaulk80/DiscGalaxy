@@ -76,7 +76,7 @@ public class FightListTests
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'enemies[0].mass' must be a positive number.")]
     [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'enemies[0].gun.aimLine' must be a positive number.")]
     [InlineData("\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500, \"shots\": 3, \"shotInterval\": 0.1 },", "", "'enemies[0].gun' must be an object.")]
-    [InlineData("\"passes\": {", "\"raid\": { \"holdDistance\": 300, \"holdSeconds\": 1, \"rushRange\": 400, \"signalSeconds\": 1, \"runSeconds\": 2, \"ramDamage\": 10, \"clearance\": 20 }, \"other\": {", "'enemies[0].gun' must be left out: a 'raid' has no gun.")]
+    [InlineData("\"passes\": {", "\"raid\": { \"holdDistance\": 300, \"holdSeconds\": 1, \"rushRange\": 400, \"signalSeconds\": 1, \"runSeconds\": 2, \"strikeRadius\": 30, \"strikeDamage\": 10, \"clearance\": 20 }, \"other\": {", "'enemies[0].gun' must be left out: a 'raid' has no gun.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"repair\": { \"delay\": 1, \"perSecond\": 1, \"share\": 2 }", "'enemies[0].repair.share' must be a number from 0 to 1.")]
     [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
     public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)

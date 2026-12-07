@@ -40,6 +40,21 @@ public class RaiderDataTests
         Assert.True(raid.HoldDistance + RaidPilot.HoldRadius(raid) < cannon?.Range, $"hold {raid.HoldDistance}, cannon {cannon?.Range}");
     }
 
+    /// <summary>
+    /// Its strike's ring lies outside its own hull, so it strikes before the hulls touch, and inside the ship's dash, so
+    /// a dash sideways can still take the ship out of it.
+    /// </summary>
+    [Fact]
+    public void The_strike_reaches_past_the_hull_but_not_past_a_dash()
+    {
+        var ship = Read("ship.json", ShipParameters.Parse);
+        var raider = Raider();
+
+        var radius = raider.Raid!.StrikeRadius;
+
+        Assert.InRange(radius, raider.HullShape.Reach + 1, ship.Dash.Speed * ship.Dash.Seconds / 2);
+    }
+
     /// <summary>It repairs, but only part of the damage, after a pause without hits.</summary>
     [Fact]
     public void The_raider_repairs_part_of_the_damage_after_a_pause()

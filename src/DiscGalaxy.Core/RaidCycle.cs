@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The raid cycle of an enemy (<see cref="RaidBehavior"/>): when each phase moves on. A hold ends once its time is up
 /// and the ship is within the rush range; a signal ends after its time, in a rush. A rush ends in a retreat when it
-/// rams the ship (<see cref="Enemy.Rammed"/>), when the ship falls behind its nose (it missed), or when its time is
+/// strikes the ship (<see cref="Enemy.Strike"/>), when the ship falls behind its nose (it missed), or when its time is
 /// up. A retreat ends in a hold once it is back near the hold distance, or when its time is up.
 /// </summary>
 public static class RaidCycle

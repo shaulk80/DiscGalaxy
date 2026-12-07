@@ -4,17 +4,18 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Hit and run: the "raid" object of an enemy's entry in game/data/enemies.json (the Rustborn raider). It holds off
-/// at <see cref="HoldDistance"/> from the ship, signals, rushes in and rams the ship, then retreats to the hold
-/// distance and starts again (<see cref="RaidCycle"/>, <see cref="RaidPilot"/>). It has no gun: the ram is its attack
-/// (<see cref="RamDamage"/>), and the signal is its warning. Its top speed (its flight values) decides whether the
-/// ship can outrun it.
+/// at <see cref="HoldDistance"/> from the ship, signals, rushes in and strikes the ship, then retreats to the hold
+/// distance and starts again (<see cref="RaidCycle"/>, <see cref="RaidPilot"/>). It has no gun: its attack is a
+/// high-voltage strike at point-blank range in the rush (<see cref="Enemy.Strike"/>), and the signal is its warning.
+/// Its top speed (its flight values) decides whether the ship can outrun it.
 /// </summary>
 /// <param name="HoldDistance">Pixels from the ship it holds off at, and retreats to after a rush.</param>
 /// <param name="HoldSeconds">Seconds it holds before the next signal.</param>
 /// <param name="RushRange">A signal starts only with the ship nearer than this; also the length of the signal's line.</param>
 /// <param name="SignalSeconds">Seconds of the signal: glow and line, nose on the ship, before the rush.</param>
 /// <param name="RunSeconds">The longest a rush or a retreat lasts.</param>
-/// <param name="RamDamage">Damage a ram does to the ship; the ship's shield takes it as it takes a round.</param>
+/// <param name="StrikeRadius">Pixels from its center: in a rush, it strikes once the ship's hull comes this near; the ring the strike flashes.</param>
+/// <param name="StrikeDamage">Damage a strike does to the ship; the ship's shield takes it as it takes a round.</param>
 /// <param name="Clearance">Pixels it keeps from asteroids, and from the ship when it is not rushing.</param>
 public sealed record RaidBehavior(
     [property: JsonPropertyName("holdDistance"), JsonRequired] double HoldDistance,
@@ -22,7 +23,8 @@ public sealed record RaidBehavior(
     [property: JsonPropertyName("rushRange"), JsonRequired] double RushRange,
     [property: JsonPropertyName("signalSeconds"), JsonRequired] double SignalSeconds,
     [property: JsonPropertyName("runSeconds"), JsonRequired] double RunSeconds,
-    [property: JsonPropertyName("ramDamage"), JsonRequired] double RamDamage,
+    [property: JsonPropertyName("strikeRadius"), JsonRequired] double StrikeRadius,
+    [property: JsonPropertyName("strikeDamage"), JsonRequired] double StrikeDamage,
     [property: JsonPropertyName("clearance"), JsonRequired] double Clearance) : IEnemyBehavior
 {
     public Enemy Advanced(Enemy enemy, Surroundings around, double deltaSeconds)
@@ -60,7 +62,8 @@ public sealed record RaidBehavior(
             ?? RushRangeError(name)
             ?? DataChecks.Positive($"{name}.signalSeconds", SignalSeconds)
             ?? DataChecks.Positive($"{name}.runSeconds", RunSeconds)
-            ?? DataChecks.Positive($"{name}.ramDamage", RamDamage)
+            ?? DataChecks.Positive($"{name}.strikeRadius", StrikeRadius)
+            ?? DataChecks.Positive($"{name}.strikeDamage", StrikeDamage)
             ?? DataChecks.NonNegative($"{name}.clearance", Clearance);
     }
 

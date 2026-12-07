@@ -97,7 +97,7 @@ public static class TestEnemies
 
     /// <summary>
     /// The raid: holds 300 px off for 1 s, signals 0.5 s when the ship is within 400 px, rushes or retreats at most
-    /// 2 s, rams for 10 damage, keeps 20 px from obstacles.
+    /// 2 s, strikes for 10 damage once the ship's hull is within 30 px of its center, keeps 20 px from obstacles.
     /// </summary>
     public static readonly RaidBehavior Raid = new(
         HoldDistance: 300,
@@ -105,7 +105,8 @@ public static class TestEnemies
         RushRange: 400,
         SignalSeconds: 0.5,
         RunSeconds: 2,
-        RamDamage: 10,
+        StrikeRadius: 30,
+        StrikeDamage: 10,
         Clearance: 20);
 
     /// <summary>

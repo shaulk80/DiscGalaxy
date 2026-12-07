@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// Flies an enemy on a raid (<see cref="RaidBehavior"/>). In a hold or a retreat it flies to its hold point, the hold
 /// distance from the ship on its own side, bent around asteroids and the ship; it brakes once it could not stop short
 /// of the point any more, and there it holds with its nose on the ship. In a signal it brakes and turns its nose onto
-/// the ram's lead point (<see cref="EnemyPilot.LeadPoint"/>, worked out for its top speed). In a rush it thrusts
+/// the rush's lead point (<see cref="EnemyPilot.LeadPoint"/>, worked out for its top speed). In a rush it thrusts
 /// at full and turns onto that lead point at its turn rate, bent around asteroids only, so a dash late in the rush
 /// leaves it behind. The way-finding and the turn are shared with the other pilots (<see cref="EnemyPilot"/>).
 /// </summary>

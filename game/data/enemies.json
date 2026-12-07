@@ -118,7 +118,8 @@
         "rushRange": 1100,
         "signalSeconds": 1.0,
         "runSeconds": 3,
-        "ramDamage": 20,
+        "strikeRadius": 70,
+        "strikeDamage": 20,
         "clearance": 60
       },
       "repair": {
