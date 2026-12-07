@@ -133,7 +133,7 @@ Three races are playable and five are not. Each is recognizable by how it fights
 
 Pirates and mercenaries are factions that mix races, so any captain can join them.
 
-Some non-playable races can be present from the game's beginning. The Rustborn appear from the first development stage.
+Some non-playable races can be present from the game's beginning. The Rustborn appear as enemies from stage 0, the Choir and Skarn from stage 1.
 
 ## Economy
 
@@ -192,7 +192,7 @@ Allies arrive in development stage 5.
 
 ## Difficulty, Saving and Replayability
 
-- **Difficulty:** harder levels tighten the debt deadline.
+- **Difficulty:** harder levels make enemies fight smarter (stage 1) and tighten the debt deadline.
 - **Saving:** normal saves, with an optional permadeath mode.
 - **Replayability:** race, captain background and hull choices, different paths, ally reactions and multiple endings.
 
@@ -208,7 +208,8 @@ The project is built by one person with Claude's assistance, starting small and 
 
 | Stage | Contents | Done when |
 |---|---|---|
-| 1. Combat sandbox | One arena, human ship, three weapons, three enemy types, tactical pause | Fights stay fun after many repeats |
+| 0. Combat POC | One arena, human ship, three weapons, three enemy types, tactical pause | Each enemy can be beaten in two ways |
+| 1. Combat sandbox | Three hulls, weapon variants, two ships each for five enemy factions, arenas with hazards, three difficulty levels, art, sound and feel | Fights stay fun after many repeats, on every hull and difficulty |
 | 2. Trader's loop | A few systems, galaxy map, docking, cargo risks, upgrades, jobs, saving | Earning and upgrading feels rewarding |
 | 3. The Debt | Act 1, text encounters, Vessk collectors, difficulty settings | Act 1 plays start to finish |
 | 4. First campaign (about 8 hours) | Acts 2 and 3; Pact, Executioner and Silence endings | The story can be finished |
@@ -217,18 +218,37 @@ The project is built by one person with Claude's assistance, starting small and 
 
 Until stage 5, pirate and mercenary choices exist but lead to the Pact or Executioner ending, or to failure.
 
+## Stage 0: Combat POC
+
+The goal is to prove that flying and fighting are worth building on, with the least content that shows it (decision 0016). Done on 2026-12-07.
+
+- A human ship with two weapon slots, filled from the three weapons below. Duplicates are allowed. Keys 1 and 2 select a weapon, and Alt combines them.
+- The three enemies below, each met alone, plus practice drones.
+- One arena with asteroids, tactical pause and simple line-art graphics. It plays at about the Easy level of stage 1.
+- **Done when:** each enemy can be beaten in at least two ways, and the owner's playtest is recorded.
+
 ## Stage 1: Combat Sandbox
 
-The goal is to prove that flying and fighting are fun before building anything around them.
+The goal is to prove that flying and fighting stay fun after many repeats, before anything is built around them. The bar is the depth of the best classic 2D ship duels, such as Star Control 2's melee: each ship has a strong trick and a clear weakness, and each matchup plays differently. The game takes that principle, not any game's ships. Stage 1 builds on stage 0 and replaces its placeholder content.
 
-### Player Ship
+### Player Ships
 
-- A human ship with two weapon slots, filled from three weapons. Duplicates are allowed.
-- Keys 1 and 2 select a weapon, and Alt combines them.
-- The shared energy bar recharges over time and feeds weapons, shields, afterburner and dash.
+Three hulls, one for each playable race's fighting style. Here they are only hulls to fly; Brakk and Ysari as races to play come in stage 5. All values are starting points for playtesting.
+
+| Hull | Feel | Slots |
+|---|---|---|
+| Balanced (human) | Middle speed and armor | Flexible turret slots |
+| Heavy (Brakk style) | Slow, armored | Turrets plus a heavy fixed forward gun that rewards piloting |
+| Fast (Ysari style) | Fast, strong shield, fragile | Fewer turret slots |
+
+- Each hull has one signature system of its own that no loadout can copy.
+- The hull defines its slots: how many, turret or fixed mount, and the signature slot.
+- The shared energy bar recharges over time and feeds weapons, shields, afterburner, dash and the signature system.
 - Shields protect only while raised. Hull damage lasts until the fight ends, unless a repair pickup restores it.
 
 ### Weapons
+
+The three stage-0 weapons are the base families:
 
 | Weapon | How it behaves | Strong against | Weakness |
 |---|---|---|---|
@@ -236,9 +256,29 @@ The goal is to prove that flying and fighting are fun before building anything a
 | Beam | Hits instantly while held; short range | Small, fast ships | Drains energy and forces you close |
 | Blast missile | Homes on the target nearest the cursor and explodes over an area | Groups | Slow reload; a lone nimble ship can dodge it |
 
+- Each family gets variants along one or two axes, such as a rapid and a heavy autocannon, a wide short beam and a long pulse beam, a swarm and a blast missile.
+- Mines join as a fourth family.
+- A few unique weapons fit only some hulls.
+
 ### Enemies
 
 Each enemy tests a different skill and can be beaten in at least two ways. Signaled attacks, such as the gunship's wind-up or a Rustborn attack run, are moments to time your shields.
+
+Stage 1 has at least two ship types for each of five enemy factions:
+
+| Faction | Fighting style | Stage 0 ship |
+|---|---|---|
+| Pirates | Mixed crews, swarms | Pirate fighter swarm |
+| Brakk renegades | Slow, armored, heavy guns | Gunship |
+| Rustborn | Hit-and-run, repair while away | Raider |
+| Choir | Mines and area control | None |
+| Skarn | Cloak and strike | None |
+
+- Behaviors are built from shared parts (stand off, attack in passes, rush, flank, retreat, repair, cloak, lay mines), so a new ship is mostly data.
+- Enemies react to the player's tactics, such as scattering from a launched missile or waiting for the shield to drop, and the player can counter that in turn.
+- Every attack is signaled before it hits. An attack that pierces shields may exist as one enemy's signaled weapon, never as a general rule.
+
+The stage 0 enemies:
 
 | Enemy | Behavior | Ways to beat it |
 |---|---|---|
@@ -252,37 +292,61 @@ Starting points for tuning the Rustborn raider (taken up in decision 0014; its s
 - Repairs start only after a short time without being hit, and restore only part of the damage.
 - The raider is slightly faster than the player's ship, but the afterburner catches it.
 
+### Arenas
+
+- The open asteroid field of stage 0.
+- A planet: gravity pulls ships toward it, and hitting it does damage.
+- A star in the center: gravity, and heat damage that grows closer in.
+- Candidates: a nebula that weakens shields or scanners, a dense debris field.
+- Enemies take the hazards into account. Whether gravity also bends rounds and missiles is decided in playtesting.
+- These are first versions of the hyperspace arenas of later stages.
+
+### Difficulty
+
+- Easy, Normal and Hard. Stage 0 plays at about Easy.
+- Harder levels change how enemies fight, not how much hull they have: how well they lead their shots, how fast they react, how well they coordinate, shorter wind-ups, and reading the player's shield and missiles.
+- Signals stay honest on every level: shorter on Hard, never fake or missing.
+
+### Look and Feel
+
+- The art style is chosen by flying both candidates in the arena: rendered ship sprites, or richer line art drawn by code (decision 0016). Ships always match their collision shapes.
+- Asteroids, debris, dust and space effects are drawn by code.
+- Explosions, hit-stop, clear hit feedback, sound effects and music.
+- No screen shake: the owner turns it off in every game.
+
 ### Arena and Session
 
-- A bounded field with asteroids for cover, a few energy and repair pickups, and an exit portal for fleeing.
-- You pick a loadout, preview the enemies, fight for 1–3 minutes, then refit and repeat.
-- You first meet each enemy alone, then in mixed fights where two slots can't cover everything. A random mode follows.
+- A bounded field with a few energy and repair pickups, and an exit portal for fleeing.
+- You pick a hull, a loadout, an arena and a difficulty, preview the enemies, fight for 1–3 minutes, then refit and repeat.
+- You first meet each enemy alone, then in mixed fights where your slots can't cover everything. A random mode follows.
 - Tactical pause shows each enemy's kind and condition; how to beat it is for the player to find out. The only action it allows is changing the active weapons.
 
 ### Done When
 
-1. You still want one more fight after about 30 fights.
-2. At least two different loadouts can win the hardest mixed fight.
+1. You still want one more fight after about 30 fights, on Normal and on Hard.
+2. Each hull can win the hardest mixed fight on Normal, and no loadout wins every fight.
 3. After a loss, you know what you would do differently.
 4. Flying and dodging feel good even without shooting.
-5. Each enemy makes you fly differently.
+5. Each enemy, hull and arena makes you fly differently.
+6. Easy, Normal and Hard differ in how enemies fight, not only in how long they take to kill.
+7. The look and sound are good enough to show the game to others.
 
 ## Notes for Technical Planning
 
-- Start with stage 1 only; later stages will be refined by what playing it teaches.
+- Start with stages 0 and 1 only; later stages will be refined by what playing them teaches.
 - Weapon, ship and enemy values need to be quick to change, because finding the fun takes a lot of tuning.
 - Races, weapons, goods, text encounters and story content must be easy to add, as the game grows from stage 1 to 20–30 hours of play.
 - Check the control layout on the chosen platform. In a web browser, for example, Ctrl+W closes the tab and Ctrl+number switches tabs, which clashes with drifting while thrusting or selecting weapons. Alt combinations may also clash with system or browser shortcuts.
 
 ## Open Questions
 
-None of these blocks the start of stage 1, apart from a simple choice of visual style and view.
+None of these blocks stage 1.
 
 - Final title. A web search on 2026-11-29 showed no game, company or trademark named DiscGalaxy or Disc Galaxy, but disc golf brands use similar names and "disc galaxy" is an astronomy term. Check game stores, trademark registers and web domains directly before any public release.
 - Final race names.
-- Visual style and camera view.
-- Music and sound.
-- When the remaining non-playable races appear. The Rustborn arrive in stage 1 and the Vessk collectors in stage 3.
+- Art style: rendered sprites or richer line art, chosen by a spike at the start of stage 1 (the camera is settled in decision 0003).
+- Sources for music and sound (they come in stage 1).
+- When the remaining non-playable races appear. The Rustborn arrive in stage 0, the Choir and Skarn in stage 1, the Vessk collectors in stage 3.
 - Race traits and what each captain background offers.
-- The list of ship hulls.
+- The list of ship hulls beyond stage 1's three.
 - Whether loadouts can ever change in flight.
