@@ -1,10 +1,15 @@
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The painter every arena node draws with: line art, the one visual style since decision 0003. A real second
-/// style would be another <see cref="StylePainter"/> chosen here.
+/// The painter every arena node draws with. Line art is the style since decision 0003; during the M5 spike the style
+/// picked on the loadout screen (<see cref="SpikeSettings.Style"/>) chooses it. Nodes take the painter when the arena
+/// is created, so a pick applies from the next fight.
 /// </summary>
 public static class StylePainters
 {
-    public static StylePainter Default { get; } = new LineArtPainter();
+    private static readonly StylePainter LineArt = new LineArtPainter();
+
+    private static readonly StylePainter RichLineArt = new RichLineArtPainter();
+
+    public static StylePainter Current => SpikeSettings.Style == SpikeStyle.RichLineArt ? RichLineArt : LineArt;
 }

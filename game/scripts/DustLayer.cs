@@ -17,7 +17,7 @@ public partial class DustLayer : Node2D
 
     private static readonly DustLayout FarLayout = new(CellSize: 120, PointsPerCell: 2, Seed: 23);
 
-    private readonly StylePainter _painter = StylePainters.Default;
+    private readonly StylePainter _painter = StylePainters.Current;
 
     public override void _Process(double delta)
     {

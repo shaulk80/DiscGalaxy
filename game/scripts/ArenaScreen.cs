@@ -53,7 +53,12 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
         _nodes = found.Value;
         _nodes.Hint.Text = ScreenTexts.ArenaHint;
-        _nodes.Background.Color = StylePainters.Default.Background;
+        _nodes.Background.Color = StylePainters.Current.Background;
+        if (StylePainters.Current.Glows)
+        {
+            AddChild(new GlowEnvironment());
+        }
+
         LoadFight(_nodes, _loadout, _fightId);
     }
 

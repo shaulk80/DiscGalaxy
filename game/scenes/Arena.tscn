@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/GridBackground.cs" id="2_grid"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/FightNode.cs" id="9_fight"]
 [ext_resource type="Script" path="res://scripts/WeaponsHudView.cs" id="10_weapons"]
 [ext_resource type="Script" path="res://scripts/PauseOverlay.cs" id="11_pause"]
+[ext_resource type="Script" path="res://scripts/BackdropLayer.cs" id="12_backdrop"]
 
 [node name="Arena" type="Node2D"]
 process_mode = 3
@@ -27,6 +28,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.03, 0.06, 1)
+
+[node name="Backdrop" type="Node2D" parent="."]
+process_mode = 1
+script = ExtResource("12_backdrop")
 
 [node name="Grid" type="Node2D" parent="."]
 process_mode = 1
