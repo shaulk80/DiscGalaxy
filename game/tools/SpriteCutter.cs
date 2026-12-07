@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.IO;
 using DiscGalaxy.Core;
 using Godot;
@@ -7,7 +6,7 @@ namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
 /// Spike of M5: turns raw renders into the game's files. A hull's render is cropped to the frame its blockout used,
-/// scaled for each hull size and cut to the outline (pixels outside it are clear, the edge is smooth); a texture's
+/// scaled to the hull's size in the data and cut to the outline (pixels outside it are clear, the edge is smooth); a texture's
 /// render is made seamless and scaled to its size.
 /// </summary>
 public static class SpriteCutter
@@ -15,31 +14,21 @@ public static class SpriteCutter
     /// <summary>Sprite pixels per arena pixel, so a sprite stays sharp on a large window.</summary>
     private const float TexelsPerPixel = 2;
 
-    public static Result<int> CutHull(string id, Polygon hull, IReadOnlyList<double> sizes)
+    public static Result<string> CutHull(string id, Polygon hull)
     {
         var render = LoadRender(id);
         if (render.Value is not { } image)
         {
-            return Result<int>.Fail(render.Error!);
+            return Result<string>.Fail(render.Error!);
         }
 
         var bounds = SpriteFrame.Bounds(SpikeHulls.Corners(hull));
         var crop = image.GetRegion(BlockoutLayout.Frame(bounds, image.GetWidth()));
-        foreach (var size in sizes)
-        {
-            var sprite = (Image)crop.Duplicate();
-            var pixels = bounds.Size * (float)size * TexelsPerPixel;
-            sprite.Resize(Mathf.CeilToInt(pixels.X), Mathf.CeilToInt(pixels.Y), Image.Interpolation.Lanczos);
-            sprite.Convert(Image.Format.Rgba8);
-            Mask(sprite, new HullMask(hull, bounds, new Rect2I(Vector2I.Zero, sprite.GetSize())));
-            var saved = Save(sprite, SpikeSprites.HullPath(id, size));
-            if (saved.Error is not null)
-            {
-                return Result<int>.Fail(saved.Error);
-            }
-        }
-
-        return Result<int>.Ok(sizes.Count);
+        var pixels = bounds.Size * TexelsPerPixel;
+        crop.Resize(Mathf.CeilToInt(pixels.X), Mathf.CeilToInt(pixels.Y), Image.Interpolation.Lanczos);
+        crop.Convert(Image.Format.Rgba8);
+        Mask(crop, new HullMask(hull, bounds, new Rect2I(Vector2I.Zero, crop.GetSize())));
+        return Save(crop, SpikeSprites.Path(id));
     }
 
     public static Result<string> CutTexture(string id, int size)
@@ -52,7 +41,7 @@ public static class SpriteCutter
 
         var texture = SeamlessTexture.From(image);
         texture.Resize(size, size, Image.Interpolation.Lanczos);
-        return Save(texture, SpikeSprites.TexturePath(id));
+        return Save(texture, SpikeSprites.Path(id));
     }
 
     private static Result<Image> LoadRender(string id)

@@ -20,17 +20,17 @@
     { "x": -1600, "y": -1500, "radius": 80 }
   ],
   "drones": [
-    { "x": 400, "y": 150, "radius": 16, "hull": 30 },
-    { "x": -350, "y": -350, "radius": 16, "hull": 30 },
-    { "x": -400, "y": 600, "radius": 16, "hull": 30 },
-    { "x": 700, "y": 0, "radius": 16, "hull": 30, "patrol": { "x": 0, "y": 500, "speed": 100 } },
-    { "x": -200, "y": -500, "radius": 16, "hull": 30, "patrol": { "x": 600, "y": 0, "speed": 140 } },
-    { "x": -900, "y": -200, "radius": 16, "hull": 30, "patrol": { "x": 0, "y": -600, "speed": 180 } },
-    { "x": 230, "y": 400, "radius": 16, "hull": 30 },
-    { "x": 275, "y": 425, "radius": 16, "hull": 30 },
-    { "x": 240, "y": 450, "radius": 16, "hull": 30 },
+    { "x": 400, "y": 150, "radius": 32, "hull": 30 },
+    { "x": -350, "y": -350, "radius": 32, "hull": 30 },
+    { "x": -400, "y": 600, "radius": 32, "hull": 30 },
+    { "x": 700, "y": 0, "radius": 32, "hull": 30, "patrol": { "x": 0, "y": 500, "speed": 100 } },
+    { "x": -200, "y": -500, "radius": 32, "hull": 30, "patrol": { "x": 600, "y": 0, "speed": 140 } },
+    { "x": -900, "y": -200, "radius": 32, "hull": 30, "patrol": { "x": 0, "y": -600, "speed": 180 } },
+    { "x": 245, "y": 381, "radius": 32, "hull": 30 },
+    { "x": 212, "y": 439, "radius": 32, "hull": 30 },
+    { "x": 278, "y": 439, "radius": 32, "hull": 30 },
     {
-      "x": -150, "y": 700, "radius": 22, "hull": 60,
+      "x": -150, "y": 700, "radius": 44, "hull": 60,
       "gun": { "range": 600, "windUp": 1.0, "cooldown": 1.5, "damage": 15, "roundSpeed": 500 }
     }
   ]

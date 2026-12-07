@@ -20,7 +20,7 @@ ComfyUI must run on the same machine (its launcher starts the API on http://127.
 & $env:GODOT --headless --path game res://tools/SpriteBake.tscn -- cut
 ```
 
-`all` runs the three steps in turn; `--only=<id>` limits a step to one subject, for example `-- render --only=backdrop` after a prompt change. The first render loads the models and takes a few minutes on an RTX 3060 12 GB; later ones take seconds. The cut crops each hull render to the frame its blockout used, writes the sprite at the hull size of decision 0017 (`ship-2x.png`, 2 sprite pixels per arena pixel) and clears every pixel outside the hull outline, sampled 4x4 per pixel against the outline the collisions use. Textures are made seamless (blended with a copy moved by half) and scaled to their size.
+`all` runs the three steps in turn; `--only=<id>` limits a step to one subject, for example `-- render --only=backdrop` after a prompt change. The first render loads the models and takes a few minutes on an RTX 3060 12 GB; later ones take seconds. The cut crops each hull render to the frame its blockout used, writes the sprite at the hull's size in the data (`ship.png`, 2 sprite pixels per arena pixel) and clears every pixel outside the hull outline, sampled 4x4 per pixel against the outline the collisions use. Textures are made seamless (blended with a copy moved by half) and scaled to their size.
 
 ## Model licences (checked 2026-12-07)
 

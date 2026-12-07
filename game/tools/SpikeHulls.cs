@@ -4,7 +4,7 @@ using Godot;
 
 namespace DiscGalaxy.Game.Tools;
 
-/// <summary>Spike of M5: a hull outline from the data at hull size 1, by the id the subjects use.</summary>
+/// <summary>Spike of M5: a hull outline from the data, by the id the subjects use.</summary>
 public static class SpikeHulls
 {
     public static Result<Polygon> Find(string id)

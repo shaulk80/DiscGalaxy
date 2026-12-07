@@ -151,8 +151,8 @@ public abstract class StylePainter
     /// </summary>
     public void DrawAfterburner(CanvasItem canvas)
     {
-        var length = Engine.GetProcessFrames() % 4 < 2 ? 30f : 24f;
-        Vector2[] flame = [new(-9, -5), new(-length, 0), new(-9, 5)];
+        var length = Engine.GetProcessFrames() % 4 < 2 ? 60f : 48f;
+        Vector2[] flame = [new(-18, -10), new(-length, 0), new(-18, 10)];
         canvas.DrawPolyline(flame, FlameColor, 2, true);
     }
 
@@ -162,9 +162,9 @@ public abstract class StylePainter
     /// </summary>
     public void DrawSideDash(CanvasItem canvas, int side)
     {
-        var length = Engine.GetProcessFrames() % 4 < 2 ? 24f : 18f;
+        var length = Engine.GetProcessFrames() % 4 < 2 ? 48f : 36f;
         var flank = -side;
-        Vector2[] flame = [new(-10, flank * 7), new(-4, flank * (7 + length)), new(2, flank * 7)];
+        Vector2[] flame = [new(-20, flank * 14), new(-8, flank * (14 + length)), new(4, flank * 14)];
         canvas.DrawPolyline(flame, FlameColor, 2, true);
     }
 

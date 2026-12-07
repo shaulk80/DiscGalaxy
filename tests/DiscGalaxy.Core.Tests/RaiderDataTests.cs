@@ -5,17 +5,10 @@ namespace DiscGalaxy.Core.Tests;
 /// <summary>The Rustborn raider of game/data/enemies.json against the ship and the weapons in game/data (brief: stage 1 enemies).</summary>
 public class RaiderDataTests
 {
-    private static T Read<T>(string file, Func<string, Result<T>> parse)
-    {
-        var result = parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file)));
-        Assert.True(result.IsSuccess, result.Error);
-        return result.Value!;
-    }
-
     private static EnemyKind Raider()
     {
-        var kind = Read("enemies.json", EnemyCatalog.Parse).Find("rustborn-raider");
-        Assert.NotNull(kind?.Raid);
+        var kind = GameDataFiles.Enemy("rustborn-raider");
+        Assert.NotNull(kind.Raid);
         return kind;
     }
 
@@ -23,7 +16,7 @@ public class RaiderDataTests
     [Fact]
     public void The_raider_outruns_the_ship_but_not_its_afterburner()
     {
-        var ship = Read("ship.json", ShipParameters.Parse);
+        var ship = GameDataFiles.Ship();
 
         var speed = Raider().Flight.MaxSpeed;
 
@@ -34,7 +27,7 @@ public class RaiderDataTests
     [Fact]
     public void The_raider_holds_off_within_autocannon_range()
     {
-        var cannon = Read("weapons.json", WeaponCatalog.Parse).Weapons.Single(weapon => weapon.Id == "autocannon").Cannon;
+        var cannon = GameDataFiles.Read("weapons.json", WeaponCatalog.Parse).Weapons.Single(weapon => weapon.Id == "autocannon").Cannon;
         var raid = Raider().Raid!;
 
         Assert.True(raid.HoldDistance + RaidPilot.HoldRadius(raid) < cannon?.Range, $"hold {raid.HoldDistance}, cannon {cannon?.Range}");
@@ -47,7 +40,7 @@ public class RaiderDataTests
     [Fact]
     public void The_strike_reaches_past_the_hull_but_not_past_a_dash()
     {
-        var ship = Read("ship.json", ShipParameters.Parse);
+        var ship = GameDataFiles.Ship();
         var raider = Raider();
 
         var radius = raider.Raid!.StrikeRadius;
