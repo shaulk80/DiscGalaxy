@@ -123,7 +123,7 @@ public class LineArtPainter : StylePainter
         DrawCondition(canvas, center, radius, condition, DroneColor);
     }
 
-    public override void DrawEnemy(CanvasItem canvas, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
+    public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
     {
         canvas.DrawPolyline([.. outline, outline[0]], flashing ? FlashColor : EnemyColor, flashing ? 3 : 2, true);
         DrawCondition(canvas, center, radius, condition, repairing ? RepairColor : EnemyColor);
