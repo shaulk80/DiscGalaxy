@@ -38,9 +38,6 @@ public partial class FightNode : Node
     /// <summary>True while the pilot holds the drift key, so flight assist is off.</summary>
     public bool Drifting => _input.Drift;
 
-    /// <summary>The ship data the fight runs on, or null before it began; read by the spike check (M5).</summary>
-    public ShipParameters? ShipData => _data?.Ship;
-
     /// <summary>The speed limit from the ship data, or null before the fight began.</summary>
     public double? MaxSpeed => _data?.Ship.MaxSpeed;
 

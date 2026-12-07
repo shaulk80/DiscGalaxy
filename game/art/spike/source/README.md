@@ -1,6 +1,6 @@
 # M5 spike: rendered sprites
 
-Throwaway spike of M5 task 2 (`docs/plan.md`). Task 3 keeps or deletes it; task 5 turns the winner into the pipeline in `docs/art-pipeline.md`. This folder holds a `.gdignore`, so Godot neither imports nor exports it; the game reads only the cut files one level up, in `game/art/spike/`.
+Spike of M5 task 2 (`docs/plan.md`). Sprites won in task 3 (decision 0017), so it stays; task 5 turns it into the pipeline in `docs/art-pipeline.md`. This folder holds a `.gdignore`, so Godot neither imports nor exports it; the game reads only the cut files one level up, in `game/art/spike/`.
 
 ## Contents
 
@@ -20,9 +20,9 @@ ComfyUI must run on the same machine (its launcher starts the API on http://127.
 & $env:GODOT --headless --path game res://tools/SpriteBake.tscn -- cut
 ```
 
-`all` runs the three steps in turn; `--only=<id>` limits a step to one subject, for example `-- render --only=backdrop` after a prompt change. The first render loads the models and takes a few minutes on an RTX 3060 12 GB; later ones take seconds. The cut crops each hull render to the frame its blockout used, writes one sprite per hull size (`ship-1x.png`, `ship-1.5x.png`, `ship-2x.png`, 2 sprite pixels per arena pixel) and clears every pixel outside the hull outline, sampled 4x4 per pixel against the outline the collisions use. Textures are made seamless (blended with a copy moved by half) and scaled to their size.
+`all` runs the three steps in turn; `--only=<id>` limits a step to one subject, for example `-- render --only=backdrop` after a prompt change. The first render loads the models and takes a few minutes on an RTX 3060 12 GB; later ones take seconds. The cut crops each hull render to the frame its blockout used, writes the sprite at the hull size of decision 0017 (`ship-2x.png`, 2 sprite pixels per arena pixel) and clears every pixel outside the hull outline, sampled 4x4 per pixel against the outline the collisions use. Textures are made seamless (blended with a copy moved by half) and scaled to their size.
 
-## Model licences (checked 2026-12-07, for decision 0017 in task 3)
+## Model licences (checked 2026-12-07)
 
 Checked on each model's Hugging Face card (license tag and card text); the LICENSE files themselves were not read.
 
@@ -34,8 +34,12 @@ Checked on each model's Hugging Face card (license tag and card text); the LICEN
 | `qwen-image-2512-Q4_0.gguf` | Qwen/Qwen-Image-2512 | Apache 2.0 | no |
 | `Wuli-Qwen-Image-2512-Turbo-LoRA-2steps-V1.0-bf16.safetensors` | Wuli-art/Qwen-Image-2512-Turbo-LoRA | Apache 2.0 | no |
 | `flux-2-klein-9b-Q8_0.gguf`, `flux-2-klein-base-9b-Q8_0.gguf` | black-forest-labs/FLUX.2-klein-9B (and base) | FLUX Non-Commercial License | no, not allowed for a commercial game |
+| `qwen_2.5_vl_7b_fp8_scaled.safetensors` | Comfy-Org/Qwen-Image_ComfyUI (upstream Qwen2.5-VL-7B-Instruct, Apache 2.0) | Apache 2.0 | hulls, text encoder |
+| `qwen_image_vae.safetensors` | Comfy-Org/Qwen-Image_ComfyUI | Apache 2.0 | hulls, VAE |
+| `qwen_3_4b.safetensors` | Comfy-Org/z_image_turbo (upstream Qwen3-4B, Apache 2.0) | Apache 2.0 | textures, text encoder |
+| `z_ae.safetensors` | Comfy-Org/z_image_turbo `split_files/vae/ae.safetensors` (SHA-256 matched) | Apache 2.0 (repo licence) | textures, VAE |
 
-Not yet checked, to settle in task 3 if sprites win: the text encoders and VAEs the workflows load (`qwen_2.5_vl_7b_fp8_scaled`, `qwen_image_vae`, `qwen_3_4b`, `z_ae`), which come with the Qwen-Image and Z-Image repackages, and whether an Apache 2.0 model's outputs need any notice in the game (Apache 2.0 places no terms on outputs). FLUX.2 klein 4B is Apache 2.0 but is not installed. ComfyUI itself (GPL-3.0) is a tool and does not ship with the game.
+The text encoders and VAEs were checked in task 3; the residual risk of `z_ae` (likely the FLUX.1 autoencoder, no per-file licence) and its way out are in decision 0017. Apache 2.0 places no terms on outputs, so the game needs no notice for them. FLUX.2 klein 4B is Apache 2.0 but is not installed. ComfyUI itself (GPL-3.0) is a tool and does not ship with the game.
 
 ## Spike findings
 

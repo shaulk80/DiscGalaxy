@@ -4,7 +4,8 @@ namespace DiscGalaxy.Core;
 /// Spike of M5 (art direction): grows every hull by a factor as the data loads, so a larger ship can be flown before a
 /// size goes into the data. The hull outlines, the shield rings (the ship's shield, an enemy's front shield) and the
 /// practice drones grow; collisions follow, since they use the same shapes. Everything else, such as speeds,
-/// distances and a raider's strike radius, stays as the data has it. Removed with the spike setting in M5 task 3.
+/// distances and a raider's strike radius, stays as the data has it. The game grows hulls by 2 (decision 0017) until
+/// M5 task 4 writes the grown sizes into the data and removes this.
 /// </summary>
 public static class HullScale
 {

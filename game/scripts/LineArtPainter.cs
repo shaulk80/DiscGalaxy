@@ -3,13 +3,13 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Vector-display look: thin glowing lines on near black, dust as short streaks. Not sealed during the M5 spike:
-/// <see cref="RichLineArtPainter"/> keeps its effects and redraws the ships, asteroids and backdrop.
+/// The effects in line art, the style of decision 0003 that the sprite style (decision 0017) keeps for them until M6:
+/// rounds, beams, missiles, blasts, sparks, impacts, shields, guns, warnings and the velocity arrow, as thin lines.
+/// Ships, asteroids and the sky are drawn by the painters built on it (<see cref="RichLineArtPainter"/>,
+/// <see cref="SpritePainter"/>).
 /// </summary>
-public class LineArtPainter : StylePainter
+public abstract class LineArtPainter : StylePainter
 {
-    private const int DroneCorners = 6;
-
     private const int BurstPieces = 6;
 
     private const int ImpactRays = 8;
@@ -40,30 +40,13 @@ public class LineArtPainter : StylePainter
     /// <summary>How far a kink of the jagged arc strays from the ring, as a share of its radius.</summary>
     private const float DischargeJitter = 0.07f;
 
-    private static readonly Color GridColor = new(0.12f, 0.22f, 0.32f);
-
-    private static readonly Color AxisColor = new(0.3f, 0.5f, 0.7f);
-
     private static readonly Color ShipColor = new(0.45f, 1f, 0.75f);
-
-    private static readonly Color NearSpeckColor = new(0.85f, 0.9f, 1f);
-
-    private static readonly Color FarSpeckColor = new(0.45f, 0.5f, 0.65f);
-
-    private static readonly Color WallColor = new(1f, 0.35f, 0.5f);
-
-    private static readonly Color AsteroidColor = new(0.75f, 0.7f, 0.6f);
 
     private static readonly Color ArrowColor = new(1f, 0.85f, 0.3f, 0.8f);
 
     private static readonly Color DroneColor = new(1f, 0.6f, 0.2f);
 
-    private static readonly Color EnemyColor = new(1f, 0.4f, 0.55f);
-
     private static readonly Color EnemyShieldColor = new(1f, 0.75f, 0.85f, 0.8f);
-
-    /// <summary>An enemy's condition ring while it repairs itself.</summary>
-    private static readonly Color RepairColor = new(0.55f, 1f, 0.4f);
 
     private static readonly Color FlashColor = new(1f, 1f, 1f);
 
@@ -76,58 +59,6 @@ public class LineArtPainter : StylePainter
     private static readonly Color HostileColor = new(1f, 0.2f, 0.2f);
 
     private static readonly Color ShieldColor = new(0.4f, 0.7f, 1f);
-
-    public override Color Background => new(0.02f, 0.03f, 0.06f);
-
-    public override void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis)
-    {
-        canvas.DrawLine(from, to, isAxis ? AxisColor : GridColor);
-    }
-
-    public override void DrawWall(CanvasItem canvas, float radius)
-    {
-        canvas.DrawArc(Vector2.Zero, radius, 0, Mathf.Tau, WallSegments, WallColor, 3, true);
-        canvas.DrawArc(Vector2.Zero, radius + 10, 0, Mathf.Tau, WallSegments, WallColor with { A = 0.35f }, 2, true);
-    }
-
-    public override void DrawAsteroid(CanvasItem canvas, Vector2[] outline)
-    {
-        canvas.DrawPolyline([.. outline, outline[0]], AsteroidColor, 2, true);
-    }
-
-    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, bool flashing)
-    {
-        if (flashing)
-        {
-            canvas.DrawColoredPolygon(hull, HostileColor with { A = 0.5f });
-        }
-
-        canvas.DrawPolyline([.. hull, hull[0]], flashing ? FlashColor : ShipColor, flashing ? 3 : 2, true);
-    }
-
-    public override void DrawSpeck(CanvasItem canvas, Vector2 position, bool near)
-    {
-        canvas.DrawRect(new Rect2(position, Vector2.One * 1.5f), near ? NearSpeckColor : FarSpeckColor);
-    }
-
-    public override void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing)
-    {
-        var corners = new Vector2[DroneCorners + 1];
-        for (var index = 0; index <= DroneCorners; index++)
-        {
-            corners[index] = center + (Vector2.Right.Rotated(Mathf.Tau * index / DroneCorners) * radius);
-        }
-
-        canvas.DrawPolyline(corners, flashing ? FlashColor : DroneColor, flashing ? 3 : 2, true);
-        canvas.DrawCircle(center, radius * 0.25f, DroneColor);
-        DrawCondition(canvas, center, radius, condition, DroneColor);
-    }
-
-    public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
-    {
-        canvas.DrawPolyline([.. outline, outline[0]], flashing ? FlashColor : EnemyColor, flashing ? 3 : 2, true);
-        DrawCondition(canvas, center, radius, condition, repairing ? RepairColor : EnemyColor);
-    }
 
     public override void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float size, float windUp, float? aimLine)
     {

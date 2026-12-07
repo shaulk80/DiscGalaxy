@@ -4,11 +4,11 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5, the rendered candidate: the player's ship and the Brakk gunship are sprites rendered by an image
+/// The style picked in decision 0017, from the M5 spike: the player's ship and the Brakk gunship are sprites rendered by an image
 /// model from their hull outlines and cut to them (<see cref="SpikeSprites"/>), asteroids are their outlines filled
 /// with a rendered rock texture (<see cref="RockSprite"/>), and the sky is a rendered backdrop under the stars.
-/// Whatever has no sprite (the pirate, the raider, drones, effects) and a sprite file that is missing fall back to the
-/// rich line art.
+/// Whatever has no sprite yet (the pirate, the raider, drones, effects) and a sprite file that is missing fall back to
+/// the code-drawn layer (<see cref="RichLineArtPainter"/>).
 /// </summary>
 public sealed class SpritePainter : RichLineArtPainter
 {

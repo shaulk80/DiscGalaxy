@@ -138,7 +138,7 @@ public partial class SpriteBake : Node
         foreach (var subject in subjects.Hulls.Where(Picked))
         {
             var hull = SpikeHulls.Find(subject.Id);
-            var cut = hull.Value is null ? Result<int>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value, SpikeSettings.HullSizes);
+            var cut = hull.Value is null ? Result<int>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value, [HullSize.Factor]);
             if (cut.Error is not null)
             {
                 return Result<string>.Fail(cut.Error);

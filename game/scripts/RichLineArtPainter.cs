@@ -4,12 +4,13 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5, the code-drawn candidate: line art grown up. Ships and enemies are filled hulls with panel lines,
-/// a cockpit and engine glow (<see cref="HullArt"/>), asteroids are shaded rocks with craters (<see cref="RockArt"/>),
-/// the sky is a nebula with stars (<see cref="StarBackdrop"/>), and the brightest colors bloom with Godot's 2D glow.
-/// Rounds, beams, blasts and the other effects stay line art until M6.
+/// The code-drawn layer of the sprite style (decision 0017), from the M5 spike's rich line art: what has no sprite
+/// yet is drawn in code. Enemies and drones are filled hulls with panel lines, a cockpit and engine glow
+/// (<see cref="HullArt"/>) until M5 task 6 gives them sprites; the wall and the dust until task 7; the sky is stars
+/// (<see cref="StarBackdrop"/>) and the brightest colors bloom with Godot's 2D glow. The ship and asteroids are drawn
+/// here only when their sprite file is missing. Rounds, beams, blasts and the other effects stay line art until M6.
 /// </summary>
-public class RichLineArtPainter : LineArtPainter
+public abstract class RichLineArtPainter : LineArtPainter
 {
     private const int DroneCorners = 6;
 
@@ -51,14 +52,10 @@ public class RichLineArtPainter : LineArtPainter
 
     public override bool Glows => true;
 
+    /// <summary>Stars alone, for a sky whose texture is missing.</summary>
     public override void DrawBackdrop(CanvasItem canvas, Vector2 center, float halfSize)
     {
-        StarBackdrop.Draw(canvas, center, halfSize);
-    }
-
-    /// <summary>No grid: the stars and the dust show motion, the asteroids and the wall show place.</summary>
-    public override void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis)
-    {
+        StarBackdrop.DrawStars(canvas, center, halfSize);
     }
 
     public override void DrawWall(CanvasItem canvas, float radius)

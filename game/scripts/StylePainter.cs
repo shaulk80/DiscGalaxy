@@ -5,8 +5,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the arena's elements in one visual style. Nodes decide where things are; the painter decides how
-/// they look. Line art (<see cref="LineArtPainter"/>) is the style since decision 0003; the M5 spike adds a richer
-/// line art (<see cref="RichLineArtPainter"/>).
+/// they look. The style is rendered sprites (decision 0017, <see cref="SpritePainter"/>), over a code-drawn layer
+/// for what has no sprite yet.
 /// </summary>
 public abstract class StylePainter
 {
@@ -37,8 +37,6 @@ public abstract class StylePainter
     public virtual void DrawBackdrop(CanvasItem canvas, Vector2 center, float halfSize)
     {
     }
-
-    public abstract void DrawGridLine(CanvasItem canvas, Vector2 from, Vector2 to, bool isAxis);
 
     /// <summary>Draws the arena wall: a circle of the given radius around the canvas origin.</summary>
     public abstract void DrawWall(CanvasItem canvas, float radius);

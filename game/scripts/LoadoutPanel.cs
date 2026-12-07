@@ -7,8 +7,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The rows of the loadout screen: first the fight list (fights.json), set to the session's pick, then the M5 spike's
-/// art style and hull size (<see cref="SpikeSettings"/>, which they set directly), then for each slot
+/// The rows of the loadout screen: first the fight list (fights.json), set to the session's pick, then for each slot
 /// its key and a list of every weapon, set to the loadout's pick. Choosing a fight reports its id, choosing a weapon
 /// the slot and the weapon's id; <see cref="Setup"/> comes before the panel enters the tree.
 /// </summary>
@@ -57,7 +56,6 @@ public partial class LoadoutPanel : GridContainer
             AddChild(_fightPicker);
         }
 
-        AddSpikeRows();
         for (var slot = 0; slot < _loadout.Slots.Count; slot++)
         {
             AddChild(new Label { Text = $"Slot {slot + 1} (key {slot + 1})" });
@@ -98,17 +96,6 @@ public partial class LoadoutPanel : GridContainer
     private OptionButton CreateFightPicker()
     {
         return CreateListPicker(_fights.Select(fight => fight.Name), FightIndexOf(_fightId), index => FightPicked?.Invoke(_fights[index].Id));
-    }
-
-    /// <summary>Spike of M5: the art style and the hull size for the next fights, kept in <see cref="SpikeSettings"/>.</summary>
-    private void AddSpikeRows()
-    {
-        var styles = Enum.GetValues<SpikeStyle>();
-        AddChild(new Label { Text = "Spike: style" });
-        AddChild(CreateListPicker(styles.Select(style => style.ToString()), Array.IndexOf(styles, SpikeSettings.Style), index => SpikeSettings.Style = styles[index]));
-        var sizes = SpikeSettings.HullSizes;
-        AddChild(new Label { Text = "Spike: hull size" });
-        AddChild(CreateListPicker(sizes.Select(size => $"{size:0.#}x"), sizes.ToList().IndexOf(SpikeSettings.HullSize), index => SpikeSettings.HullSize = sizes[index]));
     }
 
     private static OptionButton CreateListPicker(IEnumerable<string> items, int selected, Action<int> picked)
