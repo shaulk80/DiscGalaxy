@@ -17,8 +17,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) planned on 2026-12-07: seven tasks in `docs/plan.md`; the spike flies richer line art and rendered sprites (local ComfyUI) at three hull sizes, and the owner picks style and size.
-- Next: M5 task 1, the spike setting with hull sizes and the richer line-art painter.
-- Backlog: drift toggle #7, camera lead #12 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
+- M5 task 1 (2026-12-07): the loadout screen picks a spike style (LineArt, RichLineArt) and hull size (1x, 1.5x, 2x); `HullScale` grows hulls, shield rings and drones as the data loads; `RichLineArtPainter` draws filled hulls with engine glow, shaded asteroids, a nebula and stars, with 2D glow (works in the Compatibility renderer). `SpikeCheck` starts the training and gunship fights in each; hand test in `docs/manual/M5.md`: passed, the owner prefers RichLineArt to line art and works at 2x for now (1.5x kept until task 3).
+- Next: M5 task 2, rendered sprites (model licences first).
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
 
