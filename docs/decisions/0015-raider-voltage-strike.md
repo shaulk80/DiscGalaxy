@@ -1,0 +1,11 @@
+# 0015: Rustborn raider strikes with a discharge, not a ram
+
+Date: 2026-12-07. Asked by the owner during the M4 playtest (task 6): the ram did not feel impactful. The owner's hand test on 2026-12-07 passed with no tuning changes (`docs/manual/M4.md`). Replaces the ram of decision 0014; the rest of 0014 (the raid cycle, the signal, speeds, self-repair) stays.
+
+- **The strike:** in a rush, once the ship's hull comes within `strikeRadius` of the raider's center, it discharges: `strikeDamage` hits the ship as a hostile round does (`Ship.Struck`: a raised shield takes what the bar pays; a shielded hit shows on the ring toward the raider), and the rush ends in a retreat. Hit, run, repair, as before. A bump with the raider is now only a bump, as with any enemy.
+- **Data:** `raid.ramDamage` is replaced by `raid.strikeRadius` (70 px) and `raid.strikeDamage` (20, as the ram). Strike radius 70: well outside its own hull (reach 24), so it strikes before the hulls touch, and well within a sideways dash (900 px/s for 0.2 s), which a Core data test holds.
+- **The look:** a white ring of the strike radius flashes around the raider for 0.35 s, with a jagged arc on it that changes every frame; the ship shows the usual impact flare where it was hit. Drawing only (`HitEffects`, `StylePainter.DrawDischarge`); `FightStep.Strikers` names the targets that struck.
+- **Core:** `ITarget.Strike(ship, hull)` (default: no strike) replaces `RamDamage` and `Rammed`; `Striking.Resolve` runs right after the bump, where `Ramming` ran; `TargetBump` no longer carries rams.
+- **Dodging:** in a 60 s Core run against a still ship with the real data, a sideways dash once the raider is within 150 px dodged every rush (the ram: every rush); within 250 px, 5 of 7 (the ram: 7 of 7); an early dash (400 px or more) dodged almost none, as with the ram. The shield answers it as before.
+- **Rejected:** a separate short wind-up at point-blank range (the 1 s signal is already the warning, and a second one would make it slower than the ram); damage from an expanding ring that the ship could outrun (harder to read, and the strike is meant to be point-blank).
+- **Revisit when:** the playtest finds the late dash too hard against the 70 px ring, the flash too weak or too long, or wants a knockback on the ship.

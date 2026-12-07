@@ -37,7 +37,7 @@ Tasks (one pull request each):
 Owner answers (2026-12-05):
 - Dash on a double tap of Q or E, no new key.
 - Dash first (task 1), so it is tuned all through M4.
-- The raider's strike is a ram.
+- The raider's strike is a ram. Changed in the playtest on 2026-12-07: a high-voltage discharge at point-blank range (decision 0015).
 - Pirate fighters have fixed forward guns: the nose is the warning, and flanking matters.
 
 ## M5 Session loop
