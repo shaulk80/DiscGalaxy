@@ -6,9 +6,10 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// The code-drawn layer of the sprite style (decision 0017), from the M5 spike's rich line art: what has no sprite
 /// yet is drawn in code. Enemies and drones are filled hulls with panel lines, a cockpit and engine glow
-/// (<see cref="HullArt"/>) when their sprite file is missing; the wall and the dust until M5 task 7; the sky is stars
-/// (<see cref="StarBackdrop"/>) and the brightest colors bloom with Godot's 2D glow. The ship and asteroids are drawn
-/// here only when their sprite file is missing. Rounds, beams, blasts and the other effects stay line art until M6.
+/// (<see cref="HullArt"/>) when their sprite file is missing; the wall is an energy barrier (<see cref="WallArt"/>),
+/// the dust soft specks (<see cref="DustArt"/>); the sky is stars (<see cref="StarBackdrop"/>) and the brightest
+/// colors bloom with Godot's 2D glow. The ship and asteroids are drawn here only when their sprite file is missing.
+/// Rounds, beams, blasts and the other effects stay line art until M6.
 /// </summary>
 public abstract class RichLineArtPainter : LineArtPainter
 {
@@ -41,12 +42,6 @@ public abstract class RichLineArtPainter : LineArtPainter
 
     protected static readonly Color RepairRing = new(0.55f, 1f, 0.4f);
 
-    private static readonly Color WallColor = new(1.6f, 0.45f, 0.7f);
-
-    private static readonly Color NearSpeck = new(0.7f, 0.75f, 0.85f, 0.8f);
-
-    private static readonly Color FarSpeck = new(0.4f, 0.45f, 0.6f, 0.6f);
-
     public override Color Background => new(0.01f, 0.012f, 0.03f);
 
     public override bool HasBackdrop => true;
@@ -59,10 +54,9 @@ public abstract class RichLineArtPainter : LineArtPainter
         StarBackdrop.DrawStars(canvas, center, halfSize);
     }
 
-    public override void DrawWall(CanvasItem canvas, float radius)
+    public override void DrawWall(CanvasItem canvas, WallView view)
     {
-        canvas.DrawArc(Vector2.Zero, radius + 12, 0, Mathf.Tau, WallSegments, WallColor with { A = 0.12f }, 24, true);
-        canvas.DrawArc(Vector2.Zero, radius, 0, Mathf.Tau, WallSegments, WallColor, 3, true);
+        WallArt.Draw(canvas, view);
     }
 
     public override void DrawAsteroid(CanvasItem canvas, Vector2[] outline)
@@ -75,9 +69,9 @@ public abstract class RichLineArtPainter : LineArtPainter
         HullArt.Draw(canvas, hull, Vector2.Right, ShipHull, flashing);
     }
 
-    public override void DrawSpeck(CanvasItem canvas, Vector2 position, bool near)
+    public override void DrawSpeck(CanvasItem canvas, Vector2 position, bool near, float variety)
     {
-        canvas.DrawRect(new Rect2(position, Vector2.One * (near ? 1.5f : 1f)), near ? NearSpeck : FarSpeck);
+        DustArt.Draw(canvas, position, near, variety);
     }
 
     public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)

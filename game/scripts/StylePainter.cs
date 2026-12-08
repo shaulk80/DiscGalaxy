@@ -14,9 +14,6 @@ public abstract class StylePainter
     /// <summary>Seconds of motion a velocity arrow shows: at 600 px/s the arrow is 180 px long.</summary>
     protected const float VelocityArrowSeconds = 0.3f;
 
-    /// <summary>Segments of the wall circle; enough that a 2500 px wall looks round up close.</summary>
-    protected const int WallSegments = 720;
-
     /// <summary>Below this speed no velocity arrow is drawn.</summary>
     private const float MinArrowSpeed = 5;
 
@@ -46,8 +43,8 @@ public abstract class StylePainter
     {
     }
 
-    /// <summary>Draws the arena wall: a circle of the given radius around the canvas origin.</summary>
-    public abstract void DrawWall(CanvasItem canvas, float radius);
+    /// <summary>Draws the arena wall: a circle of the view's radius around the canvas origin.</summary>
+    public abstract void DrawWall(CanvasItem canvas, WallView view);
 
     /// <summary>Draws an asteroid from its outline, a closed polygon in canvas coordinates.</summary>
     public abstract void DrawAsteroid(CanvasItem canvas, Vector2[] outline);
@@ -60,7 +57,8 @@ public abstract class StylePainter
     public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, float condition, bool flashing);
 
     /// <summary>Draws a dust speck of the near or the far layer.</summary>
-    public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, bool near);
+    /// <param name="variety">From 0 to 1, fixed for the speck, so each looks a little different and keeps its look.</param>
+    public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, bool near, float variety);
 
     /// <summary>
     /// Draws a practice drone around its center; an armed one is a turret, whose gun <see cref="DrawGun"/> draws on it.

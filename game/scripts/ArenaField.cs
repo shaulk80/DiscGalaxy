@@ -5,10 +5,15 @@ using Godot;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>Draws the arena from its data: the wall around the center and the asteroids. The ship's bounces are Core rules.</summary>
+/// <summary>
+/// Draws the arena from its data: the asteroids, and the wall around the center through its own layer
+/// (<see cref="WallLayer"/>), which redraws every frame. The ship's bounces are Core rules.
+/// </summary>
 public partial class ArenaField : Node2D
 {
     private readonly StylePainter _painter = StylePainters.Current;
+
+    private readonly WallLayer _wall = new() { Name = "Wall" };
 
     private ArenaLayout? _layout;
 
@@ -21,6 +26,7 @@ public partial class ArenaField : Node2D
         {
             _layout = value;
             _outlines = value?.Asteroids.Select(AsteroidOutline.For).ToList() ?? [];
+            _wall.Radius = (float)(value?.Radius ?? 0);
             QueueRedraw();
         }
     }
@@ -29,6 +35,7 @@ public partial class ArenaField : Node2D
     {
         // A style may fill asteroids with a texture that repeats (RockSprite).
         TextureRepeat = TextureRepeatEnum.Enabled;
+        AddChild(_wall);
     }
 
     public override void _Draw()
@@ -38,7 +45,6 @@ public partial class ArenaField : Node2D
             return;
         }
 
-        _painter.DrawWall(this, (float)_layout.Radius);
         foreach (var outline in _outlines)
         {
             _painter.DrawAsteroid(this, outline);
