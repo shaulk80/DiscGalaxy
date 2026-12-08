@@ -56,7 +56,7 @@ public partial class FightNode : Node
         _camera = camera;
         _fight = Fight.Start(data.Ship, data.Weapons, data.Targets);
         ship.SetHull(data.Ship);
-        combat.ShipSize = (float)data.Ship.HullShape.Reach;
+        combat.ShipHull = data.Ship.HullShape;
         Show(FightStep.Still(_fight));
     }
 

@@ -38,11 +38,18 @@ public partial class DustLayer : Node2D
         DrawLayer(center, Vector2.Zero, halfSize, NearLayout, true);
     }
 
+    /// <summary>A number from 0 to 1 that follows from the speck's place in its field, so it keeps it as the view moves.</summary>
+    private static float Variety(Vec2 point)
+    {
+        var bits = ((ulong)(long)System.Math.Round(point.X * 16) << 32) ^ (uint)(long)System.Math.Round(point.Y * 16);
+        return (SplitMix.Mix(bits) >> 40) / (float)(1 << 24);
+    }
+
     private void DrawLayer(Vector2 fieldCenter, Vector2 shift, float halfSize, DustLayout layout, bool near)
     {
         foreach (var point in DustField.PointsAround(new Vec2(fieldCenter.X, fieldCenter.Y), halfSize, layout))
         {
-            _painter.DrawSpeck(this, new Vector2((float)point.X, (float)point.Y) + shift, near);
+            _painter.DrawSpeck(this, new Vector2((float)point.X, (float)point.Y) + shift, near, Variety(point));
         }
     }
 }

@@ -198,9 +198,10 @@ public abstract class LineArtPainter : StylePainter
         canvas.DrawArc(Vector2.Zero, radius, 0, Mathf.Tau, 32, flashing ? FlashColor : ShieldColor, flashing ? 3 : 2, true);
     }
 
-    public override void DrawBurst(CanvasItem canvas, FadingMark burst, bool ship)
+    public override void DrawWreck(CanvasItem canvas, Wreck wreck)
     {
-        var color = (ship ? ShipColor : DroneColor) with { A = 1 - burst.Progress };
+        var burst = wreck.Mark;
+        var color = (wreck.Ship ? ShipColor : DroneColor) with { A = 1 - burst.Progress };
         var distance = burst.Size * (0.5f + (2 * burst.Progress));
         for (var index = 0; index < BurstPieces; index++)
         {

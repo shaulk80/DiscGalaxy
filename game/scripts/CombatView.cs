@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the enemy ships, the
 /// rounds and missiles in flight with their locks, the hostile rounds, the beams, the hits, the blasts, a raider's
-/// discharge ring and the ship breaking up.
+/// discharge ring, and the wrecks of the targets and the ship breaking up.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -22,8 +22,8 @@ public partial class CombatView : Node2D
 
     private int? _lockPreview;
 
-    /// <summary>Pixels from the ship's center to its farthest corner, for the size of its break-up.</summary>
-    public float ShipSize { get; set; }
+    /// <summary>The ship's hull outline from the ship data, for its wreck.</summary>
+    public Polygon ShipHull { get; set; } = new([]);
 
     /// <param name="step">The last step: the fight, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
     /// <param name="lockPreview">The target a missile would lock if launched now, or null.</param>
@@ -49,7 +49,7 @@ public partial class CombatView : Node2D
 
         foreach (var hit in step.ShipHits)
         {
-            _effects.Add(hit, step.Fight.Ship.Motion.Position, ShipSize);
+            _effects.Add(hit, step.Fight.Ship, ShipHull);
         }
 
         QueueRedraw();
@@ -99,9 +99,9 @@ public partial class CombatView : Node2D
             _painter.DrawSpark(this, spark);
         }
 
-        foreach (var burst in _effects.Bursts)
+        foreach (var wreck in _effects.Wrecks)
         {
-            _painter.DrawBurst(this, burst, false);
+            _painter.DrawWreck(this, wreck);
         }
 
         foreach (var impact in _effects.HullImpacts)
@@ -112,11 +112,6 @@ public partial class CombatView : Node2D
         foreach (var impact in _effects.ShieldImpacts)
         {
             _painter.DrawImpact(this, impact, true);
-        }
-
-        foreach (var wreck in _effects.Wrecks)
-        {
-            _painter.DrawBurst(this, wreck, true);
         }
 
         foreach (var blast in _effects.Blasts)

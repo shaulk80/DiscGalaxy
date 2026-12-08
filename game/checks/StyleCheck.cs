@@ -11,7 +11,7 @@ namespace DiscGalaxy.Game.Checks;
 /// code; then it starts every fight in the data, as the loadout screen does, and checks that each runs with the sprite
 /// painter's background and glow. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each
 /// fight, with the turret or the enemies moved next to the ship and hulls at several stages of damage, so the burn
-/// marks show. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
+/// marks show, and two of the ship next to the wall and between asteroids. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class StyleCheck : Node
 {
@@ -30,6 +30,12 @@ public partial class StyleCheck : Node
     private static readonly Vec2 ShotEnemySpot = new(260, -120);
 
     private static readonly Vec2 ShotEnemyStep = new(0, 100);
+
+    /// <summary>Where the ship is moved for the screenshot of the wall: 120 px inside it, east of the arena's center.</summary>
+    private static readonly Vec2 ShotWallSpot = new(2380, -150);
+
+    /// <summary>Where the ship is moved for the screenshot of the asteroids: between two of them.</summary>
+    private static readonly Vec2 ShotRockSpot = new(900, -60);
 
     /// <summary>Where the turret is moved for a screenshot.</summary>
     private static readonly Vec2 ShotTurretSpot = new(-230, 160);
@@ -67,6 +73,8 @@ public partial class StyleCheck : Node
         var drones = fight?.State?.Targets.OfType<Drone>().ToList() ?? [];
         fight?.Change(state => state with { Ship = Damaged(state.Ship), Targets = [.. drones.Select(Posed)] });
         await SaveShot(TrainingFight);
+        await SaveShipShot(fight, ShotWallSpot, "wall");
+        await SaveShipShot(fight, ShotRockSpot, "rocks");
         return CheckTools.Report(drones.Count > 0, $"Training: {drones.Count} drones.");
     }
 
@@ -141,6 +149,13 @@ public partial class StyleCheck : Node
         var glows = arena.GetChildren().OfType<GlowEnvironment>().Any();
         var painted = arena.GetNode<ColorRect>("Background/Fill").Color == StylePainters.Current.Background && glows == StylePainters.Current.Glows;
         return CheckTools.Report(fight.State is not null && painted, $"{fightId}: the fight {(fight.State is null ? "did not start" : "runs")}, background and glow {(painted ? "match" : "do not match")} the style.") ? fight : null;
+    }
+
+    /// <summary>A screenshot with the ship moved to the spot.</summary>
+    private async Task SaveShipShot(FightNode? fight, Vec2 spot, string name)
+    {
+        fight?.Change(state => state with { Ship = state.Ship with { Motion = state.Ship.Motion with { Position = spot } } });
+        await SaveShot(name);
     }
 
     private async Task SaveShot(string fightId)

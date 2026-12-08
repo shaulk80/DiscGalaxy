@@ -355,6 +355,8 @@ try {
     Invoke-Godot 'style check' @('--headless', '--path', 'game', 'res://checks/StyleCheck.tscn')
     # Each hull sprite fits its hull in the data: its size, nothing opaque outside the outline, the inside painted.
     Invoke-Godot 'sprite fit check' @('--headless', '--path', 'game', 'res://checks/SpriteFitCheck.tscn')
+    # Each hull breaks into pieces that cover it exactly, so a wreck is its whole sprite.
+    Invoke-Godot 'wreck check' @('--headless', '--path', 'game', 'res://checks/WreckCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

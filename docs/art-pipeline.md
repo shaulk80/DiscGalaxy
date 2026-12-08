@@ -59,6 +59,8 @@ When a hull changes in the data, its sprite no longer fits and the check fails: 
 
 One sprite per hull serves every state; the game draws the states over it in code (`HullSprite`), so a new ship gets them with no extra render. A hit flashes the sprite white-hot for a moment (its colors brightened, with a white veil, so it blooms). Burn marks show as the hull falls: four soot blotches, one more below 80%, 60%, 40% and 20% of the hull left, with glowing embers below 30%. `ScorchLayout` in Core places them inside the outline, sized by the hull's area, the same marks every time; they turn with the ship and go away as a raider repairs. A ship repairing itself pulses green. Enemies and drones keep their hull ring as well.
 
+A hull that breaks up falls apart in pieces of the same sprite (`ShardLayout`, `WreckArt`): four to seven wedges, more for a larger hull, that fly apart white-hot and fade, so a new ship gets its wreck with no extra render either. `WreckCheck` in `build.ps1` checks that the pieces of every hull in `subjects.json` cover it exactly; run in a window with `-- --shots=<folder>`, it saves a sheet of every wreck.
+
 ## Prompts
 
 A hull prompt that works with Qwen-Image-Edit: start with what to make of the silhouette ("Turn the flat grey silhouette into a ... seen exactly from above, top-down orthographic view, nose pointing right"), then "Keep the exact outline, size and position of the silhouette and paint nothing outside it", then the faction's colors and parts, what each blockout mark is (for a ship with mounts), and end with "Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite." Even lighting matters: a turning ship carries no fixed sun.

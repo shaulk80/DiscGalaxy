@@ -10,8 +10,9 @@ namespace DiscGalaxy.Game;
 /// turret are sprites rendered by an image model from their hull outlines and cut to them (<see cref="ArtSprites"/>),
 /// drawn with their hit flash, burn marks and repair pulse (<see cref="HullSprite"/>); asteroids are their outlines
 /// filled with a rendered rock texture (<see cref="RockSprite"/>), and the sky is a rendered backdrop under the stars.
-/// Whatever has no sprite yet (effects, the wall, dust) and a sprite file that is missing fall back to the code-drawn
-/// layer (<see cref="RichLineArtPainter"/>).
+/// A hull that breaks up falls apart in pieces of its own sprite (<see cref="WreckArt"/>). What is drawn in code (the
+/// wall, the dust, the effects) and a sprite file that is missing fall back to the code-drawn layer
+/// (<see cref="RichLineArtPainter"/>).
 /// </summary>
 public sealed class SpritePainter : RichLineArtPainter
 {
@@ -89,6 +90,17 @@ public sealed class SpritePainter : RichLineArtPainter
         HullSprite.Draw(canvas, UnitDrone, sprite, Scorches(id, UnitDrone), new SpriteLook(condition, flashing, false));
         canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         DrawCondition(canvas, center, radius, condition, DroneLine);
+    }
+
+    public override void DrawWreck(CanvasItem canvas, Wreck wreck)
+    {
+        if (ArtSprites.Sprite(wreck.SpriteId) is not { } sprite || wreck.Shards.Count == 0)
+        {
+            base.DrawWreck(canvas, wreck);
+            return;
+        }
+
+        WreckArt.Draw(canvas, wreck, sprite);
     }
 
     /// <summary>The burn marks of a hull, worked out on its first draw and kept by its sprite's id.</summary>
