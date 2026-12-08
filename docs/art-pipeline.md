@@ -6,7 +6,7 @@ How a ship, a texture or the sky gets into the game in the style of decision 001
 
 | Path | What |
 | --- | --- |
-| `game/art/<id>.png` | What the game draws: a hull's sprite (`ship`, or an enemy's id in `enemies.json`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
+| `game/art/<id>.png` | What the game draws: a hull's sprite (`ship`, `drone`, `turret`, or an enemy's id in `enemies.json`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
 | `game/art/source/subjects.json` | What the bake renders: hulls (id, seed, prompt) and textures (id, seed, size, prompt). |
 | `game/art/source/workflows/` | The ComfyUI workflows, API format: `hull-edit.json` (a hull from its blockout, Qwen-Image-Edit 2511 with the 4-step Lightning LoRA) and `texture.json` (a texture from a prompt, Z-Image Turbo). |
 | `game/art/source/blockouts/` | Each hull's outline from the data, flat grey on black, nose along +X, written by the bake. The player's ship carries marks for its mounts in `ship.json`: a dark bar per gun pod, a light disc for the engine, a dark square per thruster. |
@@ -47,11 +47,17 @@ The cut crops each hull render to the frame its blockout used, scales it to the 
 2. Add a hull subject to `subjects.json`: the enemy's id, a seed, and a prompt (below).
 3. `.\scripts\bake.ps1 blockouts -Only <id>` and look at the blockout in `game/art/source/blockouts/`.
 4. `.\scripts\bake.ps1 render -Only <id>`, then `cut -Only <id>`. Look at the sprite; if the model ignored part of the outline, or the cut fails, try another seed or make the prompt clearer, and render again.
-5. Run the game once (or `godot --headless --path game --import`) so Godot writes the sprite's `.import` file. An enemy's sprite is drawn by its id with no code change; the player's ship uses `ship`. Anything else (drones, the turret) needs a line in `SpritePainter`.
+5. Run the game once (or `godot --headless --path game --import`) so Godot writes the sprite's `.import` file. An enemy's sprite is drawn by its id with no code change; the player's ship uses `ship`, the practice drones `drone` and the turret `turret`. Anything else needs a line in `SpritePainter`.
 6. Fly it: the bump should happen where the sprite's edge is.
 7. Commit the blockout, the render, the sprite and its `.import` file with the data change. `build.ps1` runs the fit check.
 
+The drones are round: their hull is a 64-corner circle of the radius of the first drone in `arena.json` without a gun (`drone`) or with one (`turret`). The game scales the one sprite to each drone's radius. The turret's barrel is drawn in code on top, so it can turn toward the ship; its sprite is the platform only.
+
 When a hull changes in the data, its sprite no longer fits and the check fails: rerun `blockouts`, `render` and `cut` for it. A cut alone is enough only when the outline's bounding box stayed the same and the render still covers the new outline.
+
+## Hit, damage and repair
+
+One sprite per hull serves every state; the game draws the states over it in code (`HullSprite`), so a new ship gets them with no extra render. A hit flashes the sprite white-hot for a moment (its colors brightened, with a white veil, so it blooms). Burn marks show as the hull falls: four soot blotches, one more below 80%, 60%, 40% and 20% of the hull left, with glowing embers below 30%. `ScorchLayout` in Core places them inside the outline, sized by the hull's area, the same marks every time; they turn with the ship and go away as a raider repairs. A ship repairing itself pulses green. Enemies and drones keep their hull ring as well.
 
 ## Prompts
 
@@ -59,6 +65,7 @@ A hull prompt that works with Qwen-Image-Edit: start with what to make of the si
 
 What was learned so far:
 
+- A plain grey disc as blockout is enough for a round drone; the prompt says what goes in the middle (a sensor eye, a turret ring).
 - Qwen-Image-Edit keeps a blockout's outline closely in one 4-step render; it adds exhaust plumes and barrels past the outline, which the cut removes.
 - Black panel lines and rivets are fine; the fit check counts only patches of black background inside the hull as unpainted (more than 1% fails).
 - Z-Image Turbo runs at cfg 1, so there is no negative prompt: naming what to avoid draws it in. Describe only what should be there. The backdrop tended to a Milky Way band; the kept render is drawn at 45% brightness so it stays behind ships and HUD.
