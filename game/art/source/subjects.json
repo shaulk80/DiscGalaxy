@@ -9,6 +9,26 @@
       "id": "brakk-gunship",
       "seed": 2202,
       "prompt": "Turn the flat grey silhouette into a heavy armored alien gunship seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Thick dark red and rust brown armor plates with rivets, a large cannon barrel along the nose, three orange glowing engine exhausts on the back edge. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "pirate",
+      "seed": 5505,
+      "prompt": "Turn the flat grey silhouette into a small scrappy pirate fighter spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Mismatched salvaged hull plates in dull mustard yellow and dark olive grey, yellow and black hazard stripes on the two swept wings, welded seams and patches, a small round cockpit canopy toward the nose, two small orange glowing engines in the notch at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "rustborn-raider",
+      "seed": 6606,
+      "prompt": "Turn the flat grey silhouette into a sleek robotic machine raider spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Gunmetal grey mechanical armor with patches of orange corrosion, exposed cables and glowing electric cyan circuit lines running along the hull to a bright cyan capacitor core in the middle, no cockpit, two violet glowing engines in the notches at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "drone",
+      "seed": 7707,
+      "prompt": "Turn the flat grey disc into a round practice target drone seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the disc and paint nothing outside it. Bright orange and white segmented armor panels in a ring, thin panel lines, a round dark sensor eye with a small amber glow in the center. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "turret",
+      "seed": 8808,
+      "prompt": "Turn the flat grey disc into a round armored gun turret platform seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the disc and paint nothing outside it. Heavy dark grey armor plates with rivets, orange hazard markings around the rim, a raised round turret mount ring in the center with a dark red glowing core. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
     }
   ],
   "textures": [
