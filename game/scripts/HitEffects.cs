@@ -7,11 +7,10 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// What the hits of the fight look like for a moment: a target that is hit flashes (its hull, or the shield that
-/// stopped the shot), every hit throws a spark, a
-/// target that breaks up bursts into pieces, and a missile's blast flares as a ring. A raider's strike flashes as a
-/// white ring around it. A hostile round or a strike on the ship
-/// flares where it struck, the shield's ring or the hull, and the ship bursts when its hull is gone. Only drawing;
-/// the hits themselves are Core rules.
+/// stopped the shot), every hit throws a spark, a target that breaks up falls apart as a wreck (<see cref="Wreck"/>),
+/// and a missile's blast flares as a ring. A raider's strike flashes as a white ring around it. A hostile round or a
+/// strike on the ship flares where it struck, the shield's ring or the hull, and the ship falls apart when its hull is
+/// gone. Only drawing; the hits themselves are Core rules.
 /// </summary>
 public sealed class HitEffects
 {
@@ -19,7 +18,8 @@ public sealed class HitEffects
 
     private const double SparkSeconds = 0.25;
 
-    private const double BurstSeconds = 0.7;
+    /// <summary>Seconds a wreck takes to fall apart and fade.</summary>
+    public const double WreckSeconds = 1.4;
 
     private const double BlastSeconds = 0.45;
 
@@ -39,11 +39,9 @@ public sealed class HitEffects
 
     private List<FadingMark> _sparks = [];
 
-    private List<FadingMark> _bursts = [];
-
     private List<FadingMark> _blasts = [];
 
-    private List<FadingMark> _wrecks = [];
+    private List<Wreck> _wrecks = [];
 
     private List<FadingMark> _hullImpacts = [];
 
@@ -51,12 +49,10 @@ public sealed class HitEffects
 
     public IReadOnlyList<FadingMark> Sparks => _sparks;
 
-    public IReadOnlyList<FadingMark> Bursts => _bursts;
-
     public IReadOnlyList<FadingMark> Blasts => _blasts;
 
-    /// <summary>The player's ship breaking up.</summary>
-    public IReadOnlyList<FadingMark> Wrecks => _wrecks;
+    /// <summary>Targets and the player's ship breaking up.</summary>
+    public IReadOnlyList<Wreck> Wrecks => _wrecks;
 
     /// <summary>Hostile rounds that reached the hull.</summary>
     public IReadOnlyList<FadingMark> HullImpacts => _hullImpacts;
@@ -65,22 +61,22 @@ public sealed class HitEffects
     public IReadOnlyList<FadingMark> ShieldImpacts => _shieldImpacts;
 
     public bool IsEmpty =>
-        _flashes.Count == 0 && _shieldFlashes.Count == 0 && _discharges.Count == 0 && _sparks.Count == 0 && _bursts.Count == 0 && _blasts.Count == 0
+        _flashes.Count == 0 && _shieldFlashes.Count == 0 && _discharges.Count == 0 && _sparks.Count == 0 && _blasts.Count == 0
         && _wrecks.Count == 0 && _hullImpacts.Count == 0 && _shieldImpacts.Count == 0;
 
     /// <summary>
     /// A hostile round on the player's ship: an impact flare where it met the shield's ring or the hull, and a
     /// break-up when it was the last hit.
     /// </summary>
-    /// <param name="ship">The ship's center.</param>
-    /// <param name="shipSize">Pixels from the ship's center to its farthest corner.</param>
-    public void Add(ShipHit hit, Vec2 ship, float shipSize)
+    /// <param name="ship">The ship after the hit.</param>
+    /// <param name="hull">The ship's hull outline from the ship data (<see cref="ShipParameters.HullShape"/>).</param>
+    public void Add(ShipHit hit, Ship ship, Polygon hull)
     {
         var impact = new FadingMark(hit.Position.ToGodot(), ImpactSize, 0, ImpactSeconds);
         (hit.IsShielded ? _shieldImpacts : _hullImpacts).Add(impact);
         if (hit.Destroyed)
         {
-            _wrecks.Add(new FadingMark(ship.ToGodot(), shipSize, 0, BurstSeconds));
+            _wrecks.Add(Wreck.Of(ship, hull, WreckSeconds));
         }
     }
 
@@ -102,8 +98,7 @@ public sealed class HitEffects
         (hit.Target == HitTarget.Shield ? _shieldFlashes : _flashes)[index] = FlashSeconds;
         if (hit.BrokeTarget)
         {
-            var target = targets[index];
-            _bursts.Add(new FadingMark(target.Position.ToGodot(), (float)target.Shape.Radius, 0, BurstSeconds));
+            _wrecks.Add(Wreck.Of(targets[index], WreckSeconds));
         }
     }
 
@@ -137,9 +132,8 @@ public sealed class HitEffects
         Fade(_discharges, delta);
 
         _sparks = Aged(_sparks, delta);
-        _bursts = Aged(_bursts, delta);
         _blasts = Aged(_blasts, delta);
-        _wrecks = Aged(_wrecks, delta);
+        _wrecks = [.. _wrecks.Select(wreck => wreck with { Mark = Older(wreck.Mark, delta) }).Where(wreck => wreck.Mark.Progress < 1)];
         _hullImpacts = Aged(_hullImpacts, delta);
         _shieldImpacts = Aged(_shieldImpacts, delta);
     }
@@ -158,6 +152,11 @@ public sealed class HitEffects
 
     private static List<FadingMark> Aged(List<FadingMark> marks, double delta)
     {
-        return [.. marks.Select(mark => mark with { Age = mark.Age + delta }).Where(mark => mark.Age < mark.Duration)];
+        return [.. marks.Select(mark => Older(mark, delta)).Where(mark => mark.Progress < 1)];
+    }
+
+    private static FadingMark Older(FadingMark mark, double delta)
+    {
+        return mark with { Age = mark.Age + delta };
     }
 }

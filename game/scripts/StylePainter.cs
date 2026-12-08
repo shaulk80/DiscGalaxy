@@ -121,8 +121,8 @@ public abstract class StylePainter
     /// <summary>Draws the spark of a hit, fading as the mark ages.</summary>
     public abstract void DrawSpark(CanvasItem canvas, FadingMark spark);
 
-    /// <summary>Draws a target, or the player's ship, breaking up: pieces flying apart from its center as the mark ages.</summary>
-    public abstract void DrawBurst(CanvasItem canvas, FadingMark burst, bool ship);
+    /// <summary>Draws a target, or the player's ship, breaking up: pieces flying apart from its center as the wreck ages.</summary>
+    public abstract void DrawWreck(CanvasItem canvas, Wreck wreck);
 
     /// <summary>Draws a hostile round (a turret's or an enemy's), which hurts the player, at its position, streaked along its velocity.</summary>
     public abstract void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
