@@ -51,6 +51,6 @@
   },
   "10": {
     "class_type": "SaveImage",
-    "inputs": { "images": ["9", 0], "filename_prefix": "discgalaxy/spike" }
+    "inputs": { "images": ["9", 0], "filename_prefix": "discgalaxy/bake" }
   }
 }

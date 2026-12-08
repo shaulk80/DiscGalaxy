@@ -8,12 +8,12 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5, the sprite bake, run by hand (not by the build):
+/// The sprite bake (docs/art-pipeline.md), run by hand through scripts/bake.ps1, not by the build:
 /// <c>godot --headless --path game res://tools/SpriteBake.tscn -- &lt;step&gt; [--only=&lt;id&gt;] [--comfyui=&lt;address&gt;]</c>.
 /// Steps: "blockouts" writes each hull's blockout from the data; "render" sends blockouts and texture prompts to the
-/// local ComfyUI and keeps the raw renders; "cut" makes the game's sprites and textures from the renders; "all" runs
-/// the three. Subjects and workflows are in game/art/spike/source; a candidate outline's sprite stays there, in
-/// "candidates". Exit code 0 on success. Not exported
+/// local ComfyUI and keeps the raw renders; "cut" makes the game's sprites and textures from the renders and fails
+/// when a hull sprite does not fit its hull (<see cref="SpriteFit"/>); "all" runs the three. Subjects and workflows are
+/// in game/art/source; a candidate outline's sprite stays there, in "candidates". Exit code 0 on success. Not exported
 /// (export_presets.cfg excludes tools/).
 /// </summary>
 public partial class SpriteBake : Node
@@ -29,7 +29,7 @@ public partial class SpriteBake : Node
         var arguments = OS.GetCmdlineUserArgs();
         _only = Option(arguments, OnlyArgument);
         var step = arguments.FirstOrDefault(argument => !argument.StartsWith("--"));
-        var subjects = SpikeSubjects.Load(ArtPaths.Subjects);
+        var subjects = BakeSubjects.Load(ArtPaths.Subjects);
         var result = subjects.Value is null ? Result<string>.Fail(subjects.Error!) : await Run(step, subjects.Value, Option(arguments, AddressArgument) ?? ComfyClient.DefaultAddress);
         if (result.Error is not null)
         {
@@ -40,7 +40,7 @@ public partial class SpriteBake : Node
         GetTree().Quit(result.IsSuccess ? 0 : 1);
     }
 
-    private async Task<Result<string>> Run(string? step, SpikeSubjects subjects, string address)
+    private async Task<Result<string>> Run(string? step, BakeSubjects subjects, string address)
     {
         switch (step)
         {
@@ -59,11 +59,11 @@ public partial class SpriteBake : Node
         }
     }
 
-    private Result<string> WriteBlockouts(SpikeSubjects subjects)
+    private Result<string> WriteBlockouts(BakeSubjects subjects)
     {
         foreach (var subject in subjects.Hulls.Where(Picked))
         {
-            var hull = SpikeHulls.Find(subject);
+            var hull = BakeHulls.Find(subject);
             var written = hull.Value is null ? Result<string>.Fail(hull.Error!) : BlockoutWriter.Write(subject.Id, hull.Value);
             if (written.Error is not null)
             {
@@ -76,7 +76,7 @@ public partial class SpriteBake : Node
         return Result<string>.Ok("Blockouts written.");
     }
 
-    private async Task<Result<string>> Render(SpikeSubjects subjects, string address)
+    private async Task<Result<string>> Render(BakeSubjects subjects, string address)
     {
         var hullWorkflow = WorkflowTemplate.Load(ArtPaths.HullWorkflow);
         var textureWorkflow = WorkflowTemplate.Load(ArtPaths.TextureWorkflow);
@@ -134,19 +134,19 @@ public partial class SpriteBake : Node
         return Result<string>.Ok(path);
     }
 
-    private Result<string> Cut(SpikeSubjects subjects)
+    private Result<string> Cut(BakeSubjects subjects)
     {
         foreach (var subject in subjects.Hulls.Where(Picked))
         {
-            var hull = SpikeHulls.Find(subject);
-            var target = subject.IsCandidate ? ArtPaths.Candidate(subject.Id) : ArtPaths.Game(SpikeSprites.Path(subject.Id));
+            var hull = BakeHulls.Find(subject);
+            var target = subject.IsCandidate ? ArtPaths.Candidate(subject.Id) : ArtPaths.Game(ArtSprites.Path(subject.Id));
             var cut = hull.Value is null ? Result<string>.Fail(hull.Error!) : SpriteCutter.CutHull(subject.Id, hull.Value.Shape, target);
             if (cut.Error is not null)
             {
                 return cut;
             }
 
-            GD.Print($"Sprite {cut.Value} written.");
+            GD.Print($"Sprite {cut.Value}.");
         }
 
         foreach (var subject in subjects.Textures.Where(texture => Picked(texture.Id)))

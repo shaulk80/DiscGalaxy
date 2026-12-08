@@ -23,4 +23,4 @@ dist/
 .claude/settings.local.json
 
 # Candidate outline sprites of the sprite bake (M5); the pick goes into the data
-game/art/spike/source/candidates/
+game/art/source/candidates/

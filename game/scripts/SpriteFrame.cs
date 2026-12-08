@@ -4,7 +4,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5: how a hull sprite lies on its hull. The sprite covers the hull's bounding box exactly, nose along +X,
+/// How a hull sprite lies on its hull. The sprite covers the hull's bounding box exactly, nose along +X,
 /// so a corner's place in the box is its texture coordinate. The box grows with the hull, so the same rule holds at
 /// every hull size, and the bake tool (game/tools) cuts each sprite with it.
 /// </summary>

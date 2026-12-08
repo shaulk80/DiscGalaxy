@@ -3,7 +3,7 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: where a hull lies in its blockout and in the render made from it: its bounding box, scaled to fill a
+/// Where a hull lies in its blockout and in the render made from it: its bounding box, scaled to fill a
 /// share of the square image and centered. The cut takes the sprite from the same frame of the render.
 /// </summary>
 public static class BlockoutLayout

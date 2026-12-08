@@ -3,7 +3,7 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: makes a square image tile without seams. The image is blended with a copy of itself moved by half its
+/// Makes a square image tile without seams. The image is blended with a copy of itself moved by half its
 /// size: the copy alone at the edges, where its own seam is out of sight in the middle, and the original alone in the
 /// middle. Rock and nebula hide the soft double image in between.
 /// </summary>

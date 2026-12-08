@@ -6,7 +6,7 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: the marks a blockout carries for the ship's parts (<see cref="ShipMounts"/>), so the image model paints
+/// The marks a blockout carries for the ship's parts (<see cref="ShipMounts"/>), so the image model paints
 /// them there: a dark bar along the nose for each gun pod, a light disc for the engine, a dark square for each
 /// thruster. The subject's prompt says what each mark is. Sizes are in ship pixels.
 /// </summary>

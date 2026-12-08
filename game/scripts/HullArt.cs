@@ -4,7 +4,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5: draws a hull in the rich line art from its outline alone, so any hull in the data gets the look:
+/// Draws a hull in the rich line art from its outline alone, so any hull in the data gets the look:
 /// a filled body, an inner plate with bevel lines to the corners, a cockpit toward the nose, engine glow on the edges
 /// that face back, and a bright outline. Seen from above and lit evenly, so a turning ship carries no fixed light.
 /// </summary>

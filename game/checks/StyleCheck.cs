@@ -45,8 +45,8 @@ public partial class StyleCheck : Node
 
     private static bool SpritesLoad()
     {
-        string[] ids = [SpikeSprites.ShipId, GunshipFight, SpikeSprites.RockId, SpikeSprites.BackdropId];
-        var missing = ids.Where(id => SpikeSprites.Sprite(id) is null).Select(SpikeSprites.Path).ToList();
+        string[] ids = [ArtSprites.ShipId, GunshipFight, ArtSprites.RockId, ArtSprites.BackdropId];
+        var missing = ids.Where(id => ArtSprites.Sprite(id) is null).Select(ArtSprites.Path).ToList();
         return CheckTools.Report(missing.Count == 0, missing.Count == 0 ? "The sprites load." : $"Missing sprites: {string.Join(", ", missing)}.");
     }
 

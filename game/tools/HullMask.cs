@@ -4,7 +4,7 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: how much of each pixel an area of an image lies inside a hull, when the area shows the hull's bounding
+/// How much of each pixel an area of an image lies inside a hull, when the area shows the hull's bounding
 /// box (<see cref="SpriteFrame"/>). Each pixel is sampled at 4x4 points against the outline the collisions use, so the
 /// edge is smooth and nothing outside the hull is covered.
 /// </summary>

@@ -13,7 +13,7 @@ using HttpClient = System.Net.Http.HttpClient;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: runs a workflow on the owner's local ComfyUI through its HTTP API (uploads an input image, queues the
+/// Runs a workflow on the owner's local ComfyUI through its HTTP API (uploads an input image, queues the
 /// workflow, waits for it, downloads the first image it saved). Every failure comes back as an error message.
 /// </summary>
 public sealed class ComfyClient(string address) : IDisposable
