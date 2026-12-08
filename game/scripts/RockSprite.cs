@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5: draws an asteroid with the rendered rock texture: its outline filled with rock, a part of the texture
+/// Draws an asteroid with the rendered rock texture: its outline filled with rock, a part of the texture
 /// that follows from the asteroid's place (so each rock looks different, and the same every fight), shaded from lit at
 /// the upper left to dark at the lower right (asteroids do not turn), with a thin rim. Nothing lies outside the outline.
 /// </summary>

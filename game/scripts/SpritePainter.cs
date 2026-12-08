@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The style picked in decision 0017, from the M5 spike: the player's ship and the Brakk gunship are sprites rendered by an image
-/// model from their hull outlines and cut to them (<see cref="SpikeSprites"/>), asteroids are their outlines filled
+/// model from their hull outlines and cut to them (<see cref="ArtSprites"/>), asteroids are their outlines filled
 /// with a rendered rock texture (<see cref="RockSprite"/>), and the sky is a rendered backdrop under the stars.
 /// Whatever has no sprite yet (the pirate, the raider, drones, effects) and a sprite file that is missing fall back to
 /// the code-drawn layer (<see cref="RichLineArtPainter"/>).
@@ -24,7 +24,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawBackdrop(CanvasItem canvas, Vector2 center, float halfSize)
     {
-        if (SpikeSprites.Sprite(SpikeSprites.BackdropId) is { } sky)
+        if (ArtSprites.Sprite(ArtSprites.BackdropId) is { } sky)
         {
             StarBackdrop.Draw(canvas, center, halfSize, sky, BackdropTile, SkyShade);
             return;
@@ -35,7 +35,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawAsteroid(CanvasItem canvas, Vector2[] outline)
     {
-        if (SpikeSprites.Sprite(SpikeSprites.RockId) is { } rock)
+        if (ArtSprites.Sprite(ArtSprites.RockId) is { } rock)
         {
             RockSprite.Draw(canvas, outline, rock);
             return;
@@ -46,7 +46,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, bool flashing)
     {
-        if (SpikeSprites.Sprite(SpikeSprites.ShipId) is { } sprite)
+        if (ArtSprites.Sprite(ArtSprites.ShipId) is { } sprite)
         {
             DrawSprite(canvas, hull, hull, sprite, flashing);
             return;
@@ -57,7 +57,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
     public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
     {
-        if (SpikeSprites.Sprite(kindId) is not { } sprite)
+        if (ArtSprites.Sprite(kindId) is not { } sprite)
         {
             base.DrawEnemy(canvas, kindId, outline, center, heading, radius, condition, flashing, repairing);
             return;

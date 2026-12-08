@@ -4,13 +4,13 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5: the rendered sprites and textures in res://art/spike, made by the sprite bake (game/tools/SpriteBake).
-/// A hull's sprite is cut to its outline in the data (hull size 2x, decision 0017). A missing file is null, so the
-/// painter falls back to drawing that thing in code.
+/// The rendered sprites and textures in res://art, made by the sprite bake (game/tools/SpriteBake, steps in
+/// docs/art-pipeline.md). A hull's sprite is cut to its outline in the data (decision 0017). A missing file is null,
+/// so the painter falls back to drawing that thing in code.
 /// </summary>
-public static class SpikeSprites
+public static class ArtSprites
 {
-    public const string Folder = "res://art/spike";
+    public const string Folder = "res://art";
 
     public const string ShipId = "ship";
 
@@ -20,7 +20,7 @@ public static class SpikeSprites
 
     private static readonly Dictionary<string, Texture2D?> Loaded = [];
 
-    /// <summary>The sprite of a hull ("ship" or an enemy's id) or a texture, such as res://art/spike/ship.png.</summary>
+    /// <summary>The sprite of a hull ("ship" or an enemy's id) or a texture, such as res://art/ship.png.</summary>
     public static string Path(string id)
     {
         return $"{Folder}/{id}.png";

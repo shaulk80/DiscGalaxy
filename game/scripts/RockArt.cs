@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5: draws an asteroid in the rich line art from its outline: a dark body with lighter layers toward the
+/// Draws an asteroid in the rich line art from its outline: a dark body with lighter layers toward the
 /// light (from the upper left; asteroids do not turn), craters with a lit far wall, and a thin rim. Everything stays
 /// within the outline, so the rock looks as large as it collides. The craters follow from the outline, so the same
 /// asteroid looks the same every fight.

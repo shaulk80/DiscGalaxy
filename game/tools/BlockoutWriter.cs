@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: writes a hull's blockout, the image the model renders the ship from: the outline from the data,
+/// Writes a hull's blockout, the image the model renders the ship from: the outline from the data,
 /// filled flat grey on black, nose along +X, in the frame <see cref="BlockoutLayout"/> places it, with its parts marked
 /// (<see cref="BlockoutMarks"/>).
 /// </summary>
@@ -13,10 +13,10 @@ public static class BlockoutWriter
 {
     private static readonly Color Fill = new(0.55f, 0.55f, 0.55f);
 
-    public static Result<string> Write(string id, SpikeHull hull)
+    public static Result<string> Write(string id, BakeHull hull)
     {
         var size = BlockoutLayout.ImageSize;
-        var bounds = SpriteFrame.Bounds(SpikeHulls.Corners(hull.Shape));
+        var bounds = SpriteFrame.Bounds(BakeHulls.Corners(hull.Shape));
         var mask = new HullMask(hull.Shape, bounds, BlockoutLayout.Frame(bounds, size));
         var marks = new BlockoutMarks(hull.Mounts);
         var image = Image.CreateEmpty(size, size, false, Image.Format.Rgb8);

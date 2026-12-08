@@ -3,7 +3,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Spike of M5: Godot's 2D glow for the arena of a style that blooms (<see cref="StylePainter.Glows"/>). While in the
+/// Godot's 2D glow for the arena of a style that blooms (<see cref="StylePainter.Glows"/>). While in the
 /// tree it turns on 2D HDR for its viewport, so colors brighter than white bloom and ordinary ones, such as the HUD's,
 /// stay as they are; it turns it off again when the arena closes, so the menus are drawn as before.
 /// </summary>

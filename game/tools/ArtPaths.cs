@@ -4,13 +4,13 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: where the sprite bake reads and writes, as file system paths. The source folder holds a .gdignore,
+/// Where the sprite bake reads and writes, as file system paths. The source folder holds a .gdignore,
 /// so Godot neither imports nor exports the workflows, blockouts and raw renders; only the cut sprites in
-/// <see cref="SpikeSprites.Folder"/> reach the game.
+/// <see cref="ArtSprites.Folder"/> reach the game.
 /// </summary>
 public static class ArtPaths
 {
-    public static string Source => ProjectSettings.GlobalizePath($"{SpikeSprites.Folder}/source");
+    public static string Source => ProjectSettings.GlobalizePath($"{ArtSprites.Folder}/source");
 
     public static string Subjects => Path.Combine(Source, "subjects.json");
 
@@ -34,7 +34,7 @@ public static class ArtPaths
         return Path.Combine(Source, "candidates", $"{id}.png");
     }
 
-    /// <summary>A game file, such as <see cref="SpikeSprites.Path"/> gives, on the file system.</summary>
+    /// <summary>A game file, such as <see cref="ArtSprites.Path"/> gives, on the file system.</summary>
     public static string Game(string resourcePath)
     {
         return ProjectSettings.GlobalizePath(resourcePath);

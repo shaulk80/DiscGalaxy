@@ -8,7 +8,7 @@ using DiscGalaxy.Core;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// Spike of M5: a ComfyUI workflow in its API format (node id to node), read from the source folder. The bake fills
+/// A ComfyUI workflow in its API format (node id to node), read from the source folder. The bake fills
 /// in the nodes it knows by title: "Prompt", "Sampler" (the seed) and "Blockout" (the input image).
 /// </summary>
 public sealed class WorkflowTemplate
