@@ -1,0 +1,72 @@
+# Art pipeline
+
+How a ship, a texture or the sky gets into the game in the style of decision 0017: rendered sprites, hulls at 2x the stage 0 size. A ship is rendered by an image model from a blockout of its hull outline in the data and cut to that outline, so nothing opaque lies outside the collision shape. Renders run on a local ComfyUI through its HTTP API; the bake tool, a headless Godot scene, does the rest.
+
+## Files
+
+| Path | What |
+| --- | --- |
+| `game/art/<id>.png` | What the game draws: a hull's sprite (`ship`, or an enemy's id in `enemies.json`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
+| `game/art/source/subjects.json` | What the bake renders: hulls (id, seed, prompt) and textures (id, seed, size, prompt). |
+| `game/art/source/workflows/` | The ComfyUI workflows, API format: `hull-edit.json` (a hull from its blockout, Qwen-Image-Edit 2511 with the 4-step Lightning LoRA) and `texture.json` (a texture from a prompt, Z-Image Turbo). |
+| `game/art/source/blockouts/` | Each hull's outline from the data, flat grey on black, nose along +X, written by the bake. The player's ship carries marks for its mounts in `ship.json`: a dark bar per gun pod, a light disc for the engine, a dark square per thruster. |
+| `game/art/source/renders/` | The raw images ComfyUI returned, kept so a cut can be rerun without rendering. |
+| `game/art/source/candidates/` | Sprites of candidate outlines, not committed (see below). |
+| `scripts/bake.ps1` | Runs a bake step: `blockouts`, `render`, `cut`, `all`, or `check`. |
+| `game/tools/` | The bake (`SpriteBake`) and its parts; not exported. |
+| `game/checks/SpriteFitCheck` | The check that every hull sprite fits its hull; `build.ps1` runs it. |
+
+`game/art/source` holds a `.gdignore`, so Godot neither imports nor exports it.
+
+## Setup, once per machine
+
+1. Install ComfyUI (any recent install; ComfyUI is GPL-3.0, a tool that does not ship with the game) and the custom node ComfyUI-GGUF, which loads the quantized hull model.
+2. Put the model files in ComfyUI's `models` folders: `qwen-image-edit-2511-Q4_0.gguf` and `z_image_turbo_bf16.safetensors` in `diffusion_models` (or `unet`), `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors` in `loras`, `qwen_2.5_vl_7b_fp8_scaled.safetensors` and `qwen_3_4b.safetensors` in `text_encoders`, `qwen_image_vae.safetensors` and `z_ae.safetensors` in `vae`. Sources and licences: decision 0017.
+3. Start ComfyUI; its API listens on http://127.0.0.1:8188. Another address goes to the bake as `-ComfyUi <address>`.
+4. Set `GODOT` to the Godot .NET console exe (or put `godot` on PATH), as for `build.ps1`.
+
+The first render after ComfyUI starts loads the models and takes a few minutes on an RTX 3060 12 GB; later ones take seconds.
+
+## Steps
+
+All steps run from the repo root; `-Only <id>` limits a step to one subject.
+
+```
+.\scripts\bake.ps1 blockouts            # write the blockouts from the data
+.\scripts\bake.ps1 render               # send blockouts and texture prompts to ComfyUI, keep the renders
+.\scripts\bake.ps1 cut                  # make the game's sprites and textures from the renders
+.\scripts\bake.ps1 all                  # the three in turn
+.\scripts\bake.ps1 check                # does every hull sprite fit its hull?
+```
+
+The cut crops each hull render to the frame its blockout used, scales it to the hull's size in the data (2 sprite pixels per arena pixel) and clears every pixel outside the outline, sampled 4x4 per pixel against the outline the collisions use. It then measures the sprite against the hull and fails when it does not fit (the file is still written, to look at). Textures are made seamless (blended with a copy moved by half) and scaled to their size.
+
+## A new ship
+
+1. Put its hull in the data: an enemy in `game/data/enemies.json` (nose along +X, at the 2x size), or the player's ship in `ship.json` with its mounts.
+2. Add a hull subject to `subjects.json`: the enemy's id, a seed, and a prompt (below).
+3. `.\scripts\bake.ps1 blockouts -Only <id>` and look at the blockout in `game/art/source/blockouts/`.
+4. `.\scripts\bake.ps1 render -Only <id>`, then `cut -Only <id>`. Look at the sprite; if the model ignored part of the outline, or the cut fails, try another seed or make the prompt clearer, and render again.
+5. Run the game once (or `godot --headless --path game --import`) so Godot writes the sprite's `.import` file. An enemy's sprite is drawn by its id with no code change; the player's ship uses `ship`. Anything else (drones, the turret) needs a line in `SpritePainter`.
+6. Fly it: the bump should happen where the sprite's edge is.
+7. Commit the blockout, the render, the sprite and its `.import` file with the data change. `build.ps1` runs the fit check.
+
+When a hull changes in the data, its sprite no longer fits and the check fails: rerun `blockouts`, `render` and `cut` for it. A cut alone is enough only when the outline's bounding box stayed the same and the render still covers the new outline.
+
+## Prompts
+
+A hull prompt that works with Qwen-Image-Edit: start with what to make of the silhouette ("Turn the flat grey silhouette into a ... seen exactly from above, top-down orthographic view, nose pointing right"), then "Keep the exact outline, size and position of the silhouette and paint nothing outside it", then the faction's colors and parts, what each blockout mark is (for a ship with mounts), and end with "Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite." Even lighting matters: a turning ship carries no fixed sun.
+
+What was learned so far:
+
+- Qwen-Image-Edit keeps a blockout's outline closely in one 4-step render; it adds exhaust plumes and barrels past the outline, which the cut removes.
+- Black panel lines and rivets are fine; the fit check counts only patches of black background inside the hull as unpainted (more than 1% fails).
+- Z-Image Turbo runs at cfg 1, so there is no negative prompt: naming what to avoid draws it in. Describe only what should be there. The backdrop tended to a Milky Way band; the kept render is drawn at 45% brightness so it stays behind ships and HUD.
+
+## Candidate outlines
+
+To compare outlines before one goes into the data, give a hull subject its own `hull` and `mounts` (same format as `ship.json`) and a new id. The bake renders it like any other hull but cuts its sprite into `game/art/source/candidates/` (not committed), and the game never sees it. Once the owner picks, the outline goes into the data and the candidate subjects are removed.
+
+## Models
+
+Only models whose licence allows commercial use of their outputs. Those in use and their licences are in decision 0017, with one residual risk (the texture VAE). Before a workflow uses another model: read its licence on the model card and add a row to the table in 0017.

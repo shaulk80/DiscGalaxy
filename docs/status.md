@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-07. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-08. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -16,10 +16,10 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 ## Next
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
-- M5 (art direction), seven tasks in `docs/plan.md`. Tasks 1 and 2 (PRs #33, #34): a spike flew line art, rich line art (code) and rendered sprites (local ComfyUI, bake tool `game/tools/SpriteBake`, steps in `game/art/spike/source/README.md`) at hull sizes 1x, 1.5x and 2x; hand tests passed.
-- M5 tasks 3 and 4a (PRs #35, #36): decision 0017, rendered sprites at 2x hull size (models all Apache 2.0); what has no sprite yet stays rich line art. The 2x size is in the data, with pirate spacing, strike radius and drones retuned. Hand tests passed.
+- M5 (art direction), seven tasks in `docs/plan.md`. Tasks 1 to 4a (PRs #33 to #36): a spike flew three styles at three hull sizes; decision 0017 picked rendered sprites at 2x (models all Apache 2.0); what has no sprite yet stays rich line art. The 2x size is in the data, fights retuned. Hand tests passed.
 - M5 task 4b (2026-12-07): the player's ship has swept wings with a gun pod each, an engine and side thrusters, as points in `ship.json` ("mounts") marked on the blockout; the flames leave from them. The owner picked candidate A of three. Hand test passed.
-- Next: M5 task 5, the pipeline (workflows, steps in `docs/art-pipeline.md`, a sprite-versus-hull check).
+- M5 task 5 (2026-12-08): the art pipeline. Sprites in `game/art/`, bake sources in `game/art/source/`, `scripts/bake.ps1` runs a step, steps for a new ship in `docs/art-pipeline.md`. `SpriteFitCheck` in `build.ps1` fails when a hull sprite does not fit its hull in the data (size, opaque outside, unpainted inside); the cut runs the same measure.
+- Next: M5 task 6, ships in style (pirate, raider, drones, turret; hit flash, damage, repair).
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
