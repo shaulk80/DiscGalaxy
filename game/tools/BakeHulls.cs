@@ -4,7 +4,10 @@ using Godot;
 
 namespace DiscGalaxy.Game.Tools;
 
-/// <summary>The hull a subject renders: its own candidate outline, or the outline in the data by its id.</summary>
+/// <summary>
+/// The hull a subject renders: its own candidate outline, or the outline in the data by its id: the player's ship,
+/// a practice drone or turret (round, the radius of the first such drone in arena.json), or an enemy.
+/// </summary>
 public static class BakeHulls
 {
     public static Result<BakeHull> Find(HullSubject subject)
@@ -20,9 +23,24 @@ public static class BakeHulls
             return ship.Value is null ? Result<BakeHull>.Fail(ship.Error ?? "No ship data.") : Result<BakeHull>.Ok(new BakeHull(ship.Value.HullShape, ship.Value.Mounts));
         }
 
+        if (subject.Id is ArtSprites.DroneId or ArtSprites.TurretId)
+        {
+            return DroneHull(subject.Id == ArtSprites.TurretId);
+        }
+
         var enemies = DataFiles.LoadEnemies();
         var kind = enemies.Value?.Find(subject.Id);
         return kind is null ? Result<BakeHull>.Fail(enemies.Error ?? $"No enemy '{subject.Id}' in the enemy data.") : Result<BakeHull>.Ok(new BakeHull(kind.HullShape, null));
+    }
+
+    /// <summary>The round hull of the first drone in the arena data that has a gun (a turret) or has none.</summary>
+    private static Result<BakeHull> DroneHull(bool armed)
+    {
+        var arena = DataFiles.LoadArena();
+        var drone = arena.Value?.Drones.FirstOrDefault(placement => (placement.Gun is not null) == armed);
+        return drone is null
+            ? Result<BakeHull>.Fail(arena.Error ?? $"No {(armed ? "turret" : "drone")} in the arena data.")
+            : Result<BakeHull>.Ok(new BakeHull(Polygon.Round(drone.Radius, ArtSprites.DroneCorners), null));
     }
 
     public static Vector2[] Corners(Polygon hull)
