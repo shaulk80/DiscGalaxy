@@ -25,11 +25,19 @@ public static class SpriteCutter
 
         var bounds = SpriteFrame.Bounds(BakeHulls.Corners(hull));
         var crop = image.GetRegion(BlockoutLayout.Frame(bounds, image.GetWidth()));
-        var pixels = bounds.Size * TexelsPerPixel;
-        crop.Resize(Mathf.CeilToInt(pixels.X), Mathf.CeilToInt(pixels.Y), Image.Interpolation.Lanczos);
+        var size = SpriteSize(bounds);
+        crop.Resize(size.X, size.Y, Image.Interpolation.Lanczos);
         crop.Convert(Image.Format.Rgba8);
-        Mask(crop, new HullMask(hull, bounds, new Rect2I(Vector2I.Zero, crop.GetSize())));
-        return Save(crop, path);
+        Mask(crop, new HullMask(hull, bounds, new Rect2I(Vector2I.Zero, size)));
+        var saved = Save(crop, path);
+        return saved.IsSuccess ? Fit(crop, hull, path) : saved;
+    }
+
+    /// <summary>The pixels of a hull's sprite, from the hull's bounding box in the data.</summary>
+    public static Vector2I SpriteSize(Rect2 bounds)
+    {
+        var pixels = bounds.Size * TexelsPerPixel;
+        return new Vector2I(Mathf.CeilToInt(pixels.X), Mathf.CeilToInt(pixels.Y));
     }
 
     public static Result<string> CutTexture(string id, int size)
@@ -55,6 +63,20 @@ public static class SpriteCutter
         }
 
         return Result<Image>.Ok(image);
+    }
+
+    /// <summary>The written sprite with its fit; a failure when the render left part of the hull unpainted.</summary>
+    private static Result<string> Fit(Image sprite, Polygon hull, string path)
+    {
+        var fit = SpriteFit.Measure(sprite, hull);
+        if (fit.Value is not { } measured)
+        {
+            return Result<string>.Fail($"{path}: {fit.Error}.");
+        }
+
+        return measured.Fits
+            ? Result<string>.Ok($"{path} written: {measured.Summary}")
+            : Result<string>.Fail($"{path} written, but it does not fit its hull: {measured.Summary}. Render it again with another seed or a clearer prompt.");
     }
 
     private static void Mask(Image sprite, HullMask mask)

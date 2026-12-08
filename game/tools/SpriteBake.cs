@@ -8,12 +8,12 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// The sprite bake, run by hand (not by the build):
+/// The sprite bake (docs/art-pipeline.md), run by hand through scripts/bake.ps1, not by the build:
 /// <c>godot --headless --path game res://tools/SpriteBake.tscn -- &lt;step&gt; [--only=&lt;id&gt;] [--comfyui=&lt;address&gt;]</c>.
 /// Steps: "blockouts" writes each hull's blockout from the data; "render" sends blockouts and texture prompts to the
-/// local ComfyUI and keeps the raw renders; "cut" makes the game's sprites and textures from the renders; "all" runs
-/// the three. Subjects and workflows are in game/art/source; a candidate outline's sprite stays there, in
-/// "candidates". Exit code 0 on success. Not exported
+/// local ComfyUI and keeps the raw renders; "cut" makes the game's sprites and textures from the renders and fails
+/// when a hull sprite does not fit its hull (<see cref="SpriteFit"/>); "all" runs the three. Subjects and workflows are
+/// in game/art/source; a candidate outline's sprite stays there, in "candidates". Exit code 0 on success. Not exported
 /// (export_presets.cfg excludes tools/).
 /// </summary>
 public partial class SpriteBake : Node
@@ -146,7 +146,7 @@ public partial class SpriteBake : Node
                 return cut;
             }
 
-            GD.Print($"Sprite {cut.Value} written.");
+            GD.Print($"Sprite {cut.Value}.");
         }
 
         foreach (var subject in subjects.Textures.Where(texture => Picked(texture.Id)))

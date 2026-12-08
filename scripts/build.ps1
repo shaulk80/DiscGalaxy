@@ -353,6 +353,8 @@ try {
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
     # The art style (decision 0017): the sprites load, and the training and gunship fights start drawn by the sprite painter.
     Invoke-Godot 'style check' @('--headless', '--path', 'game', 'res://checks/StyleCheck.tscn')
+    # Each hull sprite fits its hull in the data: its size, nothing opaque outside the outline, the inside painted.
+    Invoke-Godot 'sprite fit check' @('--headless', '--path', 'game', 'res://checks/SpriteFitCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {
