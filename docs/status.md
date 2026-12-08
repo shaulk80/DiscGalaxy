@@ -17,9 +17,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction), seven tasks in `docs/plan.md`. Tasks 1 and 2 (PRs #33, #34): a spike flew line art, rich line art (code) and rendered sprites (local ComfyUI, bake tool `game/tools/SpriteBake`, steps in `game/art/spike/source/README.md`) at hull sizes 1x, 1.5x and 2x; hand tests passed.
-- M5 task 3 (2026-12-07): decision 0017, rendered sprites at 2x hull size, model licences (all Apache 2.0). The spike rows, line-art ships and rocks, grid and nebula are gone; what has no sprite yet stays rich line art. Hand test passed.
-- M5 task 4a (2026-12-07): the 2x size is in the data (hulls, shield rings, drones), the load-time factor is gone; pirate spacing, start row, raider strike radius and the still drones retuned; data tests tie them to the hulls. Hand test passed.
-- Next: M5 task 4b, the player's new outline (wings, gun pods, engine and thruster points, two or three rendered candidates).
+- M5 tasks 3 and 4a (PRs #35, #36): decision 0017, rendered sprites at 2x hull size (models all Apache 2.0); what has no sprite yet stays rich line art. The 2x size is in the data, with pirate spacing, strike radius and drones retuned. Hand tests passed.
+- M5 task 4b (2026-12-07): the player's ship has swept wings with a gun pod each, an engine and side thrusters, as points in `ship.json` ("mounts") marked on the blockout; the flames leave from them. The owner picked candidate A of three. Hand test passed.
+- Next: M5 task 5, the pipeline (workflows, steps in `docs/art-pipeline.md`, a sprite-versus-hull check).
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open

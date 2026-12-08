@@ -3,7 +3,7 @@
     {
       "id": "ship",
       "seed": 1101,
-      "prompt": "Turn the flat grey silhouette into a detailed sci-fi fighter spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Teal and white armored hull panels with fine panel lines, a small glass cockpit canopy toward the nose, two blue glowing engine nozzles on the back edges. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+      "prompt": "Turn the flat grey silhouette into a detailed sci-fi fighter spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Teal and white armored hull panels with fine panel lines, a small glass cockpit canopy toward the nose, swept-back wings. The two dark grey bars on the wings are gun pods: paint each as an armored gun pod with a short cannon barrel pointing right, toward the nose. The light grey disc at the back is the single main engine: a round thruster nozzle with a blue glow. The two small dark squares on the sides near the nose are small maneuvering thruster ports. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
     },
     {
       "id": "brakk-gunship",

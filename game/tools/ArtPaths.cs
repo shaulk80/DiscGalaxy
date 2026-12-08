@@ -28,6 +28,12 @@ public static class ArtPaths
         return Path.Combine(Source, "renders", $"{id}.png");
     }
 
+    /// <summary>A candidate outline's sprite (<see cref="HullSubject.Hull"/>), kept out of the game.</summary>
+    public static string Candidate(string id)
+    {
+        return Path.Combine(Source, "candidates", $"{id}.png");
+    }
+
     /// <summary>A game file, such as <see cref="SpikeSprites.Path"/> gives, on the file system.</summary>
     public static string Game(string resourcePath)
     {

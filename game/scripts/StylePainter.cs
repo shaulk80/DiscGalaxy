@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -18,6 +19,13 @@ public abstract class StylePainter
 
     /// <summary>Below this speed no velocity arrow is drawn.</summary>
     private const float MinArrowSpeed = 5;
+
+    /// <summary>Pixels a flame reaches from its engine or thruster, at its longer flicker; the shorter is 0.75 of it.</summary>
+    private const float AfterburnerLength = 46;
+
+    private const float SideJetLength = 48;
+
+    private const float FlameHalfWidth = 7;
 
     private static readonly Color FlameColor = new(1f, 0.55f, 0.15f);
 
@@ -146,29 +154,38 @@ public abstract class StylePainter
     }
 
     /// <summary>
-    /// Draws the afterburner flame behind the ship (nose along +X), the same in every style. Its length flickers
-    /// with the frame count, so a burning engine reads as alive.
+    /// Draws the afterburner flame (nose along +X) back from the engine, the same in every style; drawn before the
+    /// hull, so it shows where it leaves the outline. Its length flickers with the frame count, so a burning engine
+    /// reads as alive.
     /// </summary>
-    public void DrawAfterburner(CanvasItem canvas)
+    public void DrawAfterburner(CanvasItem canvas, Vector2 engine)
     {
-        var length = Engine.GetProcessFrames() % 4 < 2 ? 60f : 48f;
-        Vector2[] flame = [new(-18, -10), new(-length, 0), new(-18, 10)];
+        var length = Flicker(AfterburnerLength);
+        Vector2[] flame = [engine + new Vector2(0, -FlameHalfWidth), engine + new Vector2(-length, 0), engine + new Vector2(0, FlameHalfWidth)];
         canvas.DrawPolyline(flame, FlameColor, 2, true);
     }
 
     /// <summary>
-    /// Draws the side dash's jet (nose along +X): a flame out of the flank opposite the side the ship dashes to
-    /// (1 right, -1 left), flickering like the afterburner's.
+    /// Draws the side dash's jets (nose along +X): a flame out of each thruster on the flank away from the dash,
+    /// toward that flank (<paramref name="flank"/> 1 right, -1 left), flickering like the afterburner's.
     /// </summary>
-    public void DrawSideDash(CanvasItem canvas, int side)
+    public void DrawSideDash(CanvasItem canvas, IEnumerable<Vector2> thrusters, int flank)
     {
-        var length = Engine.GetProcessFrames() % 4 < 2 ? 48f : 36f;
-        var flank = -side;
-        Vector2[] flame = [new(-20, flank * 14), new(-8, flank * (14 + length)), new(4, flank * 14)];
-        canvas.DrawPolyline(flame, FlameColor, 2, true);
+        var length = Flicker(SideJetLength);
+        foreach (var thruster in thrusters)
+        {
+            Vector2[] flame = [thruster + new Vector2(-FlameHalfWidth, 0), thruster + new Vector2(0, flank * length), thruster + new Vector2(FlameHalfWidth, 0)];
+            canvas.DrawPolyline(flame, FlameColor, 2, true);
+        }
     }
 
     protected abstract void DrawArrow(CanvasItem canvas, Vector2 tip);
+
+    /// <summary>A flame's length, flickering between full and 0.75 every two frames.</summary>
+    private static float Flicker(float length)
+    {
+        return Engine.GetProcessFrames() % 4 < 2 ? length : length * 0.75f;
+    }
 
     /// <summary>The three corners of an arrow head at the tip, pointing away from the origin.</summary>
     protected static Vector2[] ArrowHead(Vector2 tip, float size)

@@ -17,7 +17,7 @@ public sealed class HullMask(Polygon hull, Rect2 bounds, Rect2I area)
     /// <summary>The share of the pixel inside the hull, from 0 (outside) to 1 (inside).</summary>
     public float At(int x, int y)
     {
-        var corner = bounds.Position + (new Vector2(x - area.Position.X, y - area.Position.Y) * _step);
+        var corner = Corner(x, y);
         if (!new Rect2(bounds.Position - _step, bounds.Size + (_step * 2)).HasPoint(corner))
         {
             return 0;
@@ -34,5 +34,16 @@ public sealed class HullMask(Polygon hull, Rect2 bounds, Rect2I area)
         }
 
         return (float)inside / (Samples * Samples);
+    }
+
+    /// <summary>The pixel's center in ship coordinates.</summary>
+    public Vector2 ShipPoint(int x, int y)
+    {
+        return Corner(x, y) + (_step / 2);
+    }
+
+    private Vector2 Corner(int x, int y)
+    {
+        return bounds.Position + (new Vector2(x - area.Position.X, y - area.Position.Y) * _step);
     }
 }
