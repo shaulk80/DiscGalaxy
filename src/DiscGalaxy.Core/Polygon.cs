@@ -6,6 +6,15 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public sealed record Polygon(IReadOnlyList<Vec2> Corners)
 {
+    /// <summary>
+    /// A regular outline around the origin, the first corner on +X: a round hull such as a drone's. With a multiple of
+    /// four corners it reaches the radius on both axes, so its bounding box is the circle's.
+    /// </summary>
+    public static Polygon Round(double radius, int corners)
+    {
+        return new Polygon([.. Enumerable.Range(0, corners).Select(index => new Vec2(radius, 0).Rotated(2 * Math.PI * index / corners))]);
+    }
+
     /// <summary>Enclosed area, whichever way the corners run.</summary>
     public double Area => Math.Abs(SignedDoubleArea()) / 2;
 
