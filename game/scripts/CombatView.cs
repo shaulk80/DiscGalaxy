@@ -157,7 +157,7 @@ public partial class CombatView : Node2D
             }
             else
             {
-                _painter.DrawDrone(this, center, radius, (float)target.Condition, _effects.IsFlashing(index));
+                _painter.DrawDrone(this, center, radius, (float)target.Condition, _effects.IsFlashing(index), target is Drone { Placement.Gun: not null });
             }
 
             if (target is Drone { Placement.Gun: not null })

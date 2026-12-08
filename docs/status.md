@@ -17,9 +17,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction), seven tasks in `docs/plan.md`. Tasks 1 to 4a (PRs #33 to #36): a spike flew three styles at three hull sizes; decision 0017 picked rendered sprites at 2x (models all Apache 2.0); what has no sprite yet stays rich line art. The 2x size is in the data, fights retuned. Hand tests passed.
-- M5 task 4b (2026-12-07): the player's ship has swept wings with a gun pod each, an engine and side thrusters, as points in `ship.json` ("mounts") marked on the blockout; the flames leave from them. The owner picked candidate A of three. Hand test passed.
-- M5 task 5 (2026-12-08): the art pipeline. Sprites in `game/art/`, bake sources in `game/art/source/`, `scripts/bake.ps1` runs a step, steps for a new ship in `docs/art-pipeline.md`. `SpriteFitCheck` in `build.ps1` fails when a hull sprite does not fit its hull in the data (size, opaque outside, unpainted inside); the cut runs the same measure.
-- Next: M5 task 6, ships in style (pirate, raider, drones, turret; hit flash, damage, repair).
+- M5 task 4b and 5 (2026-12-07, 08): the player's swept-wing outline with mounts in `ship.json` (owner picked candidate A); the art pipeline (`game/art/`, `scripts/bake.ps1`, `docs/art-pipeline.md`) and `SpriteFitCheck` in `build.ps1`. Hand tests passed.
+- M5 task 6 (2026-12-08): the pirate, raider, practice drone and turret are sprites too; every hull sprite flashes white-hot on a hit, gets burn marks (embers below 30%) as its hull falls (`ScorchLayout` in Core) and pulses green while it repairs. `StyleCheck` covers every sprite and fight. Hand test passed.
+- Next: M5 task 7, the arena in style (asteroids, debris, dust, backdrop, wall); the owner's hand test closes M5.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
