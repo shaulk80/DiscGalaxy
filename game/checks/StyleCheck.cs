@@ -6,11 +6,12 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the art style (decision 0017), run headless by scripts/build.ps1: the ship and gunship sprites, the
-/// rock texture and the backdrop load, so nothing falls back to code; then it starts the training fight
-/// and the gunship fight, as the loadout screen does, and checks that each runs with the sprite painter's background
-/// and glow. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each fight, with the
-/// gunship moved next to the ship. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
+/// UI check of the art style (decision 0017), run headless by scripts/build.ps1: the sprites of the ship, the practice
+/// drone and turret and every enemy in the data, the rock texture and the backdrop load, so nothing falls back to
+/// code; then it starts every fight in the data, as the loadout screen does, and checks that each runs with the sprite
+/// painter's background and glow. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each
+/// fight, with the turret or the enemies moved next to the ship and hulls at several stages of damage, so the burn
+/// marks show. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class StyleCheck : Node
 {
@@ -20,15 +21,24 @@ public partial class StyleCheck : Node
 
     private const string TrainingFight = "training";
 
-    private const string GunshipFight = "brakk-gunship";
-
     private const int WarmupFrames = 10;
 
     /// <summary>Frames the fight runs before it is checked: 0.5 s.</summary>
     private const int RunFrames = 30;
 
-    /// <summary>Where the gunship is moved for a screenshot, from the ship at the arena center.</summary>
-    private static readonly Vec2 ShotGunshipSpot = new(260, -120);
+    /// <summary>Where the first enemy is moved for a screenshot, from the ship at the arena center; the others follow below it.</summary>
+    private static readonly Vec2 ShotEnemySpot = new(260, -120);
+
+    private static readonly Vec2 ShotEnemyStep = new(0, 100);
+
+    /// <summary>Where the turret is moved for a screenshot.</summary>
+    private static readonly Vec2 ShotTurretSpot = new(-230, 160);
+
+    /// <summary>The hull left of the targets in a screenshot, in turn: past four burn marks (with embers), two, one, then whole.</summary>
+    private static readonly double[] ShotConditions = [0.15, 0.5, 0.7, 1];
+
+    /// <summary>The ship's hull left in a screenshot: two burn marks.</summary>
+    private const double ShotShipCondition = 0.5;
 
     private SubViewport? _screen;
 
@@ -38,14 +48,15 @@ public partial class StyleCheck : Node
     {
         _screen = CheckTools.AddGameViewport(this);
         _shotsFolder = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith(ShotsArgument))?[ShotsArgument.Length..];
-        var passed = SpritesLoad() && await TrainingFightRuns() && await GunshipFightRuns();
+        var passed = SpritesLoad() && await TrainingFightRuns() && await EnemyFightsRun();
         GD.Print(passed ? "Style check passed." : "Style check FAILED.");
         GetTree().Quit(passed ? 0 : 1);
     }
 
     private static bool SpritesLoad()
     {
-        string[] ids = [ArtSprites.ShipId, GunshipFight, ArtSprites.RockId, ArtSprites.BackdropId];
+        var enemies = DataFiles.LoadEnemies().Value?.Enemies.Select(kind => kind.Id) ?? [];
+        string[] ids = [ArtSprites.ShipId, ArtSprites.DroneId, ArtSprites.TurretId, ArtSprites.RockId, ArtSprites.BackdropId, .. enemies];
         var missing = ids.Where(id => ArtSprites.Sprite(id) is null).Select(ArtSprites.Path).ToList();
         return CheckTools.Report(missing.Count == 0, missing.Count == 0 ? "The sprites load." : $"Missing sprites: {string.Join(", ", missing)}.");
     }
@@ -53,22 +64,62 @@ public partial class StyleCheck : Node
     private async Task<bool> TrainingFightRuns()
     {
         var fight = await StartFight(TrainingFight);
-        var drones = fight?.State?.Targets.OfType<Drone>().Count() ?? 0;
+        var drones = fight?.State?.Targets.OfType<Drone>().ToList() ?? [];
+        fight?.Change(state => state with { Ship = Damaged(state.Ship), Targets = [.. drones.Select(Posed)] });
         await SaveShot(TrainingFight);
-        return CheckTools.Report(drones > 0, $"Training: {drones} drones.");
+        return CheckTools.Report(drones.Count > 0, $"Training: {drones.Count} drones.");
     }
 
-    private async Task<bool> GunshipFightRuns()
+    /// <summary>Every fight in the data but the training, each with at least one enemy.</summary>
+    private async Task<bool> EnemyFightsRun()
     {
-        var fight = await StartFight(GunshipFight);
-        if (fight?.State?.Targets.FirstOrDefault() is not Enemy gunship || gunship.Kind.FrontShield is null)
+        var list = DataFiles.LoadFightList();
+        if (list.Value is null)
         {
-            return CheckTools.Report(false, "Gunship: the fight holds no gunship with a front shield.");
+            return CheckTools.Report(false, $"Fights: {list.Error}");
         }
 
-        fight.Change(state => state with { Targets = [gunship with { Motion = gunship.Motion with { Position = ShotGunshipSpot } }] });
-        await SaveShot(GunshipFight);
-        return CheckTools.Report(true, "Gunship: the fight holds a gunship with a front shield.");
+        var passed = true;
+        foreach (var plan in list.Value.Fights.Where(plan => plan.Id != TrainingFight))
+        {
+            passed &= await EnemyFightRuns(plan.Id);
+        }
+
+        return passed;
+    }
+
+    private async Task<bool> EnemyFightRuns(string fightId)
+    {
+        var fight = await StartFight(fightId);
+        var enemies = fight?.State?.Targets.OfType<Enemy>().ToList() ?? [];
+        fight?.Change(state => state with { Ship = Damaged(state.Ship), Targets = [.. enemies.Select(Posed)] });
+        await SaveShot(fightId);
+        var kinds = string.Join(", ", enemies.Select(enemy => enemy.Kind.Id).Distinct());
+        return CheckTools.Report(enemies.Count > 0, $"{fightId}: {enemies.Count} enemies ({kinds}).");
+    }
+
+    private static Ship Damaged(Ship ship)
+    {
+        return ship with { Hull = ship.Hull * ShotShipCondition };
+    }
+
+    /// <summary>An enemy next to the ship for the screenshot, at a stage of damage by its place in the fight.</summary>
+    private static ITarget Posed(Enemy enemy, int index)
+    {
+        var motion = enemy.Motion with { Position = ShotEnemySpot + (ShotEnemyStep * index) };
+        return enemy with { Motion = motion, Hull = enemy.FullHull * ShotCondition(index) };
+    }
+
+    /// <summary>A drone at a stage of damage by its place; the turret also moved next to the ship.</summary>
+    private static ITarget Posed(Drone drone, int index)
+    {
+        var damaged = drone with { Hull = drone.FullHull * ShotCondition(index) };
+        return drone.Placement.Gun is null ? damaged : damaged with { Offset = ShotTurretSpot - drone.Placement.Start, Position = ShotTurretSpot };
+    }
+
+    private static double ShotCondition(int index)
+    {
+        return ShotConditions[index % ShotConditions.Length];
     }
 
     /// <summary>The arena on the fight, drawn by the style's painter, after it ran a moment; null when it did not start.</summary>
