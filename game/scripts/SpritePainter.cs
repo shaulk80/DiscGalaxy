@@ -1,14 +1,17 @@
+using System.Collections.Generic;
 using System.Linq;
+using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The style picked in decision 0017, from the M5 spike: the player's ship and the Brakk gunship are sprites rendered by an image
-/// model from their hull outlines and cut to them (<see cref="ArtSprites"/>), asteroids are their outlines filled
-/// with a rendered rock texture (<see cref="RockSprite"/>), and the sky is a rendered backdrop under the stars.
-/// Whatever has no sprite yet (the pirate, the raider, drones, effects) and a sprite file that is missing fall back to
-/// the code-drawn layer (<see cref="RichLineArtPainter"/>).
+/// The style picked in decision 0017, from the M5 spike: the player's ship, the enemies and the practice drones and
+/// turret are sprites rendered by an image model from their hull outlines and cut to them (<see cref="ArtSprites"/>),
+/// drawn with their hit flash, burn marks and repair pulse (<see cref="HullSprite"/>); asteroids are their outlines
+/// filled with a rendered rock texture (<see cref="RockSprite"/>), and the sky is a rendered backdrop under the stars.
+/// Whatever has no sprite yet (effects, the wall, dust) and a sprite file that is missing fall back to the code-drawn
+/// layer (<see cref="RichLineArtPainter"/>).
 /// </summary>
 public sealed class SpritePainter : RichLineArtPainter
 {
@@ -18,9 +21,10 @@ public sealed class SpritePainter : RichLineArtPainter
     /// <summary>The rendered sky is drawn this dark, so it stays behind the ships, the rocks and the HUD text.</summary>
     private static readonly Color SkyShade = new(0.45f, 0.45f, 0.45f);
 
-    private static readonly Color FlashTint = new(1f, 0.35f, 0.35f, 0.55f);
+    /// <summary>A drone's round hull at radius 1, cut as its sprite was (<see cref="ArtSprites.DroneCorners"/>).</summary>
+    private static readonly Vector2[] UnitDrone = [.. Polygon.Round(1, ArtSprites.DroneCorners).Corners.Select(corner => corner.ToGodot())];
 
-    private static readonly Color[] Untinted = [Colors.White];
+    private static readonly Dictionary<string, IReadOnlyList<ScorchMark>> ScorchMarks = [];
 
     public override void DrawBackdrop(CanvasItem canvas, Vector2 center, float halfSize)
     {
@@ -44,15 +48,15 @@ public sealed class SpritePainter : RichLineArtPainter
         base.DrawAsteroid(canvas, outline);
     }
 
-    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, bool flashing)
+    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, float condition, bool flashing)
     {
         if (ArtSprites.Sprite(ArtSprites.ShipId) is { } sprite)
         {
-            DrawSprite(canvas, hull, hull, sprite, flashing);
+            HullSprite.Draw(canvas, hull, sprite, Scorches(ArtSprites.ShipId, hull), new SpriteLook(condition, flashing, false));
             return;
         }
 
-        base.DrawShip(canvas, hull, rotation, flashing);
+        base.DrawShip(canvas, hull, rotation, condition, flashing);
     }
 
     public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
@@ -65,19 +69,37 @@ public sealed class SpritePainter : RichLineArtPainter
 
         // The outline is the hull placed in the arena; turned back, it is the hull from the data the sprite was cut to.
         var hull = outline.Select(corner => (corner - center).Rotated(-heading)).ToArray();
-        DrawSprite(canvas, outline, hull, sprite, flashing);
+        canvas.DrawSetTransform(center, heading, Vector2.One);
+        HullSprite.Draw(canvas, hull, sprite, Scorches(kindId, hull), new SpriteLook(condition, flashing, repairing));
+        canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         DrawCondition(canvas, center, radius, condition, repairing ? RepairRing : EnemyRing);
     }
 
-    /// <summary>The sprite over the outline, each corner at its place in the hull's frame; a red tint over it while flashing.</summary>
-    /// <param name="outline">The corners where they are drawn.</param>
-    /// <param name="hull">The same corners with the nose along +X, as the sprite was cut.</param>
-    private static void DrawSprite(CanvasItem canvas, Vector2[] outline, Vector2[] hull, Texture2D sprite, bool flashing)
+    public override void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing, bool armed)
     {
-        canvas.DrawPolygon(outline, Untinted, SpriteFrame.TextureCoordinates(hull), sprite);
-        if (flashing)
+        var id = armed ? ArtSprites.TurretId : ArtSprites.DroneId;
+        if (ArtSprites.Sprite(id) is not { } sprite)
         {
-            canvas.DrawColoredPolygon(outline, FlashTint);
+            base.DrawDrone(canvas, center, radius, condition, flashing, armed);
+            return;
         }
+
+        // Drones are round: one outline of radius 1, scaled to each drone, serves them all.
+        canvas.DrawSetTransform(center, 0, Vector2.One * radius);
+        HullSprite.Draw(canvas, UnitDrone, sprite, Scorches(id, UnitDrone), new SpriteLook(condition, flashing, false));
+        canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+        DrawCondition(canvas, center, radius, condition, DroneLine);
+    }
+
+    /// <summary>The burn marks of a hull, worked out on its first draw and kept by its sprite's id.</summary>
+    private static IReadOnlyList<ScorchMark> Scorches(string id, Vector2[] hull)
+    {
+        if (!ScorchMarks.TryGetValue(id, out var marks))
+        {
+            marks = ScorchLayout.For(new Polygon([.. hull.Select(corner => corner.ToCore())]));
+            ScorchMarks[id] = marks;
+        }
+
+        return marks;
     }
 }

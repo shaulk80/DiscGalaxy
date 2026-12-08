@@ -54,19 +54,19 @@ public abstract class StylePainter
 
     /// <summary>
     /// Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation. The hull
-    /// is the outline from the ship data (nose along +X), the same shape the collisions use. A flashing hull was just
-    /// hit.
+    /// is the outline from the ship data (nose along +X), the same shape the collisions use. A damaged ship shows the
+    /// hull it has left (<paramref name="condition"/>, 0 to 1); a flashing hull was just hit.
     /// </summary>
-    public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, bool flashing);
+    public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, float condition, bool flashing);
 
     /// <summary>Draws a dust speck of the near or the far layer.</summary>
     public abstract void DrawSpeck(CanvasItem canvas, Vector2 position, bool near);
 
     /// <summary>
-    /// Draws a practice drone around its center. A damaged one shows the hull it has left (<paramref name="condition"/>,
-    /// 0 to 1); a flashing one was just hit.
+    /// Draws a practice drone around its center; an armed one is a turret, whose gun <see cref="DrawGun"/> draws on it.
+    /// A damaged one shows the hull it has left (<paramref name="condition"/>, 0 to 1); a flashing one was just hit.
     /// </summary>
-    public abstract void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing);
+    public abstract void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing, bool armed);
 
     /// <summary>
     /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows the hull

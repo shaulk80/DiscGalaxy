@@ -38,6 +38,9 @@ public partial class ShipNode : Node2D
 
     private Vector2[] _rightThrusters = [];
 
+    /// <summary>The ship's full hull points (<see cref="ShipParameters.HullPoints"/>), for the share it has left.</summary>
+    private double _fullHull = 1;
+
     /// <summary>Seconds the shield ring stays bright after a hit.</summary>
     private double _shieldFlash;
 
@@ -49,6 +52,7 @@ public partial class ShipNode : Node2D
     {
         _hull = [.. ship.HullShape.Corners.Select(corner => corner.ToGodot())];
         _shieldRadius = (float)ship.Shield.Radius;
+        _fullHull = ship.HullPoints;
         _engine = ship.Mounts.Engine.Point.ToGodot();
         _leftThrusters = Points(ship.Mounts.ThrustersOn(-1));
         _rightThrusters = Points(ship.Mounts.ThrustersOn(1));
@@ -120,7 +124,7 @@ public partial class ShipNode : Node2D
         }
 
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        _painter.DrawShip(this, _hull, Rotation, _hullFlash > 0);
+        _painter.DrawShip(this, _hull, Rotation, (float)(_ship.Hull / _fullHull), _hullFlash > 0);
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawTurret(this, _aim.ToGodot());
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);

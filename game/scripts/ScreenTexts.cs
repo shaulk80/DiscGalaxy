@@ -6,7 +6,7 @@ namespace DiscGalaxy.Game;
 public static class ScreenTexts
 {
     public const string ArenaHint =
-        "Arena: the red ring is a wall, asteroids block the way and stop shots; orange drones are practice targets, the one with a red barrel shoots back; pink ships are enemies.\n" +
+        "Arena: the red ring is a wall, asteroids block the way and stop shots; orange and white drones are practice targets, the grey one with a red barrel shoots back; every other ship is an enemy.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
         "Hold the right button to raise the shield when a turret or an enemy's nose glows red. Space: tactical pause. Break every target to win; lose the hull and you lose; Esc leaves.";
