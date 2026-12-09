@@ -23,7 +23,7 @@ public static class LegalTexts
 
     /// <summary>Where the sounds come from (decision 0019); CC0 asks for no credit, it is given anyway.</summary>
     public const string Credits =
-        "Sound effects: Kenney (www.kenney.nl), Sci-fi Sounds, released under CC0 1.0 (public domain dedication).";
+        "Sound effects: Kenney (www.kenney.nl), Sci-fi Sounds and Digital Audio, released under CC0 1.0 (public domain dedication).";
 
     /// <summary>File next to the exe; scripts/build.ps1 writes it into the package under the same name.</summary>
     public const string ThirdPartyFileName = "THIRD-PARTY-NOTICES.txt";

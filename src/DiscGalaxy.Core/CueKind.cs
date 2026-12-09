@@ -14,4 +14,16 @@ public enum CueKind
 
     /// <summary>A target's gun fired the first round of its burst.</summary>
     Burst,
+
+    /// <summary>The ship's afterburner began to burn in this step.</summary>
+    AfterburnerStart,
+
+    /// <summary>The ship's afterburner burned in the last step and not in this one: the key was released, the bar ran dry, or the fight was decided.</summary>
+    AfterburnerStop,
+
+    /// <summary>The ship's shield came up in this step.</summary>
+    ShieldUp,
+
+    /// <summary>The ship started a dash in this step.</summary>
+    Dash,
 }

@@ -1,7 +1,17 @@
 {
+  "heavyRoundDamage": 20,
+  "hearingDistance": 2200,
   "sounds": [
     { "id": "autocannon", "volumeDb": -8, "pitchSpread": 0.06, "voices": 4 },
-    { "id": "hit", "volumeDb": -6, "pitchSpread": 0.1, "voices": 4 },
-    { "id": "kill", "volumeDb": 0, "pitchSpread": 0.05, "voices": 3 }
+    { "id": "missile", "volumeDb": -6, "pitchSpread": 0.05, "voices": 2 },
+    { "id": "beam", "volumeDb": -10, "pitchSpread": 0, "voices": 1, "loop": true },
+    { "id": "blast", "volumeDb": -2, "pitchSpread": 0.08, "voices": 3, "positional": true },
+    { "id": "hostile-gun", "volumeDb": -10, "pitchSpread": 0.08, "voices": 4, "positional": true },
+    { "id": "heavy-gun", "volumeDb": -4, "pitchSpread": 0.05, "voices": 2, "positional": true },
+    { "id": "afterburner", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
+    { "id": "shield", "volumeDb": -10, "pitchSpread": 0.04, "voices": 1 },
+    { "id": "dash", "volumeDb": -8, "pitchSpread": 0.06, "voices": 2 },
+    { "id": "hit", "volumeDb": -6, "pitchSpread": 0.1, "voices": 4, "positional": true },
+    { "id": "kill", "volumeDb": 0, "pitchSpread": 0.05, "voices": 3, "positional": true }
   ]
 }

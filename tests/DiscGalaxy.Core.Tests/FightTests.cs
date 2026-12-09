@@ -150,6 +150,24 @@ public class FightTests
     }
 
     [Fact]
+    public void A_held_afterburner_cues_its_start_once_and_its_stop_when_the_key_is_released()
+    {
+        var fight = Start();
+        var held = ShipInput.None with { Afterburner = true };
+        ShipInput[] inputs = [held, held, held, ShipInput.None, ShipInput.None];
+        var cues = new List<FightCue>();
+
+        foreach (var input in inputs)
+        {
+            var next = fight.Step(input, WeaponInput.None, Parameters, Arena, Step);
+            cues.AddRange(next.Cues);
+            fight = next.Fight;
+        }
+
+        Assert.Equal([CueKind.AfterburnerStart, CueKind.AfterburnerStop], cues.Select(cue => cue.Kind));
+    }
+
+    [Fact]
     public void A_beam_that_wins_the_fight_stops_in_the_winning_step()
     {
         // The beam takes 1/6 of a hull point a step from the only drone, which has 0.3 left: it breaks in the second step.
