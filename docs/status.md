@@ -18,7 +18,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40, plan text in `docs/history/plan-M5.md`: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`, `scripts/bake.ps1`), ships with hit flash, burn marks and repair pulse, the arena in style, wrecks in pieces of their sprite.
 - M6 (feel and sound) planned 2026-12-09, seven tasks in `docs/plan.md`: weapon effects, explosions and hit feedback, hit-stop, a sound spike (CC0 candidates, owner picks; decision 0018), sounds for everything (reworked by a local model on the owner's feedback), Settings with volumes, music from a local model. Task 1 (weapon effects) done, PR #42. Task 2 in review: kills burst by hull size over the wreck, blasts are fireballs under a soft heat front, hull hits spark (the player's flash red), shield hits ripple, the HUD bar hit flashes, the pause marks the ship's hull; `ShotHit` reports weapon and damage (for 5b's sounds); `HitCheck`. Hand test passed. Next: task 3.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
 
