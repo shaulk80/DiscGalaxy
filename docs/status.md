@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-08. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-09. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -17,7 +17,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40, plan text in `docs/history/plan-M5.md`: rendered sprites at 2x (decision 0017, models all Apache 2.0), the size in the data; the player's swept-wing outline; the art pipeline (`docs/art-pipeline.md`, `scripts/bake.ps1`, `SpriteFitCheck`); every ship a sprite with hit flash, burn marks and repair pulse; the arena in style: an energy barrier wall, round-shaded asteroids, crisp warm or cool dust (soft specks blurred at speed), wrecks in pieces of their sprite (`WreckCheck`). Hand tests passed.
-- Next: M6, feel and sound; its tasks are written in `docs/plan.md` when it starts.
+- M6 (feel and sound) planned 2026-12-09, seven tasks in `docs/plan.md`: weapon effects, explosions and hit feedback, hit-stop, a sound spike (CC0 candidates, owner picks; decision 0018), sounds for everything (reworked by a local model on the owner's feedback), Settings with volumes, music from a local model. Next: task 1, weapon effects.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
