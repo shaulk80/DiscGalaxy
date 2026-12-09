@@ -32,6 +32,9 @@ public partial class FightNode : Node
     /// <summary>Raised for every hostile round or strike that hit the player's ship, for the HUD bar it took points from.</summary>
     public event Action<ShipHit>? ShipStruck;
 
+    /// <summary>Raised after each physics step of the fight, with what the step did; for the sounds.</summary>
+    public event Action<FightStep>? Stepped;
+
     /// <summary>The fight after the last physics step, or null before it began; read by the gunnery check.</summary>
     public Fight? State => _fight;
 
@@ -75,6 +78,7 @@ public partial class FightNode : Node
         var step = _fight.Step(_input, weapons, _data.Ship, _data.Arena, delta);
         _fight = step.Fight;
         Show(step, delta);
+        Stepped?.Invoke(step);
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)

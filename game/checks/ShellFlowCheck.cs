@@ -176,7 +176,7 @@ public partial class ShellFlowCheck : Node
             return false;
         }
 
-        string[] expected = [$"{LegalTexts.ProductName} {ProductVersion.Current}", LegalTexts.Privacy, "Apache License", "Godot Engine", LegalTexts.ThirdPartyFileName];
+        string[] expected = [$"{LegalTexts.ProductName} {ProductVersion.Current}", LegalTexts.Privacy, "Apache License", LegalTexts.Credits, "Godot Engine", LegalTexts.ThirdPartyFileName];
         var missing = expected.Where(part => !about.Text.Contains(part, StringComparison.Ordinal)).ToList();
         if (missing.Count > 0)
         {
@@ -184,7 +184,7 @@ public partial class ShellFlowCheck : Node
             return false;
         }
 
-        GD.Print($"About: shows version {ProductVersion.Current}, privacy statement and licenses ({about.Text.Length} characters).");
+        GD.Print($"About: shows version {ProductVersion.Current}, privacy statement, licenses and credits ({about.Text.Length} characters).");
         return await ExpectPageDownScrolls(about);
     }
 

@@ -19,6 +19,8 @@ public static class DataFiles
 
     private const string FightsPath = "res://data/fights.json";
 
+    private const string SoundsPath = "res://data/sounds.json";
+
     public static Result<ShipParameters> LoadShip()
     {
         return Load(ShipPath, ShipParameters.Parse);
@@ -37,6 +39,11 @@ public static class DataFiles
     public static Result<EnemyCatalog> LoadEnemies()
     {
         return Load(EnemiesPath, EnemyCatalog.Parse);
+    }
+
+    public static Result<SoundCatalog> LoadSounds()
+    {
+        return Load(SoundsPath, SoundCatalog.Parse);
     }
 
     /// <summary>The fight list; its enemies are checked against the arena and the enemy data.</summary>

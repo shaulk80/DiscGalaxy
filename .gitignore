@@ -24,3 +24,7 @@ dist/
 
 # Candidate outline sprites of the sprite bake (M5); the pick goes into the data
 game/art/source/candidates/
+
+# Downloaded sound packs (decision 0019); the picked sounds are copied to game/sounds. Only the marker that keeps Godot from importing them is kept
+game/sounds/packs/*
+!game/sounds/packs/.gdignore

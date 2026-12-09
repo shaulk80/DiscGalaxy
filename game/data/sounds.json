@@ -1,0 +1,7 @@
+{
+  "sounds": [
+    { "id": "autocannon", "volumeDb": -8, "pitchSpread": 0.06, "voices": 4 },
+    { "id": "hit", "volumeDb": -6, "pitchSpread": 0.1, "voices": 4 },
+    { "id": "kill", "volumeDb": 0, "pitchSpread": 0.05, "voices": 3 }
+  ]
+}
