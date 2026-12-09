@@ -60,7 +60,11 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         LoadFight(_nodes, _loadout, _fightId);
+        AddSounds(_nodes.Fight);
     }
+
+    /// <summary>The fight's sound player, or null when the sound data did not load; read by the checks.</summary>
+    public SoundPlayer? Sounds { get; private set; }
 
     public override void _Process(double delta)
     {
@@ -136,6 +140,23 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         {
             nodes.Hull.Flash();
         }
+    }
+
+    /// <summary>Plays the sounds of each fight step; without the sound data the fight stays silent and the error is logged.</summary>
+    private void AddSounds(FightNode fight)
+    {
+        var catalog = DataFiles.LoadSounds();
+        if (!catalog.IsSuccess || catalog.Value is null)
+        {
+            GD.PushError(catalog.Error);
+            return;
+        }
+
+        var player = new SoundPlayer { Name = "Sounds" };
+        AddChild(player);
+        player.Load(catalog.Value);
+        Sounds = player;
+        fight.Stepped += step => player.Play(FightSounds.Of(step));
     }
 
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>

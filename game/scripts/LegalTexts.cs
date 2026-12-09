@@ -21,6 +21,10 @@ public static class LegalTexts
         "on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License " +
         "for the specific language governing permissions and limitations under the License.";
 
+    /// <summary>Where the sounds come from (decision 0019); CC0 asks for no credit, it is given anyway.</summary>
+    public const string Credits =
+        "Sound effects: Kenney (www.kenney.nl), Sci-fi Sounds, released under CC0 1.0 (public domain dedication).";
+
     /// <summary>File next to the exe; scripts/build.ps1 writes it into the package under the same name.</summary>
     public const string ThirdPartyFileName = "THIRD-PARTY-NOTICES.txt";
 

@@ -77,6 +77,21 @@ public class GunStateTests
         Assert.Empty(rounds);
     }
 
+    [Fact]
+    public void Only_the_round_that_ends_the_wind_up_opens_a_burst()
+    {
+        var burst = TestGuns.Gun with { Shots = 2, ShotInterval = 0.1 };
+        var muzzle = new Muzzle(Vec2.Zero, new Vec2(1, 0), Vec2.Zero);
+
+        var first = new GunState(0.9, 0).Step(burst, true, muzzle, Step);
+        var second = first.Gun.Step(burst, true, muzzle, Step);
+
+        Assert.NotNull(first.Round);
+        Assert.True(first.OpensBurst);
+        Assert.NotNull(second.Round);
+        Assert.False(second.OpensBurst);
+    }
+
     /// <summary>A burst of 3 rounds 0.5 s apart: the first ends the wind-up, the cooldown starts after the last.</summary>
     [Fact]
     public void A_burst_fires_its_rounds_apart_and_cools_down_after_the_last()

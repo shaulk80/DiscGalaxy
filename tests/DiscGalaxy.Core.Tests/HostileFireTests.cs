@@ -139,5 +139,19 @@ public class HostileFireTests
         var firing = HostileFire.Step(AtOrigin, Vec2.Zero, [idle, turret], [], Parameters, TestArenas.Open, Step);
 
         Assert.Equal(new FiredShot(new Vec2(0, 200), new Vec2(0, -1), WeaponKind.Cannon, 1, 10), Assert.Single(firing.Fired));
+        Assert.Equal(new FightCue(CueKind.Burst, new Vec2(0, 200), 1), Assert.Single(firing.Bursts));
+    }
+
+    [Fact]
+    public void A_burst_is_cued_at_its_first_round_only()
+    {
+        // A gun in mid-burst fires its next round, which opens nothing.
+        var turret = Drone.Start(new DronePlacement(200, 0, 10, 20, Gun: TestGuns.Gun with { Shots = 3 }));
+        var midBurst = turret with { Gun = new GunState(0, 0, 2, 0.05) };
+
+        var firing = HostileFire.Step(AtOrigin, Vec2.Zero, [midBurst], [], Parameters, TestArenas.Open, Step);
+
+        Assert.Single(firing.Fired);
+        Assert.Empty(firing.Bursts);
     }
 }

@@ -40,6 +40,9 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     /// <summary>True during the tactical pause (Space): <see cref="Step"/> leaves the fight as it is, while the slot keys still work.</summary>
     public bool Paused { get; init; }
 
+    /// <summary>True when the ship's beam burned in the last step and the fight goes on; the next step's beam cues follow it.</summary>
+    public bool Beaming { get; init; }
+
     /// <summary>Starts the tactical pause or ends it; a decided fight is not paused any more, since it waits only for the result screen.</summary>
     public Fight TogglePause()
     {
@@ -84,11 +87,15 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var missiles = MissileFlight.Step([.. Missiles, .. volley.Missiles], shots.Targets, arena, deltaSeconds);
         var shipMove = volley.Ship.Motion.Position - Ship.Motion.Position;
         var hostile = HostileFire.Step(volley.Ship, shipMove, missiles.Targets, HostileRounds, ship, arena, deltaSeconds);
-        var fight = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds);
+        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds);
+        // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
+        var fight = decided with { Beaming = burned.Beams.Count > 0 && decided.Outcome is null };
+        var beam = FightCues.Beam(Beaming, fight.Beaming, fight.Ship.Motion.Position);
         return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, [.. strikes.Hits, .. hostile.ShipHits])
         {
             Strikers = strikes.Strikers,
             Fired = [.. volley.Fired, .. hostile.Fired],
+            Cues = [.. beam, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts],
         };
     }
 }

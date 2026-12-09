@@ -333,6 +333,8 @@ try {
     }
 
     Write-Step 'UI check'
+    # Headless Godot's dummy audio driver never mixes, so a sound played in a check is never released: checks that
+    # fire or take hits end with "ObjectDB instances were leaked" and "resources still in use". A windowed run has none.
     # Presses keys through every shell screen and path in the real main scene; exit code 1 on a wrong screen.
     Invoke-Godot 'shell flow check' @('--headless', '--path', 'game', 'res://checks/ShellFlowCheck.tscn')
     # Moves the mouse and checks that the arena camera leads toward it, also after the old view keys F2 to F5.
@@ -361,6 +363,8 @@ try {
     Invoke-Godot 'effects check' @('--headless', '--path', 'game', 'res://checks/EffectsCheck.tscn')
     # Hull hits throw sparks off the hull, shield hits ripple where they struck, kills burst by hull size, all fade.
     Invoke-Godot 'hit check' @('--headless', '--path', 'game', 'res://checks/HitCheck.tscn')
+    # The fight's sound player finds every sound file of the data, and autocannon fire asks for its sound.
+    Invoke-Godot 'sound check' @('--headless', '--path', 'game', 'res://checks/SoundCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

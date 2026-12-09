@@ -22,7 +22,7 @@ public readonly record struct GunState(double WindUp, double Cooldown, int Shots
         if (Firing)
         {
             var wait = NextShot - deltaSeconds;
-            return wait > 0 ? new GunStep(this with { NextShot = wait }, null) : Fire(gun, ShotsLeft, muzzle);
+            return wait > 0 ? new GunStep(this with { NextShot = wait }, null) : Fire(gun, ShotsLeft, muzzle, false);
         }
 
         if (Cooldown > 0)
@@ -41,15 +41,16 @@ public readonly record struct GunState(double WindUp, double Cooldown, int Shots
             return new GunStep(this with { WindUp = windUp }, null);
         }
 
-        return Fire(gun, gun.Shots, muzzle);
+        return Fire(gun, gun.Shots, muzzle, true);
     }
 
     /// <summary>The next round of a burst of <paramref name="shots"/> still to fire; after the last, the cooldown starts.</summary>
-    private static GunStep Fire(GunParameters gun, int shots, Muzzle muzzle)
+    /// <param name="opens">True for the burst's first round.</param>
+    private static GunStep Fire(GunParameters gun, int shots, Muzzle muzzle, bool opens)
     {
         var round = new Round(muzzle.Position, (muzzle.Direction * gun.RoundSpeed) + muzzle.Velocity, gun.RoundSeconds, gun.Damage);
         var left = shots - 1;
         var state = left > 0 ? new GunState(0, 0, left, gun.ShotInterval) : new GunState(0, gun.Cooldown);
-        return new GunStep(state, round);
+        return new GunStep(state, round, opens);
     }
 }

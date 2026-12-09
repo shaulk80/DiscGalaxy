@@ -4,7 +4,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Builds the About screen text: product, version, privacy statement, the game's license and Godot's license.
+/// Builds the About screen text: product, version, privacy statement, the game's license, the credits and Godot's license.
 /// The long notices of Godot's third-party parts and of the .NET runtime are in a file next to the exe.
 /// </summary>
 public static class AboutText
@@ -18,6 +18,7 @@ public static class AboutText
         text.AppendLine();
         text.AppendLine(LegalTexts.Privacy);
         TextSections.Append(text, "License", LegalTexts.GameLicense);
+        TextSections.Append(text, "Credits", LegalTexts.Credits);
         TextSections.Append(text, "Godot Engine (MIT License)", Engine.GetLicenseText());
         TextSections.Append(text, "Third-party notices", LegalTexts.ThirdPartyPointer);
         return text.ToString();
