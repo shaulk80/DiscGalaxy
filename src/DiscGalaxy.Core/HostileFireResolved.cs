@@ -10,4 +10,7 @@ public sealed record HostileFireResolved(Ship Ship, IReadOnlyList<ITarget> Targe
 {
     /// <summary>The rounds the targets' guns fired in the step, for their muzzle flashes.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
+
+    /// <summary>The bursts the targets' guns opened in the step, one cue at each burst's first round.</summary>
+    public IReadOnlyList<FightCue> Bursts { get; init; } = [];
 }

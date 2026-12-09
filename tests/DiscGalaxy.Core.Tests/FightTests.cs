@@ -131,6 +131,60 @@ public class FightTests
     }
 
     [Fact]
+    public void A_held_beam_cues_its_start_once_and_its_stop_when_the_button_is_released()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.Beam, TestWeapons.Cannon], TestArenas.Targets(Arena));
+        var held = new WeaponInput(true, new Vec2(400, 0));
+        WeaponInput[] inputs = [held, held, held, WeaponInput.None, WeaponInput.None];
+        var cues = new List<FightCue>();
+
+        foreach (var input in inputs)
+        {
+            var next = fight.Step(ShipInput.None, input, Parameters, Arena, Step);
+            cues.AddRange(next.Cues);
+            fight = next.Fight;
+        }
+
+        Assert.Equal([CueKind.BeamStart, CueKind.BeamStop], cues.Select(cue => cue.Kind));
+        Assert.All(cues, cue => Assert.Null(cue.Source));
+    }
+
+    [Fact]
+    public void A_beam_that_wins_the_fight_stops_in_the_winning_step()
+    {
+        // The beam takes 1/6 of a hull point a step from the only drone, which has 0.3 left: it breaks in the second step.
+        var arena = TestArenas.Open with { Drones = [new DronePlacement(400, 0, 10, 0.3)] };
+        var fight = Fight.Start(Parameters, [TestWeapons.Beam], TestArenas.Targets(arena));
+        var held = new WeaponInput(true, new Vec2(400, 0));
+
+        var started = fight.Step(ShipInput.None, held, Parameters, arena, Step);
+        var won = started.Fight.Step(ShipInput.None, held, Parameters, arena, Step);
+
+        Assert.Equal(CueKind.BeamStart, Assert.Single(started.Cues).Kind);
+        Assert.Equal(FightOutcome.Won, won.Fight.Outcome);
+        Assert.Equal(CueKind.BeamStop, Assert.Single(won.Cues).Kind);
+        Assert.False(won.Fight.Beaming);
+    }
+
+    [Fact]
+    public void A_turret_cues_its_wind_up_where_it_stands_then_its_burst()
+    {
+        var arena = TestArenas.Open with { Drones = [new DronePlacement(200, 0, 10, 50, Gun: TestGuns.Gun)] };
+        var fight = Fight.Start(Parameters, [TestWeapons.Cannon], TestArenas.Targets(arena));
+        var cues = new List<FightCue>();
+
+        for (var step = 0; step < 90; step++)
+        {
+            var next = fight.Step(ShipInput.None, WeaponInput.None, Parameters, arena, Step);
+            cues.AddRange(next.Cues);
+            fight = next.Fight;
+        }
+
+        Assert.Equal([CueKind.WindUp, CueKind.Burst], cues.Select(cue => cue.Kind));
+        Assert.All(cues, cue => Assert.Equal(new FightCue(cue.Kind, new Vec2(200, 0), 0), cue));
+    }
+
+    [Fact]
     public void Drones_follow_their_patrols_with_the_fight_time()
     {
         var fight = Run(Start(), WeaponInput.None, 1);

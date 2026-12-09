@@ -17,18 +17,25 @@ public static class HostileFire
         var armed = new List<ITarget>();
         var flying = new List<Round>(rounds);
         var fired = new List<FiredShot>();
+        var bursts = new List<FightCue>();
         for (var index = 0; index < targets.Count; index++)
         {
             var shot = targets[index].Aimed(ship.Motion, deltaSeconds);
             armed.Add(shot.Target);
-            if (shot.Round is { } round)
+            if (shot.Round is not { } round)
             {
-                flying.Add(round);
-                fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage));
+                continue;
+            }
+
+            flying.Add(round);
+            fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage));
+            if (shot.OpensBurst)
+            {
+                bursts.Add(new FightCue(CueKind.Burst, round.Position, index));
             }
         }
 
-        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired };
+        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired, Bursts = bursts };
     }
 
     private static HostileFireResolved Fly(Ship ship, Vec2 shipMove, IReadOnlyList<ITarget> targets, IReadOnlyList<Round> rounds, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
