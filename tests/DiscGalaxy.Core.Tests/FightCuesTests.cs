@@ -23,6 +23,53 @@ public class FightCuesTests
     }
 
     [Theory]
+    [InlineData(false, false, false, new CueKind[0])]
+    [InlineData(true, true, false, new CueKind[0])]
+    [InlineData(false, true, false, new[] { CueKind.AfterburnerStart })]
+    [InlineData(true, false, false, new[] { CueKind.AfterburnerStop })]
+    [InlineData(true, true, true, new[] { CueKind.AfterburnerStop })]
+    [InlineData(false, true, true, new CueKind[0])]
+    public void The_afterburner_cues_its_start_and_its_stop_and_stops_when_the_fight_is_decided(bool before, bool after, bool decided, CueKind[] expected)
+    {
+        var start = Core.Ship.Start(TestShipParameters.Default);
+
+        var cues = FightCues.Ship(start with { Afterburner = new HeldSystem(before, false) }, start with { Afterburner = new HeldSystem(after, false) }, decided);
+
+        Assert.Equal(expected, cues.Select(cue => cue.Kind));
+    }
+
+    [Theory]
+    [InlineData(false, true, false, true)]
+    [InlineData(true, true, false, false)]
+    [InlineData(true, false, false, false)]
+    [InlineData(false, true, true, false)]
+    public void The_shield_cues_only_when_it_comes_up_in_a_fight_that_goes_on(bool before, bool after, bool decided, bool expected)
+    {
+        var start = Core.Ship.Start(TestShipParameters.Default);
+
+        var cues = FightCues.Ship(start with { Shield = new HeldSystem(before, false) }, start with { Shield = new HeldSystem(after, false) }, decided);
+
+        IReadOnlyList<FightCue> wanted = expected ? [new FightCue(CueKind.ShieldUp, start.Motion.Position, null)] : [];
+        Assert.Equal(wanted, cues);
+    }
+
+    [Theory]
+    [InlineData(0.0, 0.2, true)]
+    [InlineData(0.05, 0.2, true)]
+    [InlineData(0.2, 0.15, false)]
+    [InlineData(0.0, 0.0, false)]
+    public void A_dash_cues_when_its_burst_starts_afresh(double burstBefore, double burstAfter, bool expected)
+    {
+        var start = Core.Ship.Start(TestShipParameters.Default);
+        var before = start with { Dash = Dash.Ready with { Burst = burstBefore } };
+        var after = start with { Dash = Dash.Ready with { Burst = burstAfter } };
+
+        var cues = FightCues.Ship(before, after, false);
+
+        Assert.Equal(expected ? [CueKind.Dash] : [], cues.Select(cue => cue.Kind));
+    }
+
+    [Theory]
     [InlineData(0.0, 0.0, false)]
     [InlineData(0.0, 0.1, true)]
     [InlineData(0.1, 0.2, false)]

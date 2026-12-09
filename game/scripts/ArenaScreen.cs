@@ -156,7 +156,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         AddChild(player);
         player.Load(catalog.Value);
         Sounds = player;
-        fight.Stepped += step => player.Play(FightSounds.Of(step));
+        fight.Stepped += player.Play;
     }
 
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>

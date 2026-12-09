@@ -91,11 +91,12 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
         var fight = decided with { Beaming = burned.Beams.Count > 0 && decided.Outcome is null };
         var beam = FightCues.Beam(Beaming, fight.Beaming, fight.Ship.Motion.Position);
+        var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null);
         return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, [.. strikes.Hits, .. hostile.ShipHits])
         {
             Strikers = strikes.Strikers,
             Fired = [.. volley.Fired, .. hostile.Fired],
-            Cues = [.. beam, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts],
+            Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts],
         };
     }
 }

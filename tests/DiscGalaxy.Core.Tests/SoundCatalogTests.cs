@@ -5,11 +5,14 @@ namespace DiscGalaxy.Core.Tests;
 public class SoundCatalogTests
 {
     private const string Valid = """
-        { "sounds": [
+        { "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [
           { "id": "autocannon", "volumeDb": -8, "pitchSpread": 0.06, "voices": 4 },
-          { "id": "kill", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }
+          { "id": "beam", "volumeDb": -10, "pitchSpread": 0, "voices": 1, "loop": true },
+          { "id": "kill", "volumeDb": 0, "pitchSpread": 0, "voices": 1, "positional": true }
         ] }
         """;
+
+    private const string Sound = """{ "id": "a", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }""";
 
     [Fact]
     public void Valid_data_parses_and_finds_each_sound_by_its_id()
@@ -18,25 +21,34 @@ public class SoundCatalogTests
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal(new SoundParameters("autocannon", -8, 0.06, 4), parsed.Value!.Find("autocannon"));
+        Assert.Equal(new SoundParameters("beam", -10, 0, 1, Loop: true), parsed.Value.Find("beam"));
+        Assert.Equal(new SoundParameters("kill", 0, 0, 1, Positional: true), parsed.Value.Find("kill"));
         Assert.Null(parsed.Value.Find("hit"));
+        Assert.Equal(20, parsed.Value.HeavyRoundDamage);
+        Assert.Equal(2000, parsed.Value.HearingDistance);
     }
 
     [Fact]
-    public void The_game_data_file_has_every_sound_the_fight_asks_for()
+    public void The_game_data_file_has_every_sound_the_fight_asks_for_and_loops_the_loops()
     {
         var catalog = GameDataFiles.Read("sounds.json", SoundCatalog.Parse);
 
         Assert.All(FightSounds.Ids, id => Assert.NotNull(catalog.Find(id)));
+        Assert.All(FightSounds.Loops, id => Assert.True(catalog.Find(id)!.Loop, $"'{id}' must loop."));
     }
 
     [Theory]
-    [InlineData("""{ "sounds": [] }""", "'sounds' must be a list")]
-    [InlineData("""{ "sounds": [{ "id": "", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }] }""", "'sounds[0].id' must be a text")]
-    [InlineData("""{ "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": -0.1, "voices": 1 }] }""", "'sounds[0].pitchSpread' must be a number from 0 to 0.5")]
-    [InlineData("""{ "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": 0.6, "voices": 1 }] }""", "'sounds[0].pitchSpread' must be a number from 0 to 0.5")]
-    [InlineData("""{ "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": 0, "voices": 0 }] }""", "'sounds[0].voices' must be a number of at least 1")]
-    [InlineData("""{ "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }, { "id": "a", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }] }""", "The id 'a' is used by more than one sound")]
-    [InlineData("""{ "sounds": [{ "id": "a", "pitchSpread": 0, "voices": 1 }] }""", "Sound data is not valid JSON")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [] }""", "'sounds' must be a list")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }] }""", "'sounds[0].id' must be a text")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": -0.1, "voices": 1 }] }""", "'sounds[0].pitchSpread' must be a number from 0 to 0.5")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": 0.6, "voices": 1 }] }""", "'sounds[0].pitchSpread' must be a number from 0 to 0.5")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": 0, "voices": 0 }] }""", "'sounds[0].voices' must be a number of at least 1")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "a", "volumeDb": 0, "pitchSpread": 0, "voices": 1, "loop": true, "positional": true }] }""", "'sounds[0]' loops, so it cannot be positional")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "a", "pitchSpread": 0, "voices": 1 }] }""", "Sound data is not valid JSON")]
+    [InlineData("""{ "heavyRoundDamage": 0, "hearingDistance": 2000, "sounds": [ """ + Sound + """ ] }""", "'heavyRoundDamage' must be a positive number")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": -1, "sounds": [ """ + Sound + """ ] }""", "'hearingDistance' must be a positive number")]
+    [InlineData("""{ "hearingDistance": 2000, "sounds": [ """ + Sound + """ ] }""", "Sound data is not valid JSON")]
+    [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [ """ + Sound + ", " + Sound + """ ] }""", "The id 'a' is used by more than one sound")]
     public void Bad_data_is_refused_with_a_message_naming_the_problem(string json, string expected)
     {
         var parsed = SoundCatalog.Parse(json);

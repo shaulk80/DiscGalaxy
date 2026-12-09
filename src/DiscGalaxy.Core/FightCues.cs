@@ -2,8 +2,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Finds the cues of a fight step (<see cref="FightCue"/>) that come from comparing the fight before and after it:
-/// a beam that began or stopped burning, and a target whose signal began. The bursts come from the guns themselves
-/// (<see cref="HostileFireResolved.Bursts"/>).
+/// a beam or an afterburner that began or stopped burning, a shield that came up, a dash that started, and a target
+/// whose signal began. The bursts come from the guns themselves (<see cref="HostileFireResolved.Bursts"/>).
 /// </summary>
 public static class FightCues
 {
@@ -11,12 +11,38 @@ public static class FightCues
     /// <param name="ship">Where the ship is now.</param>
     public static IReadOnlyList<FightCue> Beam(bool burnedBefore, bool burnsNow, Vec2 ship)
     {
-        if (burnedBefore == burnsNow)
+        return Held(burnedBefore, burnsNow, ship, CueKind.BeamStart, CueKind.BeamStop);
+    }
+
+    /// <summary>
+    /// The ship's own cues: the afterburner's start and stop, the shield coming up, a dash starting. A decided fight
+    /// steps no more, so an afterburner that burns in the deciding step stops with it, and nothing new starts.
+    /// </summary>
+    /// <param name="before">The ship at the start of the step.</param>
+    /// <param name="after">The ship at its end.</param>
+    /// <param name="decided">True when the step decided the fight (<see cref="Fight.Outcome"/>).</param>
+    public static IReadOnlyList<FightCue> Ship(Ship before, Ship after, bool decided)
+    {
+        var position = after.Motion.Position;
+        var burns = after.Afterburner.On && !decided;
+        var cues = new List<FightCue>(Held(before.Afterburner.On, burns, position, CueKind.AfterburnerStart, CueKind.AfterburnerStop));
+        if (decided)
         {
-            return [];
+            return cues;
         }
 
-        return [new FightCue(burnsNow ? CueKind.BeamStart : CueKind.BeamStop, ship, null)];
+        if (!before.Shield.On && after.Shield.On)
+        {
+            cues.Add(new FightCue(CueKind.ShieldUp, position, null));
+        }
+
+        // A new dash starts its burst afresh, so the burst left grows; a running one only shrinks.
+        if (after.Dash.Burst > before.Dash.Burst)
+        {
+            cues.Add(new FightCue(CueKind.Dash, position, null));
+        }
+
+        return cues;
     }
 
     /// <summary>One cue for each target whose signal (<see cref="ITarget.WindUpFraction"/>) was off before the step and is on after it.</summary>
@@ -35,5 +61,16 @@ public static class FightCues
         }
 
         return cues;
+    }
+
+    /// <summary>A start cue for something of the ship that is on now and was off before, a stop cue for the other way round.</summary>
+    private static IReadOnlyList<FightCue> Held(bool onBefore, bool onNow, Vec2 ship, CueKind start, CueKind stop)
+    {
+        if (onBefore == onNow)
+        {
+            return [];
+        }
+
+        return [new FightCue(onNow ? start : stop, ship, null)];
     }
 }

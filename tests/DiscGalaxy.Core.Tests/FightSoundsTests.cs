@@ -2,9 +2,11 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Core.Tests;
 
-/// <summary>Which sounds a fight step asks for, from the shots, hits and break-ups it reports.</summary>
+/// <summary>Which sounds a fight step asks for, from the shots, cues, blasts, hits and break-ups it reports.</summary>
 public class FightSoundsTests
 {
+    private const double HeavyRoundDamage = 20;
+
     private static readonly Fight Fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], []);
 
     private static readonly Vec2 Here = new(30, 40);
@@ -14,18 +16,47 @@ public class FightSoundsTests
         return new FightStep(Fight, hits, [], [], shipHits) { Fired = fired };
     }
 
-    [Theory]
-    [InlineData(WeaponKind.Cannon, null, FightSounds.Autocannon)]
-    [InlineData(WeaponKind.Cannon, 2, null)]
-    [InlineData(WeaponKind.Missile, null, null)]
-    public void Only_the_ships_own_rounds_sound_the_autocannon(WeaponKind kind, int? shooter, string? expected)
+    private static IReadOnlyList<SoundCue> Expected(string? sound, bool stops = false)
     {
-        var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), kind, shooter, 5));
+        return sound is null ? [] : [new SoundCue(sound, Here, stops)];
+    }
 
-        var sounds = FightSounds.Of(step);
+    [Theory]
+    [InlineData(WeaponKind.Cannon, null, 5, FightSounds.Autocannon)]
+    [InlineData(WeaponKind.Missile, null, 20, FightSounds.Missile)]
+    [InlineData(WeaponKind.Cannon, 2, 4, FightSounds.HostileGun)]
+    [InlineData(WeaponKind.Cannon, 2, 19.9, FightSounds.HostileGun)]
+    [InlineData(WeaponKind.Cannon, 2, 20, FightSounds.HeavyGun)]
+    [InlineData(WeaponKind.Cannon, 0, 25, FightSounds.HeavyGun)]
+    public void Each_shot_fired_sounds_its_gun_and_hostile_rounds_by_their_weight(WeaponKind kind, int? shooter, double damage, string expected)
+    {
+        var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), kind, shooter, damage));
 
-        IReadOnlyList<SoundCue> wanted = expected is null ? [] : [new SoundCue(expected, Here)];
-        Assert.Equal(wanted, sounds);
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    [Theory]
+    [InlineData(CueKind.BeamStart, FightSounds.Beam, false)]
+    [InlineData(CueKind.BeamStop, FightSounds.Beam, true)]
+    [InlineData(CueKind.AfterburnerStart, FightSounds.Afterburner, false)]
+    [InlineData(CueKind.AfterburnerStop, FightSounds.Afterburner, true)]
+    [InlineData(CueKind.ShieldUp, FightSounds.Shield, false)]
+    [InlineData(CueKind.Dash, FightSounds.Dash, false)]
+    [InlineData(CueKind.WindUp, null, false)]
+    [InlineData(CueKind.Burst, null, false)]
+    public void A_cue_plays_or_stops_its_sound(CueKind kind, string? expected, bool stops)
+    {
+        var step = new FightStep(Fight, [], [], [], []) { Cues = [new FightCue(kind, Here, null)] };
+
+        Assert.Equal(Expected(expected, stops), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    [Fact]
+    public void A_missile_blast_sounds_where_it_exploded()
+    {
+        var step = new FightStep(Fight, [], [], [new Blast(Here, 70)], []);
+
+        Assert.Equal(Expected(FightSounds.Blast), FightSounds.Of(step, HeavyRoundDamage));
     }
 
     [Theory]
@@ -39,10 +70,7 @@ public class FightSoundsTests
     {
         var step = StepWith([new ShotHit(Here, target, index, broke, weapon, 5)], []);
 
-        var sounds = FightSounds.Of(step);
-
-        IReadOnlyList<SoundCue> wanted = expected is null ? [] : [new SoundCue(expected, Here)];
-        Assert.Equal(wanted, sounds);
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
     }
 
     [Theory]
@@ -52,6 +80,6 @@ public class FightSoundsTests
     {
         var step = StepWith([], [new ShipHit(Here, 10, 0, destroyed)]);
 
-        Assert.Equal([new SoundCue(expected, Here)], FightSounds.Of(step));
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
     }
 }
