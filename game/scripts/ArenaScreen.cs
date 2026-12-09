@@ -150,6 +150,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
         nodes.Field.Layout = data.Value.Arena;
         nodes.Fight.ShipStruck += hit => FlashBars(nodes, hit);
+        nodes.Pause.Ship = data.Value.Ship;
         nodes.Fight.Begin(data.Value, nodes.Ship, nodes.Combat, nodes.Camera);
         GD.Print("DiscGalaxy: fight data loaded.");
     }

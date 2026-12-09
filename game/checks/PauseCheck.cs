@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the tactical pause, run headless by scripts/build.ps1: in a fresh arena the ship flies with W, then
 /// Space pauses the fight. While paused, with W and the left button held, nothing moves or fires, the scene tree is
-/// paused and the overlay shows; T shows and hides the targets out of view (hidden at first); 2 and Alt+1 still
+/// paused and the overlay shows, with a mark on the player's ship giving its hull; T shows and hides the targets out of view (hidden at first); 2 and Alt+1 still
 /// change the active set, as the HUD shows. Esc ends the pause
 /// without leaving the fight, and the ship flies on; Space pauses and resumes again. Exit code 0 on success. Not
 /// exported (export_presets.cfg excludes checks/).
@@ -72,7 +72,10 @@ public partial class PauseCheck : Node
         var after = fight.State!;
         var still = after.Ship.Motion.Position == before.Ship.Motion.Position && after.Seconds == before.Seconds && after.Rounds.Count == 0;
         var passed = after.Paused && GetTree().Paused && overlay.Visible && still;
-        return CheckTools.Report(passed, $"Space: fight paused {after.Paused}, tree paused {GetTree().Paused}, overlay shown {overlay.Visible}; with W and fire held for {MoveFrames} frames the ship {(still ? "stayed and nothing fired" : "moved or fired")}.");
+        var shipMark = PauseTexts.ShipName(after.Ship.Hull, fight.HullPoints ?? 0);
+        var marked = overlay.ShipMark == shipMark;
+        return CheckTools.Report(passed, $"Space: fight paused {after.Paused}, tree paused {GetTree().Paused}, overlay shown {overlay.Visible}; with W and fire held for {MoveFrames} frames the ship {(still ? "stayed and nothing fired" : "moved or fired")}.")
+            & CheckTools.Report(marked, $"The pause marks the ship: '{overlay.ShipMark ?? "no mark"}' (expected '{shipMark}').");
     }
 
     private async Task<bool> TTogglesTheTargetsOutOfView(FightNode fight, PauseOverlay overlay)

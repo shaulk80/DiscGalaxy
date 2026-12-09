@@ -23,6 +23,12 @@ public static class PauseTexts
         return $"{kind} {System.Math.Ceiling(target.Hull):0}/{target.FullHull:0}";
     }
 
+    /// <summary>The player's ship's mark in the pause: its hull left of its full hull.</summary>
+    public static string ShipName(double hull, double fullHull)
+    {
+        return $"Your ship {System.Math.Ceiling(hull):0}/{fullHull:0}";
+    }
+
     /// <summary>A target off the screen: its kind, hull and how far it is.</summary>
     public static string TargetFar(ITarget target, double distance)
     {
