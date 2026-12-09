@@ -311,7 +311,7 @@ Starting points for tuning the Rustborn raider (taken up in decision 0014; its s
 
 - The art style is rendered sprites, at twice the stage 0 hull size, chosen on 2026-12-07 by flying them against richer line art in the arena (decisions 0016, 0017). Ships always match their collision shapes.
 - Asteroids, debris, dust and space effects are drawn by code.
-- Explosions, hit-stop, clear hit feedback, sound effects and music.
+- Explosions, clear hit feedback, sound effects and music. No hit-stop: tried in M6, it hurt the flight and fight dynamic (decision 0018).
 - No screen shake: the owner turns it off in every game.
 
 ### Arena and Session
