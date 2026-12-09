@@ -147,6 +147,32 @@ public class GunneryTests
     }
 
     [Fact]
+    public void Each_round_and_missile_is_reported_fired_along_the_aim_without_the_ships_velocity_and_a_beam_is_not()
+    {
+        IReadOnlyList<WeaponSlot> slots = [.. CannonAndMissile(), new WeaponSlot(TestWeapons.Beam, 0)];
+
+        var volley = Fire(Moving, slots, new WeaponInput(true, new Vec2(0, 300)), activeMask: 7);
+
+        FiredShot[] expected =
+        [
+            new(Vec2.Zero, new Vec2(0, 1), WeaponKind.Cannon, null, 5),
+            new(Vec2.Zero, new Vec2(0, 1), WeaponKind.Missile, null, 8),
+        ];
+        Assert.Equal(expected, volley.Fired);
+        Assert.Single(volley.Beams);
+    }
+
+    [Fact]
+    public void Nothing_is_reported_fired_when_the_bar_cannot_pay()
+    {
+        var ship = Moving with { Energy = new EnergyBar(5, 100) };
+
+        var volley = Fire(ship, CannonAndMissile(), new WeaponInput(true, new Vec2(300, 0)), activeMask: 3);
+
+        Assert.Empty(volley.Fired);
+    }
+
+    [Fact]
     public void Combined_fire_shoots_every_active_slot_and_pays_their_sum_times_the_factor()
     {
         var volley = Fire(Moving, CannonAndMissile(), new WeaponInput(true, new Vec2(300, 0)), activeMask: 3);

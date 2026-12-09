@@ -125,7 +125,7 @@ public class FightTests
         }
 
         Assert.Equal(10, last.Fight.Targets[0].Hull, 6);
-        Assert.Equal(new Segment(Vec2.Zero, new Vec2(390, 0)), Assert.Single(last.Beams));
+        Assert.Equal(new BeamTrace(new Segment(Vec2.Zero, new Vec2(390, 0)), true), Assert.Single(last.Beams));
         Assert.Equal(HitTarget.Target, Assert.Single(last.Hits).Target);
         Assert.Empty(last.Fight.Rounds);
     }

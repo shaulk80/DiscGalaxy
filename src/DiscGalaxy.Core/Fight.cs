@@ -88,6 +88,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, [.. strikes.Hits, .. hostile.ShipHits])
         {
             Strikers = strikes.Strikers,
+            Fired = [.. volley.Fired, .. hostile.Fired],
         };
     }
 }

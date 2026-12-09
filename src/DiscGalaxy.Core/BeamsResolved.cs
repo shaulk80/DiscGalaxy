@@ -4,4 +4,4 @@ namespace DiscGalaxy.Core;
 /// <param name="Beams">Each beam from the ship to where it stopped, for drawing.</param>
 /// <param name="Targets">The targets after the beams' damage.</param>
 /// <param name="Hits">What the beams touched in this step.</param>
-public sealed record BeamsResolved(IReadOnlyList<Segment> Beams, IReadOnlyList<ITarget> Targets, IReadOnlyList<ShotHit> Hits);
+public sealed record BeamsResolved(IReadOnlyList<BeamTrace> Beams, IReadOnlyList<ITarget> Targets, IReadOnlyList<ShotHit> Hits);

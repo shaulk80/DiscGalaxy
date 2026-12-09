@@ -6,4 +6,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Rounds">The hostile rounds still in flight.</param>
 /// <param name="ShipHits">The rounds that hit the ship.</param>
 /// <param name="Hits">The rounds that hit an asteroid or the wall.</param>
-public sealed record HostileFireResolved(Ship Ship, IReadOnlyList<ITarget> Targets, IReadOnlyList<Round> Rounds, IReadOnlyList<ShipHit> ShipHits, IReadOnlyList<ShotHit> Hits);
+public sealed record HostileFireResolved(Ship Ship, IReadOnlyList<ITarget> Targets, IReadOnlyList<Round> Rounds, IReadOnlyList<ShipHit> ShipHits, IReadOnlyList<ShotHit> Hits)
+{
+    /// <summary>The rounds the targets' guns fired in the step, for their muzzle flashes.</summary>
+    public IReadOnlyList<FiredShot> Fired { get; init; } = [];
+}

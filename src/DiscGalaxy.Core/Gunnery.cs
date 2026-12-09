@@ -65,12 +65,14 @@ public static class Gunnery
         var rounds = new List<Round>();
         var beams = new List<BeamShot>();
         var missiles = new List<Missile>();
+        var fired = new List<FiredShot>();
         foreach (var weapon in weapons)
         {
             switch (weapon.Kind)
             {
                 case WeaponKind.Cannon when weapon.Cannon is { } cannon:
                     rounds.Add(new Round(from, (aim * cannon.RoundSpeed) + ship.Motion.Velocity, cannon.RoundSeconds, cannon.Damage));
+                    fired.Add(new FiredShot(from, aim, WeaponKind.Cannon, null, cannon.Damage));
                     break;
                 case WeaponKind.Beam when weapon.Beam is { } beam:
                     beams.Add(new BeamShot(new Segment(from, from + (aim * beam.Range)), beam.DamagePerSecond * deltaSeconds));
@@ -78,10 +80,11 @@ public static class Gunnery
                 case WeaponKind.Missile when weapon.Missile is { } missile:
                     var target = MissileLock.Target(targets, aimPoint, missile.LockRadius);
                     missiles.Add(new Missile(from, aim.Angle, missile.FlightSeconds, target, missile));
+                    fired.Add(new FiredShot(from, aim, WeaponKind.Missile, null, missile.Damage));
                     break;
             }
         }
 
-        return new Volley(ship, armament, rounds, beams, missiles);
+        return new Volley(ship, armament, rounds, beams, missiles, fired);
     }
 }
