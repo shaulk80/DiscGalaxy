@@ -53,7 +53,7 @@ public static class MissileFlight
 
             var shielded = target.Guards(center);
             targets[index] = shielded ? target : target.Damaged(weapon.Damage);
-            hits.Add(new ShotHit(edge, shielded ? HitTarget.Shield : HitTarget.Target, index, targets[index].IsBroken));
+            hits.Add(new ShotHit(edge, shielded ? HitTarget.Shield : HitTarget.Target, index, targets[index].IsBroken, WeaponKind.Missile, weapon.Damage));
         }
 
         return new Blast(center, weapon.BlastRadius);

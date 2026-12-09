@@ -63,7 +63,7 @@ public class MissileFlightTests
         Assert.Equal(new Blast(new Vec2(30, 0), 50), Assert.Single(resolved.Blasts));
         Assert.Equal([12.0, 12.0, 20.0, 0.0], resolved.Targets.Select(drone => drone.Hull));
         Assert.Equal(
-            [new ShotHit(new Vec2(30, 0), HitTarget.Target, 0, false), new ShotHit(new Vec2(30, 45), HitTarget.Target, 1, false)],
+            [new ShotHit(new Vec2(30, 0), HitTarget.Target, 0, false, WeaponKind.Missile, 8), new ShotHit(new Vec2(30, 45), HitTarget.Target, 1, false, WeaponKind.Missile, 8)],
             resolved.Hits);
     }
 

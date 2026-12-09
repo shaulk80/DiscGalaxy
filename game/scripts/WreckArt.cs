@@ -50,8 +50,11 @@ public static class WreckArt
         }
     }
 
-    /// <summary>Seconds of first speed covered after the given time, as the speed falls away (<see cref="Slowing"/>).</summary>
-    private static float Travel(float seconds)
+    /// <summary>
+    /// Seconds of first speed covered after the given time, as the speed falls away (<see cref="Slowing"/>); the
+    /// explosion over a wreck drifts with it (<see cref="ExplosionArt"/>).
+    /// </summary>
+    public static float Travel(float seconds)
     {
         return (1 - Mathf.Exp(-Slowing * seconds)) / Slowing;
     }

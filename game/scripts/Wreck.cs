@@ -41,8 +41,7 @@ public sealed record Wreck(FadingMark Mark, string SpriteId, float Heading, Vect
     private static Wreck Broken(FadingMark mark, string spriteId, float heading, Vector2 velocity, bool ship, Polygon hull)
     {
         // The break's place picks the pieces, so each wreck breaks its own way.
-        var seed = SplitMix.Mix(((ulong)Mathf.RoundToInt(mark.Position.X) << 32) ^ (uint)Mathf.RoundToInt(mark.Position.Y));
-        var shards = ShardLayout.For([.. hull.Corners.Select(corner => corner.ToGodot())], seed);
+        var shards = ShardLayout.For([.. hull.Corners.Select(corner => corner.ToGodot())], SeedNoise.At(mark.Position));
         return new Wreck(mark, spriteId, heading, velocity, ship, shards);
     }
 }

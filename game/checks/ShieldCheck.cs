@@ -8,9 +8,9 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the hull and the shield, run headless by scripts/build.ps1: in a fresh arena the ship is put halfway
 /// between the first turret (a drone with a gun in arena.json) and the arena center, at rest. Without the shield
-/// the turret winds up, fires, and its round takes hull points, as the HUD's hull bar shows. Then, with the right
-/// button held, the shield goes up and the next round takes energy instead of hull. Exit code 0 on success. Not
-/// exported (export_presets.cfg excludes checks/).
+/// the turret winds up, fires, and its round takes hull points, as the HUD's hull bar shows, and the hull bar flashes.
+/// Then, with the right button held, the shield goes up and the next round takes energy instead of hull, and the
+/// energy bar flashes. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ShieldCheck : Node
 {
@@ -37,9 +37,10 @@ public partial class ShieldCheck : Node
         var arena = GD.Load<PackedScene>(ArenaScenePath)?.Instantiate();
         var fight = arena?.GetNodeOrNull<FightNode>("Fight");
         var hullBar = arena?.GetNodeOrNull<HudBarView>("Hud/Hull");
-        if (arena is null || fight is null || hullBar is null)
+        var energyBar = arena?.GetNodeOrNull<HudBarView>("Hud/Energy");
+        if (arena is null || fight is null || hullBar is null || energyBar is null)
         {
-            GD.PushError($"{ArenaScenePath} did not load with a Fight node and a hull bar.");
+            GD.PushError($"{ArenaScenePath} did not load with a Fight node, a hull bar and an energy bar.");
             return false;
         }
 
@@ -50,7 +51,7 @@ public partial class ShieldCheck : Node
             return false;
         }
 
-        return await UnshieldedHitTakesHull(fight, hullBar) && await ShieldTakesTheNextHit(fight);
+        return await UnshieldedHitTakesHull(fight, hullBar, energyBar) && await ShieldTakesTheNextHit(fight, hullBar, energyBar);
     }
 
     /// <summary>Puts the ship at rest halfway from the first turret toward the arena center.</summary>
@@ -79,7 +80,7 @@ public partial class ShieldCheck : Node
         return true;
     }
 
-    private async Task<bool> UnshieldedHitTakesHull(FightNode fight, HudBarView hullBar)
+    private async Task<bool> UnshieldedHitTakesHull(FightNode fight, HudBarView hullBar, HudBarView energyBar)
     {
         var start = fight.Current.Hull;
         var windUpSeen = false;
@@ -95,10 +96,12 @@ public partial class ShieldCheck : Node
         var expected = hull / (fight.HullPoints ?? 1);
         var passed = windUpSeen && hull < start && System.Math.Abs(shown - expected) < 1e-6;
         Report(passed, $"Shield down: wind-up {(windUpSeen ? "seen" : "missing")}, hull {start:0} to {hull:0} after {frames} frames, hull bar at {shown:0.00} (expected {expected:0.00}).");
-        return passed;
+        var flashed = hullBar.Flashing && !energyBar.Flashing;
+        Report(flashed, $"Shield down: the hull bar {(hullBar.Flashing ? "flashes" : "does not flash")}, the energy bar {(energyBar.Flashing ? "flashes" : "does not flash")}.");
+        return passed && flashed;
     }
 
-    private async Task<bool> ShieldTakesTheNextHit(FightNode fight)
+    private async Task<bool> ShieldTakesTheNextHit(FightNode fight, HudBarView hullBar, HudBarView energyBar)
     {
         CheckTools.SetMouseHeld(MouseButton.Right, true);
         await CheckTools.WaitPhysicsFrames(this, 2);
@@ -118,7 +121,9 @@ public partial class ShieldCheck : Node
         var ship = fight.Current;
         var passed = raised && fired && ship.Shield.On && ship.Hull == hull;
         Report(passed, $"Right button held: shield {(raised ? "raised" : "down")}, a round {(fired ? "landed" : "never came")} after {frames} frames, hull {hull:0} to {ship.Hull:0}, energy {ship.Energy.Amount:0}.");
-        return passed;
+        var flashed = energyBar.Flashing && !hullBar.Flashing;
+        Report(flashed, $"Shield up: the energy bar {(energyBar.Flashing ? "flashes" : "does not flash")}, the hull bar {(hullBar.Flashing ? "flashes" : "does not flash")}.");
+        return passed && flashed;
     }
 
     /// <summary>Waits physics frames until the condition holds or the limit is up; tells how many it waited.</summary>

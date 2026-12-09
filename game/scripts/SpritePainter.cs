@@ -53,7 +53,7 @@ public sealed class SpritePainter : RichLineArtPainter
     {
         if (ArtSprites.Sprite(ArtSprites.ShipId) is { } sprite)
         {
-            HullSprite.Draw(canvas, hull, sprite, Scorches(ArtSprites.ShipId, hull), new SpriteLook(condition, flashing, false));
+            HullSprite.Draw(canvas, hull, sprite, Scorches(ArtSprites.ShipId, hull), new SpriteLook(condition, flashing ? HullFlash.Red : HullFlash.None, false));
             return;
         }
 
@@ -71,7 +71,7 @@ public sealed class SpritePainter : RichLineArtPainter
         // The outline is the hull placed in the arena; turned back, it is the hull from the data the sprite was cut to.
         var hull = outline.Select(corner => (corner - center).Rotated(-heading)).ToArray();
         canvas.DrawSetTransform(center, heading, Vector2.One);
-        HullSprite.Draw(canvas, hull, sprite, Scorches(kindId, hull), new SpriteLook(condition, flashing, repairing));
+        HullSprite.Draw(canvas, hull, sprite, Scorches(kindId, hull), new SpriteLook(condition, Flash(flashing), repairing));
         canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         DrawCondition(canvas, center, radius, condition, repairing ? RepairRing : EnemyRing);
     }
@@ -87,7 +87,7 @@ public sealed class SpritePainter : RichLineArtPainter
 
         // Drones are round: one outline of radius 1, scaled to each drone, serves them all.
         canvas.DrawSetTransform(center, 0, Vector2.One * radius);
-        HullSprite.Draw(canvas, UnitDrone, sprite, Scorches(id, UnitDrone), new SpriteLook(condition, flashing, false));
+        HullSprite.Draw(canvas, UnitDrone, sprite, Scorches(id, UnitDrone), new SpriteLook(condition, Flash(flashing), false));
         canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         DrawCondition(canvas, center, radius, condition, DroneLine);
     }
@@ -101,6 +101,12 @@ public sealed class SpritePainter : RichLineArtPainter
         }
 
         WreckArt.Draw(canvas, wreck, sprite);
+    }
+
+    /// <summary>A target's hit flash: white-hot.</summary>
+    private static HullFlash Flash(bool flashing)
+    {
+        return flashing ? HullFlash.WhiteHot : HullFlash.None;
     }
 
     /// <summary>The burn marks of a hull, worked out on its first draw and kept by its sprite's id.</summary>

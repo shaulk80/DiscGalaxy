@@ -5,10 +5,13 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// A bar on the HUD, used for the shared energy bar and the hull: the caption with the amount as text, an outline
 /// and a fill for the share left. The fill turns red on an alert: the afterburner or the shield is locked out (the
-/// bar ran empty under it and its key is still held), or the hull is low.
+/// bar ran empty under it and its key is still held), or the hull is low. The bar flashes white for a moment when a
+/// hit takes its points (<see cref="Flash"/>).
 /// </summary>
 public partial class HudBarView : Control
 {
+    private const double FlashSeconds = 0.3;
+
     private const float TextGap = 8;
 
     private const int FontSize = 14;
@@ -25,6 +28,9 @@ public partial class HudBarView : Control
 
     private bool _alert;
 
+    /// <summary>Seconds the flash has left.</summary>
+    private double _flash;
+
     /// <summary>The word in front of the amount, such as "Energy".</summary>
     [Export]
     public string Caption { get; set; } = string.Empty;
@@ -34,6 +40,27 @@ public partial class HudBarView : Control
 
     /// <summary>The fill now, 0 to 1; read by the checks.</summary>
     public double Fraction => _fraction;
+
+    /// <summary>True for a moment after a hit took points from the bar; read by the checks.</summary>
+    public bool Flashing => _flash > 0;
+
+    /// <summary>A hit took points from the bar: it flashes white and fades back.</summary>
+    public void Flash()
+    {
+        _flash = FlashSeconds;
+        QueueRedraw();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_flash <= 0)
+        {
+            return;
+        }
+
+        _flash -= delta;
+        QueueRedraw();
+    }
 
     /// <param name="amount">Shown as text, rounded.</param>
     /// <param name="fraction">The share of the bar filled, 0 to 1.</param>
@@ -61,7 +88,8 @@ public partial class HudBarView : Control
 
         var bar = new Rect2(labelWidth + TextGap, 0, Size.X - labelWidth - TextGap, Size.Y);
         var fill = bar with { Size = new Vector2(bar.Size.X * (float)_fraction, bar.Size.Y) };
-        DrawRect(fill, _alert ? AlertColor : FillColor);
-        DrawRect(bar, OutlineColor, false, 1);
+        var flash = (float)Mathf.Max(_flash / FlashSeconds, 0);
+        DrawRect(fill, (_alert ? AlertColor : FillColor).Lerp(Colors.White, flash));
+        DrawRect(bar, OutlineColor.Lerp(Colors.White, flash), false, 1 + flash);
     }
 }

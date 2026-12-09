@@ -52,7 +52,7 @@ public static class HostileFire
             }
             else if (cover is { } impact)
             {
-                hits.Add(new ShotHit(path.PointAt(impact.Fraction), impact.Target, null, false));
+                hits.Add(new ShotHit(path.PointAt(impact.Fraction), impact.Target, null, false, WeaponKind.Cannon, round.Damage));
             }
             else if (round.SecondsLeft > deltaSeconds)
             {

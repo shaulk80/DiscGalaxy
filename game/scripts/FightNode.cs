@@ -29,6 +29,9 @@ public partial class FightNode : Node
 
     private ShipCamera? _camera;
 
+    /// <summary>Raised for every hostile round or strike that hit the player's ship, for the HUD bar it took points from.</summary>
+    public event Action<ShipHit>? ShipStruck;
+
     /// <summary>The fight after the last physics step, or null before it began; read by the gunnery check.</summary>
     public Fight? State => _fight;
 
@@ -149,5 +152,9 @@ public partial class FightNode : Node
         var aimPoint = AimPoint(fight.Ship);
         _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint), step.ShipHits);
         _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Targets, aimPoint), stepSeconds);
+        foreach (var hit in step.ShipHits)
+        {
+            ShipStruck?.Invoke(hit);
+        }
     }
 }

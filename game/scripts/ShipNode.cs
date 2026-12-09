@@ -7,9 +7,10 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame from
-/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, the turret pointing at the aim and the raised shield. A hit flashes the shield's ring
-/// or, when it reached the hull, the hull. Draws nothing until it has its hull, and nothing once the hull is gone
-/// (the combat view draws it breaking up).
+/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, the turret pointing at the aim and the raised shield. A hit on the shield
+/// flashes its ring and ripples along it from where it struck; a hit that reached the hull flashes the hull white-hot
+/// (the combat view throws its sparks). Draws nothing until it has its hull, and nothing once the hull is gone (the
+/// combat view draws it bursting and breaking up).
 /// </summary>
 public partial class ShipNode : Node2D
 {
@@ -18,6 +19,8 @@ public partial class ShipNode : Node2D
     private const double HullFlashSeconds = 0.25;
 
     private readonly StylePainter _painter = StylePainters.Current;
+
+    private readonly ShieldRipples _ripples = new();
 
     private Ship _ship;
 
@@ -65,9 +68,10 @@ public partial class ShipNode : Node2D
     {
         _ship = ship;
         _aim = aim;
-        if (hits.Any(hit => hit.IsShielded))
+        foreach (var hit in hits.Where(hit => hit.IsShielded))
         {
             _shieldFlash = ShieldFlashSeconds;
+            _ripples.Add(null, ship.Motion.Position.ToGodot(), (float)ship.Motion.Heading, hit.Position.ToGodot());
         }
 
         if (hits.Any(hit => hit.Damage > hit.Absorbed))
@@ -82,13 +86,14 @@ public partial class ShipNode : Node2D
 
     public override void _Process(double delta)
     {
-        if (_shieldFlash <= 0 && _hullFlash <= 0)
+        if (_shieldFlash <= 0 && _hullFlash <= 0 && _ripples.IsEmpty)
         {
             return;
         }
 
         _shieldFlash -= delta;
         _hullFlash -= delta;
+        _ripples.Advance(delta);
         QueueRedraw();
     }
 
@@ -102,6 +107,13 @@ public partial class ShipNode : Node2D
         if (_ship.Shield.On)
         {
             _painter.DrawShield(this, _shieldRadius, _shieldFlash > 0);
+        }
+
+        // The ripples' angles count from the heading, and the node is turned by it, so the ring is drawn with heading 0.
+        var ring = new ShieldRing(Vector2.Zero, _shieldRadius, 0, Mathf.Pi, false);
+        foreach (var ripple in _ripples.All)
+        {
+            _painter.DrawShieldRipple(this, ring, ripple);
         }
 
         // The arrow and the turret are in world directions, so undo the ship's own rotation while drawing them.

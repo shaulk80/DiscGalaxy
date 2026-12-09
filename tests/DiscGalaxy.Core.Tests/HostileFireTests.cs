@@ -80,7 +80,10 @@ public class HostileFireTests
         var resolved = Fly(AtOrigin, Vec2.Zero, TestArenas.OneAsteroid, Westward(400, 0) with { Velocity = new Vec2(-5000, 0) });
 
         Assert.Empty(resolved.ShipHits);
-        Assert.Equal(HitTarget.Asteroid, Assert.Single(resolved.Hits).Target);
+        var hit = Assert.Single(resolved.Hits);
+        Assert.Equal(HitTarget.Asteroid, hit.Target);
+        Assert.Equal(WeaponKind.Cannon, hit.Weapon);
+        Assert.Equal(10, hit.Damage);
         Assert.Equal(100, resolved.Ship.Hull);
     }
 

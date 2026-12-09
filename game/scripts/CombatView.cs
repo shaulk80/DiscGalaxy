@@ -8,7 +8,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the enemy ships, the
 /// rounds and missiles in flight with their locks and exhaust trails, the hostile rounds, the muzzle flashes, the
-/// beams, the hits, the blasts, a raider's discharge ring, and the wrecks of the targets and the ship breaking up.
+/// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
+/// and the targets and the ship bursting and breaking up.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -89,24 +90,20 @@ public partial class CombatView : Node2D
         DrawTargets(_fight);
         DrawShots(_fight);
 
-        foreach (var spark in _effects.Sparks)
-        {
-            _painter.DrawSpark(this, spark);
-        }
-
+        // A burst covers its wreck while the hull turns into pieces, then clears to show them.
         foreach (var wreck in _effects.Wrecks)
         {
             _painter.DrawWreck(this, wreck);
         }
 
-        foreach (var impact in _effects.HullImpacts)
+        foreach (var explosion in _effects.Explosions)
         {
-            _painter.DrawImpact(this, impact, false);
+            _painter.DrawExplosion(this, explosion);
         }
 
-        foreach (var impact in _effects.ShieldImpacts)
+        foreach (var spark in _effects.Sparks)
         {
-            _painter.DrawImpact(this, impact, true);
+            _painter.DrawSpark(this, spark);
         }
 
         foreach (var blast in _effects.Blasts)
@@ -212,6 +209,11 @@ public partial class CombatView : Node2D
         if (enemy.Kind.FrontShield is { } shield)
         {
             _painter.DrawFrontShield(this, center, (float)shield.Radius, heading, (float)shield.HalfAngle, _effects.IsShieldFlashing(index));
+            var ring = new ShieldRing(center, (float)shield.Radius, heading, (float)shield.HalfAngle, true);
+            foreach (var ripple in _effects.Ripples.On(index))
+            {
+                _painter.DrawShieldRipple(this, ring, ripple);
+            }
         }
 
         if (enemy.WindUpFraction > 0)

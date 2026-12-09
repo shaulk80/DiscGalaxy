@@ -8,8 +8,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// The tactical pause on the HUD, shown only while the fight is paused: the world dims; a panel along the top, in
 /// place of the hint, names the keys and counts the targets left (left column) and lists the weapon slots (right
-/// column); every target in view that is not broken gets a mark with its hull in the field between the panel and the
-/// HUD (<see cref="TargetMarks"/>); T adds arrows at the field's edge to those out of view (<see cref="EdgeArrows"/>).
+/// column); every target in view that is not broken, and the player's ship (owner's hand test, 2026-12-09), gets a
+/// mark with its hull in the field between the panel and the HUD (<see cref="TargetMarks"/>); T adds arrows at the field's edge to those out of view (<see cref="EdgeArrows"/>).
 /// </summary>
 public partial class PauseOverlay : Control
 {
@@ -59,6 +59,12 @@ public partial class PauseOverlay : Control
     /// into a mess), T in the pause switches it, and the choice holds for the rest of the fight.
     /// </summary>
     public bool ShowsOutOfView { get; private set; }
+
+    /// <summary>The ship data, for the ship's mark: its hull's reach and full hull points. Set by the arena screen.</summary>
+    public ShipParameters? Ship { get; set; }
+
+    /// <summary>The label of the ship's mark while the overlay shows, or null without one; read by the pause check.</summary>
+    public string? ShipMark => Visible && _fight is not null && Ship is not null ? PauseTexts.ShipName(_fight.Ship.Hull, Ship.HullPoints) : null;
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
@@ -130,6 +136,12 @@ public partial class PauseOverlay : Control
         var standing = fight.Targets.Where(target => !target.IsBroken).OrderBy(target => (target.Position - ship).Length);
         var inView = new List<ITarget>();
         var outOfView = 0;
+        var shipCenter = toScreen * ship.ToGodot();
+        var shipRadius = (float)(Ship?.HullShape.Reach ?? 0) * toScreen.Scale.X;
+        if (ShipMark is not null)
+        {
+            marks.Reserve(shipCenter, shipRadius);
+        }
 
         // Marks and arrows take their places first, so no label covers one of them.
         foreach (var target in standing)
@@ -151,6 +163,11 @@ public partial class PauseOverlay : Control
         }
 
         arrows.Reserve();
+        if (ShipMark is { } label && Ship is not null)
+        {
+            marks.Draw(shipCenter, shipRadius, fight.Ship.Hull / Ship.HullPoints, label);
+        }
+
         foreach (var target in inView)
         {
             marks.Draw(toScreen * target.Position.ToGodot(), (float)target.Shape.Radius * toScreen.Scale.X, target);

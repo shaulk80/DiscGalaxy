@@ -17,7 +17,7 @@ public static class RoundFlight
             var path = new Segment(round.Position, round.Position + (round.Velocity * Math.Min(deltaSeconds, round.SecondsLeft)));
             if (ShotImpacts.First(path, struck, arena) is { } impact)
             {
-                hits.Add(ShotImpacts.Strike(struck, impact, path.PointAt(impact.Fraction), round.Damage));
+                hits.Add(ShotImpacts.Strike(struck, impact, path.PointAt(impact.Fraction), round.Damage, WeaponKind.Cannon));
                 continue;
             }
 

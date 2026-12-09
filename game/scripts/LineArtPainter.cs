@@ -4,15 +4,13 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The effects in line art, the style of decision 0003 that the sprite style (decision 0017) keeps for them until M6
-/// redraws them: blasts, sparks, impacts, shields, guns, warnings and the velocity arrow, as thin lines. Ships,
-/// asteroids, the sky and the weapons' shots are drawn by the painters built on it (<see cref="RichLineArtPainter"/>,
-/// <see cref="SpritePainter"/>).
+/// redraws them: shields, guns, warnings, locks, a wreck whose sprite is missing and the velocity arrow, as thin
+/// lines. Ships, asteroids, the sky, the weapons' shots and the hits are drawn by the painters built on it
+/// (<see cref="RichLineArtPainter"/>, <see cref="SpritePainter"/>).
 /// </summary>
 public abstract class LineArtPainter : StylePainter
 {
     private const int BurstPieces = 6;
-
-    private const int ImpactRays = 8;
 
     private const int LockCorners = 4;
 
@@ -99,27 +97,10 @@ public abstract class LineArtPainter : StylePainter
         }
     }
 
-    public override void DrawBlast(CanvasItem canvas, FadingMark blast)
-    {
-        var fade = 1 - blast.Progress;
-        var radius = blast.Size * (0.4f + (0.6f * Mathf.Sqrt(blast.Progress)));
-        canvas.DrawCircle(blast.Position, radius, MissileColor with { A = 0.18f * fade });
-        canvas.DrawArc(blast.Position, radius, 0, Mathf.Tau, 32, MissileColor with { A = fade }, 2.5f, true);
-        canvas.DrawArc(blast.Position, blast.Size, 0, Mathf.Tau, 32, MissileColor with { A = 0.3f * fade }, 1, true);
-    }
-
     public override void DrawTurret(CanvasItem canvas, Vector2 aim)
     {
         canvas.DrawCircle(Vector2.Zero, 3, RoundColor);
         canvas.DrawLine(Vector2.Zero, aim * TurretReach, RoundColor, 2, true);
-    }
-
-    public override void DrawSpark(CanvasItem canvas, FadingMark spark)
-    {
-        var color = RoundColor with { A = 1 - spark.Progress };
-        var reach = spark.Size * (1 - spark.Progress);
-        canvas.DrawLine(spark.Position - new Vector2(reach, reach), spark.Position + new Vector2(reach, reach), color, 1.5f, true);
-        canvas.DrawLine(spark.Position - new Vector2(reach, -reach), spark.Position + new Vector2(reach, -reach), color, 1.5f, true);
     }
 
     public override void DrawGun(CanvasItem canvas, Vector2 center, float radius, Vector2 aim, float windUp)
@@ -134,20 +115,6 @@ public abstract class LineArtPainter : StylePainter
         canvas.DrawCircle(center, radius * 0.8f * windUp, HostileColor with { A = 0.35f + (0.5f * windUp) });
         var from = center + (aim * (radius + GunReach));
         canvas.DrawDashedLine(from, from + (aim * WarningLength), HostileColor with { A = windUp }, 1.5f, 8, true, true);
-    }
-
-    public override void DrawImpact(CanvasItem canvas, FadingMark impact, bool shielded)
-    {
-        var fade = 1 - impact.Progress;
-        var color = (shielded ? ShieldColor : HostileColor) with { A = fade };
-        var radius = impact.Size * (0.3f + (0.7f * Mathf.Sqrt(impact.Progress)));
-        canvas.DrawCircle(impact.Position, radius * 0.6f, FlashColor with { A = fade * fade });
-        canvas.DrawArc(impact.Position, radius, 0, Mathf.Tau, 20, color, 2.5f, true);
-        for (var index = 0; index < ImpactRays; index++)
-        {
-            var direction = Vector2.Right.Rotated(Mathf.Tau * index / ImpactRays);
-            canvas.DrawLine(impact.Position + (direction * radius), impact.Position + (direction * radius * 1.6f), color, 2, true);
-        }
     }
 
     public override void DrawShield(CanvasItem canvas, float radius, bool flashing)

@@ -359,6 +359,8 @@ try {
     Invoke-Godot 'wreck check' @('--headless', '--path', 'game', 'res://checks/WreckCheck.tscn')
     # Muzzle flashes sit at the muzzle that fired, sized by the shot; missile exhaust starts behind the tail and fades.
     Invoke-Godot 'effects check' @('--headless', '--path', 'game', 'res://checks/EffectsCheck.tscn')
+    # Hull hits throw sparks off the hull, shield hits ripple where they struck, kills burst by hull size, all fade.
+    Invoke-Godot 'hit check' @('--headless', '--path', 'game', 'res://checks/HitCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {

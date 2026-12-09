@@ -4,8 +4,9 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws the tactical pause's mark of a target in view, in screen pixels: corner brackets around it, a hull bar
-/// below, and its kind and hull above it. The color tells the hull left: green, yellow below 60%, red below 30%.
+/// Draws the tactical pause's mark of a target in view, or of the player's ship, in screen pixels: corner brackets
+/// around it, a hull bar below, and its name and hull above it. The color tells the hull left: green, yellow below
+/// 60%, red below 30%.
 /// </summary>
 public sealed class TargetMarks(CanvasItem canvas, LabelBoard labels)
 {
@@ -46,14 +47,23 @@ public sealed class TargetMarks(CanvasItem canvas, LabelBoard labels)
     /// <param name="radius">Its radius in screen pixels.</param>
     public void Draw(Vector2 center, float radius, ITarget target)
     {
-        var color = ConditionColor(target.Condition);
+        Draw(center, radius, target.Condition, PauseTexts.TargetName(target));
+    }
+
+    /// <param name="center">The center in screen pixels.</param>
+    /// <param name="radius">The radius in screen pixels.</param>
+    /// <param name="condition">The hull left, 0 to 1.</param>
+    /// <param name="label">The name and hull shown above the mark.</param>
+    public void Draw(Vector2 center, float radius, double condition, string label)
+    {
+        var color = ConditionColor(condition);
         var half = radius + BracketGap;
         DrawBrackets(center, half, color);
 
         var bar = new Rect2(center.X - half, center.Y + half + 4, 2 * half, HullBarHeight);
         canvas.DrawRect(bar, BarBack);
-        canvas.DrawRect(bar with { Size = new Vector2(bar.Size.X * (float)target.Condition, bar.Size.Y) }, color);
-        labels.DrawAbove(PauseTexts.TargetName(target), new Vector2(center.X, center.Y - half - 2), color);
+        canvas.DrawRect(bar with { Size = new Vector2(bar.Size.X * (float)condition, bar.Size.Y) }, color);
+        labels.DrawAbove(label, new Vector2(center.X, center.Y - half - 2), color);
     }
 
     private void DrawBrackets(Vector2 center, float half, Color color)
