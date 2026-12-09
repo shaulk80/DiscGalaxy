@@ -40,7 +40,8 @@ public static class ShotImpacts
     /// <summary>Applies the damage to the target whose hull the impact met, if any, and tells what the hit looks like.</summary>
     /// <param name="targets">The targets, changed in place.</param>
     /// <param name="position">Where the shot met the surface.</param>
-    public static ShotHit Strike(ITarget[] targets, ShotImpact impact, Vec2 position, double damage)
+    /// <param name="weapon">The kind of weapon that fired the shot.</param>
+    public static ShotHit Strike(ITarget[] targets, ShotImpact impact, Vec2 position, double damage, WeaponKind weapon)
     {
         var broke = false;
         if (impact.Target == HitTarget.Target && impact.TargetIndex is { } index)
@@ -49,6 +50,6 @@ public static class ShotImpacts
             broke = targets[index].IsBroken;
         }
 
-        return new ShotHit(position, impact.Target, impact.TargetIndex, broke);
+        return new ShotHit(position, impact.Target, impact.TargetIndex, broke, weapon, damage);
     }
 }

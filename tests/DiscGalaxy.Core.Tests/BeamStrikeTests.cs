@@ -33,7 +33,7 @@ public class BeamStrikeTests
         var resolved = Burn(Vec2.Zero, new Vec2(0, 200), DroneAt(0, 150), DroneAt(0, 100));
 
         Assert.Equal(new BeamTrace(new Segment(Vec2.Zero, new Vec2(0, 90)), true), Assert.Single(resolved.Beams));
-        Assert.Equal(new ShotHit(new Vec2(0, 90), HitTarget.Target, 1, false), Assert.Single(resolved.Hits));
+        Assert.Equal(new ShotHit(new Vec2(0, 90), HitTarget.Target, 1, false, WeaponKind.Beam, 1), Assert.Single(resolved.Hits));
         Assert.Equal([20.0, 19.0], resolved.Targets.Select(drone => drone.Hull));
     }
 
@@ -66,7 +66,7 @@ public class BeamStrikeTests
         var beam = Assert.Single(resolved.Beams);
         Assert.Equal(new Vec2(endX, endY), beam.Ray.To);
         Assert.True(beam.Stopped);
-        Assert.Equal(new ShotHit(new Vec2(endX, endY), target, null, false), Assert.Single(resolved.Hits));
+        Assert.Equal(new ShotHit(new Vec2(endX, endY), target, null, false, WeaponKind.Beam, 1), Assert.Single(resolved.Hits));
         Assert.Equal(20, resolved.Targets[0].Hull);
     }
 }

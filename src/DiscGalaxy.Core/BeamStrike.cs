@@ -21,7 +21,7 @@ public static class BeamStrike
 
             var end = shot.Ray.PointAt(impact.Fraction);
             beams.Add(new BeamTrace(shot.Ray with { To = end }, true));
-            hits.Add(ShotImpacts.Strike(struck, impact, end, shot.Damage));
+            hits.Add(ShotImpacts.Strike(struck, impact, end, shot.Damage, WeaponKind.Beam));
         }
 
         return new BeamsResolved(beams, struck, hits);

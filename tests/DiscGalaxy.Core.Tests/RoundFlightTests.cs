@@ -44,7 +44,7 @@ public class RoundFlightTests
 
         Assert.Empty(resolved.Rounds);
         Assert.Equal(15, resolved.Targets[0].Hull);
-        Assert.Equal(new ShotHit(new Vec2(50, 0), HitTarget.Target, 0, false), Assert.Single(resolved.Hits));
+        Assert.Equal(new ShotHit(new Vec2(50, 0), HitTarget.Target, 0, false, WeaponKind.Cannon, 5), Assert.Single(resolved.Hits));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class RoundFlightTests
     {
         var resolved = Fly(East with { Position = new Vec2(200, 0) }, DroneAt(290, 0));
 
-        Assert.Equal(new ShotHit(new Vec2(250, 0), HitTarget.Asteroid, null, false), Assert.Single(resolved.Hits));
+        Assert.Equal(new ShotHit(new Vec2(250, 0), HitTarget.Asteroid, null, false, WeaponKind.Cannon, 5), Assert.Single(resolved.Hits));
         Assert.Equal(20, resolved.Targets[0].Hull);
     }
 
@@ -89,6 +89,6 @@ public class RoundFlightTests
         var resolved = Fly(East with { Position = new Vec2(0, 950) , Velocity = new Vec2(0, 1000) });
 
         Assert.Empty(resolved.Rounds);
-        Assert.Equal(new ShotHit(new Vec2(0, 1000), HitTarget.Wall, null, false), Assert.Single(resolved.Hits));
+        Assert.Equal(new ShotHit(new Vec2(0, 1000), HitTarget.Wall, null, false, WeaponKind.Cannon, 5), Assert.Single(resolved.Hits));
     }
 }
