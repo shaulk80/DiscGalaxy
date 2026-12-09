@@ -11,8 +11,10 @@ namespace DiscGalaxy.Game;
 /// colors bloom with Godot's 2D glow. The weapons' shots glow: tracer rounds (<see cref="TracerArt"/>), heavy hostile
 /// rounds as fireballs (<see cref="FireballArt"/>), muzzle flashes
 /// (<see cref="MuzzleFlashArt"/>), the beam (<see cref="BeamArt"/>) and missiles with their exhaust
-/// (<see cref="MissileArt"/>). The ship and asteroids are drawn here only when their sprite file is missing. Blasts,
-/// hits and the other effects stay line art until M6 redraws them.
+/// (<see cref="MissileArt"/>). Hits throw sparks (<see cref="SparkArt"/>) or ripple along a shield
+/// (<see cref="RippleArt"/>), a kill bursts (<see cref="ExplosionArt"/>) and a missile's blast is a shockwave
+/// (<see cref="BlastArt"/>). The ship and asteroids are drawn here only when their sprite file is missing. The other
+/// effects stay line art.
 /// </summary>
 public abstract class RichLineArtPainter : LineArtPainter
 {
@@ -117,6 +119,26 @@ public abstract class RichLineArtPainter : LineArtPainter
     public override void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to, bool stopped)
     {
         BeamArt.Draw(canvas, from, to, stopped);
+    }
+
+    public override void DrawSpark(CanvasItem canvas, SparkBurst burst)
+    {
+        SparkArt.Draw(canvas, burst);
+    }
+
+    public override void DrawBlast(CanvasItem canvas, FadingMark blast)
+    {
+        BlastArt.Draw(canvas, blast);
+    }
+
+    public override void DrawExplosion(CanvasItem canvas, Explosion explosion)
+    {
+        ExplosionArt.Draw(canvas, explosion);
+    }
+
+    public override void DrawShieldRipple(CanvasItem canvas, ShieldRing ring, ShieldRipple ripple)
+    {
+        RippleArt.Draw(canvas, ring, ripple);
     }
 
     public override void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing, bool armed)

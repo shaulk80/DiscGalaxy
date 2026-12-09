@@ -124,6 +124,20 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         ActionRequested?.Invoke(action);
     }
 
+    /// <summary>Flashes the HUD bar a hit took points from: the energy bar when the shield took it, the hull bar when it got through.</summary>
+    private static void FlashBars(ArenaNodes nodes, ShipHit hit)
+    {
+        if (hit.IsShielded)
+        {
+            nodes.Energy.Flash();
+        }
+
+        if (hit.Damage > hit.Absorbed)
+        {
+            nodes.Hull.Flash();
+        }
+    }
+
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>
     private static void LoadFight(ArenaNodes nodes, Loadout? loadout, string? fightId)
     {
@@ -135,6 +149,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         nodes.Field.Layout = data.Value.Arena;
+        nodes.Fight.ShipStruck += hit => FlashBars(nodes, hit);
         nodes.Fight.Begin(data.Value, nodes.Ship, nodes.Combat, nodes.Camera);
         GD.Print("DiscGalaxy: fight data loaded.");
     }

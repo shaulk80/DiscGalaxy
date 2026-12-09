@@ -121,8 +121,14 @@ public abstract class StylePainter
     /// </summary>
     public abstract void DrawLock(CanvasItem canvas, Vector2 center, float radius, bool locked);
 
-    /// <summary>Draws a missile's blast: a ring of the blast radius (the mark's size) that flares and fades as the mark ages.</summary>
+    /// <summary>Draws a missile's blast: a shockwave out to the blast radius (the mark's size) that fades as the mark ages.</summary>
     public abstract void DrawBlast(CanvasItem canvas, FadingMark blast);
+
+    /// <summary>Draws a kill bursting over its wreck, sized by its hull, as it ages.</summary>
+    public abstract void DrawExplosion(CanvasItem canvas, Explosion explosion);
+
+    /// <summary>Draws a hit rippling along a shield from where it struck, as it ages.</summary>
+    public abstract void DrawShieldRipple(CanvasItem canvas, ShieldRing ring, ShieldRipple ripple);
 
     /// <summary>Draws a beam from the muzzle to where it stopped or its range ended.</summary>
     /// <param name="stopped">True when something stopped it at <paramref name="to"/>, so it burns there.</param>
@@ -131,8 +137,8 @@ public abstract class StylePainter
     /// <summary>Draws the ship's turret from the canvas origin along the aim, a unit vector in canvas directions.</summary>
     public abstract void DrawTurret(CanvasItem canvas, Vector2 aim);
 
-    /// <summary>Draws the spark of a hit, fading as the mark ages.</summary>
-    public abstract void DrawSpark(CanvasItem canvas, FadingMark spark);
+    /// <summary>Draws the sparks a hit throws off a hull, an asteroid or the wall, as they age.</summary>
+    public abstract void DrawSpark(CanvasItem canvas, SparkBurst burst);
 
     /// <summary>Draws a target, or the player's ship, breaking up: pieces flying apart from its center as the wreck ages.</summary>
     public abstract void DrawWreck(CanvasItem canvas, Wreck wreck);
@@ -146,12 +152,6 @@ public abstract class StylePainter
     /// up (<paramref name="windUp"/> from 0 to 1), a charge that grows until the shot.
     /// </summary>
     public abstract void DrawGun(CanvasItem canvas, Vector2 center, float radius, Vector2 aim, float windUp);
-
-    /// <summary>
-    /// Draws a turret's round striking the ship: a flare that spreads and fades as the mark ages, on the shield's
-    /// ring when the shield took it, on the hull otherwise. Larger and longer than a spark, so a hit is not missed.
-    /// </summary>
-    public abstract void DrawImpact(CanvasItem canvas, FadingMark impact, bool shielded);
 
     /// <summary>Draws the raised shield as a ring of the given radius around the canvas origin; bright for a moment after it took a hit.</summary>
     public abstract void DrawShield(CanvasItem canvas, float radius, bool flashing);
