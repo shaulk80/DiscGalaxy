@@ -7,8 +7,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the enemy ships, the
-/// rounds and missiles in flight with their locks, the hostile rounds, the beams, the hits, the blasts, a raider's
-/// discharge ring, and the wrecks of the targets and the ship breaking up.
+/// rounds and missiles in flight with their locks and exhaust trails, the hostile rounds, the muzzle flashes, the
+/// beams, the hits, the blasts, a raider's discharge ring, and the wrecks of the targets and the ship breaking up.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -16,22 +16,34 @@ public partial class CombatView : Node2D
 
     private readonly HitEffects _effects = new();
 
+    private readonly ShotEffects _shots = new();
+
     private Fight? _fight;
 
-    private IReadOnlyList<Segment> _beams = [];
+    private IReadOnlyList<BeamTrace> _beams = [];
 
     private int? _lockPreview;
 
     /// <summary>The ship's hull outline from the ship data, for its wreck.</summary>
     public Polygon ShipHull { get; set; } = new([]);
 
-    /// <param name="step">The last step: the fight, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
+    /// <param name="step">The last step: the fight, its shots, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
     /// <param name="lockPreview">The target a missile would lock if launched now, or null.</param>
-    public void Show(FightStep step, int? lockPreview)
+    /// <param name="stepSeconds">How long the step ran, for the missiles' exhaust; 0 for a fight that did not move.</param>
+    public void Show(FightStep step, int? lockPreview, double stepSeconds)
     {
         _fight = step.Fight;
         _beams = step.Beams;
         _lockPreview = lockPreview;
+        foreach (var shot in step.Fired)
+        {
+            _shots.Add(shot, step.Fight.Targets);
+        }
+
+        if (stepSeconds > 0)
+        {
+            _shots.AddExhaust(step.Fight.Missiles, stepSeconds);
+        }
         foreach (var hit in step.Hits)
         {
             _effects.Add(hit, step.Fight.Targets);
@@ -57,12 +69,13 @@ public partial class CombatView : Node2D
 
     public override void _Process(double delta)
     {
-        if (_effects.IsEmpty)
+        if (_effects.IsEmpty && _shots.IsEmpty)
         {
             return;
         }
 
         _effects.Advance(delta);
+        _shots.Advance(delta);
         QueueRedraw();
     }
 
@@ -74,25 +87,7 @@ public partial class CombatView : Node2D
         }
 
         DrawTargets(_fight);
-        foreach (var round in _fight.Rounds)
-        {
-            _painter.DrawRound(this, round.Position.ToGodot(), round.Velocity.ToGodot());
-        }
-
-        foreach (var round in _fight.HostileRounds)
-        {
-            _painter.DrawHostileRound(this, round.Position.ToGodot(), round.Velocity.ToGodot());
-        }
-
-        foreach (var missile in _fight.Missiles)
-        {
-            _painter.DrawMissile(this, missile.Position.ToGodot(), missile.Velocity.ToGodot());
-        }
-
-        foreach (var beam in _beams)
-        {
-            _painter.DrawBeam(this, beam.From.ToGodot(), beam.To.ToGodot());
-        }
+        DrawShots(_fight);
 
         foreach (var spark in _effects.Sparks)
         {
@@ -117,6 +112,47 @@ public partial class CombatView : Node2D
         foreach (var blast in _effects.Blasts)
         {
             _painter.DrawBlast(this, blast);
+        }
+    }
+
+    /// <summary>
+    /// The exhaust trails under the missiles, then the rounds as tracers, the beams from the turret's muzzle and the
+    /// muzzle flashes, each at the muzzle of the ship or target that fired, where it is now.
+    /// </summary>
+    private void DrawShots(Fight fight)
+    {
+        foreach (var puff in _shots.Puffs)
+        {
+            _painter.DrawExhaust(this, puff);
+        }
+
+        foreach (var missile in fight.Missiles)
+        {
+            _painter.DrawMissile(this, missile.Position.ToGodot(), missile.Velocity.ToGodot(), ShotWeight.Of(missile.Weapon.Damage));
+        }
+
+        foreach (var round in fight.Rounds)
+        {
+            _painter.DrawRound(this, round.Position.ToGodot(), round.Velocity.ToGodot(), ShotWeight.Of(round.Damage));
+        }
+
+        foreach (var round in fight.HostileRounds)
+        {
+            _painter.DrawHostileRound(this, round.Position.ToGodot(), round.Velocity.ToGodot(), ShotWeight.Of(round.Damage));
+        }
+
+        foreach (var beam in _beams)
+        {
+            var from = beam.Ray.From.ToGodot();
+            var to = beam.Ray.To.ToGodot();
+            var muzzle = from + (from.DirectionTo(to) * Mathf.Min(StylePainter.TurretReach, from.DistanceTo(to)));
+            _painter.DrawBeam(this, muzzle, to, beam.Stopped);
+        }
+
+        foreach (var flash in _shots.Flashes)
+        {
+            var shooter = flash.Shooter is { } index && index < fight.Targets.Count ? fight.Targets[index].Position : fight.Ship.Motion.Position;
+            _painter.DrawMuzzleFlash(this, shooter.ToGodot() + flash.Offset, flash);
         }
     }
 

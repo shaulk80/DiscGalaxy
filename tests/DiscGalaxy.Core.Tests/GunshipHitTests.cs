@@ -58,7 +58,7 @@ public class GunshipHitTests
 
         var resolved = BeamStrike.Resolve([shot], Gunship, TestArenas.Open);
 
-        Assert.Equal(new Vec2(endX, 0), Assert.Single(resolved.Beams).To);
+        Assert.Equal(new Vec2(endX, 0), Assert.Single(resolved.Beams).Ray.To);
         Assert.Equal(expected, Assert.Single(resolved.Hits).Target);
         Assert.Equal(hull, resolved.Targets[0].Hull);
     }

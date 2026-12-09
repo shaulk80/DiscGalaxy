@@ -122,6 +122,19 @@ public class HostileFireTests
         Assert.Equal(new Vec2(150, 0), Assert.Single(firing.Rounds).Position);
         Assert.Equal(2, ((Drone)firing.Targets[0]).Gun.Cooldown);
         Assert.Empty(silent.Rounds);
+        Assert.Empty(silent.Fired);
         Assert.Equal(default, ((Drone)silent.Targets[0]).Gun);
+    }
+
+    [Fact]
+    public void A_turrets_round_is_reported_fired_from_its_center_toward_the_ship_with_its_index()
+    {
+        // The idle drone comes first, so the turret is target 1; it fires along -y, toward the ship at the origin.
+        var idle = Drone.Start(new DronePlacement(-200, 0, 10, 20));
+        var turret = Drone.Start(new DronePlacement(0, 200, 10, 20, Gun: TestGuns.Gun with { WindUp = 0.05 }));
+
+        var firing = HostileFire.Step(AtOrigin, Vec2.Zero, [idle, turret], [], Parameters, TestArenas.Open, Step);
+
+        Assert.Equal(new FiredShot(new Vec2(0, 200), new Vec2(0, -1), WeaponKind.Cannon, 1, 10), Assert.Single(firing.Fired));
     }
 }

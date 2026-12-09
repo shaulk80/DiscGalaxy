@@ -23,7 +23,7 @@ public class BeamStrikeTests
     {
         var resolved = Burn(Vec2.Zero, new Vec2(0, 200));
 
-        Assert.Equal(new Segment(Vec2.Zero, new Vec2(0, 200)), Assert.Single(resolved.Beams));
+        Assert.Equal(new BeamTrace(new Segment(Vec2.Zero, new Vec2(0, 200)), false), Assert.Single(resolved.Beams));
         Assert.Empty(resolved.Hits);
     }
 
@@ -32,7 +32,7 @@ public class BeamStrikeTests
     {
         var resolved = Burn(Vec2.Zero, new Vec2(0, 200), DroneAt(0, 150), DroneAt(0, 100));
 
-        Assert.Equal(new Segment(Vec2.Zero, new Vec2(0, 90)), Assert.Single(resolved.Beams));
+        Assert.Equal(new BeamTrace(new Segment(Vec2.Zero, new Vec2(0, 90)), true), Assert.Single(resolved.Beams));
         Assert.Equal(new ShotHit(new Vec2(0, 90), HitTarget.Target, 1, false), Assert.Single(resolved.Hits));
         Assert.Equal([20.0, 19.0], resolved.Targets.Select(drone => drone.Hull));
     }
@@ -51,7 +51,7 @@ public class BeamStrikeTests
     {
         var resolved = Burn(Vec2.Zero, new Vec2(0, 200), DroneAt(0, 100, hull: 0));
 
-        Assert.Equal(new Vec2(0, 200), Assert.Single(resolved.Beams).To);
+        Assert.Equal(new BeamTrace(new Segment(Vec2.Zero, new Vec2(0, 200)), false), Assert.Single(resolved.Beams));
         Assert.Empty(resolved.Hits);
     }
 
@@ -63,7 +63,9 @@ public class BeamStrikeTests
         // The drone behind the asteroid is in the beam's range, but in cover.
         var resolved = Burn(new Vec2(fromX, fromY), new Vec2(toX, toY), DroneAt(380, 0));
 
-        Assert.Equal(new Vec2(endX, endY), Assert.Single(resolved.Beams).To);
+        var beam = Assert.Single(resolved.Beams);
+        Assert.Equal(new Vec2(endX, endY), beam.Ray.To);
+        Assert.True(beam.Stopped);
         Assert.Equal(new ShotHit(new Vec2(endX, endY), target, null, false), Assert.Single(resolved.Hits));
         Assert.Equal(20, resolved.Targets[0].Hull);
     }

@@ -9,18 +9,18 @@ public static class BeamStrike
     public static BeamsResolved Resolve(IReadOnlyList<BeamShot> shots, IReadOnlyList<ITarget> targets, ArenaLayout arena)
     {
         var struck = targets.ToArray();
-        var beams = new List<Segment>();
+        var beams = new List<BeamTrace>();
         var hits = new List<ShotHit>();
         foreach (var shot in shots)
         {
             if (ShotImpacts.First(shot.Ray, struck, arena) is not { } impact)
             {
-                beams.Add(shot.Ray);
+                beams.Add(new BeamTrace(shot.Ray, false));
                 continue;
             }
 
             var end = shot.Ray.PointAt(impact.Fraction);
-            beams.Add(shot.Ray with { To = end });
+            beams.Add(new BeamTrace(shot.Ray with { To = end }, true));
             hits.Add(ShotImpacts.Strike(struck, impact, end, shot.Damage));
         }
 

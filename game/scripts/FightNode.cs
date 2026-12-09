@@ -71,7 +71,7 @@ public partial class FightNode : Node
         var weapons = new WeaponInput(Input.IsMouseButtonPressed(MouseButton.Left), AimPoint(_fight.Ship));
         var step = _fight.Step(_input, weapons, _data.Ship, _data.Arena, delta);
         _fight = step.Fight;
-        Show(step);
+        Show(step, delta);
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -142,11 +142,12 @@ public partial class FightNode : Node
         return (GetViewport().GetCanvasTransform().AffineInverse() * mouse).ToCore();
     }
 
-    private void Show(FightStep step)
+    /// <param name="stepSeconds">How long the step ran; 0 for the fight as it stands, which moved nothing.</param>
+    private void Show(FightStep step, double stepSeconds = 0)
     {
         var fight = step.Fight;
         var aimPoint = AimPoint(fight.Ship);
         _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint), step.ShipHits);
-        _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Targets, aimPoint));
+        _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Targets, aimPoint), stepSeconds);
     }
 }

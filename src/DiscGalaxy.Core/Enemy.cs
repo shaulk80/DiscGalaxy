@@ -81,7 +81,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         var muzzle = new Muzzle(Motion.Position, Vec2.FromAngle(Motion.Heading), Motion.Velocity);
         var step = Gun.Step(gun, Kind.Behavior?.MayFire(this, ship) ?? false, muzzle, deltaSeconds);
         var pass = step.Round is null ? Pass : Pass with { Fired = true };
-        return new TargetShot(this with { Gun = step.Gun, Pass = pass }, step.Round);
+        return new TargetShot(this with { Gun = step.Gun, Pass = pass }, step.Round, muzzle.Direction);
     }
 
     /// <summary>Takes the damage off the hull; for a kind that repairs, the calm starts again and part of the damage stays for good.</summary>

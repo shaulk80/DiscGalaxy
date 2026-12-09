@@ -37,7 +37,7 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
         var offset = ship.Position - Position;
         var direction = offset.Length > 0 ? offset * (1 / offset.Length) : new Vec2(1, 0);
         var step = Gun.Step(gun, offset.Length <= gun.Range, new Muzzle(Position, direction, Vec2.Zero), deltaSeconds);
-        return new TargetShot(this with { Gun = step.Gun }, step.Round);
+        return new TargetShot(this with { Gun = step.Gun }, step.Round, direction);
     }
 
     /// <summary>Settles back toward the lane, follows the patrol and keeps clear of the asteroids and the wall.</summary>

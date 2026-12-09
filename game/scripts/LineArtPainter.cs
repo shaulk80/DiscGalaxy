@@ -3,9 +3,9 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The effects in line art, the style of decision 0003 that the sprite style (decision 0017) keeps for them until M6:
-/// rounds, beams, missiles, blasts, sparks, impacts, shields, guns, warnings and the velocity arrow, as thin lines.
-/// Ships, asteroids and the sky are drawn by the painters built on it (<see cref="RichLineArtPainter"/>,
+/// The effects in line art, the style of decision 0003 that the sprite style (decision 0017) keeps for them until M6
+/// redraws them: blasts, sparks, impacts, shields, guns, warnings and the velocity arrow, as thin lines. Ships,
+/// asteroids, the sky and the weapons' shots are drawn by the painters built on it (<see cref="RichLineArtPainter"/>,
 /// <see cref="SpritePainter"/>).
 /// </summary>
 public abstract class LineArtPainter : StylePainter
@@ -14,22 +14,10 @@ public abstract class LineArtPainter : StylePainter
 
     private const int ImpactRays = 8;
 
-    /// <summary>Pixels of a round's streak.</summary>
-    private const float RoundLength = 10;
-
-    /// <summary>Pixels of a missile's body.</summary>
-    private const float MissileLength = 12;
-
     private const int LockCorners = 4;
 
     /// <summary>Half the angle of each arc of a lock mark, in radians.</summary>
     private const float LockArcHalf = 0.35f;
-
-    /// <summary>Pixels of the turret barrel from the ship's center; past the hull, so it shows the aim at a glance.</summary>
-    private const float TurretLength = 24;
-
-    /// <summary>Pixels a turret's barrel reaches past its drone.</summary>
-    private const float GunReach = 10;
 
     /// <summary>Pixels of the dashed line that shows where a winding-up turret will shoot.</summary>
     private const float WarningLength = 140;
@@ -51,8 +39,6 @@ public abstract class LineArtPainter : StylePainter
     private static readonly Color FlashColor = new(1f, 1f, 1f);
 
     private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
-
-    private static readonly Color BeamColor = new(0.55f, 0.85f, 1f);
 
     private static readonly Color MissileColor = new(1f, 0.45f, 0.85f);
 
@@ -101,19 +87,6 @@ public abstract class LineArtPainter : StylePainter
         }
     }
 
-    public override void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity)
-    {
-        canvas.DrawLine(position - (velocity.Normalized() * RoundLength), position, RoundColor, 2, true);
-    }
-
-    public override void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity)
-    {
-        var forward = velocity.Normalized();
-        var tail = position - (forward * MissileLength);
-        canvas.DrawLine(tail, position, MissileColor, 3, true);
-        canvas.DrawCircle(tail - (forward * 2), Engine.GetProcessFrames() % 4 < 2 ? 2.5f : 1.5f, RoundColor);
-    }
-
     public override void DrawLock(CanvasItem canvas, Vector2 center, float radius, bool locked)
     {
         // Four short arcs around the target, outside its hull ring.
@@ -135,19 +108,10 @@ public abstract class LineArtPainter : StylePainter
         canvas.DrawArc(blast.Position, blast.Size, 0, Mathf.Tau, 32, MissileColor with { A = 0.3f * fade }, 1, true);
     }
 
-    public override void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to)
-    {
-        // A faint halo that flickers with the frame count around a thin bright core, so a burning beam reads as alive.
-        var halo = Engine.GetProcessFrames() % 4 < 2 ? 7f : 5f;
-        canvas.DrawLine(from, to, BeamColor with { A = 0.25f }, halo, true);
-        canvas.DrawLine(from, to, BeamColor, 2, true);
-        canvas.DrawCircle(to, 3, BeamColor);
-    }
-
     public override void DrawTurret(CanvasItem canvas, Vector2 aim)
     {
         canvas.DrawCircle(Vector2.Zero, 3, RoundColor);
-        canvas.DrawLine(Vector2.Zero, aim * TurretLength, RoundColor, 2, true);
+        canvas.DrawLine(Vector2.Zero, aim * TurretReach, RoundColor, 2, true);
     }
 
     public override void DrawSpark(CanvasItem canvas, FadingMark spark)
@@ -156,12 +120,6 @@ public abstract class LineArtPainter : StylePainter
         var reach = spark.Size * (1 - spark.Progress);
         canvas.DrawLine(spark.Position - new Vector2(reach, reach), spark.Position + new Vector2(reach, reach), color, 1.5f, true);
         canvas.DrawLine(spark.Position - new Vector2(reach, -reach), spark.Position + new Vector2(reach, -reach), color, 1.5f, true);
-    }
-
-    public override void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity)
-    {
-        canvas.DrawLine(position - (velocity.Normalized() * RoundLength), position, HostileColor, 3, true);
-        canvas.DrawCircle(position, 2.5f, HostileColor);
     }
 
     public override void DrawGun(CanvasItem canvas, Vector2 center, float radius, Vector2 aim, float windUp)

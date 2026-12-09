@@ -14,6 +14,12 @@ public abstract class StylePainter
     /// <summary>Seconds of motion a velocity arrow shows: at 600 px/s the arrow is 180 px long.</summary>
     protected const float VelocityArrowSeconds = 0.3f;
 
+    /// <summary>Pixels of the ship's turret from its center to the muzzle, past the hull, so it shows the aim at a glance.</summary>
+    public const float TurretReach = 24;
+
+    /// <summary>Pixels a practice turret's barrel reaches past its drone.</summary>
+    public const float GunReach = 10;
+
     /// <summary>Below this speed no velocity arrow is drawn.</summary>
     private const float MinArrowSpeed = 5;
 
@@ -95,11 +101,19 @@ public abstract class StylePainter
     /// </summary>
     public abstract void DrawFrontShield(CanvasItem canvas, Vector2 center, float radius, float heading, float halfAngle, bool flashing);
 
-    /// <summary>Draws a cannon round at its position, streaked along its velocity.</summary>
-    public abstract void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
+    /// <summary>Draws the player's cannon round at its position, streaked along its velocity.</summary>
+    /// <param name="weight">How heavy it looks, from its damage (<see cref="ShotWeight"/>).</param>
+    public abstract void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight);
 
-    /// <summary>Draws a blast missile at its position, pointing along its velocity.</summary>
-    public abstract void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity);
+    /// <summary>Draws a blast missile at its position (its nose), pointing along its velocity.</summary>
+    /// <param name="weight">How heavy it looks, from its blast damage (<see cref="ShotWeight"/>).</param>
+    public abstract void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight);
+
+    /// <summary>Draws a puff of a missile's exhaust trail, which cools to smoke and fades as the mark ages.</summary>
+    public abstract void DrawExhaust(CanvasItem canvas, FadingMark puff);
+
+    /// <summary>Draws the flash of a shot at the muzzle that fired it, which fades as the flash ages.</summary>
+    public abstract void DrawMuzzleFlash(CanvasItem canvas, Vector2 muzzle, MuzzleFlash flash);
 
     /// <summary>
     /// Draws a lock mark around a drone: solid when a missile in flight homes on it, faint when the next launch
@@ -110,8 +124,9 @@ public abstract class StylePainter
     /// <summary>Draws a missile's blast: a ring of the blast radius (the mark's size) that flares and fades as the mark ages.</summary>
     public abstract void DrawBlast(CanvasItem canvas, FadingMark blast);
 
-    /// <summary>Draws a beam from the ship to where it stopped.</summary>
-    public abstract void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to);
+    /// <summary>Draws a beam from the muzzle to where it stopped or its range ended.</summary>
+    /// <param name="stopped">True when something stopped it at <paramref name="to"/>, so it burns there.</param>
+    public abstract void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to, bool stopped);
 
     /// <summary>Draws the ship's turret from the canvas origin along the aim, a unit vector in canvas directions.</summary>
     public abstract void DrawTurret(CanvasItem canvas, Vector2 aim);
@@ -123,7 +138,8 @@ public abstract class StylePainter
     public abstract void DrawWreck(CanvasItem canvas, Wreck wreck);
 
     /// <summary>Draws a hostile round (a turret's or an enemy's), which hurts the player, at its position, streaked along its velocity.</summary>
-    public abstract void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity);
+    /// <param name="weight">How heavy it looks, from its damage (<see cref="ShotWeight"/>).</param>
+    public abstract void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight);
 
     /// <summary>
     /// Draws a turret's gun on its drone: a barrel along the aim (a unit vector toward the ship) and, while it winds
