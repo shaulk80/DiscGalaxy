@@ -1,0 +1,94 @@
+using System.Collections.Generic;
+using System.Linq;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game;
+
+/// <summary>
+/// What firing looks like for a moment: a muzzle flash for every round and missile a step fired
+/// (<see cref="FightStep.Fired"/>), at the muzzle of the ship or the target that fired it, and the exhaust trail
+/// every missile in flight leaves behind. Sized from the shot's damage in the data (<see cref="ShotWeight"/>). Only
+/// drawing; the shots themselves are Core rules.
+/// </summary>
+public sealed class ShotEffects
+{
+    private const double FlashSeconds = 0.07;
+
+    /// <summary>A launch flares a little longer than a round's flash.</summary>
+    private const double LaunchSeconds = 0.12;
+
+    /// <summary>Pixels a round's flash reaches forward at weight 1.</summary>
+    private const float FlashSize = 16;
+
+    /// <summary>A launch's flash as a share of a round's of the same weight; the missile's flame and trail carry the rest.</summary>
+    private const float LaunchShare = 0.75f;
+
+    private const double PuffSeconds = 0.55;
+
+    /// <summary>Pixels a puff of exhaust widens to, at weight 1.</summary>
+    private const float PuffSize = 6;
+
+    /// <summary>Puffs each missile leaves per fight step, spread along its move, so the trail has no gaps.</summary>
+    private const int PuffsPerStep = 2;
+
+    private List<MuzzleFlash> _flashes = [];
+
+    private List<FadingMark> _puffs = [];
+
+    public IReadOnlyList<MuzzleFlash> Flashes => _flashes;
+
+    /// <summary>The missiles' exhaust trails.</summary>
+    public IReadOnlyList<FadingMark> Puffs => _puffs;
+
+    public bool IsEmpty => _flashes.Count == 0 && _puffs.Count == 0;
+
+    /// <param name="targets">The fight's targets, for the muzzle of a target that fired.</param>
+    public void Add(FiredShot shot, IReadOnlyList<ITarget> targets)
+    {
+        var direction = shot.Direction.ToGodot();
+        var launch = shot.Kind == WeaponKind.Missile;
+        var size = FlashSize * ShotWeight.Of(shot.Damage) * (launch ? LaunchShare : 1);
+        var colors = launch ? ShotColors.Missile : shot.IsHostile ? ShotColors.Hostile : ShotColors.Player;
+        var offset = direction * MuzzleReach(shot.Shooter, targets);
+        _flashes.Add(new MuzzleFlash(shot.Shooter, offset, direction, size, colors, 0, launch ? LaunchSeconds : FlashSeconds));
+    }
+
+    /// <summary>The puffs the missiles leave in one fight step of the given length, from their tails back along their move.</summary>
+    public void AddExhaust(IReadOnlyList<Missile> missiles, double stepSeconds)
+    {
+        foreach (var missile in missiles)
+        {
+            var velocity = missile.Velocity.ToGodot();
+            var weight = ShotWeight.Of(missile.Weapon.Damage);
+            var tail = MissileArt.Tail(missile.Position.ToGodot(), velocity, weight);
+            for (var puff = 0; puff < PuffsPerStep; puff++)
+            {
+                var back = velocity * (float)(stepSeconds * puff / PuffsPerStep);
+                _puffs.Add(new FadingMark(tail - back, PuffSize * weight, 0, PuffSeconds));
+            }
+        }
+    }
+
+    public void Advance(double delta)
+    {
+        _flashes = [.. _flashes.Select(flash => flash with { Age = flash.Age + delta }).Where(flash => flash.Progress < 1)];
+        _puffs = [.. _puffs.Select(puff => puff with { Age = puff.Age + delta }).Where(puff => puff.Progress < 1)];
+    }
+
+    /// <summary>
+    /// Pixels from the shooter's center to its muzzle: the tip of the ship's turret, the end of a practice turret's
+    /// barrel, an enemy's nose.
+    /// </summary>
+    private static float MuzzleReach(int? shooter, IReadOnlyList<ITarget> targets)
+    {
+        if (shooter is not { } index || index >= targets.Count)
+        {
+            return StylePainter.TurretReach;
+        }
+
+        var target = targets[index];
+        var barrel = target is Drone { Placement.Gun: not null } ? StylePainter.GunReach : 0;
+        return (float)target.Shape.Radius + barrel;
+    }
+}

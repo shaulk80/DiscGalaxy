@@ -8,8 +8,11 @@ namespace DiscGalaxy.Game;
 /// yet is drawn in code. Enemies and drones are filled hulls with panel lines, a cockpit and engine glow
 /// (<see cref="HullArt"/>) when their sprite file is missing; the wall is an energy barrier (<see cref="WallArt"/>),
 /// the dust soft specks (<see cref="DustArt"/>); the sky is stars (<see cref="StarBackdrop"/>) and the brightest
-/// colors bloom with Godot's 2D glow. The ship and asteroids are drawn here only when their sprite file is missing.
-/// Rounds, beams, blasts and the other effects stay line art until M6.
+/// colors bloom with Godot's 2D glow. The weapons' shots glow: tracer rounds (<see cref="TracerArt"/>), heavy hostile
+/// rounds as fireballs (<see cref="FireballArt"/>), muzzle flashes
+/// (<see cref="MuzzleFlashArt"/>), the beam (<see cref="BeamArt"/>) and missiles with their exhaust
+/// (<see cref="MissileArt"/>). The ship and asteroids are drawn here only when their sprite file is missing. Blasts,
+/// hits and the other effects stay line art until M6 redraws them.
 /// </summary>
 public abstract class RichLineArtPainter : LineArtPainter
 {
@@ -78,6 +81,42 @@ public abstract class RichLineArtPainter : LineArtPainter
     {
         HullArt.Draw(canvas, outline, Vector2.Right.Rotated(heading), EnemyHull, flashing);
         DrawCondition(canvas, center, radius, condition, repairing ? RepairRing : EnemyRing);
+    }
+
+    public override void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight)
+    {
+        TracerArt.Draw(canvas, position, velocity, weight, ShotColors.Player);
+    }
+
+    public override void DrawHostileRound(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight)
+    {
+        if (weight >= FireballArt.MinWeight)
+        {
+            FireballArt.Draw(canvas, position, velocity, weight);
+            return;
+        }
+
+        TracerArt.Draw(canvas, position, velocity, weight, ShotColors.Hostile);
+    }
+
+    public override void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight)
+    {
+        MissileArt.Draw(canvas, position, velocity, weight);
+    }
+
+    public override void DrawExhaust(CanvasItem canvas, FadingMark puff)
+    {
+        MissileArt.DrawPuff(canvas, puff);
+    }
+
+    public override void DrawMuzzleFlash(CanvasItem canvas, Vector2 muzzle, MuzzleFlash flash)
+    {
+        MuzzleFlashArt.Draw(canvas, muzzle, flash);
+    }
+
+    public override void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to, bool stopped)
+    {
+        BeamArt.Draw(canvas, from, to, stopped);
     }
 
     public override void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing, bool armed)

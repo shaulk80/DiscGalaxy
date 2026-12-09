@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game.Checks;
+
+/// <summary>
+/// A sheet for a look at the weapons' effects (<see cref="EffectsCheck"/>), drawn by the style's painter on the
+/// arena's background: the player's tracers and the hostile ones at the weights the data gives them (the gunship's a
+/// fireball), muzzle flashes
+/// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, and a missile with
+/// its exhaust trail.
+/// </summary>
+public partial class EffectsSheet : Node2D
+{
+    private const float ColumnWidth = 190;
+
+    private const float TracerSpeed = 1100;
+
+    /// <summary>Weights of the rounds in the data: a pirate's, the autocannon's, the practice turret's, a gunship's.</summary>
+    private static readonly float[] Weights = [ShotWeight.Of(4), ShotWeight.Of(5), ShotWeight.Of(15), ShotWeight.Of(25)];
+
+    /// <summary>The flashes' ages, as shares of their time.</summary>
+    private static readonly float[] FlashAges = [0, 0.35f, 0.7f];
+
+    /// <summary>The flashes to draw in a row, each at several ages, worked out by the check.</summary>
+    public IReadOnlyList<MuzzleFlash> Flashes { get; set; } = [];
+
+    /// <summary>The missile trail to draw, worked out by the check; its missile is drawn at its last place.</summary>
+    public IReadOnlyList<FadingMark> Puffs { get; set; } = [];
+
+    public Missile? Missile { get; set; }
+
+    public override void _Draw()
+    {
+        var painter = StylePainters.Current;
+        DrawRect(GetViewportRect(), painter.Background);
+        for (var column = 0; column < Weights.Length; column++)
+        {
+            var x = 140 + (column * ColumnWidth);
+            painter.DrawRound(this, new Vector2(x, 70), new Vector2(TracerSpeed, 0), Weights[column]);
+            painter.DrawHostileRound(this, new Vector2(x, 150), new Vector2(-TracerSpeed, -TracerSpeed * 0.3f), Weights[column]);
+        }
+
+        DrawFlashes(painter);
+        painter.DrawBeam(this, new Vector2(100, 400), new Vector2(560, 400), true);
+        painter.DrawBeam(this, new Vector2(700, 400), new Vector2(1150, 400), false);
+        foreach (var puff in Puffs)
+        {
+            painter.DrawExhaust(this, puff);
+        }
+
+        if (Missile is { } missile)
+        {
+            painter.DrawMissile(this, missile.Position.ToGodot(), missile.Velocity.ToGodot(), ShotWeight.Of(missile.Weapon.Damage));
+        }
+    }
+
+    /// <summary>Each flash at its ages, side by side.</summary>
+    private void DrawFlashes(StylePainter painter)
+    {
+        for (var group = 0; group < Flashes.Count; group++)
+        {
+            var flash = Flashes[group];
+            for (var column = 0; column < FlashAges.Length; column++)
+            {
+                var place = new Vector2(120 + (column * 110) + (group * 380), 270);
+                painter.DrawMuzzleFlash(this, place, flash with { Age = FlashAges[column] * flash.Duration });
+            }
+        }
+    }
+}

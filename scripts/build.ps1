@@ -357,6 +357,8 @@ try {
     Invoke-Godot 'sprite fit check' @('--headless', '--path', 'game', 'res://checks/SpriteFitCheck.tscn')
     # Each hull breaks into pieces that cover it exactly, so a wreck is its whole sprite.
     Invoke-Godot 'wreck check' @('--headless', '--path', 'game', 'res://checks/WreckCheck.tscn')
+    # Muzzle flashes sit at the muzzle that fired, sized by the shot; missile exhaust starts behind the tail and fades.
+    Invoke-Godot 'effects check' @('--headless', '--path', 'game', 'res://checks/EffectsCheck.tscn')
 
     Write-Step 'Export'
     Invoke-WithRetry 'godot export' {
