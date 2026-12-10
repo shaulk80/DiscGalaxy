@@ -1,0 +1,127 @@
+{
+  "negative": "music, voice, speech, 8-bit, arcade, chiptune",
+  "seeds": [1, 2, 3],
+  "loudnessDb": -16,
+  "peakDb": -1,
+  "models": {
+    "stable-audio-3": "Stable Audio 3 Small-SFX (Stability AI)",
+    "ltx-2.5": "LTX-2.5 (Lightricks)"
+  },
+  "sounds": [
+    {
+      "id": "autocannon",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 0.7,
+      "prompts": [
+        "A single shot from a heavy spaceship autocannon, a deep mechanical thump with a sharp metallic crack and a short tail. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "hostile-gun",
+      "pick": "ltx-2.5-p1-s2",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 0.6,
+      "prompts": [
+        "A single shot from a light rapid-fire spaceship gun, a short punchy pop with a dry metallic snap and a very short tail. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "heavy-gun",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 3,
+      "keep": 1.5,
+      "prompts": [
+        "A single shot from a massive spaceship plasma cannon, a deep heavy boom with a hot roaring burst and a short rumbling tail. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "missile",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seconds": 4,
+      "keep": 2,
+      "prompts": [
+        "A missile launches, a sharp ignition burst then a roaring rocket whoosh fading into the distance. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "blast",
+      "pick": "ltx-2.5-p1-s1",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 5,
+      "keep": 3,
+      "prompts": [
+        "One large explosion, a deep low-frequency boom followed by crackling debris and a long rumbling decay. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "hit",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seconds": 2,
+      "keep": 1,
+      "prompts": [
+        "A heavy projectile strikes a metal spaceship hull, one dull dense impact with a short resonant metallic ring and small debris ticks. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "kill",
+      "pick": "stable-audio-3-p2-s2",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 5,
+      "keep": 3,
+      "prompts": [
+        "A spaceship breaks apart in an explosion, a sharp blast followed by tearing metal, crunching debris and a rumbling decay. Realistic cinematic sound design.",
+        "A spaceship explodes, a powerful sharp detonation and a deep fiery boom, then scattering metal debris and a rumbling decay. Realistic cinematic sound design.",
+        "A huge explosion destroys a spaceship, a violent blast with a roaring fireball and a heavy low boom that rolls into a long rumble. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "beam",
+      "pick": "ltx-2.5-p1-s2",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 8,
+      "loop": { "start": 1, "length": 4, "crossfade": 0.75 },
+      "prompts": [
+        "The continuous sound of a high-energy plasma beam weapon firing, a steady searing electric hum with a crackling buzz, constant intensity. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "afterburner",
+      "pick": "ltx-2.5-p1-s3",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 8,
+      "loop": { "start": 1, "length": 4, "crossfade": 0.75 },
+      "prompts": [
+        "The continuous roar of a spaceship afterburner engine, a steady powerful low rumble with hissing exhaust, constant intensity. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "shield",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 3,
+      "keep": 1.5,
+      "seeds": [1, 2],
+      "prompts": [
+        "A spaceship deflector shield snaps on, a quick rising electric charge that ends in a bright resonant energy shimmer. Realistic cinematic sound design.",
+        "A force field switches on with a deep electrical thrum and a short crackle of static, then a soft fading glassy ring. Realistic cinematic sound design.",
+        "A short powerful energy surge, like a capacitor discharging into a magnetic field, a low whoomp with a sparkling electric tail. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "dash",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seconds": 2,
+      "keep": 0.8,
+      "prompts": [
+        "A quick burst of a spaceship's side thrusters, a short powerful pneumatic whoosh of gas jets. Realistic cinematic sound design."
+      ]
+    }
+  ]
+}
