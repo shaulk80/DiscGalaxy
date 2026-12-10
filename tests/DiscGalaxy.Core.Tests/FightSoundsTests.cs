@@ -82,4 +82,15 @@ public class FightSoundsTests
 
         Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
     }
+
+    /// <summary>A raider's discharge sounds where the raider is, then its hit on the ship where it met the hull.</summary>
+    [Fact]
+    public void A_strike_sounds_its_discharge_at_the_striker_and_its_hit_on_the_ship()
+    {
+        var raiderAt = new Vec2(70, 0);
+        var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [TestEnemies.At(new Vec2(-500, 0), 0), TestEnemies.RaiderAt(raiderAt, Math.PI)]);
+        var step = new FightStep(fight, [], [], [], [new ShipHit(Here, 10, 0, false)]) { Strikers = [1] };
+
+        Assert.Equal([new SoundCue(FightSounds.Strike, raiderAt), new SoundCue(FightSounds.Hit, Here)], FightSounds.Of(step, HeavyRoundDamage));
+    }
 }

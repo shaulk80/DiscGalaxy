@@ -12,6 +12,7 @@
     { "id": "shield", "volumeDb": -6, "pitchSpread": 0.04, "voices": 1 },
     { "id": "dash", "volumeDb": -11, "pitchSpread": 0.06, "voices": 2 },
     { "id": "hit", "volumeDb": -15, "pitchSpread": 0.1, "voices": 4, "positional": true },
-    { "id": "kill", "volumeDb": -6, "pitchSpread": 0.05, "voices": 3, "positional": true }
+    { "id": "kill", "volumeDb": -6, "pitchSpread": 0.05, "voices": 3, "positional": true },
+    { "id": "strike", "volumeDb": -8, "pitchSpread": 0.05, "voices": 2, "positional": true }
   ]
 }

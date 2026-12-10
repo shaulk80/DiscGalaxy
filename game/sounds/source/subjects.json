@@ -114,6 +114,16 @@
       ]
     },
     {
+      "id": "strike",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 1.2,
+      "prompts": [
+        "A violent high-voltage electrical discharge at point-blank range, a sharp crackling arc snapping into a metal hull with a loud electric zap and a short buzzing sizzle. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "dash",
       "pick": "stable-audio-3-p1-s2",
       "models": ["stable-audio-3"],
