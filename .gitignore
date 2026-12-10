@@ -25,6 +25,12 @@ dist/
 # Candidate outline sprites of the sprite bake (M5); the pick goes into the data
 game/art/source/candidates/
 
+# Python bytecode of the sound bake
+__pycache__/
+
+# Candidate sounds of the sound bake (M6) and their listening page; the pick is copied to game/sounds/source/renders
+game/sounds/source/candidates/
+
 # Downloaded sound packs (decision 0019); the picked sounds are copied to game/sounds. Only the marker that keeps Godot from importing them is kept
 game/sounds/packs/*
 !game/sounds/packs/.gdignore

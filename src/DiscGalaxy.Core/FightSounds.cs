@@ -3,9 +3,10 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The sounds of a fight step, from what Core reports it did: every round and missile fired (the ship's, the
 /// targets' light and heavy guns), the beam and the afterburner as loops from their start to their stop, the shield
-/// coming up, a dash, the missiles' blasts, the hits of rounds and missiles on the targets and the hits on the ship,
-/// and every break-up, the ship's included. A beam's hits sound through its loop, not one by one each step; wind-ups
-/// and bursts get their sounds in M6 task 5b. The ids name sounds in game/data/sounds.json.
+/// coming up, a dash, the missiles' blasts, the hits of rounds and missiles on the targets, a raider's discharge where
+/// the raider is, the hits on the ship (a strike's too), and every break-up, the ship's included. A beam's hits sound
+/// through its loop, not one by one each step; wind-ups and bursts get their sounds in M6 task 5b. The ids name sounds
+/// in game/data/sounds.json.
 /// </summary>
 public static class FightSounds
 {
@@ -31,15 +32,17 @@ public static class FightSounds
 
     public const string Kill = "kill";
 
+    public const string Strike = "strike";
+
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
-    public static readonly IReadOnlyList<string> Ids = [Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Hit, Kill];
+    public static readonly IReadOnlyList<string> Ids = [Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Hit, Kill, Strike];
 
     /// <summary>The ids that start and stop with a cue, so the data must make them loop.</summary>
     public static readonly IReadOnlyList<string> Loops = [Beam, Afterburner];
 
     /// <summary>
     /// The sounds in the order the step reports what caused them: shots fired, the step's cues, blasts, hits on
-    /// targets, hits on the ship.
+    /// targets, strikes, hits on the ship.
     /// </summary>
     /// <param name="heavyRoundDamage">A hostile round of this damage and up sounds as a heavy gun (<see cref="SoundCatalog.HeavyRoundDamage"/>).</param>
     public static IReadOnlyList<SoundCue> Of(FightStep step, double heavyRoundDamage)
@@ -63,6 +66,7 @@ public static class FightSounds
             }
         }
 
+        cues.AddRange(step.Strikers.Select(striker => new SoundCue(Strike, step.Fight.Targets[striker].Position)));
         cues.AddRange(step.ShipHits.Select(hit => new SoundCue(hit.Destroyed ? Kill : Hit, hit.Position)));
         return cues;
     }
