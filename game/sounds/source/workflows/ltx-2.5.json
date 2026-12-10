@@ -1,0 +1,98 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": { "unet_name": "ltx-2.5-22b-distilled-transformer-nvfp4.safetensors", "weight_dtype": "default" },
+    "_meta": { "title": "Model" }
+  },
+  "2": {
+    "class_type": "LtxAudioOnlyLocal",
+    "inputs": { "model": ["1", 0] },
+    "_meta": { "title": "Audio only" }
+  },
+  "3": {
+    "class_type": "CLIPLoader",
+    "inputs": { "clip_name": "gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors", "type": "ltxv" },
+    "_meta": { "title": "Text encoder" }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": { "vae_name": "ltx-2.5-audio-vae-bf16.safetensors" },
+    "_meta": { "title": "Audio VAE" }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "clip": ["3", 0], "text": "" },
+    "_meta": { "title": "Prompt" }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "clip": ["3", 0], "text": "" },
+    "_meta": { "title": "Negative" }
+  },
+  "7": {
+    "class_type": "LTXVConditioning",
+    "inputs": { "positive": ["5", 0], "negative": ["6", 0], "frame_rate": 24 },
+    "_meta": { "title": "Conditioning" }
+  },
+  "8": {
+    "class_type": "EmptyLTXVLatentVideo",
+    "inputs": { "width": 64, "height": 64, "length": 1, "batch_size": 1 },
+    "_meta": { "title": "Video placeholder" }
+  },
+  "9": {
+    "class_type": "LTXVEmptyLatentAudio",
+    "inputs": { "frames_number": 49, "frame_rate": 24, "batch_size": 1, "audio_vae": ["4", 0] },
+    "_meta": { "title": "Length" }
+  },
+  "10": {
+    "class_type": "LTXVConcatAVLatent",
+    "inputs": { "video_latent": ["8", 0], "audio_latent": ["9", 0] },
+    "_meta": { "title": "Latent" }
+  },
+  "11": {
+    "class_type": "RandomNoise",
+    "inputs": { "noise_seed": 1 },
+    "_meta": { "title": "Seed" }
+  },
+  "12": {
+    "class_type": "CFGGuider",
+    "inputs": { "model": ["2", 0], "positive": ["7", 0], "negative": ["7", 1], "cfg": 1.0 },
+    "_meta": { "title": "Guider" }
+  },
+  "13": {
+    "class_type": "KSamplerSelect",
+    "inputs": { "sampler_name": "euler_ancestral" },
+    "_meta": { "title": "Sampler" }
+  },
+  "14": {
+    "class_type": "ManualSigmas",
+    "inputs": { "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0" },
+    "_meta": { "title": "Sigmas" }
+  },
+  "15": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": ["11", 0],
+      "guider": ["12", 0],
+      "sampler": ["13", 0],
+      "sigmas": ["14", 0],
+      "latent_image": ["10", 0]
+    },
+    "_meta": { "title": "Sample" }
+  },
+  "16": {
+    "class_type": "LTXVSeparateAVLatent",
+    "inputs": { "av_latent": ["15", 0] },
+    "_meta": { "title": "Split" }
+  },
+  "17": {
+    "class_type": "LTXVAudioVAEDecode",
+    "inputs": { "samples": ["16", 1], "audio_vae": ["4", 0] },
+    "_meta": { "title": "Decode" }
+  },
+  "18": {
+    "class_type": "SaveAudio",
+    "inputs": { "audio": ["17", 0], "filename_prefix": "discgalaxy/sound" },
+    "_meta": { "title": "Save" }
+  }
+}
