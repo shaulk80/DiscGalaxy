@@ -17,8 +17,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`), ships, arena and wrecks in style.
-- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a (PRs #42, #43, #46, #48); task 3 hit-stop dropped (decision 0018). All 11 sounds in `game/sounds/` are "too arcade" placeholders (decision 0019).
-- Next: the model sound spike before task 5b (plan task 5). Owner's blind test (`docs/manual/M6.md`, decision 0019): Stable Audio 3 Small-SFX first, LTX-2.5 audio-only second. Start from the owner's research outside the repo, `Info\audio-research` in the ComfyUI install: workflows, prompts (`effects.json`), best clips (`listening\clips`). To do: workflows and prompts into the repo; candidates for all 11 ids; new `shield` prompts; seamless `beam` and `afterburner` loops, afterburner louder; check LTX's 16 kHz line; keep file metadata; About says AI generated; before an LTX-2.5 sound is committed, record its file source and its Gemma 4 encoder's licence. LTX audio-only needs the owner's local node `LtxAudioOnlyLocal`.
+- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a (PRs #42, #43, #46, #48); task 3 hit-stop dropped (decision 0018). The "too arcade" Kenney sounds are replaced by model-made ones (below).
+- Model sound spike (2026-12-10): the sound bake (`docs/sound-pipeline.md`, `scripts/sounds.ps1`) renders candidates in ComfyUI; the owner picked all 11 sounds and a new raider `strike` by ear (decision 0019, `docs/manual/M6.md`); About says they are AI generated. Hand test passed (kill made quieter), the strike's sound included.
+- Next: task 5b (hits on hull and shield, kills, break-up, enemy signals), its new sounds made with the sound bake.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
