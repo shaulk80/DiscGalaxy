@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-09. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-10. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -16,8 +16,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 ## Next
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
-- M5 (art direction) closed 2026-12-08, PRs #33 to #40, plan text in `docs/history/plan-M5.md`: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`, `scripts/bake.ps1`), ships, arena and wrecks in style.
-- M6 (feel and sound) planned 2026-12-09, seven tasks in `docs/plan.md`. Done: task 1 weapon effects (PR #42), task 2 explosions and hit feedback (PR #43), task 4 sound spike (PR #46: Core reports cues in `FightStep.Cues`; owner picked Kenney CC0 sounds, decision 0019). Task 3 hit-stop dropped after the hand test (decision 0018). Task 5a (PR #48): buses, every weapon, shield and dash sound, loops, voice limits, positional enemy sounds; the hand test passed the mechanics, but every sound is "too arcade", so all are placeholders. Next: a sound spike with Stable Audio 3 Small-SFX (decision 0019), then task 5b. Ready 2026-12-09: ComfyUI 0.48.0 has the model and nodes (`CLIPLoader` type `stable_audio`, `ConditioningStableAudio`, `EmptyLatentAudio`, `VAEDecodeAudio`, `TrimAudioDuration`); no Small-SFX template, so the workflow is built by hand; no "pingpong" sampler.
+- M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`), ships, arena and wrecks in style.
+- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a (PRs #42, #43, #46, #48); task 3 hit-stop dropped (decision 0018). All 11 sounds in `game/sounds/` are "too arcade" placeholders (decision 0019).
+- Next: the model sound spike before task 5b (plan task 5). Owner's blind test (`docs/manual/M6.md`, decision 0019): Stable Audio 3 Small-SFX first, LTX-2.5 audio-only second. Start from the owner's research outside the repo, `Info\audio-research` in the ComfyUI install: workflows, prompts (`effects.json`), best clips (`listening\clips`). To do: workflows and prompts into the repo; candidates for all 11 ids; new `shield` prompts; seamless `beam` and `afterburner` loops, afterburner louder; check LTX's 16 kHz line; keep file metadata; About says AI generated; before an LTX-2.5 sound is committed, record its file source and its Gemma 4 encoder's licence. LTX audio-only needs the owner's local node `LtxAudioOnlyLocal`.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
