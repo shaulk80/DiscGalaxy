@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
-/// through every screen and path, checks the About text and the Settings screen (<see cref="SettingsSteps"/>), picks the beam for slot 1 on the first loadout screen and
+/// through every screen and path, checks the About text, the Settings screen (<see cref="SettingsSteps"/>) and each screen's music (<see cref="MusicSteps"/>), picks the beam for slot 1 on the first loadout screen and
 /// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the last loadout
 /// screen and checks that the fights before it hold no enemy and the one after it does, wins one fight and loses another by deciding
 /// it (every drone broken, the hull gone) and waits for the result screen, and exits with code 0 when each key led to the expected screen, 1 otherwise.
@@ -32,6 +32,9 @@ public partial class ShellFlowCheck : Node
 
     /// <summary>Longest wait for a decided fight to show the result screen: the arena waits 1.5 s.</summary>
     private const ulong MaxEndWaitMilliseconds = 5000;
+
+    /// <summary>The game quits 0.1 s after Exit (ScreenRouter); the check quits on its own only if it has not.</summary>
+    private const double QuitFallbackSeconds = 2;
 
     private static readonly ShellCheckStep[] Steps =
     [
@@ -73,6 +76,8 @@ public partial class ShellFlowCheck : Node
 
     private SettingsSteps? _settings;
 
+    private MusicSteps? _music;
+
     private SubViewport? _screen;
 
     private bool _picked;
@@ -83,7 +88,16 @@ public partial class ShellFlowCheck : Node
     {
         var passed = await RunSteps();
         GD.Print(passed ? "Shell flow check passed." : "Shell flow check FAILED.");
-        GetTree().Quit(passed ? 0 : 1);
+        if (!passed)
+        {
+            GetTree().Quit(1);
+            return;
+        }
+
+        // The last step chose Exit: the game stops its music and quits itself a moment later (exit code 0). This
+        // quit is only the fallback, so the check does not cut the game's quit short.
+        await ToSignal(GetTree().CreateTimer(QuitFallbackSeconds), SceneTreeTimer.SignalName.Timeout);
+        GetTree().Quit(0);
     }
 
     private async Task<bool> RunSteps()
@@ -98,14 +112,15 @@ public partial class ShellFlowCheck : Node
 
         _screen = CheckTools.AddGameViewport(this);
         _settings = new SettingsSteps(this, _screen, _router);
-        if (!_settings.Prepare())
+        _music = new MusicSteps(_router);
+        if (!_settings.Prepare() || !_music.Prepare())
         {
             return false;
         }
 
         _screen.AddChild(_router);
         await CheckTools.WaitFrames(this, FramesBetweenSteps);
-        if (!Expect(new ShellCheckStep(Key.None, Screen.MainMenu), 0) || !ExpectFocusCentered() || !_settings.ExpectAppliedAtStart())
+        if (!Expect(new ShellCheckStep(Key.None, Screen.MainMenu), 0) || !ExpectFocusCentered() || !_settings.ExpectAppliedAtStart() || !_music.Expect(Screen.MainMenu))
         {
             return false;
         }
@@ -123,7 +138,7 @@ public partial class ShellFlowCheck : Node
                 CheckTools.PressAndRelease(_screen, step.Key);
             }
 
-            if (!Expect(step, index + 1))
+            if (!Expect(step, index + 1) || !_music.Expect(step.Expected))
             {
                 return false;
             }
