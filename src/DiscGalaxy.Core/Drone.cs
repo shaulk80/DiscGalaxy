@@ -26,6 +26,8 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
     /// <summary>How far a turret's wind-up has come, 0 to 1; always 0 for a drone without a gun.</summary>
     public double WindUpFraction => Placement.Gun is { } gun ? Math.Clamp(Gun.WindUp / gun.WindUp, 0, 1) : 0;
 
+    public GunParameters? GunData => Placement.Gun;
+
     /// <summary>One step of a turret's gun: within range it winds up, then fires one round at where the ship is.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {

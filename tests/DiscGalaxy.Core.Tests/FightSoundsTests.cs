@@ -51,6 +51,24 @@ public class FightSoundsTests
         Assert.Equal(Expected(expected, stops), FightSounds.Of(step, HeavyRoundDamage));
     }
 
+    /// <summary>Targets 0 to 2: a fighter with a light gun (5 damage), a gunship with a heavy one, a raider with none; 3 is past the list.</summary>
+    [Theory]
+    [InlineData(0, FightSounds.WindUp)]
+    [InlineData(1, FightSounds.HeavyWindUp)]
+    [InlineData(2, FightSounds.RaiderSignal)]
+    [InlineData(3, null)]
+    public void A_wind_up_sounds_by_the_targets_gun_or_as_a_raiders_signal(int source, string? expected)
+    {
+        var heavyGunship = TestEnemies.Gunship with { Gun = TestEnemies.Gunship.Gun! with { Damage = HeavyRoundDamage } };
+        var fighter = TestEnemies.At(new Vec2(-500, 0), 0);
+        var gunship = Enemy.Start(heavyGunship, new Vec2(500, 0));
+        var raider = TestEnemies.RaiderAt(new Vec2(0, 500), 0);
+        var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [fighter, gunship, raider]);
+        var step = new FightStep(fight, [], [], [], []) { Cues = [new FightCue(CueKind.WindUp, Here, source)] };
+
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
     [Fact]
     public void A_missile_blast_sounds_where_it_exploded()
     {
@@ -65,7 +83,11 @@ public class FightSoundsTests
     [InlineData(HitTarget.Target, 0, false, WeaponKind.Beam, null)]
     [InlineData(HitTarget.Target, 0, true, WeaponKind.Beam, FightSounds.Kill)]
     [InlineData(HitTarget.Target, 0, true, WeaponKind.Cannon, FightSounds.Kill)]
+    [InlineData(HitTarget.Shield, 0, false, WeaponKind.Cannon, FightSounds.ShieldHit)]
+    [InlineData(HitTarget.Shield, 0, false, WeaponKind.Missile, FightSounds.ShieldHit)]
+    [InlineData(HitTarget.Shield, 0, false, WeaponKind.Beam, null)]
     [InlineData(HitTarget.Asteroid, null, false, WeaponKind.Cannon, null)]
+    [InlineData(HitTarget.Wall, null, false, WeaponKind.Missile, null)]
     public void A_hit_on_a_target_sounds_a_hit_or_its_break_up(HitTarget target, int? index, bool broke, WeaponKind weapon, string? expected)
     {
         var step = StepWith([new ShotHit(Here, target, index, broke, weapon, 5)], []);
@@ -73,14 +95,18 @@ public class FightSoundsTests
         Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
     }
 
+    /// <summary>A hit of 10 damage: the shield's sound for the part it took, the hull's for the rest, the break-up instead of the hull's for the last points.</summary>
     [Theory]
-    [InlineData(false, FightSounds.Hit)]
-    [InlineData(true, FightSounds.Kill)]
-    public void A_hit_on_the_ship_sounds_a_hit_or_its_break_up(bool destroyed, string expected)
+    [InlineData(0, false, new[] { FightSounds.ShipHullHit })]
+    [InlineData(0, true, new[] { FightSounds.ShipBreakup })]
+    [InlineData(10, false, new[] { FightSounds.ShipShieldHit })]
+    [InlineData(4, false, new[] { FightSounds.ShipShieldHit, FightSounds.ShipHullHit })]
+    [InlineData(4, true, new[] { FightSounds.ShipShieldHit, FightSounds.ShipBreakup })]
+    public void A_hit_on_the_ship_sounds_its_shield_its_hull_or_its_break_up(double absorbed, bool destroyed, string[] expected)
     {
-        var step = StepWith([], [new ShipHit(Here, 10, 0, destroyed)]);
+        var step = StepWith([], [new ShipHit(Here, 10, absorbed, destroyed)]);
 
-        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+        Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
     }
 
     /// <summary>A raider's discharge sounds where the raider is, then its hit on the ship where it met the hull.</summary>
@@ -91,6 +117,6 @@ public class FightSoundsTests
         var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [TestEnemies.At(new Vec2(-500, 0), 0), TestEnemies.RaiderAt(raiderAt, Math.PI)]);
         var step = new FightStep(fight, [], [], [], [new ShipHit(Here, 10, 0, false)]) { Strikers = [1] };
 
-        Assert.Equal([new SoundCue(FightSounds.Strike, raiderAt), new SoundCue(FightSounds.Hit, Here)], FightSounds.Of(step, HeavyRoundDamage));
+        Assert.Equal([new SoundCue(FightSounds.Strike, raiderAt), new SoundCue(FightSounds.ShipHullHit, Here)], FightSounds.Of(step, HeavyRoundDamage));
     }
 }

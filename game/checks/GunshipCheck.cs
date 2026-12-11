@@ -10,7 +10,8 @@ namespace DiscGalaxy.Game.Checks;
 /// fights.json, as the loadout screen's fight list does, and the ship waits at its start. The fight must hold one
 /// enemy with a front shield; it must come in, wind up its gun and fire at the ship. Then the mouse is kept on the
 /// gunship with the left button held, so the first slot's rounds meet it from the front: they must reach it and stop
-/// on its shield, leaving its hull whole. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
+/// on its shield, leaving its hull whole. Its wind-up, its round and the hits on its shield must ask for their sounds
+/// (the heavy gun's, a shield hit's). Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class GunshipCheck : Node
 {
@@ -63,7 +64,11 @@ public partial class GunshipCheck : Node
             return false;
         }
 
-        return await ItComesInWindsUpAndFires(fight) && await RoundsFromTheFrontStopOnItsShield(fight);
+        var sounds = new SoundsAsked(fight);
+        return await ItComesInWindsUpAndFires(fight)
+            && sounds.Report("its wind-up and round", FightSounds.HeavyWindUp, FightSounds.HeavyGun)
+            && await RoundsFromTheFrontStopOnItsShield(fight)
+            && sounds.Report("rounds on its shield", FightSounds.ShieldHit);
     }
 
     private static Enemy Gunship(FightNode fight)

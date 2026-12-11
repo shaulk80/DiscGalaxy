@@ -3,10 +3,11 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The sounds of a fight step, from what Core reports it did: every round and missile fired (the ship's, the
 /// targets' light and heavy guns), the beam and the afterburner as loops from their start to their stop, the shield
-/// coming up, a dash, the missiles' blasts, the hits of rounds and missiles on the targets, a raider's discharge where
-/// the raider is, the hits on the ship (a strike's too), and every break-up, the ship's included. A beam's hits sound
-/// through its loop, not one by one each step; wind-ups and bursts get their sounds in M6 task 5b. The ids name sounds
-/// in game/data/sounds.json.
+/// coming up, a dash, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
+/// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
+/// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
+/// own sound. A beam's hits sound through its loop, not one by one each step; a burst sounds through its rounds. The
+/// ids name sounds in game/data/sounds.json.
 /// </summary>
 public static class FightSounds
 {
@@ -28,14 +29,41 @@ public static class FightSounds
 
     public const string Dash = "dash";
 
+    /// <summary>A round or missile on a target's hull.</summary>
     public const string Hit = "hit";
 
+    /// <summary>A round or missile on a target's shield.</summary>
+    public const string ShieldHit = "shield-hit";
+
+    /// <summary>A target breaking up.</summary>
     public const string Kill = "kill";
 
     public const string Strike = "strike";
 
+    /// <summary>A light gun's wind-up: a target whose rounds sound as <see cref="HostileGun"/>.</summary>
+    public const string WindUp = "wind-up";
+
+    /// <summary>A heavy gun's wind-up: a target whose rounds sound as <see cref="HeavyGun"/>.</summary>
+    public const string HeavyWindUp = "heavy-wind-up";
+
+    /// <summary>A raider's signal before its rush, the wind-up of a target without a gun.</summary>
+    public const string RaiderSignal = "raider-signal";
+
+    /// <summary>A hostile round or a strike that took hull points from the ship.</summary>
+    public const string ShipHullHit = "ship-hull-hit";
+
+    /// <summary>A hostile round or a strike that the ship's raised shield took.</summary>
+    public const string ShipShieldHit = "ship-shield-hit";
+
+    /// <summary>The ship breaking up.</summary>
+    public const string ShipBreakup = "ship-breakup";
+
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
-    public static readonly IReadOnlyList<string> Ids = [Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Hit, Kill, Strike];
+    public static readonly IReadOnlyList<string> Ids =
+    [
+        Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Hit, ShieldHit, Kill, Strike,
+        WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup,
+    ];
 
     /// <summary>The ids that start and stop with a cue, so the data must make them loop.</summary>
     public static readonly IReadOnlyList<string> Loops = [Beam, Afterburner];
@@ -51,7 +79,7 @@ public static class FightSounds
         cues.AddRange(step.Fired.Select(shot => new SoundCue(ShotSound(shot, heavyRoundDamage), shot.Position)));
         foreach (var cue in step.Cues)
         {
-            if (CueSound(cue) is { } sound)
+            if (CueSound(cue, step.Fight.Targets, heavyRoundDamage) is { } sound)
             {
                 cues.Add(sound);
             }
@@ -67,7 +95,7 @@ public static class FightSounds
         }
 
         cues.AddRange(step.Strikers.Select(striker => new SoundCue(Strike, step.Fight.Targets[striker].Position)));
-        cues.AddRange(step.ShipHits.Select(hit => new SoundCue(hit.Destroyed ? Kill : Hit, hit.Position)));
+        cues.AddRange(step.ShipHits.SelectMany(ShipHitSounds));
         return cues;
     }
 
@@ -76,14 +104,14 @@ public static class FightSounds
     {
         if (shot.IsHostile)
         {
-            return shot.Damage >= heavyRoundDamage ? HeavyGun : HostileGun;
+            return IsHeavy(shot.Damage, heavyRoundDamage) ? HeavyGun : HostileGun;
         }
 
         return shot.Kind == WeaponKind.Missile ? Missile : Autocannon;
     }
 
-    /// <summary>The loops' starts and stops, the shield and the dash; nothing yet for the targets' signals.</summary>
-    private static SoundCue? CueSound(FightCue cue)
+    /// <summary>The loops' starts and stops, the shield, the dash and the targets' signals; nothing for a burst, whose rounds sound.</summary>
+    private static SoundCue? CueSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
     {
         return cue.Kind switch
         {
@@ -93,11 +121,32 @@ public static class FightSounds
             CueKind.AfterburnerStop => new SoundCue(Afterburner, cue.Position, Stops: true),
             CueKind.ShieldUp => new SoundCue(Shield, cue.Position),
             CueKind.Dash => new SoundCue(Dash, cue.Position),
+            CueKind.WindUp => SignalSound(cue, targets, heavyRoundDamage),
             _ => null,
         };
     }
 
-    /// <summary>A break-up for the hit that broke a target; a hit for a round or missile on one; nothing for an asteroid, the wall or a beam's step.</summary>
+    /// <summary>A gun's wind-up by the weight of its rounds, or a raider's signal for a target without a gun; nothing when the cue names no target.</summary>
+    private static SoundCue? SignalSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
+    {
+        if (cue.Source is not { } index || index < 0 || index >= targets.Count)
+        {
+            return null;
+        }
+
+        var sound = targets[index].GunData switch
+        {
+            null => RaiderSignal,
+            var gun when IsHeavy(gun.Damage, heavyRoundDamage) => HeavyWindUp,
+            _ => WindUp,
+        };
+        return new SoundCue(sound, cue.Position);
+    }
+
+    /// <summary>
+    /// A break-up for the hit that broke a target; a hit for a round or missile on its hull or its shield; nothing for
+    /// an asteroid, the wall or a beam's step.
+    /// </summary>
     private static string? TargetHitSound(ShotHit hit)
     {
         if (hit.TargetIndex is null)
@@ -110,6 +159,37 @@ public static class FightSounds
             return Kill;
         }
 
-        return hit.Weapon == WeaponKind.Beam ? null : Hit;
+        if (hit.Weapon == WeaponKind.Beam)
+        {
+            return null;
+        }
+
+        return hit.Target == HitTarget.Shield ? ShieldHit : Hit;
+    }
+
+    /// <summary>
+    /// As the ship shows a hit: the shield's sound when the raised shield took a part, the hull's when hull points came
+    /// off, the break-up instead of the hull's when the hit took the last of them.
+    /// </summary>
+    private static IEnumerable<SoundCue> ShipHitSounds(ShipHit hit)
+    {
+        if (hit.IsShielded)
+        {
+            yield return new SoundCue(ShipShieldHit, hit.Position);
+        }
+
+        if (hit.Destroyed)
+        {
+            yield return new SoundCue(ShipBreakup, hit.Position);
+        }
+        else if (hit.Damage > hit.Absorbed)
+        {
+            yield return new SoundCue(ShipHullHit, hit.Position);
+        }
+    }
+
+    private static bool IsHeavy(double damage, double heavyRoundDamage)
+    {
+        return damage >= heavyRoundDamage;
     }
 }
