@@ -1,0 +1,7 @@
+{
+  "crossfadeSeconds": 2,
+  "tracks": [
+    { "id": "menu-music", "volumeDb": -8, "screens": ["MainMenu", "About", "Settings", "Loadout", "Result"] },
+    { "id": "fight-music", "volumeDb": -10, "screens": ["Arena"] }
+  ]
+}

@@ -8,7 +8,7 @@ param(
     [Parameter(Mandatory = $true, Position = 0)]
     [ValidateSet('render', 'listen', 'keep', 'cut')]
     [string]$Step,
-    # One sound id from game/sounds/source/subjects.json, for example shield.
+    # One sound id from game/sounds/source/subjects.json, for example shield, or several separated by commas.
     [string]$Only = '',
     # ComfyUI's address when it is not http://127.0.0.1:8188.
     [string]$ComfyUi = '',

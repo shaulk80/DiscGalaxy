@@ -24,7 +24,8 @@ public static class LegalTexts
     /// <summary>Where the sounds come from (decision 0019); CC0 asks for no credit, it is given anyway.</summary>
     public const string Credits =
         "Sound effects: AI generated with Stable Audio 3 Small-SFX (Stability AI) and LTX-2.5 (Lightricks), " +
-        "then picked, trimmed and leveled by the developer.";
+        "then picked, trimmed and leveled by the developer. " +
+        "Music: AI generated with ACE-Step 1.5, then picked and looped by the developer.";
 
     /// <summary>File next to the exe; scripts/build.ps1 writes it into the package under the same name.</summary>
     public const string ThirdPartyFileName = "THIRD-PARTY-NOTICES.txt";

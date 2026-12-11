@@ -5,7 +5,8 @@
   "peakDb": -1,
   "models": {
     "stable-audio-3": "Stable Audio 3 Small-SFX (Stability AI)",
-    "ltx-2.5": "LTX-2.5 (Lightricks)"
+    "ltx-2.5": "LTX-2.5 (Lightricks)",
+    "ace-step-1.5": "ACE-Step 1.5"
   },
   "sounds": [
     {
@@ -201,6 +202,44 @@
       "keep": 0.8,
       "prompts": [
         "A quick burst of a spaceship's side thrusters, a short powerful pneumatic whoosh of gas jets. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "menu-music",
+      "pick": "ace-step-1.5-p2-s3",
+      "models": ["ace-step-1.5"],
+      "seconds": 130,
+      "loop": { "start": 21.333, "length": 85.333, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 90, "keyscale": "D major" } } },
+      "prompts": [
+        "Heroic space opera main theme, instrumental, cinematic orchestral and synth, warm string pads, soft French horn melody, gentle pulsing synth arpeggio, light timpani, hopeful and adventurous, vast and calm, no vocals",
+        "Ambient cinematic space music, instrumental, slow evolving synth pads, glassy plucked arpeggios, deep sub bass, distant choir-like pad, wondering and hopeful, steady and calm, no drums, no vocals"
+      ]
+    },
+    {
+      "id": "boss-music",
+      "pick": "ace-step-1.5-p1-s3",
+      "models": ["ace-step-1.5"],
+      "seconds": 120,
+      "loop": { "start": 13.714, "length": 82.286, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 140, "keyscale": "E minor" } } },
+      "prompts": [
+        "Epic space battle music, instrumental, driving orchestral hybrid, staccato strings, pounding taiko and timpani drums, bold brass stabs, pulsing synth bass, heroic and urgent, high energy, steady intensity, no vocals",
+        "Intense sci-fi action soundtrack, instrumental, electronic and orchestral, aggressive synth bass ostinato, punchy drums, rising string runs, heroic brass hits, tense and driving, constant energy, no vocals"
+      ]
+    },
+    {
+      "id": "fight-music",
+      "pick": "ace-step-1.5-p2-s1",
+      "alternates": ["ace-step-1.5-p2-s3", "ace-step-1.5-p2-s2"],
+      "models": ["ace-step-1.5"],
+      "seconds": 130,
+      "loop": { "start": 20, "length": 80, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 96, "keyscale": "A minor" } } },
+      "prompts": [
+        "Cinematic space ambient, instrumental, slow evolving synth pads, deep pulsing sub bass, soft ticking percussion, distant shimmering textures, a sense of anticipation, quiet tension building toward something great, steady and restrained, no vocals",
+        "Atmospheric sci-fi soundtrack, instrumental, wide cosmic pads, slow heartbeat-like low drum, sparse piano notes with long reverb, airy choir pad, hopeful anticipation, vast and mysterious, calm but alive, no vocals",
+        "Space exploration underscore, instrumental, warm analog synth drones, gentle arpeggiated pulse in the background, low strings swelling slowly, glittering star-like bells, anticipation of a great discovery, understated, steady intensity, no vocals"
       ]
     }
   ]

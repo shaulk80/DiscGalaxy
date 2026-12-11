@@ -9,11 +9,16 @@ from result import fail, ok
 
 @dataclass(frozen=True)
 class Loop:
-    """Where a loop is taken from the render, in seconds, and how long its end blends into its start."""
+    """Where a loop is taken from the render, in seconds, and how long its end blends into its start.
+
+    With `search`, the loop's length is moved by up to that many seconds either way to where its end matches its
+    start best; music gives a whole number of bars as the length, and the search finds the beat.
+    """
 
     start: float
     length: float
     crossfade: float
+    search: float = 0
 
 
 @dataclass(frozen=True)
@@ -41,6 +46,8 @@ class Sound:
     keep: float
     loop: Loop | None
     pick: str
+    inputs: dict
+    alternates: tuple
 
     def candidates(self):
         return [
@@ -60,13 +67,15 @@ class Subjects:
     sounds: tuple
 
     def select(self, only):
-        """The sounds to work on: all, or the one whose id is given."""
+        """The sounds to work on: all, or those whose ids are given, separated by commas."""
         if not only:
             return ok(self.sounds)
-        chosen = tuple(sound for sound in self.sounds if sound.id == only)
-        if not chosen:
-            return fail(f"No sound '{only}' in subjects.json.")
-        return ok(chosen)
+        wanted = [name.strip() for name in only.split(",")]
+        known = {sound.id for sound in self.sounds}
+        unknown = [name for name in wanted if name not in known]
+        if unknown:
+            return fail(f"No sound {', '.join(repr(name) for name in unknown)} in subjects.json.")
+        return ok(tuple(sound for sound in self.sounds if sound.id in wanted))
 
 
 def read_sound(entry, seeds, models):
@@ -83,8 +92,10 @@ def read_sound(entry, seeds, models):
         prompts=tuple(entry["prompts"]),
         seeds=tuple(entry.get("seeds", seeds)),
         keep=float(entry.get("keep", 0)),
-        loop=Loop(float(loop["start"]), float(loop["length"]), float(loop["crossfade"])) if loop else None,
+        loop=Loop(float(loop["start"]), float(loop["length"]), float(loop["crossfade"]), float(loop.get("search", 0))) if loop else None,
         pick=entry.get("pick", ""),
+        inputs=entry.get("inputs", {}),
+        alternates=tuple(entry.get("alternates", ())),
     ))
 
 

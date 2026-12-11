@@ -12,8 +12,6 @@ namespace DiscGalaxy.Game;
 /// </summary>
 public partial class SoundPlayer : Node
 {
-    private const string Folder = "res://sounds";
-
     private readonly Dictionary<string, SoundVoices> _sounds = [];
 
     private double _heavyRoundDamage;
@@ -28,7 +26,7 @@ public partial class SoundPlayer : Node
         _heavyRoundDamage = catalog.HeavyRoundDamage;
         foreach (var sound in catalog.Sounds)
         {
-            if (LoadStream(sound) is { } stream)
+            if (SoundFiles.Load(sound.Id, sound.Loop) is { } stream)
             {
                 _sounds[sound.Id] = new SoundVoices(this, sound, stream, catalog.HearingDistance);
             }
@@ -60,28 +58,5 @@ public partial class SoundPlayer : Node
     public bool IsPlaying(string id)
     {
         return _sounds.TryGetValue(id, out var voices) && voices.Playing;
-    }
-
-    /// <summary>The sound's file, set to loop when the data says so; null, logged, when it is missing.</summary>
-    private static AudioStream? LoadStream(SoundParameters sound)
-    {
-        var path = Folder.PathJoin($"{sound.Id}.ogg");
-        var stream = ResourceLoader.Exists(path) ? ResourceLoader.Load<AudioStream>(path) : null;
-        if (stream is null)
-        {
-            GD.PushWarning($"Cannot load the sound {path}; '{sound.Id}' stays silent.");
-            return null;
-        }
-
-        if (stream is AudioStreamOggVorbis ogg)
-        {
-            ogg.Loop = sound.Loop;
-        }
-        else if (sound.Loop)
-        {
-            GD.PushWarning($"The sound {path} is not Ogg Vorbis, so '{sound.Id}' plays once instead of looping.");
-        }
-
-        return stream;
     }
 }

@@ -17,10 +17,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`), ships, arena and wrecks in style.
-- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a, 5b (PRs #42, #43, #46, #48, #52); task 3 hit-stop dropped (decision 0018). The "too arcade" Kenney sounds are replaced by model-made ones (below).
-- Sounds (2026-12-10 and 11): every sound is model-made in ComfyUI by the sound bake (`docs/sound-pipeline.md`) and picked by the owner by ear (decision 0019); task 5b added hits on shield and ship, the break-up and enemy signals (`FightSounds`). Hand tests passed.
-- Task 6a (2026-12-11): a Settings screen off the main menu with Master, Effects and Music sliders, heard at once, saved in `%APPDATA%\DiscGalaxy\settings.json` (decision 0020); `ShellFlowCheck` covers it. Hand test passed.
-- Next: task 6b (music: model licence, a menu and a fight track).
+- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a, 5b, 6a (PRs #42, #43, #46, #48, #52, #53); task 3 hit-stop dropped (decision 0018). Every sound is model-made in ComfyUI by the sound bake (`docs/sound-pipeline.md`) and picked by the owner by ear (decision 0019). Volumes on a Settings screen, saved in `%APPDATA%\DiscGalaxy\settings.json` (decision 0020).
+- Task 6b (2026-12-11): music from ACE-Step 1.5 (MIT, decision 0019) made by the sound bake: a menu track and a calm "cosmos" fight track, seamless loops on whole bars, crossfaded in 2 s on screen change (`game/data/music.json`, `MusicPlayer`). The first, energetic fight track is kept as `boss-music`, two more fight renders as alternates for random arena music (#54). `ShellFlowCheck` checks each screen's track.
+- Next: task 7 (hand test of every fight with sound, closes M6).
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open

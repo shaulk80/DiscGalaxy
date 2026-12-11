@@ -8,11 +8,14 @@ namespace DiscGalaxy.Game;
 /// It keeps the loadout and the picked fight for the session: the loadout starts as ship.json's slots, the fight as
 /// the first of fights.json; the loadout screen changes them and every fight is set up with them. It loads the player's
 /// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
-/// window is closed.
+/// window is closed. Its music player fades to each screen's track (game/data/music.json).
 /// </summary>
 public partial class ScreenRouter : Node
 {
     private const string ArenaScenePath = "res://scenes/Arena.tscn";
+
+    /// <summary>Long enough for a few audio mixes after the music stops (see <see cref="MusicPlayer.StopAll"/>), too short to notice.</summary>
+    private const double QuitDelaySeconds = 0.1;
 
     private FlowState _state = FlowState.Initial;
 
@@ -27,6 +30,8 @@ public partial class ScreenRouter : Node
     private string? _fightId;
 
     private SettingsStore? _settings;
+
+    private MusicPlayer? _music;
 
     /// <summary>The current screen and last fight outcome; read by the shell flow check.</summary>
     public FlowState State => _state;
@@ -43,11 +48,17 @@ public partial class ScreenRouter : Node
     /// <summary>The player's settings in effect; read by the shell flow check.</summary>
     public PlayerSettings Settings => _settings?.Current ?? PlayerSettings.Defaults;
 
+    /// <summary>The music player, or null when the music data did not load; read by the shell flow check.</summary>
+    public MusicPlayer? Music => _music;
+
     public override void _Ready()
     {
         GD.Print($"{LegalTexts.ProductName} {ProductVersion.Current} starting.");
+        // Closing the window quits through Quit, like the Exit button, so the music is stopped first.
+        GetTree().AutoAcceptQuit = false;
         _settings = SettingsStore.Load(SettingsPath);
         LoadLoadout();
+        LoadMusic();
         ShowCurrentScreen();
     }
 
@@ -56,6 +67,7 @@ public partial class ScreenRouter : Node
         if (what == NotificationWMCloseRequest)
         {
             _settings?.SaveIfChanged();
+            Quit();
         }
     }
 
@@ -83,6 +95,21 @@ public partial class ScreenRouter : Node
         }
 
         _fights = fights.Value;
+    }
+
+    /// <summary>The music player; without the music data the game plays no music and the error is logged.</summary>
+    private void LoadMusic()
+    {
+        var catalog = DataFiles.LoadMusic();
+        if (catalog.Value is null)
+        {
+            GD.PushError(catalog.Error);
+            return;
+        }
+
+        _music = new MusicPlayer { Name = "Music" };
+        AddChild(_music);
+        _music.Load(catalog.Value);
     }
 
     private void OnFightPicked(string fightId)
@@ -118,9 +145,10 @@ public partial class ScreenRouter : Node
     private void ShowCurrentScreen()
     {
         GD.Print($"DiscGalaxy: screen {_state.Screen}.");
+        _music?.Show(_state.Screen);
         if (_state.Screen == Screen.Exit)
         {
-            GetTree().Quit();
+            Quit();
             return;
         }
 
@@ -139,6 +167,13 @@ public partial class ScreenRouter : Node
         }
 
         AddChild(_current);
+    }
+
+    /// <summary>Stops the music, then quits a moment later, once the audio server has let go of the tracks.</summary>
+    private void Quit()
+    {
+        _music?.StopAll();
+        GetTree().CreateTimer(QuitDelaySeconds).Timeout += () => GetTree().Quit();
     }
 
     private Result<Node> CreateScreen(FlowState state)
