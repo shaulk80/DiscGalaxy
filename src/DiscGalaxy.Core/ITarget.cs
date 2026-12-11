@@ -29,6 +29,9 @@ public interface ITarget
     /// <summary>How far its gun's signal before a shot has come, 0 to 1; 0 when it has no gun or the gun is idle.</summary>
     double WindUpFraction { get; }
 
+    /// <summary>Its gun's data, or null when it has none (a plain drone, a raider), so its signal is not a gun's wind-up.</summary>
+    GunParameters? GunData { get; }
+
     /// <summary>Hull left, 0 to 1.</summary>
     double Condition { get; }
 

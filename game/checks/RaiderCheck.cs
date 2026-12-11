@@ -7,7 +7,8 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the Rustborn raider fight, run headless by scripts/build.ps1: the arena is set up with that fight of
 /// fights.json, as the loadout screen's fight list does, and the ship waits at its start. The fight must hold one
-/// enemy on a raid; it must signal (its nose glows), rush in and strike the ship at point-blank range, which loses hull, then retreat. Then the
+/// enemy on a raid; it must signal (its nose glows), rush in and strike the ship at point-blank range, which loses hull, then retreat;
+/// the signal, the strike and the hit on the ship's hull must ask for their sounds. Then the
 /// check takes hull off it, and left alone it must repair part of that, but not all. Exit code 0 on success. Not
 /// exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -61,7 +62,11 @@ public partial class RaiderCheck : Node
             return false;
         }
 
-        return await ItSignalsRushesAndStrikes(fight) && await ItRetreats(fight) && await ItRepairsPartOfTheDamage(fight);
+        var sounds = new SoundsAsked(fight);
+        return await ItSignalsRushesAndStrikes(fight)
+            && sounds.Report("its signal and strike", FightSounds.RaiderSignal, FightSounds.Strike, FightSounds.ShipHullHit)
+            && await ItRetreats(fight)
+            && await ItRepairsPartOfTheDamage(fight);
     }
 
     private static Enemy Raider(FightNode fight)

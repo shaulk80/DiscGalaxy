@@ -12,7 +12,14 @@
     { "id": "shield", "volumeDb": -6, "pitchSpread": 0.04, "voices": 1 },
     { "id": "dash", "volumeDb": -11, "pitchSpread": 0.06, "voices": 2 },
     { "id": "hit", "volumeDb": -15, "pitchSpread": 0.1, "voices": 4, "positional": true },
+    { "id": "shield-hit", "volumeDb": -15, "pitchSpread": 0.1, "voices": 4, "positional": true },
     { "id": "kill", "volumeDb": -6, "pitchSpread": 0.05, "voices": 3, "positional": true },
-    { "id": "strike", "volumeDb": -8, "pitchSpread": 0.05, "voices": 2, "positional": true }
+    { "id": "strike", "volumeDb": -8, "pitchSpread": 0.05, "voices": 2, "positional": true },
+    { "id": "wind-up", "volumeDb": -16, "pitchSpread": 0.06, "voices": 3, "positional": true },
+    { "id": "heavy-wind-up", "volumeDb": -10, "pitchSpread": 0.04, "voices": 2, "positional": true },
+    { "id": "raider-signal", "volumeDb": -10, "pitchSpread": 0.04, "voices": 2, "positional": true },
+    { "id": "ship-hull-hit", "volumeDb": -10, "pitchSpread": 0.08, "voices": 3 },
+    { "id": "ship-shield-hit", "volumeDb": -12, "pitchSpread": 0.08, "voices": 3 },
+    { "id": "ship-breakup", "volumeDb": -4, "pitchSpread": 0, "voices": 1 }
   ]
 }

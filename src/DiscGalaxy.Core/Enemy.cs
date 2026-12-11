@@ -36,6 +36,8 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double FullHull => Kind.HullPoints;
 
+    public GunParameters? GunData => Kind.Gun;
+
     public bool IsBroken => Hull <= 0;
 
     public double Condition => Math.Max(0, Hull) / Kind.HullPoints;

@@ -17,9 +17,10 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`), ships, arena and wrecks in style.
-- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a (PRs #42, #43, #46, #48); task 3 hit-stop dropped (decision 0018). The "too arcade" Kenney sounds are replaced by model-made ones (below).
+- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a, 5b (PRs #42, #43, #46, #48, #52); task 3 hit-stop dropped (decision 0018). The "too arcade" Kenney sounds are replaced by model-made ones (below).
 - Model sound spike (2026-12-10): the sound bake (`docs/sound-pipeline.md`, `scripts/sounds.ps1`) renders candidates in ComfyUI; the owner picked all 11 sounds and a new raider `strike` by ear (decision 0019, `docs/manual/M6.md`); About says they are AI generated. Hand test passed (kill made quieter), the strike's sound included.
-- Next: task 5b (hits on hull and shield, kills, break-up, enemy signals), its new sounds made with the sound bake.
+- Task 5b (2026-12-11): seven new model-made sounds the owner picked: shield hits on targets, hull and shield hits on the ship, the ship's break-up, light and heavy gun wind-ups, the raider's signal; Core tells them apart (`FightSounds`). Hand test passed (`docs/manual/M6.md`).
+- Next: task 6a (Settings screen with volume sliders).
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
