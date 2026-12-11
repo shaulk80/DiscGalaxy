@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
-/// through every screen and path, checks the About text, picks the beam for slot 1 on the first loadout screen and
+/// through every screen and path, checks the About text and the Settings screen (<see cref="SettingsSteps"/>), picks the beam for slot 1 on the first loadout screen and
 /// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the last loadout
 /// screen and checks that the fights before it hold no enemy and the one after it does, wins one fight and loses another by deciding
 /// it (every drone broken, the hull gone) and waits for the result screen, and exits with code 0 when each key led to the expected screen, 1 otherwise.
@@ -36,10 +36,18 @@ public partial class ShellFlowCheck : Node
     private static readonly ShellCheckStep[] Steps =
     [
         new(Key.Down, Screen.MainMenu),
+        new(Key.Enter, Screen.Settings),
+        new(Key.Escape, Screen.MainMenu),
+        new(Key.Down, Screen.MainMenu),
+        new(Key.Down, Screen.MainMenu),
         new(Key.Enter, Screen.About),
         new(Key.Escape, Screen.MainMenu),
         new(Key.Down, Screen.MainMenu),
+        new(Key.Down, Screen.MainMenu),
         new(Key.Enter, Screen.About),
+        new(Key.Enter, Screen.MainMenu),
+        new(Key.Down, Screen.MainMenu),
+        new(Key.Enter, Screen.Settings),
         new(Key.Enter, Screen.MainMenu),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
@@ -57,10 +65,13 @@ public partial class ShellFlowCheck : Node
         new(Key.Enter, Screen.MainMenu),
         new(Key.Down, Screen.MainMenu),
         new(Key.Down, Screen.MainMenu),
+        new(Key.Down, Screen.MainMenu),
         new(Key.Enter, Screen.Exit),
     ];
 
     private ScreenRouter? _router;
+
+    private SettingsSteps? _settings;
 
     private SubViewport? _screen;
 
@@ -86,9 +97,15 @@ public partial class ShellFlowCheck : Node
         }
 
         _screen = CheckTools.AddGameViewport(this);
+        _settings = new SettingsSteps(this, _screen, _router);
+        if (!_settings.Prepare())
+        {
+            return false;
+        }
+
         _screen.AddChild(_router);
         await CheckTools.WaitFrames(this, FramesBetweenSteps);
-        if (!Expect(new ShellCheckStep(Key.None, Screen.MainMenu), 0) || !ExpectFocusCentered())
+        if (!Expect(new ShellCheckStep(Key.None, Screen.MainMenu), 0) || !ExpectFocusCentered() || !_settings.ExpectAppliedAtStart())
         {
             return false;
         }
@@ -96,6 +113,7 @@ public partial class ShellFlowCheck : Node
         for (var index = 0; index < Steps.Length; index++)
         {
             var step = Steps[index];
+            var leftSettings = _router.State.Screen == Screen.Settings;
             if (step.Key == Key.None && step.Outcome is { } outcome)
             {
                 await DecideTheFight(outcome);
@@ -111,6 +129,16 @@ public partial class ShellFlowCheck : Node
             }
 
             if (step.Expected == Screen.About && !await ExpectAboutText())
+            {
+                return false;
+            }
+
+            if (step.Expected == Screen.Settings && !await _settings.ExpectScreenWorks())
+            {
+                return false;
+            }
+
+            if (leftSettings && !_settings.ExpectSaved())
             {
                 return false;
             }

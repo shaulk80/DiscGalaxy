@@ -12,7 +12,7 @@ public static class LegalTexts
 
     public const string Copyright = "Copyright 2026 Shaul Kipod";
 
-    public const string Privacy = "Privacy: the game collects nothing and uses no network.";
+    public const string Privacy = "Privacy: the game collects nothing and uses no network. It saves only its settings (the volumes), on this computer.";
 
     public const string GameLicense =
         "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this game except in " +

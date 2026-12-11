@@ -6,7 +6,9 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
 /// It keeps the loadout and the picked fight for the session: the loadout starts as ship.json's slots, the fight as
-/// the first of fights.json; the loadout screen changes them and every fight is set up with them.
+/// the first of fights.json; the loadout screen changes them and every fight is set up with them. It loads the player's
+/// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
+/// window is closed.
 /// </summary>
 public partial class ScreenRouter : Node
 {
@@ -24,6 +26,8 @@ public partial class ScreenRouter : Node
 
     private string? _fightId;
 
+    private SettingsStore? _settings;
+
     /// <summary>The current screen and last fight outcome; read by the shell flow check.</summary>
     public FlowState State => _state;
 
@@ -33,11 +37,26 @@ public partial class ScreenRouter : Node
     /// <summary>The id of the fight picked on the loadout screen, or null before any pick (the first fight); read by the shell flow check.</summary>
     public string? FightId => _fightId;
 
+    /// <summary>Where the settings are loaded from and saved to; the shell flow check sets its own before the router enters the tree.</summary>
+    public string SettingsPath { get; set; } = SettingsFile.DefaultPath;
+
+    /// <summary>The player's settings in effect; read by the shell flow check.</summary>
+    public PlayerSettings Settings => _settings?.Current ?? PlayerSettings.Defaults;
+
     public override void _Ready()
     {
         GD.Print($"{LegalTexts.ProductName} {ProductVersion.Current} starting.");
+        _settings = SettingsStore.Load(SettingsPath);
         LoadLoadout();
         ShowCurrentScreen();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest)
+        {
+            _settings?.SaveIfChanged();
+        }
     }
 
     /// <summary>
@@ -87,6 +106,11 @@ public partial class ScreenRouter : Node
             return;
         }
 
+        if (_state.Screen == Screen.Settings)
+        {
+            _settings?.SaveIfChanged();
+        }
+
         _state = result.Value;
         ShowCurrentScreen();
     }
@@ -123,6 +147,7 @@ public partial class ScreenRouter : Node
         {
             Screen.Arena => CreateArena(),
             Screen.About => Result<Node>.Ok(new AboutScreen()),
+            Screen.Settings => Result<Node>.Ok(CreateSettings()),
             _ => Result<Node>.Ok(CreateMenu(state)),
         };
     }
@@ -133,6 +158,14 @@ public partial class ScreenRouter : Node
         var slots = state.Screen == Screen.Loadout ? CreateLoadoutPanel() : null;
         menu.Setup(ScreenTexts.MenuFor(state), slots);
         return menu;
+    }
+
+    private SettingsScreen CreateSettings()
+    {
+        var screen = new SettingsScreen();
+        screen.Setup(Settings);
+        screen.SettingsChanged += settings => _settings?.Change(settings);
+        return screen;
     }
 
     private LoadoutPanel? CreateLoadoutPanel()

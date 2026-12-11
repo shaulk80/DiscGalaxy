@@ -66,11 +66,31 @@ public static class ScreenTexts
         };
     }
 
+    public const string SettingsTitle = "Settings";
+
+    public const string SettingsBody = "Up and Down pick a volume, Left and Right change it. Saved when you leave this screen.";
+
+    public static string VolumeName(VolumeChannel channel)
+    {
+        return channel switch
+        {
+            VolumeChannel.Effects => "Effects",
+            VolumeChannel.Music => "Music",
+            _ => "Master",
+        };
+    }
+
+    public static string Percent(int percent)
+    {
+        return $"{percent} %";
+    }
+
     public static string ButtonLabel(FlowAction action)
     {
         return action switch
         {
             FlowAction.Start => "Start",
+            FlowAction.Settings => "Settings",
             FlowAction.About => "About",
             FlowAction.Quit => "Quit",
             FlowAction.Launch => "Launch",

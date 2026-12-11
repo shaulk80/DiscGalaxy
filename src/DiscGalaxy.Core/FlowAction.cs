@@ -8,6 +8,7 @@ public enum FlowAction
 {
     Start,
     About,
+    Settings,
     Quit,
     Launch,
     Back,
