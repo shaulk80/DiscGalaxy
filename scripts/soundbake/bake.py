@@ -3,7 +3,8 @@
 Steps:
     render  render every candidate (model x prompt x seed) of each sound that has no file yet into candidates/
     listen  cut every candidate as the game would get it and write candidates/index.html to pick from
-    keep    copy each sound's pick (subjects.json) from candidates/ to renders/<id>.flac
+    keep    copy each sound's pick (subjects.json) from candidates/ to renders/<id>.flac, its alternates to
+            renders/<id>--<candidate>.flac
     cut     make game/sounds/<id>.ogg from renders/<id>.flac
 
 Run it with ComfyUI's own Python (numpy, scipy, soundfile, av): scripts/sounds.ps1 finds it.
@@ -51,13 +52,18 @@ def render(subjects, sounds, options):
     wanted = [c for sound in sounds for c in sound.candidates() if options.again or not candidate_path(c).exists()]
     # One model after the other, and a prompt's seeds in a row, so ComfyUI keeps the models and the text loaded.
     wanted.sort(key=lambda c: (c.model, c.sound_id, c.prompt_number, c.seed))
-    seconds = {sound.id: sound.seconds for sound in sounds}
+    by_id = {sound.id: sound for sound in sounds}
     failures = 0
     for number, candidate in enumerate(wanted, 1):
+        sound = by_id[candidate.sound_id]
         prefix = f"{OUTPUT_PREFIX}/{candidate.sound_id}/{candidate.name}"
-        graph = workflow.fill(templates[candidate.model], candidate, subjects.negative, seconds[candidate.sound_id], prefix)
         print(f"[{number}/{len(wanted)}] {candidate.sound_id} {candidate.name}", flush=True)
-        made = comfy.run(graph)
+        graph = workflow.fill(templates[candidate.model], candidate, subjects.negative, sound.seconds, prefix, sound.inputs.get(candidate.model, {}))
+        if graph.failed:
+            print(f"  {graph.error}", flush=True)
+            failures += 1
+            continue
+        made = comfy.run(graph.value)
         if made.failed:
             print(f"  {made.error}", flush=True)
             failures += 1
@@ -106,18 +112,24 @@ def preview(subjects, sounds, _options):
     return fail("\n".join(failures)) if failures else ok()
 
 
+def kept_renders(sound):
+    """Each candidate to keep and where its render goes: the pick as the sound's render, each alternate beside it."""
+    picked = [(sound.pick, RENDERS / f"{sound.id}.flac")] if sound.pick else []
+    return picked + [(name, RENDERS / f"{sound.id}--{name}.flac") for name in sound.alternates]
+
+
 def keep(_subjects, sounds, _options):
+    """Alternates are renders the owner liked as well, kept for later (a random track in the arena); cut skips them."""
     failures = []
     for sound in sounds:
-        if not sound.pick:
-            continue
-        source = CANDIDATES / sound.id / f"{sound.pick}.flac"
-        if not source.exists():
-            failures.append(f"{sound.id}: the pick {source} does not exist; render it first.")
-            continue
-        RENDERS.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, RENDERS / f"{sound.id}.flac")
-        print(f"{sound.id}: kept {sound.pick}")
+        for name, target in kept_renders(sound):
+            source = CANDIDATES / sound.id / f"{name}.flac"
+            if not source.exists():
+                failures.append(f"{sound.id}: the candidate {source} does not exist; render it first.")
+                continue
+            RENDERS.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            print(f"{sound.id}: kept {name} as {target.name}")
     return fail("\n".join(failures)) if failures else ok()
 
 
@@ -144,7 +156,7 @@ STEPS = {"render": render, "listen": preview, "keep": keep, "cut": cut}
 def parse_arguments():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=sorted(STEPS))
-    parser.add_argument("--only", default="", help="one sound id from subjects.json")
+    parser.add_argument("--only", default="", help="one sound id from subjects.json, or several separated by commas")
     parser.add_argument("--comfyui", default="http://127.0.0.1:8188", help="ComfyUI's address")
     parser.add_argument("--again", action="store_true", help="render candidates that already have a file again")
     return parser.parse_args()

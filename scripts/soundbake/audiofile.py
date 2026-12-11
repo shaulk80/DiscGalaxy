@@ -14,6 +14,9 @@ from result import fail, ok
 
 VORBIS_COMPRESSION = 0.3
 
+# libsndfile's Vorbis encoder overflows the stack when it gets a long track in one write, so it gets it in blocks.
+WRITE_BLOCK_FRAMES = 1 << 15
+
 
 def read(path: Path):
     try:
@@ -42,7 +45,8 @@ def write_ogg(path: Path, data, rate, sound_id, model_label, workflow):
             stream.artist = f"AI generated with {model_label}"
             stream.software = "ComfyUI"
             stream.comment = workflow
-            stream.write(data)
+            for first in range(0, len(data), WRITE_BLOCK_FRAMES):
+                stream.write(data[first:first + WRITE_BLOCK_FRAMES])
     except (OSError, RuntimeError, soundfile.LibsndfileError) as error:
         return fail(f"Cannot write {path}: {error}")
     return ok(path)
