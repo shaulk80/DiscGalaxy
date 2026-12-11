@@ -24,6 +24,7 @@
     <None Include="..\..\game\data\enemies.json" Link="enemies.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\game\data\fights.json" Link="fights.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\game\data\sounds.json" Link="sounds.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\game\data\music.json" Link="music.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
