@@ -124,6 +124,76 @@
       ]
     },
     {
+      "id": "shield-hit",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 0.8,
+      "prompts": [
+        "A projectile glances off a spaceship's energy shield, a sharp electric deflection with a quick warbling ring of the force field. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "ship-hull-hit",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 1,
+      "prompts": [
+        "Heard from inside a small spaceship cockpit, a heavy round slams into the hull, a deep muffled crunch of bending metal with a short groaning resonance. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "ship-shield-hit",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 0.8,
+      "prompts": [
+        "A round strikes a spaceship's energy shield up close, a deep electric thump absorbed by a humming force field with a brief crackle. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "ship-breakup",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 6,
+      "keep": 4,
+      "prompts": [
+        "Heard from inside a spaceship as it is destroyed, a violent close explosion with a deep roaring boom, the hull tearing apart and debris scattering into a long low rumble. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "wind-up",
+      "pick": "ltx-2.5-p1-s3",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 0.6,
+      "prompts": [
+        "A small spaceship energy gun charging before it fires, a short fast rising electric whine. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "heavy-wind-up",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 3,
+      "keep": 1.3,
+      "prompts": [
+        "A massive spaceship plasma cannon charging before it fires, a deep heavy hum rising in pitch and power with a growing electric crackle. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "raider-signal",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["ltx-2.5", "stable-audio-3"],
+      "seconds": 2,
+      "keep": 1.1,
+      "prompts": [
+        "High-voltage capacitors charging up for a strike, a rising crackling electric buzz with sputtering sparks, building tension. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "dash",
       "pick": "stable-audio-3-p1-s2",
       "models": ["stable-audio-3"],
