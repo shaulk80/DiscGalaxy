@@ -1,15 +1,15 @@
 # Sound pipeline
 
-How a sound effect gets into the game (decision 0019): a local model renders a few candidates of each sound from a prompt in ComfyUI, the owner picks one by ear, and the bake cuts it into `game/sounds/<id>.ogg`. The game plays a sound by its id (`game/data/sounds.json`, `SoundPlayer`); a missing file stays silent. Renders run on a local ComfyUI through its HTTP API, like the art bake (`docs/art-pipeline.md`).
+How a sound effect or a music track gets into the game (decision 0019): a local model renders a few candidates of each sound from a prompt in ComfyUI, the owner picks one by ear, and the bake cuts it into `game/sounds/<id>.ogg`. The game plays a sound by its id (`game/data/sounds.json`, `SoundPlayer`) and a track by the screen it belongs to (`game/data/music.json`, `MusicPlayer`); a missing file stays silent. Renders run on a local ComfyUI through its HTTP API, like the art bake (`docs/art-pipeline.md`).
 
 ## Files
 
 | Path | What |
 | --- | --- |
 | `game/sounds/<id>.ogg` | What the game plays. Each file carries in its tags that it is AI generated and by which model (artist), and the ComfyUI workflow that made it (comment). |
-| `game/sounds/source/subjects.json` | What the bake renders and how it cuts it: per sound id the models, prompts, render length, seeds, `keep` (seconds of a one-shot) or `loop`, and the `pick`. Also the loudness every sound is leveled to and the label of each model. |
-| `game/sounds/source/workflows/` | The ComfyUI workflows, API format, one per model: `stable-audio-3.json` and `ltx-2.5.json`. The bake fills the nodes titled Prompt, Negative, Length, Seed and Save. |
-| `game/sounds/source/renders/<id>.flac` | The raw render of each pick, as ComfyUI saved it (its workflow in the metadata), so a cut can be rerun without rendering. |
+| `game/sounds/source/subjects.json` | What the bake renders and how it cuts it: per sound id the models, prompts, render length, seeds, `keep` (seconds of a one-shot) or `loop`, the `pick`, and `inputs` for a model's further settings (a track's tempo and key). Also the loudness every sound is leveled to and the label of each model. |
+| `game/sounds/source/workflows/` | The ComfyUI workflows, API format, one per model: `stable-audio-3.json`, `ltx-2.5.json` and, for music, `ace-step-1.5.json`. The bake fills the nodes titled Prompt, Negative (where there is one), Length, Seed and Save. |
+| `game/sounds/source/renders/<id>.flac` | The raw render of each pick, as ComfyUI saved it (its workflow in the metadata), so a cut can be rerun without rendering. A sound's `alternates` (candidates the owner liked as well, kept for later) are kept beside it as `<id>--<candidate>.flac`; `cut` skips them. |
 | `game/sounds/source/candidates/` | Every candidate render, its cut preview and the listening page `index.html`; not committed. |
 | `scripts/sounds.ps1` | Runs a bake step: `render`, `listen`, `keep` or `cut`. |
 | `scripts/soundbake/` | The bake, in Python: it runs on ComfyUI's own Python, which has numpy, scipy, soundfile and av. |
@@ -19,7 +19,7 @@ How a sound effect gets into the game (decision 0019): a local model renders a f
 ## Setup, once per machine
 
 1. Install ComfyUI (a tool that does not ship with the game). LTX-2.5 runs audio-only through a small custom node, `LtxAudioOnlyLocal` (`custom_nodes/ltx_audio_only/__init__.py` in the owner's install): it clones the model and sets the transformer options `run_vx`, `a2v_cross_attn` and `v2a_cross_attn` to false, the same switches as `LTXVAudioOnlyModel` in ComfyUI-LTXVideo.
-2. Put the model files in ComfyUI's `models` folders: `stable_audio_3_small_sfx.safetensors` in `checkpoints`; `t5gemma_b_b_ul2.safetensors` and `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors` in `text_encoders`; `ltx-2.5-22b-distilled-transformer-nvfp4.safetensors` in `diffusion_models`; `ltx-2.5-audio-vae-bf16.safetensors` in `vae`. Sources and licences: decision 0019.
+2. Put the model files in ComfyUI's `models` folders: `stable_audio_3_small_sfx.safetensors` in `checkpoints`; `t5gemma_b_b_ul2.safetensors` and `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors` in `text_encoders`; `ltx-2.5-22b-distilled-transformer-nvfp4.safetensors` in `diffusion_models`; `ltx-2.5-audio-vae-bf16.safetensors` in `vae`. For music: `acestep_v1.5_turbo.safetensors` in `diffusion_models`, `qwen_0.6b_ace15.safetensors` and `qwen_1.7b_ace15.safetensors` in `text_encoders`, `ace_1.5_vae.safetensors` in `vae`. Sources and licences: decision 0019.
 3. Start ComfyUI; its API listens on http://127.0.0.1:8188. Another address goes to the bake as `-ComfyUi <address>`.
 4. Set `COMFY_PYTHON` to the python.exe that runs ComfyUI (in a portable install, `python_embeded\python.exe`).
 
@@ -27,12 +27,12 @@ On an RTX 3060 12 GB a Stable Audio 3 render takes about a second; LTX-2.5 takes
 
 ## Steps
 
-All steps run from the repo root; `-Only <id>` limits a step to one sound.
+All steps run from the repo root; `-Only <id>` limits a step to one sound, `-Only <id>,<id>` to several.
 
 ```
 .\scripts\sounds.ps1 render     # render each candidate (model x prompt x seed) that has no file yet; -Again renders them anew
 .\scripts\sounds.ps1 listen     # cut every candidate as the game would get it, write candidates/index.html
-.\scripts\sounds.ps1 keep       # copy each sound's pick from candidates/ to renders/<id>.flac
+.\scripts\sounds.ps1 keep       # copy each sound's pick from candidates/ to renders/<id>.flac, its alternates beside it
 .\scripts\sounds.ps1 cut        # make game/sounds/<id>.ogg from renders/<id>.flac
 ```
 
@@ -48,6 +48,12 @@ The cut, for a one-shot: silence trimmed at the start (5 ms kept before the firs
 4. Set `pick`, then `keep -Only <id>` and `cut -Only <id>`; run the game once (or `godot --headless --path game --import`) so Godot writes the `.import` file.
 5. Commit the render, the `.ogg`, its `.import` file and the `subjects.json` change.
 
+## Music
+
+A track is a sound whose model is `ace-step-1.5` (ComfyUI's own ACE-Step 1.5 nodes, the turbo model at 8 steps, as in ComfyUI's template). Its prompt is a list of tags (genre, instruments, mood, "instrumental", "no vocals"); the workflow's lyrics are `[Instrumental]`. Tempo and key come from the sound's `inputs` (`bpm`, `keyscale` on the node titled Prompt), so the loop can be measured in bars.
+
+A track is cut as a loop that starts after the render's intro and ends before its outro: `start` and `length` are whole bars at the asked tempo (a 4/4 bar is `240 / bpm` seconds), `crossfade` blends its end into its start, and `search` lets the bake move the length by up to that many seconds to where the end matches the start best (the model does not keep the asked tempo exactly). Each track is leveled like every other sound; how loud it plays is `volumeDb` in `game/data/music.json`, which also says on which screens it plays and how long one track fades into the next.
+
 ## Prompts
 
 What was learned so far:
@@ -60,4 +66,4 @@ What was learned so far:
 
 ## Models
 
-Only models whose licence allows commercial use of their outputs. Those in use, their file sources and licences are in decision 0019. Before a workflow uses another model: read its licence and add it to 0019. LTX-2.5's licence asks to say that content is machine generated and to keep provenance metadata: the bake keeps the workflow in each file, and About says the sounds are AI generated.
+Only models whose licence allows commercial use of their outputs. Those in use (Stable Audio 3 Small-SFX, LTX-2.5, ACE-Step 1.5), their file sources and licences are in decision 0019. Before a workflow uses another model: read its licence and add it to 0019. LTX-2.5's licence asks to say that content is machine generated and to keep provenance metadata: the bake keeps the workflow in each file, and About says the sounds are AI generated.
