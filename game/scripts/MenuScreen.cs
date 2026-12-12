@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// A placeholder menu built in code: title, text, optional extra controls (the loadout's slot rows) and a column
+/// A menu built in code: title, text, optional extra controls (the session screen's fights and slots) and a column
 /// of buttons, centered. The first button has the focus.
 /// Arrow keys and Enter work through button focus; Esc picks the cancel action when there is one.
 /// </summary>
