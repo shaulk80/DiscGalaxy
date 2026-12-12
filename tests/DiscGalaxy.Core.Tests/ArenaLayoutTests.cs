@@ -9,6 +9,15 @@ public class ArenaLayoutTests
           "radius": 2000,
           "bounce": 0.4,
           "droneKnock": { "mass": 0.5, "recovery": 3 },
+          "pickups": {
+            "radius": 25,
+            "energy": { "amount": 40, "respawn": 15 },
+            "repair": { "amount": 20, "respawn": 30 },
+            "spots": [
+              { "kind": "energy", "x": 700, "y": 600 },
+              { "kind": "repair", "x": -700, "y": -600 }
+            ]
+          },
           "asteroids": [
             { "x": 500, "y": -300, "radius": 80 },
             { "x": -900, "y": 100, "radius": 120 }
@@ -35,6 +44,21 @@ public class ArenaLayoutTests
         Assert.Null(result.Value.Drones[1].Gun);
         Assert.Equal(new GunParameters(600, 1, 2, 15, 500), result.Value.Drones[2].Gun);
         Assert.Equal(new DroneKnockParameters(0.5, 3), result.Value.DroneKnock);
+        Assert.Equal(25, result.Value.Pickups!.Radius);
+        Assert.Equal(new PickupValues(40, 15), result.Value.Pickups.Energy);
+        Assert.Equal(new PickupValues(20, 30), result.Value.Pickups.Repair);
+        Assert.Equal([new PickupSpot(PickupKind.Energy, 700, 600), new PickupSpot(PickupKind.Repair, -700, -600)], result.Value.Pickups.Spots);
+    }
+
+    [Theory]
+    [InlineData("\"pickups\": {", "\"unused\": {")]
+    [InlineData("\"pickups\": {", "\"pickups\": null, \"unused\": {")]
+    public void An_arena_without_pickups_is_allowed(string validText, string otherText)
+    {
+        var result = ArenaLayout.Parse(ValidJson.Replace(validText, otherText));
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Null(result.Value!.Pickups);
     }
 
     [Fact]
@@ -102,6 +126,21 @@ public class ArenaLayoutTests
     [InlineData("\"damage\": 15", "\"damage\": 0")]
     [InlineData("\"roundSpeed\": 500", "\"roundSpeed\": -500")]
     [InlineData(", \"roundSpeed\": 500", "")]
+    [InlineData("\"radius\": 25", "\"radius\": 0")]
+    [InlineData("\"energy\": {", "\"unused\": {")]
+    [InlineData("\"repair\": {", "\"repair\": null, \"unused\": {")]
+    [InlineData("\"amount\": 40", "\"amount\": 0")]
+    [InlineData("\"respawn\": 30", "\"respawn\": -1")]
+    [InlineData("\"spots\": [", "\"spots\": null, \"unused\": [")]
+    [InlineData("{ \"kind\": \"energy\", \"x\": 700, \"y\": 600 }", "null")]
+    [InlineData("\"kind\": \"energy\"", "\"kind\": \"ammo\"")]
+    [InlineData("\"kind\": \"energy\"", "\"kind\": 7")]
+    [InlineData("\"kind\": \"energy\", ", "")]
+    [InlineData("\"x\": 700, \"y\": 600", "\"x\": 1990, \"y\": 0")]
+    [InlineData("\"x\": 700, \"y\": 600", "\"x\": 10, \"y\": 0")]
+    [InlineData("\"x\": 700, \"y\": 600", "\"x\": 520, \"y\": -300")]
+    [InlineData("\"x\": 700, \"y\": 600", "\"x\": 330, \"y\": 300")]
+    [InlineData("\"x\": 700, \"y\": 600", "\"x\": -300, \"y\": -560")]
     public void Bad_or_missing_values_return_an_error_naming_the_arena_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

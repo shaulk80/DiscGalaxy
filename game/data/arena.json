@@ -2,6 +2,17 @@
   "radius": 2500,
   "bounce": 0.2,
   "droneKnock": { "mass": 1, "recovery": 2 },
+  "pickups": {
+    "radius": 28,
+    "energy": { "amount": 50, "respawn": 20 },
+    "repair": { "amount": 25, "respawn": 35 },
+    "spots": [
+      { "kind": "energy", "x": 900, "y": 600 },
+      { "kind": "energy", "x": -1100, "y": -900 },
+      { "kind": "repair", "x": 1500, "y": -300 },
+      { "kind": "repair", "x": -1500, "y": 400 }
+    ]
+  },
   "asteroids": [
     { "x": 600, "y": -350, "radius": 90 },
     { "x": -700, "y": 200, "radius": 120 },

@@ -20,6 +20,8 @@
     { "id": "raider-signal", "volumeDb": -10, "pitchSpread": 0.04, "voices": 2, "positional": true },
     { "id": "ship-hull-hit", "volumeDb": -10, "pitchSpread": 0.08, "voices": 3 },
     { "id": "ship-shield-hit", "volumeDb": -12, "pitchSpread": 0.08, "voices": 3 },
-    { "id": "ship-breakup", "volumeDb": -4, "pitchSpread": 0, "voices": 1 }
+    { "id": "ship-breakup", "volumeDb": -4, "pitchSpread": 0, "voices": 1 },
+    { "id": "energy-pickup", "volumeDb": -8, "pitchSpread": 0.03, "voices": 2 },
+    { "id": "repair-pickup", "volumeDb": -8, "pitchSpread": 0.03, "voices": 2 }
   ]
 }

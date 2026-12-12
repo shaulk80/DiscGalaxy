@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// Everything that changes during a fight: the player's ship, its weapon slots and the set that fires, the targets
 /// (practice drones and turrets, enemy ships), the rounds and missiles in flight (the hostile rounds apart), and the
 /// time since the start. <see cref="Step"/> flies the ship, moves the targets (drones along their patrols, enemies
-/// as their behavior steers them), bumps ship and targets apart and lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
+/// as their behavior steers them), bumps ship and targets apart, takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
 /// and the missiles and applies theirs, then lets the targets' guns fire and their rounds hit. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
@@ -15,9 +15,10 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 {
     /// <param name="weapons">The weapons in the ship's slots, in slot order (<see cref="WeaponCatalog.Arm"/>); all start loaded, the first one active.</param>
     /// <param name="targets">The drones and enemies at their start (<see cref="FightPlan.Targets"/>).</param>
-    public static Fight Start(ShipParameters ship, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<ITarget> targets)
+    /// <param name="pickups">The arena's pickups (<see cref="ArenaLayout.Pickups"/>), all ready; null for none.</param>
+    public static Fight Start(ShipParameters ship, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<ITarget> targets, PickupRules? pickups = null)
     {
-        return new Fight(Ship.Start(ship), Armament.Loaded(weapons), targets, [], [], [], 0);
+        return new Fight(Ship.Start(ship), Armament.Loaded(weapons), targets, [], [], [], 0) { Pickups = PickupField.Start(pickups) };
     }
 
     /// <summary>
@@ -42,6 +43,9 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
     /// <summary>True when the ship's beam burned in the last step and the fight goes on; the next step's beam cues follow it.</summary>
     public bool Beaming { get; init; }
+
+    /// <summary>The arena's energy and repair pickups, ready or on their way back (<see cref="PickupField"/>).</summary>
+    public IReadOnlyList<Pickup> Pickups { get; init; } = [];
 
     /// <summary>The damage the ship took so far, by source; each step adds its hits on the ship.</summary>
     public DamageTaken Damage { get; init; } = DamageTaken.None;
@@ -93,7 +97,8 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
         // A bump may press the ship into an asteroid or the wall; they win, as they do in the ship's own step.
         var bumped = flown with { Motion = ArenaCollisions.Resolve(bump.Ship, ship.HullShape, arena) };
-        var strikes = Striking.Resolve(bumped, ship.HullShape, bump.Targets, ship.Shield);
+        var collected = PickupField.Collect(bumped, ship, Pickups, arena.Pickups, deltaSeconds);
+        var strikes = Striking.Resolve(collected.Ship, ship.HullShape, bump.Targets, ship.Shield);
         var volley = Gunnery.Fire(strikes.Ship, Armament, strikes.Targets, weapons, ship.Energy.CombinedFireFactor, deltaSeconds);
         var burned = BeamStrike.Resolve(volley.Beams, strikes.Targets, arena);
         var shots = RoundFlight.Step([.. Rounds, .. volley.Rounds], burned.Targets, arena, deltaSeconds);
@@ -101,7 +106,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var shipMove = volley.Ship.Motion.Position - Ship.Motion.Position;
         var hostile = HostileFire.Step(volley.Ship, shipMove, missiles.Targets, HostileRounds, ship, arena, deltaSeconds);
         IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits];
-        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds) { Damage = Damage.Add(shipHits) };
+        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds) { Pickups = collected.Pickups, Damage = Damage.Add(shipHits) };
         // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
         var fight = decided with { Beaming = burned.Beams.Count > 0 && decided.Outcome is null };
         var beam = FightCues.Beam(Beaming, fight.Beaming, fight.Ship.Motion.Position);
@@ -110,6 +115,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         {
             Strikers = strikes.Strikers,
             Fired = [.. volley.Fired, .. hostile.Fired],
+            Taken = collected.Taken,
             Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts],
         };
     }

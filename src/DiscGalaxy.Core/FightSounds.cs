@@ -6,7 +6,7 @@ namespace DiscGalaxy.Core;
 /// coming up, a dash, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
 /// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
-/// own sound. A beam's hits sound through its loop, not one by one each step; a burst sounds through its rounds. The
+/// own sound, and each pickup taken by its kind. A beam's hits sound through its loop, not one by one each step; a burst sounds through its rounds. The
 /// ids name sounds in game/data/sounds.json.
 /// </summary>
 public static class FightSounds
@@ -58,19 +58,25 @@ public static class FightSounds
     /// <summary>The ship breaking up.</summary>
     public const string ShipBreakup = "ship-breakup";
 
+    /// <summary>The ship taking an energy pickup.</summary>
+    public const string EnergyPickup = "energy-pickup";
+
+    /// <summary>The ship taking a repair pickup.</summary>
+    public const string RepairPickup = "repair-pickup";
+
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
     public static readonly IReadOnlyList<string> Ids =
     [
         Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Hit, ShieldHit, Kill, Strike,
-        WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup,
+        WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
     ];
 
     /// <summary>The ids that start and stop with a cue, so the data must make them loop.</summary>
     public static readonly IReadOnlyList<string> Loops = [Beam, Afterburner];
 
     /// <summary>
-    /// The sounds in the order the step reports what caused them: shots fired, the step's cues, blasts, hits on
-    /// targets, strikes, hits on the ship.
+    /// The sounds in the order the step reports what caused them: shots fired, the step's cues, the pickups taken,
+    /// blasts, hits on targets, strikes, hits on the ship.
     /// </summary>
     /// <param name="heavyRoundDamage">A hostile round of this damage and up sounds as a heavy gun (<see cref="SoundCatalog.HeavyRoundDamage"/>).</param>
     public static IReadOnlyList<SoundCue> Of(FightStep step, double heavyRoundDamage)
@@ -85,6 +91,7 @@ public static class FightSounds
             }
         }
 
+        cues.AddRange(step.Taken.Select(taken => new SoundCue(taken.Kind == PickupKind.Repair ? RepairPickup : EnergyPickup, taken.Position)));
         cues.AddRange(step.Blasts.Select(blast => new SoundCue(Blast, blast.Center)));
         foreach (var hit in step.Hits)
         {
