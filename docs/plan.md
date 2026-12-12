@@ -29,6 +29,19 @@ Goal: the full sandbox session: pick a hull and loadout, arena and difficulty, p
 
 DoD: pickups (energy, repair), exit portal, training fight, single-enemy fights, mixed fights, a random mode; a loss screen that shows what hurt the player.
 
+Ground rules: rules in Core, values in data (pickup amounts and respawn, portal delay and charge, enemy budgets). Each new thing is drawn by code in the M5 style with its glow, and gets its sound from the sound bake (`docs/sound-pipeline.md`, the owner picks) in the task that adds it. One hull, one arena and one difficulty until M8, M12 and M13; the session screen shows a picker only when there is more than one choice. Fights last 1 to 3 minutes, measured in the hand tests.
+
+Tasks (one pull request each):
+1. Session screen and enemy preview: the loadout screen lists the fights by group (training, single enemies, mixed, random) and shows the chosen fight's enemies (sprite, name, count), not how to beat them. Refit returns to it with the last choices kept for the session (saving them is #19). The placeholder texts go.
+2. Result screen: Core counts the hull and shield damage the ship took per source (each enemy kind and its attack, collisions); the screen shows it with the fight time and kills after every fight, and on a loss names the killing blow.
+3. Pickups: energy and repair at fixed spots in `arena.json`; touching one takes it, and it comes back after a delay; Core reports taken; glow, pickup sound. Repair restores hull.
+4. Exit portal: at a spot in `arena.json`, closed with a countdown until it opens (about 30 s); fly in and stay about 2 s to leave (Fled); leaving it resets the charge, whether a hit does too is decided by the hand test. Esc no longer flees: it gives up the fight, a loss, after a confirmation. Portal look and sounds (opening, charge, jump).
+5. Mixed fights: enemies keep out of each other's way (the revisit notes of decisions 0013 and 0014); whether enemy fire hurts other enemies is decided and recorded; three or four mixed fights in `fights.json` where two slots cannot cover everything.
+6. Random mode: each enemy kind has a cost in `enemies.json`; the random fight spends a budget from `fights.json` on random enemies at random starts clear of the ship and the asteroids, with mixes limited to what task 5 tuned; the result screen shows its seed.
+7. Hand test: the owner plays the session loop (each fight, random several times, a flight through the portal, a loss); fight lengths and pickup values tuned and recorded; closes M7.
+
+Owner answers (2026-12-12): the portal opens after a delay, then you fly in and hold; pickups at fixed spots that respawn; random mode spends an enemy budget; the result screen shows damage by source after every fight.
+
 ### M8 Hulls and weapons
 
 Goal: three hulls that fly and fight differently, and a wider weapon list.
