@@ -15,6 +15,9 @@ public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOn
     /// <summary>The rounds and missiles fired in the step, the player's first, then the targets'.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
 
+    /// <summary>The pickups the ship took in the step.</summary>
+    public IReadOnlyList<PickupTaken> Taken { get; init; } = [];
+
     /// <summary>
     /// What the step started or ended, for the sounds: the beam's start and stop, then the ship's (afterburner start and
     /// stop, shield up, dash), then the targets' wind-ups, then their bursts.

@@ -9,7 +9,8 @@ namespace DiscGalaxy.Game;
 /// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the enemy ships, the
 /// rounds and missiles in flight with their locks and exhaust trails, the hostile rounds, the muzzle flashes, the
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
-/// and the targets and the ship bursting and breaking up.
+/// and the targets and the ship bursting and breaking up. Under it all lie the pickups, which pulse on the view's own
+/// clock (it stops in the tactical pause, like the effects), and flash when the ship takes one.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -24,6 +25,11 @@ public partial class CombatView : Node2D
     private IReadOnlyList<BeamTrace> _beams = [];
 
     private int? _lockPreview;
+
+    private List<PickupFlash> _pickupFlashes = [];
+
+    /// <summary>Seconds this view has run, the tactical pause left out; the pickups pulse with it.</summary>
+    private double _clock;
 
     /// <summary>The ship's hull outline from the ship data, for its wreck.</summary>
     public Polygon ShipHull { get; set; } = new([]);
@@ -65,18 +71,27 @@ public partial class CombatView : Node2D
             _effects.Add(hit, step.Fight.Ship, ShipHull);
         }
 
+        foreach (var taken in step.Taken)
+        {
+            var radius = (float)step.Fight.Pickups[taken.Index].Shape.Radius;
+            _pickupFlashes.Add(new PickupFlash(taken.Position.ToGodot(), radius, taken.Kind, 0));
+        }
+
         QueueRedraw();
     }
 
     public override void _Process(double delta)
     {
-        if (_effects.IsEmpty && _shots.IsEmpty)
+        _clock += delta;
+        var pulsing = _fight is { Pickups.Count: > 0 };
+        if (_effects.IsEmpty && _shots.IsEmpty && _pickupFlashes.Count == 0 && !pulsing)
         {
             return;
         }
 
         _effects.Advance(delta);
         _shots.Advance(delta);
+        _pickupFlashes = [.. _pickupFlashes.Select(flash => flash with { Age = flash.Age + delta }).Where(flash => flash.Age < PickupArt.FlashSeconds)];
         QueueRedraw();
     }
 
@@ -87,6 +102,7 @@ public partial class CombatView : Node2D
             return;
         }
 
+        DrawPickups(_fight);
         DrawTargets(_fight);
         DrawShots(_fight);
 
@@ -109,6 +125,20 @@ public partial class CombatView : Node2D
         foreach (var blast in _effects.Blasts)
         {
             _painter.DrawBlast(this, blast);
+        }
+    }
+
+    /// <summary>The pickups, ready or on their way back, and the flashes of those just taken.</summary>
+    private void DrawPickups(Fight fight)
+    {
+        foreach (var pickup in fight.Pickups)
+        {
+            _painter.DrawPickup(this, pickup, (float)_clock);
+        }
+
+        foreach (var flash in _pickupFlashes)
+        {
+            _painter.DrawPickupFlash(this, flash);
         }
     }
 

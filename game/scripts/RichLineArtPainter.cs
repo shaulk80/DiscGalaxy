@@ -1,4 +1,5 @@
 using System.Linq;
+using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game;
@@ -13,7 +14,7 @@ namespace DiscGalaxy.Game;
 /// (<see cref="MuzzleFlashArt"/>), the beam (<see cref="BeamArt"/>) and missiles with their exhaust
 /// (<see cref="MissileArt"/>). Hits throw sparks (<see cref="SparkArt"/>) or ripple along a shield
 /// (<see cref="RippleArt"/>), a kill bursts (<see cref="ExplosionArt"/>) and a missile's blast is a shockwave
-/// (<see cref="BlastArt"/>). The ship and asteroids are drawn here only when their sprite file is missing. The other
+/// (<see cref="BlastArt"/>). The pickups glow in the color of the HUD bar they fill (<see cref="PickupArt"/>). The ship and asteroids are drawn here only when their sprite file is missing. The other
 /// effects stay line art.
 /// </summary>
 public abstract class RichLineArtPainter : LineArtPainter
@@ -139,6 +140,16 @@ public abstract class RichLineArtPainter : LineArtPainter
     public override void DrawShieldRipple(CanvasItem canvas, ShieldRing ring, ShieldRipple ripple)
     {
         RippleArt.Draw(canvas, ring, ripple);
+    }
+
+    public override void DrawPickup(CanvasItem canvas, Pickup pickup, float seconds)
+    {
+        PickupArt.Draw(canvas, pickup, seconds);
+    }
+
+    public override void DrawPickupFlash(CanvasItem canvas, PickupFlash flash)
+    {
+        PickupArt.DrawFlash(canvas, flash);
     }
 
     public override void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing, bool armed)

@@ -153,6 +153,13 @@ public abstract class StylePainter
     /// </summary>
     public abstract void DrawGun(CanvasItem canvas, Vector2 center, float radius, Vector2 aim, float windUp);
 
+    /// <summary>Draws an energy or repair pickup at its spot: ready to take, or a ring that fills as it comes back.</summary>
+    /// <param name="seconds">The arena's clock, for the pickup's pulse; it stops in the tactical pause.</param>
+    public abstract void DrawPickup(CanvasItem canvas, Pickup pickup, float seconds);
+
+    /// <summary>Draws the flash of a pickup the ship just took, as it fades.</summary>
+    public abstract void DrawPickupFlash(CanvasItem canvas, PickupFlash flash);
+
     /// <summary>Draws the raised shield as a ring of the given radius around the canvas origin; bright for a moment after it took a hit.</summary>
     public abstract void DrawShield(CanvasItem canvas, float radius, bool flashing);
 
