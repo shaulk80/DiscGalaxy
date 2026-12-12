@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The fights the loadout screen offers, in its order, loaded from game/data/fights.json (decision 0011). The first
-/// one is picked until the player picks another.
+/// The fights the session screen offers, loaded from game/data/fights.json (decision 0011). It lists them by group
+/// (<see cref="Preview"/>); the first it lists is picked until the player picks another.
 /// </summary>
 /// <param name="Fights">The fights, at least one, each with its own id.</param>
 public sealed record FightList(
@@ -16,10 +16,24 @@ public sealed record FightList(
         return TuningData.Parse<FightList>(json, "Fight data", list => list.Error(arena, catalog));
     }
 
-    /// <summary>The fight with that id, or the first one when the id is null or unknown.</summary>
+    /// <summary>The fight with that id, or the first the session screen lists when the id is null or unknown.</summary>
     public FightPlan Find(string? id)
     {
-        return Fights.FirstOrDefault(fight => fight.Id == id) ?? Fights[0];
+        return Fights.FirstOrDefault(fight => fight.Id == id) ?? Fights.OrderBy(fight => fight.Group).First();
+    }
+
+    /// <summary>
+    /// The fights as the session screen lists them: by group in the order of <see cref="FightGroup"/>, each fight with
+    /// what it brings; a group without fights is left out.
+    /// </summary>
+    public IReadOnlyList<FightGroupPreview> Preview(ArenaLayout arena, EnemyCatalog catalog)
+    {
+        return
+        [
+            .. Enum.GetValues<FightGroup>()
+                .Select(group => new FightGroupPreview(group, [.. Fights.Where(fight => fight.Group == group).Select(fight => new FightPreview(fight, fight.Roster(arena, catalog)))]))
+                .Where(group => group.Fights.Count > 0),
+        ];
     }
 
     private string? Error(ArenaLayout arena, EnemyCatalog catalog)

@@ -17,6 +17,48 @@ public sealed record FightPlan(
     [property: JsonPropertyName("drones")] bool Drones = false,
     [property: JsonPropertyName("enemies")] IReadOnlyList<EnemyPlacement>? Enemies = null)
 {
+    /// <summary>Training when it brings the practice drones; otherwise single enemy or mixed, by how many kinds of enemy it brings.</summary>
+    [JsonIgnore]
+    public FightGroup Group
+    {
+        get
+        {
+            if (Drones)
+            {
+                return FightGroup.Training;
+            }
+
+            var kinds = (Enemies ?? []).Select(placement => placement.Enemy).Distinct().Count();
+            return kinds > 1 ? FightGroup.Mixed : FightGroup.SingleEnemy;
+        }
+    }
+
+    /// <summary>
+    /// What the fight brings and how many, in the order of <see cref="Targets"/>: the practice drones, the practice
+    /// turrets, then each kind of enemy once, with the count of all its entries.
+    /// </summary>
+    public IReadOnlyList<RosterLine> Roster(ArenaLayout arena, EnemyCatalog catalog)
+    {
+        var lines = new List<RosterLine>();
+        if (Drones)
+        {
+            var turrets = arena.Drones.Count(placement => placement.Gun is not null);
+            lines.Add(new RosterLine(RosterShip.Drone, arena.Drones.Count - turrets));
+            lines.Add(new RosterLine(RosterShip.Turret, turrets));
+        }
+
+        foreach (var entries in (Enemies ?? []).GroupBy(placement => placement.Enemy))
+        {
+            // Parsing refused unknown ids (FightList.Parse), so every kind is found.
+            if (catalog.Find(entries.Key) is { } kind)
+            {
+                lines.Add(new RosterLine(RosterShip.Enemy, entries.Sum(placement => placement.Count), kind));
+            }
+        }
+
+        return [.. lines.Where(line => line.Count > 0)];
+    }
+
     /// <summary>The fight's targets at their start: the drones first, if it brings them, then the enemies in their order.</summary>
     public IReadOnlyList<ITarget> Targets(ArenaLayout arena, EnemyCatalog catalog)
     {
