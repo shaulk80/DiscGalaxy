@@ -156,6 +156,16 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
     }
 
+    /// <summary>Flashes the HUD bar a pickup filled: the energy bar for energy, the hull bar for a repair.</summary>
+    private static void FlashFilledBars(ArenaNodes nodes, FightStep step)
+    {
+        foreach (var taken in step.Taken)
+        {
+            var bar = taken.Kind == PickupKind.Repair ? nodes.Hull : nodes.Energy;
+            bar.Flash();
+        }
+    }
+
     /// <summary>Plays the sounds of each fight step; without the sound data the fight stays silent and the error is logged.</summary>
     private void AddSounds(FightNode fight)
     {
@@ -185,6 +195,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
         nodes.Field.Layout = data.Value.Arena;
         nodes.Fight.ShipStruck += hit => FlashBars(nodes, hit);
+        nodes.Fight.Stepped += step => FlashFilledBars(nodes, step);
         nodes.Pause.Ship = data.Value.Ship;
         nodes.Fight.Begin(data.Value, nodes.Ship, nodes.Combat, nodes.Camera);
         GD.Print("DiscGalaxy: fight data loaded.");

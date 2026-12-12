@@ -165,6 +165,30 @@
       ]
     },
     {
+      "id": "energy-pickup",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 2,
+      "keep": 0.9,
+      "prompts": [
+        "A spaceship absorbs a glowing energy cell, a quick bright rising electric hum that swells into a clean crystalline shimmer. Realistic cinematic sound design.",
+        "Power surges into a spaceship's batteries, a short deep electrical whoomp followed by a rising resonant charge tone. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "repair-pickup",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 2,
+      "keep": 1.0,
+      "prompts": [
+        "Repair nanites flow over a spaceship hull, a soft metallic shimmer with quick mechanical clicks and a warm settling hum. Realistic cinematic sound design.",
+        "A spaceship hull plate locks back into place, a solid magnetic clamp and a short servo whir ending in a calm resonant chime. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "wind-up",
       "pick": "ltx-2.5-p1-s3",
       "models": ["ltx-2.5", "stable-audio-3"],
