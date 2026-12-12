@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-12. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-12. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -17,12 +17,12 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`), ships, arena and wrecks in style.
-- M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: weapon effects, explosions, hit feedback; no screen shake, no hit-stop (decision 0018). Sounds and music are model-made in ComfyUI by the sound bake (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
-- M7 (session loop), seven tasks in `docs/plan.md`, hand tests in `docs/manual/M7.md`. Done: 1, fights by group with a preview of their ships, picks kept for the session; 2, result screen with time, kills, damage by source and the killing blow.
-- Task 3 done: energy and repair pickups at fixed spots in `arena.json`, back after a delay (decision 0021); one with nothing to give stays. Hand test passed. New sounds: Stable Audio first, LTX only on request.
-- Next: M7 task 4, exit portal.
+- M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made in ComfyUI by the sound bake (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
+- M7 (session loop), seven tasks in `docs/plan.md`, hand tests in `docs/manual/M7.md`. Done: 1, fights by group with a ship preview, picks kept; 2, result screen (time, kills, damage by source, killing blow); 3, pickups that come back (decision 0021). New sounds: Stable Audio first, LTX only on request.
+- Task 4 done: exit portal in `arena.json`, opens after 30 s, 2 s inside to leave, a HUD dart points to it; Esc asks before giving up, an outcome of its own (decision 0022). Hand test passed.
+- Next: M7 task 5, mixed fights.
 - Bugs: embers triangulation log #47, check leaks at exit #51.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54; later: blast cover #16, turret hardpoints #18, saved loadout #19.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
 
