@@ -161,4 +161,24 @@ public class PassCycleTests
         Assert.Equal(PassPhase.RunIn, enemy.Pass.Phase);
         Assert.True(step < 240 && nearest > 50 + 10 + 5, $"Nearest {nearest:0.0} px, {step} steps, at {enemy.Position}.");
     }
+
+    /// <summary>
+    /// The ship at the origin, nose east, puts the gathering point 300 px behind it, at (-300, 0). A swarm mate 20 px
+    /// east of it leaves it (the swarm gathers together); a gunship there moves it straight out of the gunship's hull
+    /// circle (44.7 px, grown by the fighter's 10 and its 20 px clearance), west.
+    /// </summary>
+    [Theory]
+    [InlineData("fighter", -300)]
+    [InlineData("gunship", -354.72135955)]
+    public void The_gathering_point_moves_off_other_kinds_of_enemy_only(string other, double expectedX)
+    {
+        var fighter = TestEnemies.At(new Vec2(-600, 0), 0, pass: PassState.Begin(PassPhase.Regroup, 0));
+        var spot = new ShipState(new Vec2(-280, 0), Vec2.Zero, 0);
+        ITarget there = other == "gunship" ? TestEnemies.GunshipAtOrigin() with { Motion = spot } : TestEnemies.At(spot.Position, 0);
+        var around = new Surroundings(new ShipState(Vec2.Zero, Vec2.Zero, 0), [fighter, there], 0, TestArenas.Open, 0);
+
+        var point = PassCycle.GatheringPoint(fighter, TestEnemies.Passes, around);
+
+        Assert.Equal(expectedX, point.X, 6);
+    }
 }

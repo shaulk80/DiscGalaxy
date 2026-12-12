@@ -74,4 +74,21 @@ public class RaidPilotTests
         Assert.Equal(970, point.X, 9);
         Assert.Equal(0, point.Y, 9);
     }
+
+    /// <summary>
+    /// The ship at the origin and the raider 500 px west put the hold point at (-300, 0), on a gunship: it moves out of
+    /// the gunship's hull circle (44.7 px, grown by the raider's 10 and its 20 px clearance), toward the raider.
+    /// </summary>
+    [Fact]
+    public void The_hold_point_moves_off_another_enemy()
+    {
+        var raider = TestEnemies.RaiderAt(new Vec2(-500, 0), 0);
+        var gunship = TestEnemies.GunshipAtOrigin() with { Motion = new ShipState(new Vec2(-300, 0), Vec2.Zero, 0) };
+        var around = new Surroundings(ShipAt(0, 0), [raider, gunship], 0, TestArenas.Open, 0);
+
+        var point = RaidPilot.HoldPoint(raider, TestEnemies.Raid, around);
+
+        Assert.Equal(-300 - (Math.Sqrt(2000) + 30), point.X, 9);
+        Assert.Equal(0, point.Y, 9);
+    }
 }

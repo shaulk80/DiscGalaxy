@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// One fight the loadout screen offers, an entry of the "fights" list of game/data/fights.json (decision 0011): the
 /// practice drones of game/data/arena.json, enemies, or both. It must have at least one target, or it could never
-/// be won.
+/// be won, and its enemies must start apart from each other.
 /// </summary>
 /// <param name="Id">Its own id, such as "pirate".</param>
 /// <param name="Name">How the fight list shows it.</param>
@@ -92,6 +92,23 @@ public sealed record FightPlan(
         }
 
         var hasTargets = (Drones && arena.Drones.Count > 0) || (Enemies?.Count ?? 0) > 0;
-        return hasTargets ? null : $"'{name}' must have a target: practice drones ('drones': true, with drones in arena data) or 'enemies'.";
+        if (!hasTargets)
+        {
+            return $"'{name}' must have a target: practice drones ('drones': true, with drones in arena data) or 'enemies'.";
+        }
+
+        return StartsApart(arena, catalog) ? null : $"'{name}' must start its enemies apart: the circles around their hulls may not overlap.";
+    }
+
+    /// <summary>True when no two enemies start with the circles around their hulls overlapping.</summary>
+    private bool StartsApart(ArenaLayout arena, EnemyCatalog catalog)
+    {
+        var enemies = Targets(arena, catalog).OfType<Enemy>().ToList();
+        return !enemies.Where((enemy, index) => enemies.Skip(index + 1).Any(other => Touch(enemy, other))).Any();
+    }
+
+    private static bool Touch(Enemy one, Enemy other)
+    {
+        return (one.Position - other.Position).Length < one.Shape.Radius + other.Shape.Radius;
     }
 }

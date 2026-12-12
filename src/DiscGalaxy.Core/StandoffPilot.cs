@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// Flies an enemy that holds off at a middle distance (<see cref="StandoffBehavior"/>). It means to fly while the ship
 /// is farther than the keep distance plus what braking takes, or while an asteroid blocks its line to the ship
 /// (owner's hand test: it waited behind a rock the ship hid behind); then its nose turns onto the way to the lead
-/// point (<see cref="EnemyPilot.LeadPoint"/>), bent around asteroids, and the engine thrusts while that way is ahead.
+/// point (<see cref="EnemyPilot.LeadPoint"/>), bent around asteroids and other enemies, and the engine thrusts while that way is ahead.
 /// Otherwise it brakes and holds, its nose straight on the lead point, so the bend off a nearby asteroid cannot keep
 /// its gun off the ship (owner's hand test: it sat by a rock, nose away, and never fired). It never backs away: a
 /// ship that comes nearer meets a slow turn.
@@ -17,7 +17,7 @@ public static class StandoffPilot
         var distance = toShip.Length;
         var closingSpeed = distance > 0 ? (enemy.Velocity - around.Ship.Velocity).Dot(toShip) / distance : 0;
         var toGoal = EnemyPilot.LeadPoint(enemy, around.Ship) - enemy.Position;
-        var way = EnemyPilot.Way(enemy, toGoal, EnemyPilot.Asteroids(enemy, around.Arena), behavior.Clearance, 0, around);
+        var way = EnemyPilot.Way(enemy, toGoal, EnemyPilot.Obstacles(enemy, around), behavior.Clearance, 0, around);
         var room = distance - behavior.KeepDistance - EnemyPilot.StoppingDistance(enemy, closingSpeed);
         var moving = room > 0 || Blocked(enemy.Position, around.Ship.Position, around.Arena);
         var flies = moving && Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
