@@ -21,31 +21,26 @@ Ground rules: art and feel come before new content, so each new ship, weapon and
 Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 
 - M5 Art direction: rendered sprites at 2x hull size (decision 0017), the art pipeline, ships and arena in style. Done 2026-12-08, PRs #33 to #40.
-
-### M6 Feel and sound
-
-Goal: hits, kills and weapons feel heavy and readable.
-
-DoD: explosions, clear hit feedback on hull and shield, sound effects for every existing weapon, hit and enemy signal, music for menus and fights, volume settings; no screen shake and no hit-stop (decision 0018). Sound sources and their licences in a decision record. Rounds, beams, missiles and blasts in the M5 style (decision 0017 left them as line art).
-
-Ground rules: effects are drawn by code (brief), sized from the data, and bloom with the M5 glow. No screen shake, not even as a setting. Sounds play from what Core reports a step did (fired, hit, broke, signaled), never from timers in the view; event-to-sound, volume and pitch spread live in `game/data/sounds.json`. The repo is public, so every committed sound must be redistributable: CC0 first, then reworked by a local model in ComfyUI where the owner's feedback asks; music from a local model in ComfyUI. Only models whose licence allows commercial use of outputs; sources, models and licences in decision 0019, credits in About. Volumes on a Settings screen, saved between sessions; the backlog settings (#7, #12, #32) join it later.
-
-Tasks (one pull request each):
-1. Weapon effects: glowing tracer rounds (hostile ones in another color), muzzle flashes, a beam with a hot core, glow and a burn where it stops, missile exhaust trails; the line art goes.
-2. Explosions and hit feedback: a kill flashes and bursts (fireball, embers, a smoke ring) sized by its hull, then the M5 wreck; a missile blast as a shockwave; hull and shield hits told apart at a glance, on targets and on the player (sparks and the white-hot flash on hull, a ripple on the shield ring where it struck); the HUD bar that lost points flashes.
-3. Hit-stop: dropped on 2026-12-09 after the hand test, because it hurt the flight and fight dynamic (decision 0018); the code was reverted.
-4. Sound spike and pick: Core reports what fired in a step (rounds, missile launches, beam start and stop, enemy wind-ups and bursts, strikes); a minimal player; two or three CC0 candidate sets for autocannon, hit and kill, switched by a spike key in the training fight. The owner picks; decision 0019; the spike key goes, the events stay.
-5. Sounds for everything, two pull requests. 5a: audio buses (Master, Effects, Music), voice limits and pitch spread so autocannon fire does not pile up; every weapon (beam as a loop), afterburner, dash, shield. 5b: hits on hull and shield (ship and targets), kills, the ship breaking up, enemy signals (wind-ups, the raider's signal; its strike got its sound in the model sound spike). 5a's hand test found every CC0 sound "too arcade", so between 5a and 5b a sound spike makes all of them in ComfyUI (decision 0019): Stable Audio 3 Small-SFX first, LTX-2.5 second where it sounds better (in the owner's blind test: autocannon, blast, afterburner); a few candidates per sound, the owner picks; workflows and prompts in the repo, the steps in `docs/sound-pipeline.md`. 5b's new sounds are made the same way.
-6. Settings and music, two pull requests. 6a: a Settings screen from the main menu with Master, Effects and Music sliders, saved in the user folder; `ShellFlowCheck` covers it. 6b: music model licence checked (added to 0019); a menu track and a fight track, looping, crossfaded on screen change.
-7. Hand test: the owner plays every fight with sound; feedback and tuning recorded; closes M6.
-
-Owner answers (2026-12-09): sound effects start from CC0 and are fine-tuned by a local model on the owner's feedback; music from a local model; sounds picked by an in-game spike; the Settings screen holds volumes only for now.
+- M6 Feel and sound: weapon effects, explosions and hit feedback, model-made sounds for every weapon, hit and signal (decision 0019), music per screen, saved volumes (0020); no screen shake, no hit-stop (0018). Done 2026-12-12, PRs #41 to #55.
 
 ### M7 Session loop
 
 Goal: the full sandbox session: pick a hull and loadout, arena and difficulty, preview the enemies, fight 1-3 minutes, refit, repeat.
 
 DoD: pickups (energy, repair), exit portal, training fight, single-enemy fights, mixed fights, a random mode; a loss screen that shows what hurt the player.
+
+Ground rules: rules in Core, values in data (pickup amounts and respawn, portal delay and charge, enemy budgets). Each new thing is drawn by code in the M5 style with its glow, and gets its sound from the sound bake (`docs/sound-pipeline.md`, the owner picks) in the task that adds it. One hull, one arena and one difficulty until M8, M12 and M13; the session screen shows a picker only when there is more than one choice. Fights last 1 to 3 minutes, measured in the hand tests.
+
+Tasks (one pull request each):
+1. Session screen and enemy preview: the loadout screen lists the fights by group (training, single enemies, mixed, random) and shows the chosen fight's enemies (sprite, name, count), not how to beat them. Refit returns to it with the last choices kept for the session (saving them is #19). The placeholder texts go.
+2. Result screen: Core counts the hull and shield damage the ship took per source (each enemy kind and its attack, collisions); the screen shows it with the fight time and kills after every fight, and on a loss names the killing blow.
+3. Pickups: energy and repair at fixed spots in `arena.json`; touching one takes it, and it comes back after a delay; Core reports taken; glow, pickup sound. Repair restores hull.
+4. Exit portal: at a spot in `arena.json`, closed with a countdown until it opens (about 30 s); fly in and stay about 2 s to leave (Fled); leaving it resets the charge, whether a hit does too is decided by the hand test. Esc no longer flees: it gives up the fight, a loss, after a confirmation. Portal look and sounds (opening, charge, jump).
+5. Mixed fights: enemies keep out of each other's way (the revisit notes of decisions 0013 and 0014); whether enemy fire hurts other enemies is decided and recorded; three or four mixed fights in `fights.json` where two slots cannot cover everything.
+6. Random mode: each enemy kind has a cost in `enemies.json`; the random fight spends a budget from `fights.json` on random enemies at random starts clear of the ship and the asteroids, with mixes limited to what task 5 tuned; the result screen shows its seed.
+7. Hand test: the owner plays the session loop (each fight, random several times, a flight through the portal, a loss); fight lengths and pickup values tuned and recorded; closes M7.
+
+Owner answers (2026-12-12): the portal opens after a delay, then you fly in and hold; pickups at fixed spots that respawn; random mode spends an enemy budget; the result screen shows damage by source after every fight.
 
 ### M8 Hulls and weapons
 

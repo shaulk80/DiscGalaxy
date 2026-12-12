@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-11. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-12. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -17,10 +17,10 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016): art spike, feel and sound, session loop, three hulls, behavior parts, enemy roster for five factions, arenas, difficulty levels, playtest.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), the art pipeline (`docs/art-pipeline.md`), ships, arena and wrecks in style.
-- M6 (feel and sound), seven tasks in `docs/plan.md`. Done: tasks 1, 2, 4, 5a, 5b, 6a (PRs #42, #43, #46, #48, #52, #53); task 3 hit-stop dropped (decision 0018). Every sound is model-made in ComfyUI by the sound bake (`docs/sound-pipeline.md`) and picked by the owner by ear (decision 0019). Volumes on a Settings screen, saved in `%APPDATA%\DiscGalaxy\settings.json` (decision 0020).
-- Task 6b (2026-12-11): music from ACE-Step 1.5 (MIT, decision 0019) made by the sound bake: a menu track and a calm "cosmos" fight track, seamless loops on whole bars, crossfaded in 2 s on screen change (`game/data/music.json`, `MusicPlayer`). The first, energetic fight track is kept as `boss-music`, two more fight renders as alternates for random arena music (#54). `ShellFlowCheck` checks each screen's track.
-- Next: task 7 (hand test of every fight with sound, closes M6).
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings); later: blast cover #16, turret hardpoints #18, saved loadout #19.
+- M6 (feel and sound) closed 2026-12-12, PRs #41 to #55, after the owner's hand test of every fight with sound: weapon effects, explosions and hit feedback; no screen shake, no hit-stop (decision 0018). Every sound and the music (ACE-Step 1.5, a menu track and a calm "cosmos" fight track; the energetic one kept as `boss-music`) is model-made in ComfyUI by the sound bake (`docs/sound-pipeline.md`) and picked by the owner by ear (0019). Volumes on a Settings screen, saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
+- Next: M7 (session loop), seven tasks and the owner's answers of 2026-12-12 in `docs/plan.md`. Task 1: session screen and enemy preview.
+- Bugs: embers triangulation log #47, check leaks at exit #51.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54; later: blast cover #16, turret hardpoints #18, saved loadout #19.
 
 ## Open
 
