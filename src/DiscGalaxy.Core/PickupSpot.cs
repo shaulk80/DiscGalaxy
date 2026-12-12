@@ -30,29 +30,6 @@ public sealed record PickupSpot(
 
         return DataChecks.Finite($"{name}.x", X)
             ?? DataChecks.Finite($"{name}.y", Y)
-            ?? PlacementError(name, radius, arena);
-    }
-
-    private string? PlacementError(string name, double radius, ArenaLayout arena)
-    {
-        var distance = Center.Length;
-        if (distance + radius > arena.Radius)
-        {
-            return $"'{name}' must lie wholly inside the arena ('radius').";
-        }
-
-        if (distance <= radius)
-        {
-            return $"'{name}' must not cover the arena center, where the ship starts.";
-        }
-
-        var blocking = arena.Asteroids.FirstOrDefault(asteroid => (asteroid.Shape.Center - Center).Length <= asteroid.Radius + radius);
-        if (blocking is not null)
-        {
-            return $"'{name}' must keep clear of the asteroid at ({blocking.X}, {blocking.Y}).";
-        }
-
-        var drone = arena.Drones.FirstOrDefault(placement => (placement.Lane.NearestPoint(Center) - Center).Length <= placement.Radius + radius);
-        return drone is null ? null : $"'{name}' must keep clear of the lane of the drone at ({drone.X}, {drone.Y}).";
+            ?? ArenaPlacement.Error(name, Center, radius, arena);
     }
 }
