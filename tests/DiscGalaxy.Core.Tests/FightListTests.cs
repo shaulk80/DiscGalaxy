@@ -149,6 +149,7 @@ public class FightListTests
     [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": -500, "y": 0, "count": 0 } ] }""", "'fights[0].enemies[0].count' must be a number of at least 1.")]
     [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": -500, "y": 0, "count": 2 } ] }""", "'fights[0].enemies[0].spread' must be a positive number.")]
     [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": 300, "y": -120, "count": 3, "spread": 100 } ] }""", "'fights[0].enemies[0]' must start inside the wall and clear of the asteroids.")]
+    [InlineData("""{ "id": "a", "name": "A", "enemies": [ { "enemy": "fighter", "x": -500, "y": 0 }, { "enemy": "fighter", "x": -500, "y": 15 } ] }""", "'fights[0]' must start its enemies apart: the circles around their hulls may not overlap.")]
     [InlineData("""{ "id": "a", "name": "A" }""", "'fights[0]' must have a target: practice drones ('drones': true, with drones in arena data) or 'enemies'.")]
     [InlineData("""{ "id": "a", "name": "A", "drones": true }, { "id": "a", "name": "B", "drones": true }""", "The id 'a' is used by more than one fight.")]
     public void A_fight_list_with_a_bad_fight_is_refused_with_its_name(string entries, string message)

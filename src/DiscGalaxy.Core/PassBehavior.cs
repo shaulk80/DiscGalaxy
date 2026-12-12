@@ -14,8 +14,8 @@ namespace DiscGalaxy.Core;
 /// <param name="BreakDistance">A run-in breaks off nearer than this, or after its burst; the break-away ends past the ship, this far from it.</param>
 /// <param name="RegroupDistance">Pixels behind the ship (against its nose) to the point the swarm gathers at.</param>
 /// <param name="ArriveRadius">A point counts as reached within this; the swarm is gathered when all are this near the gathering point.</param>
-/// <param name="Spacing">Pixels it keeps from other enemies.</param>
-/// <param name="Clearance">Pixels it keeps from asteroids, and from the ship when not running in.</param>
+/// <param name="Spacing">Pixels it keeps from the other enemies of its kind, its swarm.</param>
+/// <param name="Clearance">Pixels it keeps from asteroids and other kinds of enemy, and from the ship when not running in.</param>
 /// <param name="PhaseSeconds">The longest a swing-out, run-in or break-away lasts, and how long the swarm waits at the gathering point for its last one.</param>
 public sealed record PassBehavior(
     [property: JsonPropertyName("fireCone"), JsonRequired] double FireCone,

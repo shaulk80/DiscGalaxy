@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// regroup waits behind the ship until the whole swarm (the unbroken enemies of its kind) is there and gathered, or
 /// until the last one to arrive has waited <see cref="PassBehavior.PhaseSeconds"/>; then they all leave in the
 /// same step, each to its own bearing, spread evenly around the ship in the order they sit around it, so their
-/// paths do not cross. The swing-out ends at the bearing. Goals are kept inside the wall and off the asteroids (<see cref="EnemyPilot.Clear"/>).
+/// paths do not cross. The swing-out ends at the bearing. Goals are kept inside the wall and off the asteroids and other kinds of enemy (<see cref="EnemyPilot.Clear"/>).
 /// </summary>
 public static class PassCycle
 {
@@ -37,9 +37,9 @@ public static class PassCycle
         return enemy.Pass.Phase switch
         {
             PassPhase.RunIn => EnemyPilot.LeadPoint(enemy, around.Ship),
-            PassPhase.BreakAway => EnemyPilot.Clear(enemy, behavior.Clearance, ship - (Vec2.FromAngle(enemy.Pass.Bearing) * (2 * behavior.BreakDistance)), around.Arena),
+            PassPhase.BreakAway => EnemyPilot.Clear(enemy, behavior.Clearance, ship - (Vec2.FromAngle(enemy.Pass.Bearing) * (2 * behavior.BreakDistance)), around),
             PassPhase.Regroup => GatheringPoint(enemy, behavior, around),
-            _ => EnemyPilot.Clear(enemy, behavior.Clearance, ship + (Vec2.FromAngle(enemy.Pass.Bearing) * behavior.PassDistance), around.Arena),
+            _ => EnemyPilot.Clear(enemy, behavior.Clearance, ship + (Vec2.FromAngle(enemy.Pass.Bearing) * behavior.PassDistance), around),
         };
     }
 
@@ -48,7 +48,7 @@ public static class PassCycle
     {
         var ship = around.Ship;
         var behind = Vec2.FromAngle(ship.Heading + Math.PI) * behavior.RegroupDistance;
-        return EnemyPilot.Clear(enemy, behavior.Clearance, ship.Position + behind, around.Arena);
+        return EnemyPilot.Clear(enemy, behavior.Clearance, ship.Position + behind, around);
     }
 
     /// <summary>The unbroken enemies of its kind, itself among them, as they were at the start of the step.</summary>

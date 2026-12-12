@@ -83,4 +83,23 @@ public class EnemyPilotTests
 
         Assert.Equal(expected, TestEnemies.Passes.MayFire(enemy, ShipAt(shipX, shipY)));
     }
+
+    /// <summary>
+    /// In a run-in at a ship 1000 px east, a gunship 80 px ahead and 5 px south (hull circle 44.7 px, grown by the
+    /// fighter's 10 and its 20 px clearance) bends the way north, counterclockwise; a swarm mate on the same spot, 80 px
+    /// off with spacing 40, leaves the way straight.
+    /// </summary>
+    [Theory]
+    [InlineData("gunship", -1)]
+    [InlineData("fighter", 0)]
+    public void A_run_in_steers_around_other_kinds_of_enemy_but_not_around_its_swarm(string other, int turnSign)
+    {
+        var fighter = TestEnemies.At(Vec2.Zero, 0);
+        var position = new ShipState(new Vec2(80, 5), Vec2.Zero, 0);
+        var ahead = other == "gunship" ? TestEnemies.GunshipAtOrigin() with { Motion = position } : TestEnemies.At(position.Position, 0);
+
+        var input = EnemyPilot.Steer(fighter, TestEnemies.Passes, new Surroundings(ShipAt(1000, 0), [fighter, ahead], 0, TestArenas.Open, 0), 0.1);
+
+        Assert.Equal(turnSign, Math.Sign(input.Turn));
+    }
 }

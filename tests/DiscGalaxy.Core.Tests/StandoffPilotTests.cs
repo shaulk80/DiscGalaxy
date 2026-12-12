@@ -107,4 +107,24 @@ public class StandoffPilotTests
 
         Assert.Equal(expected, TestEnemies.Standoff.MayFire(TestEnemies.GunshipAtOrigin(), ship));
     }
+
+    /// <summary>
+    /// Closing in on a ship 800 px east, it steers around a raider 60 px ahead (hull circle 10 px, grown by the
+    /// gunship's 44.7 and its 20 px clearance): one a little south turns it north, counterclockwise, and the other way
+    /// round; alone it flies straight.
+    /// </summary>
+    [Theory]
+    [InlineData(5.0, -1)]
+    [InlineData(-5.0, 1)]
+    [InlineData(null, 0)]
+    public void It_steers_around_another_enemy_on_its_way(double? raiderY, int turnSign)
+    {
+        var gunship = TestEnemies.GunshipAtOrigin();
+        var ship = new ShipState(new Vec2(800, 0), Vec2.Zero, 0);
+        IReadOnlyList<ITarget> targets = raiderY is { } y ? [gunship, TestEnemies.RaiderAt(new Vec2(60, y), 0)] : [gunship];
+
+        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, new Surroundings(ship, targets, 0, TestArenas.Open, 0), 0.1);
+
+        Assert.Equal(turnSign, Math.Sign(input.Turn));
+    }
 }

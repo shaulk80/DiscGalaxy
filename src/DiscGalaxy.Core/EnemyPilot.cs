@@ -2,9 +2,9 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Flies an enemy toward the goal of its pass phase (<see cref="PassCycle.Goal"/>): the nose turns onto the way to
-/// the goal, bent around asteroids (and around the player's ship, except in a run-in) and away from other enemies
-/// (<see cref="Steering"/>); the engine thrusts while that way is ahead and brakes while it turns around, so the
-/// turn stays tight. Coming in to the gathering point of a regroup, it brakes once it could not stop short of it any
+/// the goal, bent around asteroids, around the hulls of other kinds of enemy (and around the player's ship, except
+/// in a run-in) and away from its swarm mates (<see cref="Steering"/>); the engine thrusts while that way is ahead
+/// and brakes while it turns around, so the turn stays tight. Coming in to the gathering point of a regroup, it brakes once it could not stop short of it any
 /// more; there it stops thrusting, brakes while it still closes in, and points its nose where the ship's points. Its
 /// gun winds up only in a run-in, when the ship is in range and the lead point within the fire cone, so a turn or a
 /// dash during the glow spoils the aim. The way-finding, aim and turn are shared with the
@@ -35,7 +35,7 @@ public static class EnemyPilot
             return Turned(enemy, Vec2.FromAngle(around.Ship.Heading), deltaSeconds) with { Brake = closingSpeed > 0 ? 1 : 0 };
         }
 
-        var way = Way(enemy, toGoal, Obstacles(enemy, around), behavior.Clearance, behavior.Spacing, around);
+        var way = Way(enemy, toGoal, PassObstacles(enemy, around), behavior.Clearance, behavior.Spacing, around);
         var flies = Math.Abs(Gap(enemy, way)) < ThrustCone && !(gathering && StoppingDistance(enemy, closingSpeed) >= distance - holdRadius);
         return Turned(enemy, way, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
     }
@@ -60,7 +60,7 @@ public static class EnemyPilot
 
     /// <summary>
     /// The way toward the goal, bent around the obstacles on it (looking one second of flight plus the clearance
-    /// ahead) and away from other enemies nearer than the spacing.
+    /// ahead) and away from enemies of its own kind nearer than the spacing.
     /// </summary>
     /// <param name="obstacles">Circles that already include the enemy's own size.</param>
     internal static Vec2 Way(Enemy enemy, Vec2 toGoal, IEnumerable<Circle> obstacles, double clearance, double spacing, Surroundings around)
@@ -69,36 +69,54 @@ public static class EnemyPilot
         var direction = distance > 0 ? toGoal * (1 / distance) : Vec2.FromAngle(enemy.Motion.Heading);
         var reach = Math.Min(distance, clearance + (enemy.Velocity.Length * LookaheadSeconds));
         var avoid = Steering.Avoid(enemy.Position, direction, reach, obstacles, clearance);
-        var apart = Steering.Apart(enemy.Position, Others(around), spacing);
+        var apart = Steering.Apart(enemy.Position, Mates(enemy, around), spacing);
         var bent = direction + avoid + apart;
         return bent.Length > 1e-9 ? bent : direction;
     }
 
     /// <summary>The asteroids, each grown by the enemy's size.</summary>
-    internal static IEnumerable<Circle> Asteroids(Enemy enemy, ArenaLayout arena)
+    private static IEnumerable<Circle> Asteroids(Enemy enemy, ArenaLayout arena)
     {
         var reach = enemy.Kind.HullShape.Reach;
         return arena.Asteroids.Select(asteroid => new Circle(asteroid.Shape.Center, asteroid.Radius + reach));
     }
 
-    /// <summary>
-    /// The point, moved where the enemy's hull and clearance are inside the wall and clear of the asteroids: pulled in
-    /// from the wall, then pushed straight out of each asteroid it is too near.
-    /// </summary>
-    internal static Vec2 Clear(Enemy enemy, double clearance, Vec2 point, ArenaLayout arena)
+    /// <summary>What every enemy steers around: the asteroids and the other enemies' hulls (<see cref="Ships"/>), grown by its size.</summary>
+    internal static IEnumerable<Circle> Obstacles(Enemy enemy, Surroundings around)
     {
-        var margin = clearance + enemy.Kind.HullShape.Reach;
-        var limit = Math.Max(0, arena.Radius - margin);
+        return Asteroids(enemy, around.Arena).Concat(Ships(enemy, around));
+    }
+
+    /// <summary>
+    /// The hulls of the other unbroken enemies, as they were at the start of the step, each grown by the enemy's size,
+    /// so it steers around them as around asteroids. A kind that flies in passes leaves out its own kind: a swarm
+    /// keeps apart by its spacing (<see cref="Way"/>), and its mates gather at one point.
+    /// </summary>
+    internal static IEnumerable<Circle> Ships(Enemy enemy, Surroundings around)
+    {
+        var reach = enemy.Kind.HullShape.Reach;
+        var swarm = enemy.Kind.Passes is not null;
+        return OtherEnemies(around)
+            .Where(other => !(swarm && other.Kind.Id == enemy.Kind.Id))
+            .Select(other => new Circle(other.Position, other.Shape.Radius + reach));
+    }
+
+    /// <summary>
+    /// The point, moved where the enemy's hull and clearance are inside the wall and clear of the asteroids and the
+    /// other enemies' hulls (<see cref="Obstacles"/>): pulled in from the wall, then pushed straight out of each
+    /// obstacle it is too near, so a goal never lies where the enemy cannot get.
+    /// </summary>
+    internal static Vec2 Clear(Enemy enemy, double clearance, Vec2 point, Surroundings around)
+    {
+        var limit = Math.Max(0, around.Arena.Radius - clearance - enemy.Kind.HullShape.Reach);
         var free = point.Length <= limit ? point : point * (limit / point.Length);
-        foreach (var asteroid in arena.Asteroids)
+        foreach (var obstacle in Obstacles(enemy, around))
         {
-            var offset = free - asteroid.Shape.Center;
-            var room = asteroid.Radius + margin;
+            var offset = free - obstacle.Center;
+            var room = obstacle.Radius + clearance;
             if (offset.Length < room)
             {
-                // The data keeps asteroids off the arena center, so a point on one goes toward the center.
-                var away = offset.Length > 0 ? offset * (1 / offset.Length) : asteroid.Shape.Center * (-1 / asteroid.Shape.Center.Length);
-                free = asteroid.Shape.Center + (away * room);
+                free = obstacle.Center + (Away(enemy, offset, obstacle.Center) * room);
             }
         }
 
@@ -126,18 +144,40 @@ public static class EnemyPilot
         return direction.Length > 0 ? Math.IEEERemainder(direction.Angle - enemy.Motion.Heading, Math.Tau) : 0;
     }
 
-    /// <summary>Asteroids grown by the enemy's size, and in every phase but a run-in the player's ship as well.</summary>
-    private static IEnumerable<Circle> Obstacles(Enemy enemy, Surroundings around)
+    /// <summary>Asteroids and the other kinds of enemy, grown by the enemy's size, and in every phase but a run-in the player's ship as well.</summary>
+    private static IEnumerable<Circle> PassObstacles(Enemy enemy, Surroundings around)
     {
-        var asteroids = Asteroids(enemy, around.Arena);
-        return enemy.Pass.Phase == PassPhase.RunIn ? asteroids : asteroids.Append(new Circle(around.Ship.Position, enemy.Kind.HullShape.Reach));
+        var obstacles = Obstacles(enemy, around);
+        return enemy.Pass.Phase == PassPhase.RunIn ? obstacles : obstacles.Append(new Circle(around.Ship.Position, enemy.Kind.HullShape.Reach));
     }
 
-    /// <summary>The other unbroken enemies, as they were at the start of the step.</summary>
-    private static IEnumerable<Vec2> Others(Surroundings around)
+    /// <summary>The other unbroken enemies of its own kind, as they were at the start of the step.</summary>
+    private static IEnumerable<Vec2> Mates(Enemy enemy, Surroundings around)
+    {
+        return OtherEnemies(around).Where(other => other.Kind.Id == enemy.Kind.Id).Select(other => other.Position);
+    }
+
+    /// <summary>
+    /// The unit vector along the offset from an obstacle's center; for a point on the center, toward the enemy, or
+    /// toward its tail when the enemy is there too.
+    /// </summary>
+    private static Vec2 Away(Enemy enemy, Vec2 offset, Vec2 center)
+    {
+        if (offset.Length > 0)
+        {
+            return offset * (1 / offset.Length);
+        }
+
+        var toEnemy = enemy.Position - center;
+        return toEnemy.Length > 0 ? toEnemy * (1 / toEnemy.Length) : Vec2.FromAngle(enemy.Motion.Heading + Math.PI);
+    }
+
+    /// <summary>The unbroken enemies but the moving one, as they were at the start of the step.</summary>
+    private static IEnumerable<Enemy> OtherEnemies(Surroundings around)
     {
         return around.Targets
-            .Where((target, index) => index != around.Self && target is Enemy && !target.IsBroken)
-            .Select(target => target.Position);
+            .Select((target, index) => index == around.Self ? null : target as Enemy?)
+            .OfType<Enemy>()
+            .Where(other => !other.IsBroken);
     }
 }
