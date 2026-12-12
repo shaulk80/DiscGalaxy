@@ -24,8 +24,6 @@ public sealed class SettingsSteps
 
     private const float DecibelTolerance = 0.01f;
 
-    private const string ShotsArgument = "--shots=";
-
     private readonly Node _host;
 
     private readonly SubViewport _screen;
@@ -83,22 +81,8 @@ public sealed class SettingsSteps
             await CheckTools.WaitFrames(_host, 1);
         }
 
-        SaveShot();
+        CheckTools.SaveShot(_screen, "settings");
         return ExpectFocusOn(VolumeChannel.Effects) && ExpectSettings(Changed, "after Down, Left, Left");
-    }
-
-    private void SaveShot()
-    {
-        var folder = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith(ShotsArgument))?[ShotsArgument.Length..];
-        var image = folder is null ? null : _screen.GetTexture().GetImage();
-        if (folder is null || image is null || image.IsEmpty())
-        {
-            return;
-        }
-
-        var path = System.IO.Path.Combine(folder, "settings.png");
-        var error = image.SavePng(path);
-        CheckTools.Report(error == Error.Ok, $"Screenshot {path}: {error}.");
     }
 
     private async Task<bool> FocusTheBackButton()

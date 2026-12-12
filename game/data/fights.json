@@ -1,6 +1,6 @@
 {
   "fights": [
-    { "id": "training", "name": "Training: practice drones", "drones": true },
+    { "id": "training", "name": "Practice drones and turret", "drones": true },
     {
       "id": "pirate-swarm",
       "name": "Pirate swarm",

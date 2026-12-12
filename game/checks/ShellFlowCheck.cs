@@ -9,9 +9,11 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
 /// through every screen and path, checks the About text, the Settings screen (<see cref="SettingsSteps"/>) and each screen's music (<see cref="MusicSteps"/>), picks the beam for slot 1 on the first loadout screen and
-/// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the last loadout
-/// screen and checks that the fights before it hold no enemy and the one after it does, wins one fight and loses another by deciding
+/// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the fourth loadout
+/// screen and checks that the fights before it hold no enemy and the ones after it do, that each loadout screen previews
+/// its fight's ships and that a Refit comes back with the picks kept, wins one fight and loses another by deciding
 /// it (every drone broken, the hull gone) and waits for the result screen, and exits with code 0 when each key led to the expected screen, 1 otherwise.
+/// Run in a window with "-- --shots=&lt;folder&gt;", it saves each loadout screen there as loadout-&lt;visit&gt;.png.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ShellFlowCheck : Node
@@ -27,7 +29,13 @@ public partial class ShellFlowCheck : Node
     /// <summary>The fight picked on the loadout screen before the last fight (fights.json).</summary>
     private const string PickedFight = "pirate-swarm";
 
-    /// <summary>The visit to the loadout screen (counted from 1) on which the fight is picked: the last one in <see cref="Steps"/>.</summary>
+    /// <summary>The kind of enemy the picked fight brings (fights.json).</summary>
+    private const string PickedEnemy = "pirate";
+
+    /// <summary>The fight the session screen lists first (fights.json), picked until the player picks another.</summary>
+    private const string FirstFight = "training";
+
+    /// <summary>The visit to the loadout screen (counted from 1) on which the fight is picked; the visit after it comes from a Refit.</summary>
     private const int FightPickVisit = 4;
 
     /// <summary>Longest wait for a decided fight to show the result screen: the arena waits 1.5 s.</summary>
@@ -61,6 +69,9 @@ public partial class ShellFlowCheck : Node
         new(Key.Enter, Screen.Arena),
         new(Key.None, Screen.Result, FightOutcome.Lost),
         new(Key.Escape, Screen.MainMenu),
+        new(Key.Enter, Screen.Loadout),
+        new(Key.Enter, Screen.Arena),
+        new(Key.Escape, Screen.Result, FightOutcome.Fled),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
         new(Key.Escape, Screen.Result, FightOutcome.Fled),
@@ -164,6 +175,11 @@ public partial class ShellFlowCheck : Node
             }
 
             if (step.Expected == Screen.Loadout && ++_loadoutVisits == FightPickVisit && !PickTheFight())
+            {
+                return false;
+            }
+
+            if (step.Expected == Screen.Loadout && !await ExpectThePreview())
             {
                 return false;
             }
@@ -283,6 +299,31 @@ public partial class ShellFlowCheck : Node
         }
 
         GD.Print($"Loadout: picked the {PickedFight} fight.");
+        return true;
+    }
+
+    /// <summary>
+    /// The preview shows the picked fight's ships: before the pick the training fight's drones and turret, from the pick
+    /// on (a Refit included) only pirates. The router keeps the picked fight and weapon across the screens.
+    /// </summary>
+    private async Task<bool> ExpectThePreview()
+    {
+        await CheckTools.WaitFrames(this, 1);
+        var shown = (_router!.FindChild(EnemyPreview.NodeName, true, false) as EnemyPreview)?.Shown ?? [];
+        var picked = _loadoutVisits >= FightPickVisit;
+        var expected = picked
+            ? shown.Count > 0 && shown.All(line => line.Kind?.Id == PickedEnemy)
+            : shown.Count > 0 && shown.All(line => line.Kind is null);
+        var kept = _router.FightId == (picked ? PickedFight : FirstFight) && _router.Loadout?.Slots[0] == PickedWeapon;
+        var described = string.Join(", ", shown.Select(line => $"{ScreenTexts.RosterName(line)} {ScreenTexts.RosterCount(line.Count)}"));
+        if (!expected || !kept)
+        {
+            GD.PushError($"Loadout visit {_loadoutVisits}: fight {_router.FightId}, slot 1 {_router.Loadout?.Slots[0]}, the preview shows {described}.");
+            return false;
+        }
+
+        GD.Print($"Loadout visit {_loadoutVisits}: fight {_router.FightId}, the preview shows {described}.");
+        CheckTools.SaveShot(_screen!, $"loadout-{_loadoutVisits}");
         return true;
     }
 

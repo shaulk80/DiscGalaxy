@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using DiscGalaxy.Core;
 using Godot;
@@ -8,6 +9,8 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>Shared steps of the UI checks: a game-sized viewport, key presses, waiting for frames.</summary>
 public static class CheckTools
 {
+    private const string ShotsArgument = "--shots=";
+
     /// <summary>
     /// Adds a viewport of the project's window size under the host. A headless window is 64x64, so the game
     /// runs in this viewport instead; the container only makes it visible when a check runs in a window.
@@ -79,6 +82,24 @@ public static class CheckTools
             screen.PushInput(new InputEventMouseMotion { Position = screen.GetCanvasTransform() * point().ToGodot() });
             await WaitPhysicsFrames(host, 1);
         }
+    }
+
+    /// <summary>
+    /// Saves the screen as &lt;name&gt;.png in the folder given as "-- --shots=&lt;folder&gt;"; does nothing without it, or
+    /// headless, where the screen is empty.
+    /// </summary>
+    public static void SaveShot(SubViewport screen, string name)
+    {
+        var folder = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith(ShotsArgument))?[ShotsArgument.Length..];
+        var image = folder is null ? null : screen.GetTexture().GetImage();
+        if (folder is null || image is null || image.IsEmpty())
+        {
+            return;
+        }
+
+        var path = System.IO.Path.Combine(folder, $"{name}.png");
+        var error = image.SavePng(path);
+        Report(error == Error.Ok, $"Screenshot {path}: {error}.");
     }
 
     /// <summary>Prints a passed step, or pushes a failed one as an error; returns whether it passed.</summary>

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -6,7 +8,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
 /// It keeps the loadout and the picked fight for the session: the loadout starts as ship.json's slots, the fight as
-/// the first of fights.json; the loadout screen changes them and every fight is set up with them. It loads the player's
+/// the first the session screen lists; that screen changes them, every fight is set up with them, and Refit and Start
+/// come back to them. It loads the player's
 /// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
 /// window is closed. Its music player fades to each screen's track (game/data/music.json).
 /// </summary>
@@ -25,7 +28,7 @@ public partial class ScreenRouter : Node
 
     private Loadout? _loadout;
 
-    private FightList? _fights;
+    private IReadOnlyList<FightGroupPreview> _fightGroups = [];
 
     private string? _fightId;
 
@@ -39,7 +42,7 @@ public partial class ScreenRouter : Node
     /// <summary>The weapons picked for the slots, or null when the data did not load; read by the shell flow check.</summary>
     public Loadout? Loadout => _loadout;
 
-    /// <summary>The id of the fight picked on the loadout screen, or null before any pick (the first fight); read by the shell flow check.</summary>
+    /// <summary>The id of the fight picked on the session screen, at first the first it lists; null when the fight data did not load. Read by the shell flow check.</summary>
     public string? FightId => _fightId;
 
     /// <summary>Where the settings are loaded from and saved to; the shell flow check sets its own before the router enters the tree.</summary>
@@ -72,8 +75,8 @@ public partial class ScreenRouter : Node
     }
 
     /// <summary>
-    /// The weapon list, ship.json's slots and the fight list for the loadout screen; without them it shows no slots or
-    /// no fight list and the error is logged.
+    /// The weapon list, ship.json's slots and the fights by group for the session screen; without them it shows no
+    /// slots or no fight list and the error is logged.
     /// </summary>
     private void LoadLoadout()
     {
@@ -87,14 +90,15 @@ public partial class ScreenRouter : Node
 
         _catalog = catalog.Value;
         _loadout = new Loadout(ship.Value.Slots);
-        var fights = DataFiles.LoadFightList();
+        var fights = DataFiles.LoadFightPreview();
         if (fights.Value is null)
         {
             GD.PushError(fights.Error);
             return;
         }
 
-        _fights = fights.Value;
+        _fightGroups = fights.Value;
+        _fightId = _fightGroups.SelectMany(group => group.Fights).FirstOrDefault()?.Fight.Id;
     }
 
     /// <summary>The music player; without the music data the game plays no music and the error is logged.</summary>
@@ -211,7 +215,7 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new LoadoutPanel();
-        panel.Setup(_catalog.Weapons, _loadout, _fights?.Fights ?? [], _fightId);
+        panel.Setup(_catalog.Weapons, _loadout, _fightGroups, _fightId);
         panel.SlotPicked += OnSlotPicked;
         panel.FightPicked += OnFightPicked;
         return panel;

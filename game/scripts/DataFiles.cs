@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -62,14 +63,32 @@ public static class DataFiles
     /// <summary>Arena, enemy and fight data together, for the fight list and the fight; the first error wins.</summary>
     public static Result<FightList> LoadFightList()
     {
+        return LoadWithFights((fights, _, _) => fights);
+    }
+
+    /// <summary>The fights by group with what each brings, for the session screen; the first error wins.</summary>
+    public static Result<IReadOnlyList<FightGroupPreview>> LoadFightPreview()
+    {
+        return LoadWithFights((fights, arena, enemies) => fights.Preview(arena, enemies));
+    }
+
+    /// <summary>Reads arena, enemy and fight data, then makes what is asked from them; the first error wins.</summary>
+    private static Result<T> LoadWithFights<T>(Func<FightList, ArenaLayout, EnemyCatalog, T> make)
+    {
         var arena = LoadArena();
         var enemies = LoadEnemies();
         if (arena.Value is null || enemies.Value is null)
         {
-            return Result<FightList>.Fail(arena.Error ?? enemies.Error ?? "Arena or enemy data did not load.");
+            return Result<T>.Fail(arena.Error ?? enemies.Error ?? "Arena or enemy data did not load.");
         }
 
-        return LoadFights(arena.Value, enemies.Value);
+        var fights = LoadFights(arena.Value, enemies.Value);
+        if (fights.Value is null)
+        {
+            return Result<T>.Fail(fights.Error ?? "Fight data did not load.");
+        }
+
+        return Result<T>.Ok(make(fights.Value, arena.Value, enemies.Value));
     }
 
     private static Result<T> Load<T>(string path, Func<string, Result<T>> parse)

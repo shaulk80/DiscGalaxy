@@ -2,7 +2,7 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>Placeholder texts of the shell screens. Real wording and layout come with the features behind them.</summary>
+/// <summary>The texts of the shell screens: the menus, the session screen, the arena's hints and status line, the settings.</summary>
 public static class ScreenTexts
 {
     public const string ArenaHint =
@@ -50,17 +50,17 @@ public static class ScreenTexts
         {
             Screen.MainMenu => new MenuContent(
                 LegalTexts.ProductName,
-                $"Combat sandbox. All screens are placeholders.\nVersion {ProductVersion.Current}",
+                $"Combat sandbox\nVersion {ProductVersion.Current}",
                 actions,
                 null),
             Screen.Loadout => new MenuContent(
                 "Loadout",
-                "Pick a fight and fill the two weapon slots; a weapon may fill both.\nIn the fight, 1 and 2 select a slot and Alt+1 and Alt+2 combine them.",
+                "Pick a fight and fill the weapon slots; a weapon may fill more than one.\nIn the fight, the number keys select a slot and Alt with a number key combines them.",
                 actions,
                 FlowAction.Back),
             _ => new MenuContent(
                 ResultTitle(state.LastOutcome),
-                "Placeholder: the fight summary and what hurt you come in M5.",
+                ResultLine(state.LastOutcome),
                 actions,
                 FlowAction.ToMainMenu),
         };
@@ -98,6 +98,47 @@ public static class ScreenTexts
             FlowAction.Refit => "Refit",
             FlowAction.ToMainMenu => "Main menu",
             _ => action.ToString(),
+        };
+    }
+
+    /// <summary>The heading above the fight list's group.</summary>
+    public static string GroupName(FightGroup group)
+    {
+        return group switch
+        {
+            FightGroup.Training => "Training",
+            FightGroup.Mixed => "Mixed fights",
+            _ => "One enemy type",
+        };
+    }
+
+    public const string PreviewHeading = "In this fight";
+
+    /// <summary>How the preview names a roster line: the enemy's name from enemies.json, or the practice target.</summary>
+    public static string RosterName(RosterLine line)
+    {
+        return line.Kind?.Name ?? (line.Ship == RosterShip.Turret ? "Practice turret" : "Practice drone");
+    }
+
+    public static string RosterCount(int count)
+    {
+        return $"x {count}";
+    }
+
+    /// <summary>How the session screen names a weapon slot, counted from 0.</summary>
+    public static string SlotName(int slot)
+    {
+        return $"Slot {slot + 1} (key {slot + 1})";
+    }
+
+    private static string ResultLine(FightOutcome? outcome)
+    {
+        return outcome switch
+        {
+            FightOutcome.Won => "Every target is down.",
+            FightOutcome.Lost => "Your hull is gone.",
+            FightOutcome.Fled => "You left the arena.",
+            _ => string.Empty,
         };
     }
 
