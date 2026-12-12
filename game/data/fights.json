@@ -21,6 +21,39 @@
       "enemies": [
         { "enemy": "rustborn-raider", "x": -1200, "y": 900 }
       ]
+    },
+    {
+      "id": "gunship-escort",
+      "name": "Gunship with a pirate escort",
+      "enemies": [
+        { "enemy": "brakk-gunship", "x": 1200, "y": -900 },
+        { "enemy": "pirate", "x": 0, "y": -1400, "count": 3, "spread": 100 }
+      ]
+    },
+    {
+      "id": "raider-pack",
+      "name": "Raider and pirates",
+      "enemies": [
+        { "enemy": "rustborn-raider", "x": -1200, "y": 900 },
+        { "enemy": "pirate", "x": 1000, "y": 1100, "count": 3, "spread": 100 }
+      ]
+    },
+    {
+      "id": "brakk-rustborn",
+      "name": "Gunship and raider",
+      "enemies": [
+        { "enemy": "brakk-gunship", "x": 1200, "y": -900 },
+        { "enemy": "rustborn-raider", "x": -1200, "y": 900 }
+      ]
+    },
+    {
+      "id": "war-party",
+      "name": "War party",
+      "enemies": [
+        { "enemy": "brakk-gunship", "x": 1200, "y": -900 },
+        { "enemy": "rustborn-raider", "x": -1200, "y": 900 },
+        { "enemy": "pirate", "x": 0, "y": -1400, "count": 3, "spread": 100 }
+      ]
     }
   ]
 }
