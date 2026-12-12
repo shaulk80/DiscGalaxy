@@ -31,6 +31,9 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
     public event Action<FlowAction>? ActionRequested;
 
+    /// <summary>Raised just before the fight ends (<see cref="ActionRequested"/>), with its numbers for the result screen; not raised when the fight never began.</summary>
+    public event Action<FightReport>? FightEnded;
+
     /// <summary>
     /// The weapons and the fight picked on the loadout screen; call it before the arena enters the tree. Without it
     /// the ship carries ship.json's slots into the first fight of fights.json.
@@ -104,7 +107,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         GetViewport().SetInputAsHandled();
-        End(FlowAction.FightFled);
+        End(FightOutcome.Fled);
     }
 
     /// <summary>Counts the time since the outcome and ends the fight once it is up.</summary>
@@ -118,13 +121,24 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         _endedFor += delta;
         if (_endedFor >= EndDelaySeconds)
         {
-            End(outcome == FightOutcome.Won ? FlowAction.FightWon : FlowAction.FightLost);
+            End(outcome.Value);
         }
     }
 
-    private void End(FlowAction action)
+    private void End(FightOutcome outcome)
     {
         _ended = true;
+        if (_nodes?.Fight.State is { } fight)
+        {
+            FightEnded?.Invoke(fight.Report(outcome));
+        }
+
+        var action = outcome switch
+        {
+            FightOutcome.Won => FlowAction.FightWon,
+            FightOutcome.Lost => FlowAction.FightLost,
+            _ => FlowAction.FightFled,
+        };
         ActionRequested?.Invoke(action);
     }
 

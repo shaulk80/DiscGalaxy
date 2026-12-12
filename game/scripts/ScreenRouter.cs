@@ -9,7 +9,7 @@ namespace DiscGalaxy.Game;
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
 /// It keeps the loadout and the picked fight for the session: the loadout starts as ship.json's slots, the fight as
 /// the first the session screen lists; that screen changes them, every fight is set up with them, and Refit and Start
-/// come back to them. It loads the player's
+/// come back to them. The result screen shows the report of the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
 /// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
 /// window is closed. Its music player fades to each screen's track (game/data/music.json).
 /// </summary>
@@ -31,6 +31,9 @@ public partial class ScreenRouter : Node
     private IReadOnlyList<FightGroupPreview> _fightGroups = [];
 
     private string? _fightId;
+
+    /// <summary>The last fight's numbers for the result screen; null until a fight that began has ended.</summary>
+    private FightReport? _report;
 
     private SettingsStore? _settings;
 
@@ -194,9 +197,26 @@ public partial class ScreenRouter : Node
     private MenuScreen CreateMenu(FlowState state)
     {
         var menu = new MenuScreen();
-        var slots = state.Screen == Screen.Loadout ? CreateLoadoutPanel() : null;
-        menu.Setup(ScreenTexts.MenuFor(state), slots);
+        menu.Setup(ScreenTexts.MenuFor(state), CreateMenuExtra(state.Screen));
         return menu;
+    }
+
+    /// <summary>The session screen's fights and slots, the result screen's numbers, or nothing.</summary>
+    private Control? CreateMenuExtra(Screen screen)
+    {
+        if (screen == Screen.Loadout)
+        {
+            return CreateLoadoutPanel();
+        }
+
+        if (screen != Screen.Result || _report is null)
+        {
+            return null;
+        }
+
+        var panel = new ResultPanel();
+        panel.Setup(_report);
+        return panel;
     }
 
     private SettingsScreen CreateSettings()
@@ -230,6 +250,8 @@ public partial class ScreenRouter : Node
         }
 
         arena.Setup(_loadout, _fightId);
+        _report = null;
+        arena.FightEnded += report => _report = report;
 
         return Result<Node>.Ok(arena);
     }

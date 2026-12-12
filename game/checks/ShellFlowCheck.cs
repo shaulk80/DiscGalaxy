@@ -12,8 +12,9 @@ namespace DiscGalaxy.Game.Checks;
 /// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the fourth loadout
 /// screen and checks that the fights before it hold no enemy and the ones after it do, that each loadout screen previews
 /// its fight's ships and that a Refit comes back with the picks kept, wins one fight and loses another by deciding
-/// it (every drone broken, the hull gone) and waits for the result screen, and exits with code 0 when each key led to the expected screen, 1 otherwise.
-/// Run in a window with "-- --shots=&lt;folder&gt;", it saves each loadout screen there as loadout-&lt;visit&gt;.png.
+/// it (every drone broken, a turret's hit for the whole hull), waits for the result screen and checks its report
+/// (time, kills, the killing blow and the damage by source), and exits with code 0 when each key led to the expected screen, 1 otherwise.
+/// Run in a window with "-- --shots=&lt;folder&gt;", it saves each loadout screen there as loadout-&lt;visit&gt;.png and each result screen as result-&lt;outcome&gt;.png.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ShellFlowCheck : Node
@@ -154,6 +155,11 @@ public partial class ShellFlowCheck : Node
                 return false;
             }
 
+            if (step.Expected == Screen.Result && step.Outcome is { } ended && !await ExpectTheReport(ended))
+            {
+                return false;
+            }
+
             if (step.Expected == Screen.About && !await ExpectAboutText())
             {
                 return false;
@@ -195,12 +201,15 @@ public partial class ShellFlowCheck : Node
         return true;
     }
 
-    /// <summary>Breaks every drone (won) or takes the whole hull (lost), then waits until the arena hands over to the result screen.</summary>
+    /// <summary>
+    /// Breaks every drone (won) or lets the practice turret's gun take the whole hull in one hit (lost), then waits
+    /// until the arena hands over to the result screen.
+    /// </summary>
     private async Task DecideTheFight(FightOutcome outcome)
     {
         var fight = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.GetNodeOrNull<FightNode>("Fight");
         fight?.Change(state => outcome == FightOutcome.Lost
-            ? state with { Ship = state.Ship with { Hull = 0 } }
+            ? TurretKills(state)
             : state with { Targets = [.. state.Targets.Select(target => target.Damaged(target.Hull))] });
         var start = Time.GetTicksMsec();
         while (_router.State.Screen == Screen.Arena && Time.GetTicksMsec() - start < MaxEndWaitMilliseconds)
@@ -209,6 +218,55 @@ public partial class ShellFlowCheck : Node
         }
 
         GD.Print($"Fight decided as {outcome}: the arena ended it after {Time.GetTicksMsec() - start} ms.");
+    }
+
+    /// <summary>A hit from the training fight's practice turret for the whole hull, counted as a fight step counts it.</summary>
+    private static Fight TurretKills(Fight state)
+    {
+        var shield = DataFiles.LoadShip().Value?.Shield;
+        var turret = state.Targets.FirstOrDefault(target => target.GunData is not null);
+        if (shield is null || turret is null)
+        {
+            GD.PushError("Lost fight: no ship data or no practice turret in the fight.");
+            return state with { Ship = state.Ship with { Hull = 0 } };
+        }
+
+        var struck = state.Ship.Struck(state.Ship.Hull, state.Ship.Motion.Position, shield, turret.Source(ShipAttack.Gun));
+        return state with { Ship = struck.Ship, Damage = state.Damage.Add(struck.Hit) };
+    }
+
+    /// <summary>
+    /// The result screen shows the fight's report: every target down after a win, the practice turret's gun as the
+    /// killing blow and in the damage table after the loss, and the time and kills after every fight.
+    /// </summary>
+    private async Task<bool> ExpectTheReport(FightOutcome outcome)
+    {
+        await CheckTools.WaitFrames(this, 1);
+        var panel = _router!.FindChild(ResultPanel.NodeName, true, false) as ResultPanel;
+        if (panel?.Report is not { } report)
+        {
+            GD.PushError($"Result after {outcome}: the screen shows no fight report.");
+            return false;
+        }
+
+        var turret = new DamageSource(RosterShip.Turret, null, ShipAttack.Gun);
+        var turretGun = ScreenTexts.SourceName(turret);
+        var shown = string.Join(" | ", panel.Lines);
+        var ok = report.Outcome == outcome && panel.Lines.Count > 0 && panel.Lines[0] == ScreenTexts.FightSummary(report) && outcome switch
+        {
+            FightOutcome.Won => report.Kills == report.Targets && report.KillingBlow is null,
+            FightOutcome.Lost => panel.Lines.Contains(ScreenTexts.KillingBlow(turret)) && panel.Lines.Contains(turretGun),
+            _ => report.KillingBlow is null,
+        };
+        if (!ok)
+        {
+            GD.PushError($"Result after {outcome}: the report is {report.Outcome}, {report.Kills} of {report.Targets} kills; the screen shows {shown}.");
+            return false;
+        }
+
+        GD.Print($"Result after {outcome}: {shown}.");
+        CheckTools.SaveShot(_screen!, $"result-{outcome.ToString().ToLowerInvariant()}");
+        return true;
     }
 
     private bool Expect(ShellCheckStep step, int number)
