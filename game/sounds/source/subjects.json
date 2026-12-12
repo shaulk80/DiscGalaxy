@@ -189,6 +189,42 @@
       ]
     },
     {
+      "id": "portal-open",
+      "pick": "stable-audio-3-p2-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 2.0,
+      "prompts": [
+        "A distant space portal tears open, a deep rising whoosh that blooms into a wide resonant hum with a soft shimmering tail. Realistic cinematic sound design.",
+        "A wormhole gate activates, a low heavy thrum building into a swirling airy rush and a bright ringing tone. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "portal-charge",
+      "pick": "stable-audio-3-p2-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 2.0,
+      "prompts": [
+        "A spaceship's jump drive spools up inside a portal, a steadily rising electric whine over a deepening swirling hum, building tension. Realistic cinematic sound design.",
+        "Energy gathers around a spaceship before a jump, a smooth rising tone with a pulsing low drone and growing crackles of static. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "portal-jump",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.6,
+      "prompts": [
+        "A spaceship jumps through a portal, a sudden powerful whoosh and a deep bass impact that collapses into a fading airy swirl. Realistic cinematic sound design.",
+        "A spaceship vanishes into hyperspace, a sharp rising zip ending in a heavy boom and a short shimmering echo. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "wind-up",
       "pick": "ltx-2.5-p1-s3",
       "models": ["ltx-2.5", "stable-audio-3"],

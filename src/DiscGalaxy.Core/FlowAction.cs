@@ -1,8 +1,7 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// What the player asks the shell to do. The three Fight actions end a fight; until combat exists (M3 to M5)
-/// the arena offers them as placeholder keys.
+/// What the player asks the shell to do. The Fight actions end a fight, one for each <see cref="FightOutcome"/>.
 /// </summary>
 public enum FlowAction
 {
@@ -15,6 +14,7 @@ public enum FlowAction
     FightWon,
     FightLost,
     FightFled,
+    FightGivenUp,
     Refit,
     ToMainMenu,
 }

@@ -26,4 +26,16 @@ public enum CueKind
 
     /// <summary>The ship started a dash in this step.</summary>
     Dash,
+
+    /// <summary>The exit portal opened in this step.</summary>
+    PortalOpen,
+
+    /// <summary>The ship began to charge in the open exit portal.</summary>
+    PortalChargeStart,
+
+    /// <summary>The ship's charge in the exit portal ended before it left: it flew out, a hit started it again, or the fight was decided.</summary>
+    PortalChargeStop,
+
+    /// <summary>The ship's charge was full: it left the fight through the exit portal.</summary>
+    PortalJump,
 }

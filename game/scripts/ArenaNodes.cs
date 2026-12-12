@@ -18,7 +18,9 @@ public sealed record ArenaNodes(
     HudBarView Energy,
     HudBarView Hull,
     WeaponsHudView Weapons,
-    PauseOverlay Pause)
+    PauseOverlay Pause,
+    GiveUpPrompt GiveUp,
+    PortalPointer Portal)
 {
     public static Result<ArenaNodes> Find(Node root)
     {
@@ -36,7 +38,9 @@ public sealed record ArenaNodes(
             Get<HudBarView>(root, "Hud/Energy", missing),
             Get<HudBarView>(root, "Hud/Hull", missing),
             Get<WeaponsHudView>(root, "Hud/Weapons", missing),
-            Get<PauseOverlay>(root, "Hud/Pause", missing));
+            Get<PauseOverlay>(root, "Hud/Pause", missing),
+            Get<GiveUpPrompt>(root, "Hud/GiveUp", missing),
+            Get<PortalPointer>(root, "Hud/Portal", missing));
         if (missing.Count > 0)
         {
             return Result<ArenaNodes>.Fail($"Arena scene is missing nodes: {string.Join(", ", missing)}.");

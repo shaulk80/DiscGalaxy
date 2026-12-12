@@ -14,16 +14,7 @@ public sealed class EdgeArrows(CanvasItem canvas, Rect2 field, Rect2 hud, LabelB
 {
     private const float EdgeMargin = 20;
 
-    /// <summary>Length of an arrow from tip to tail, in screen pixels.</summary>
-    private const float ArrowSize = 22;
-
-    /// <summary>Half the dart's width at its tail, as a share of its length.</summary>
-    private const float DartHalfWidth = 0.4f;
-
-    /// <summary>How far the notch in the tail reaches toward the tip, as a share of the length.</summary>
-    private const float DartNotch = 0.6f;
-
-    private static readonly Color Rim = new(0, 0, 0, 0.8f);
+    private const float ArrowSize = Dart.Size;
 
     /// <summary>Screen pixels between the tips of two arrows that are drawn as one.</summary>
     private const float ShareDistance = 40;
@@ -40,7 +31,7 @@ public sealed class EdgeArrows(CanvasItem canvas, Rect2 field, Rect2 hud, LabelB
         var middle = field.GetCenter();
         var toTarget = target - middle;
         var room = (field.Size / 2) - new Vector2(EdgeMargin, EdgeMargin);
-        var tip = middle + (toTarget * Mathf.Min(Room(room.X, toTarget.X), Room(room.Y, toTarget.Y)));
+        var tip = Dart.EdgeTip(middle, room, toTarget);
         if (hud.HasPoint(tip))
         {
             tip.Y = hud.Position.Y - EdgeMargin;
@@ -75,17 +66,11 @@ public sealed class EdgeArrows(CanvasItem canvas, Rect2 field, Rect2 hud, LabelB
         }
     }
 
-    /// <summary>How much of the way to the target fits on one axis; unlimited when the target is straight along the other.</summary>
-    private static float Room(float room, float toTarget)
-    {
-        return Mathf.Abs(toTarget) < 1e-3f ? float.MaxValue : room / Mathf.Abs(toTarget);
-    }
-
     private void DrawGroup(Group group)
     {
         var along = group.Along;
         var back = group.Tip - (along * ArrowSize);
-        DrawDart(group.Tip, along, group.Lines[0].Color);
+        Dart.Draw(canvas, group.Tip, along, group.Lines[0].Color);
 
         // Lines stack away from the arrow's end of the field: up from the bottom, down from the top.
         var stack = back.Y > field.GetCenter().Y ? -1 : 1;
@@ -97,20 +82,6 @@ public sealed class EdgeArrows(CanvasItem canvas, Rect2 field, Rect2 hud, LabelB
             var corner = TextCorner(back, along, size) + new Vector2(0, stack * index * lineHeight);
             labels.Draw(line.Text, new Rect2(corner, size), line.Color, stack);
         }
-    }
-
-    /// <summary>
-    /// A long dart with a notched tail and a dark rim, so its direction reads at a glance (owner: plain triangles
-    /// did not show where they pointed).
-    /// </summary>
-    private void DrawDart(Vector2 tip, Vector2 along, Color color)
-    {
-        var side = along.Orthogonal() * (ArrowSize * DartHalfWidth);
-        var back = tip - (along * ArrowSize);
-        var notch = tip - (along * (ArrowSize * DartNotch));
-        Vector2[] dart = [tip, back + side, notch, back - side];
-        canvas.DrawColoredPolygon(dart, color);
-        canvas.DrawPolyline([.. dart, tip], Rim, 1.5f, true);
     }
 
     /// <summary>The top left of the first line: beside the arrow toward the middle, or above or below it for an arrow pointing up or down.</summary>

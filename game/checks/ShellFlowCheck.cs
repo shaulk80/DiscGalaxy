@@ -11,9 +11,10 @@ namespace DiscGalaxy.Game.Checks;
 /// through every screen and path, checks the About text, the Settings screen (<see cref="SettingsSteps"/>) and each screen's music (<see cref="MusicSteps"/>), picks the beam for slot 1 on the first loadout screen and
 /// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the fourth loadout
 /// screen and checks that the fights before it hold no enemy and the ones after it do, that each loadout screen previews
-/// its fight's ships and that a Refit comes back with the picks kept, wins one fight and loses another by deciding
-/// it (every drone broken, a turret's hit for the whole hull), waits for the result screen and checks its report
-/// (time, kills, the killing blow and the damage by source), and exits with code 0 when each key led to the expected screen, 1 otherwise.
+/// its fight's ships and that a Refit comes back with the picks kept, wins one fight, loses another and leaves a third
+/// through the exit portal by deciding it (every drone broken, a turret's hit for the whole hull, the ship put in the
+/// opened portal to charge), waits for the result screen and checks its report (time, kills, the killing blow and the
+/// damage by source), gives the fourth up with Esc and Enter after going back to it once with a second Esc, and exits with code 0 when each key led to the expected screen, 1 otherwise.
 /// Run in a window with "-- --shots=&lt;folder&gt;", it saves each loadout screen there as loadout-&lt;visit&gt;.png and each result screen as result-&lt;outcome&gt;.png.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -39,7 +40,7 @@ public partial class ShellFlowCheck : Node
     /// <summary>The visit to the loadout screen (counted from 1) on which the fight is picked; the visit after it comes from a Refit.</summary>
     private const int FightPickVisit = 4;
 
-    /// <summary>Longest wait for a decided fight to show the result screen: the arena waits 1.5 s.</summary>
+    /// <summary>Longest wait for a decided fight to show the result screen: the arena waits 1.5 s, after the portal's charge of 2 s.</summary>
     private const ulong MaxEndWaitMilliseconds = 5000;
 
     /// <summary>The game quits 0.1 s after Exit (ScreenRouter); the check quits on its own only if it has not.</summary>
@@ -72,10 +73,13 @@ public partial class ShellFlowCheck : Node
         new(Key.Escape, Screen.MainMenu),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
-        new(Key.Escape, Screen.Result, FightOutcome.Fled),
+        new(Key.None, Screen.Result, FightOutcome.Fled),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
-        new(Key.Escape, Screen.Result, FightOutcome.Fled),
+        new(Key.Escape, Screen.Arena, AsksToGiveUp: true),
+        new(Key.Escape, Screen.Arena, AsksToGiveUp: false),
+        new(Key.Escape, Screen.Arena, AsksToGiveUp: true),
+        new(Key.Enter, Screen.Result, FightOutcome.GaveUp),
         new(Key.Down, Screen.Result),
         new(Key.Enter, Screen.MainMenu),
         new(Key.Down, Screen.MainMenu),
@@ -155,6 +159,11 @@ public partial class ShellFlowCheck : Node
                 return false;
             }
 
+            if (step.AsksToGiveUp is { } asks && !ExpectTheQuestion(asks))
+            {
+                return false;
+            }
+
             if (step.Expected == Screen.Result && step.Outcome is { } ended && !await ExpectTheReport(ended))
             {
                 return false;
@@ -202,15 +211,18 @@ public partial class ShellFlowCheck : Node
     }
 
     /// <summary>
-    /// Breaks every drone (won) or lets the practice turret's gun take the whole hull in one hit (lost), then waits
-    /// until the arena hands over to the result screen.
+    /// Breaks every drone (won), lets the practice turret's gun take the whole hull in one hit (lost) or opens the portal
+    /// with the ship at rest in it (fled, once it charged), then waits until the arena hands over to the result screen.
     /// </summary>
     private async Task DecideTheFight(FightOutcome outcome)
     {
         var fight = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.GetNodeOrNull<FightNode>("Fight");
-        fight?.Change(state => outcome == FightOutcome.Lost
-            ? TurretKills(state)
-            : state with { Targets = [.. state.Targets.Select(target => target.Damaged(target.Hull))] });
+        fight?.Change(state => outcome switch
+        {
+            FightOutcome.Lost => TurretKills(state),
+            FightOutcome.Fled => InTheOpenPortal(state),
+            _ => state with { Targets = [.. state.Targets.Select(target => target.Damaged(target.Hull))] },
+        });
         var start = Time.GetTicksMsec();
         while (_router.State.Screen == Screen.Arena && Time.GetTicksMsec() - start < MaxEndWaitMilliseconds)
         {
@@ -218,6 +230,39 @@ public partial class ShellFlowCheck : Node
         }
 
         GD.Print($"Fight decided as {outcome}: the arena ended it after {Time.GetTicksMsec() - start} ms.");
+    }
+
+    /// <summary>The portal open and the ship at rest in its middle; the fight's steps charge it from there.</summary>
+    private static Fight InTheOpenPortal(Fight state)
+    {
+        if (state.Portal is not { } portal)
+        {
+            GD.PushError("Fled fight: arena.json has no portal.");
+            return state;
+        }
+
+        return state with { Portal = portal with { Wait = 0 }, Ship = state.Ship with { Motion = new ShipState(portal.Shape.Center, Vec2.Zero, 0) } };
+    }
+
+    /// <summary>Esc asks whether to give the fight up and holds it (the tree pauses); a second Esc goes back to it.</summary>
+    private bool ExpectTheQuestion(bool asks)
+    {
+        var arena = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault();
+        var shown = arena?.AsksToGiveUp ?? false;
+        var held = GetTree().Paused;
+        if (shown != asks || held != asks)
+        {
+            GD.PushError($"Arena: the give-up question is {(shown ? "shown" : "hidden")}, the tree {(held ? "paused" : "running")}; expected both {(asks ? "on" : "off")}.");
+            return false;
+        }
+
+        GD.Print($"Arena: the give-up question is {(shown ? "shown and the fight held" : "gone and the fight runs")}.");
+        if (asks)
+        {
+            CheckTools.SaveShot(_screen!, "give-up");
+        }
+
+        return true;
     }
 
     /// <summary>A hit from the training fight's practice turret for the whole hull, counted as a fight step counts it.</summary>

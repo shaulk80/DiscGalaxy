@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The fight arena, loaded from game/data/arena.json (decision 0004): a round field centered on the origin, where
-/// the ship starts, with a wall at its edge, asteroids as obstacles, practice drones as targets and pickups. Wall and
+/// the ship starts, with a wall at its edge, asteroids as obstacles, practice drones as targets, pickups and the exit portal. Wall and
 /// asteroids bounce the ship and do not damage it (<see cref="ArenaCollisions"/>); they also stop rounds
 /// (<see cref="RoundFlight"/>).
 /// </summary>
@@ -17,13 +17,15 @@ namespace DiscGalaxy.Core;
 /// <param name="Drones">The practice drones; may be empty.</param>
 /// <param name="DroneKnock">How the drones take a bump from the ship.</param>
 /// <param name="Pickups">The energy and repair pickups (<see cref="PickupField"/>); left out or null, the arena has none.</param>
+/// <param name="Portal">The exit portal (<see cref="PortalGate"/>); left out or null, the arena has none and a fight is left only by giving up.</param>
 public sealed record ArenaLayout(
     [property: JsonPropertyName("radius"), JsonRequired] double Radius,
     [property: JsonPropertyName("bounce"), JsonRequired] double Bounce,
     [property: JsonPropertyName("asteroids"), JsonRequired] IReadOnlyList<Asteroid> Asteroids,
     [property: JsonPropertyName("drones"), JsonRequired] IReadOnlyList<DronePlacement> Drones,
     [property: JsonPropertyName("droneKnock"), JsonRequired] DroneKnockParameters DroneKnock,
-    [property: JsonPropertyName("pickups")] PickupRules? Pickups = null)
+    [property: JsonPropertyName("pickups")] PickupRules? Pickups = null,
+    [property: JsonPropertyName("portal")] PortalRules? Portal = null)
 {
     public static Result<ArenaLayout> Parse(string json)
     {
@@ -37,7 +39,8 @@ public sealed record ArenaLayout(
             ?? AsteroidsError()
             ?? DronesError()
             ?? (DroneKnock is null ? DataChecks.Missing("droneKnock") : DroneKnock.Error())
-            ?? Pickups?.Error(this);
+            ?? Pickups?.Error(this)
+            ?? Portal?.Error(this);
     }
 
     private string? AsteroidsError()

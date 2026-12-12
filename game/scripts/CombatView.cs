@@ -9,8 +9,9 @@ namespace DiscGalaxy.Game;
 /// Draws what the fight puts in the arena besides the ship: the practice drones and turrets, the enemy ships, the
 /// rounds and missiles in flight with their locks and exhaust trails, the hostile rounds, the muzzle flashes, the
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
-/// and the targets and the ship bursting and breaking up. Under it all lie the pickups, which pulse on the view's own
-/// clock (it stops in the tactical pause, like the effects), and flash when the ship takes one.
+/// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
+/// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
+/// one, the portal when the ship jumps out through it.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -27,6 +28,9 @@ public partial class CombatView : Node2D
     private int? _lockPreview;
 
     private List<PickupFlash> _pickupFlashes = [];
+
+    /// <summary>Seconds since the ship jumped out through the portal; null before the jump and once its flash is gone.</summary>
+    private double? _jumpAge;
 
     /// <summary>Seconds this view has run, the tactical pause left out; the pickups pulse with it.</summary>
     private double _clock;
@@ -77,16 +81,26 @@ public partial class CombatView : Node2D
             _pickupFlashes.Add(new PickupFlash(taken.Position.ToGodot(), radius, taken.Kind, 0));
         }
 
+        if (step.Cues.Any(cue => cue.Kind == CueKind.PortalJump))
+        {
+            _jumpAge = 0;
+        }
+
         QueueRedraw();
     }
 
     public override void _Process(double delta)
     {
         _clock += delta;
-        var pulsing = _fight is { Pickups.Count: > 0 };
+        var pulsing = _fight is { Pickups.Count: > 0 } or { Portal: not null };
         if (_effects.IsEmpty && _shots.IsEmpty && _pickupFlashes.Count == 0 && !pulsing)
         {
             return;
+        }
+
+        if (_jumpAge is { } age)
+        {
+            _jumpAge = age + delta < PortalArt.JumpSeconds ? age + delta : null;
         }
 
         _effects.Advance(delta);
@@ -102,6 +116,7 @@ public partial class CombatView : Node2D
             return;
         }
 
+        DrawPortal(_fight);
         DrawPickups(_fight);
         DrawTargets(_fight);
         DrawShots(_fight);
@@ -125,6 +140,21 @@ public partial class CombatView : Node2D
         foreach (var blast in _effects.Blasts)
         {
             _painter.DrawBlast(this, blast);
+        }
+    }
+
+    /// <summary>The exit portal, closed, open or charging, and the flash of the ship's jump; nothing when the arena has none.</summary>
+    private void DrawPortal(Fight fight)
+    {
+        if (fight.Portal is not { } portal)
+        {
+            return;
+        }
+
+        _painter.DrawPortal(this, portal, (float)_clock);
+        if (_jumpAge is { } age)
+        {
+            _painter.DrawPortalJump(this, portal.Shape.Center.ToGodot(), (float)portal.Shape.Radius, (float)(age / PortalArt.JumpSeconds));
         }
     }
 
