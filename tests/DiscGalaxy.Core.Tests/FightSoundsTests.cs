@@ -42,6 +42,10 @@ public class FightSoundsTests
     [InlineData(CueKind.AfterburnerStop, FightSounds.Afterburner, true)]
     [InlineData(CueKind.ShieldUp, FightSounds.Shield, false)]
     [InlineData(CueKind.Dash, FightSounds.Dash, false)]
+    [InlineData(CueKind.PortalOpen, FightSounds.PortalOpen, false)]
+    [InlineData(CueKind.PortalChargeStart, FightSounds.PortalCharge, false)]
+    [InlineData(CueKind.PortalChargeStop, FightSounds.PortalCharge, true)]
+    [InlineData(CueKind.PortalJump, FightSounds.PortalJump, false)]
     [InlineData(CueKind.WindUp, null, false)]
     [InlineData(CueKind.Burst, null, false)]
     public void A_cue_plays_or_stops_its_sound(CueKind kind, string? expected, bool stops)

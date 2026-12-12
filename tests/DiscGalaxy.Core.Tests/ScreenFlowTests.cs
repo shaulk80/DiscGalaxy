@@ -16,6 +16,7 @@ public class ScreenFlowTests
     [InlineData(Screen.Arena, FlowAction.FightWon, Screen.Result)]
     [InlineData(Screen.Arena, FlowAction.FightLost, Screen.Result)]
     [InlineData(Screen.Arena, FlowAction.FightFled, Screen.Result)]
+    [InlineData(Screen.Arena, FlowAction.FightGivenUp, Screen.Result)]
     [InlineData(Screen.Result, FlowAction.Refit, Screen.Loadout)]
     [InlineData(Screen.Result, FlowAction.ToMainMenu, Screen.MainMenu)]
     public void Offered_action_leads_to_its_screen(Screen from, FlowAction action, Screen expected)
@@ -50,6 +51,7 @@ public class ScreenFlowTests
     [InlineData(FlowAction.FightWon, FightOutcome.Won)]
     [InlineData(FlowAction.FightLost, FightOutcome.Lost)]
     [InlineData(FlowAction.FightFled, FightOutcome.Fled)]
+    [InlineData(FlowAction.FightGivenUp, FightOutcome.GaveUp)]
     public void Ending_a_fight_records_its_outcome(FlowAction action, FightOutcome expected)
     {
         var result = ScreenFlow.Apply(new FlowState(Screen.Arena, FightOutcome.Lost), action);

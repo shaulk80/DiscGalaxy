@@ -160,6 +160,14 @@ public abstract class StylePainter
     /// <summary>Draws the flash of a pickup the ship just took, as it fades.</summary>
     public abstract void DrawPickupFlash(CanvasItem canvas, PickupFlash flash);
 
+    /// <summary>Draws the exit portal at its spot: closed with its countdown, open, or with the ship charging in it.</summary>
+    /// <param name="seconds">The arena's clock, for the portal's pulse and swirl; it stops in the tactical pause.</param>
+    public abstract void DrawPortal(CanvasItem canvas, Portal portal, float seconds);
+
+    /// <summary>Draws the flash of the ship's jump out through the portal, as it fades.</summary>
+    /// <param name="progress">0 at the jump, 1 when the flash is gone.</param>
+    public abstract void DrawPortalJump(CanvasItem canvas, Vector2 center, float radius, float progress);
+
     /// <summary>Draws the raised shield as a ring of the given radius around the canvas origin; bright for a moment after it took a hit.</summary>
     public abstract void DrawShield(CanvasItem canvas, float radius, bool flashing);
 

@@ -18,6 +18,7 @@ public class ArenaLayoutTests
               { "kind": "repair", "x": -700, "y": -600 }
             ]
           },
+          "portal": { "x": 0, "y": 1500, "radius": 60, "opensAfter": 30, "charge": 2 },
           "asteroids": [
             { "x": 500, "y": -300, "radius": 80 },
             { "x": -900, "y": 100, "radius": 120 }
@@ -48,6 +49,29 @@ public class ArenaLayoutTests
         Assert.Equal(new PickupValues(40, 15), result.Value.Pickups.Energy);
         Assert.Equal(new PickupValues(20, 30), result.Value.Pickups.Repair);
         Assert.Equal([new PickupSpot(PickupKind.Energy, 700, 600), new PickupSpot(PickupKind.Repair, -700, -600)], result.Value.Pickups.Spots);
+        Assert.Equal(new PortalRules(0, 1500, 60, 30, 2, HitResetsCharge: false), result.Value.Portal);
+    }
+
+    [Theory]
+    [InlineData("\"portal\": {", "\"unused\": {")]
+    [InlineData("\"portal\": {", "\"portal\": null, \"unused\": {")]
+    public void An_arena_without_a_portal_is_allowed(string validText, string otherText)
+    {
+        var result = ArenaLayout.Parse(ValidJson.Replace(validText, otherText));
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Null(result.Value!.Portal);
+    }
+
+    [Theory]
+    [InlineData("\"charge\": 2", "\"charge\": 2, \"hitResetsCharge\": true", true)]
+    [InlineData("\"opensAfter\": 30", "\"opensAfter\": 0", false)]
+    public void The_portal_may_open_at_once_and_a_hit_may_reset_its_charge(string validText, string otherText, bool hitResets)
+    {
+        var result = ArenaLayout.Parse(ValidJson.Replace(validText, otherText));
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Equal(hitResets, result.Value!.Portal!.HitResetsCharge);
     }
 
     [Theory]
@@ -141,6 +165,15 @@ public class ArenaLayoutTests
     [InlineData("\"x\": 700, \"y\": 600", "\"x\": 520, \"y\": -300")]
     [InlineData("\"x\": 700, \"y\": 600", "\"x\": 330, \"y\": 300")]
     [InlineData("\"x\": 700, \"y\": 600", "\"x\": -300, \"y\": -560")]
+    [InlineData("\"radius\": 60", "\"radius\": 0")]
+    [InlineData("\"opensAfter\": 30", "\"opensAfter\": -1")]
+    [InlineData("\"charge\": 2", "\"charge\": 0")]
+    [InlineData(", \"charge\": 2", "")]
+    [InlineData("\"x\": 0, \"y\": 1500", "\"x\": 0, \"y\": 1950")]
+    [InlineData("\"x\": 0, \"y\": 1500", "\"x\": 0, \"y\": 30")]
+    [InlineData("\"x\": 0, \"y\": 1500", "\"x\": 500, \"y\": -200")]
+    [InlineData("\"x\": 0, \"y\": 1500", "\"x\": -300, \"y\": -450")]
+    [InlineData("\"x\": 0, \"y\": 1500", "\"x\": 700, \"y\": 680")]
     public void Bad_or_missing_values_return_an_error_naming_the_arena_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

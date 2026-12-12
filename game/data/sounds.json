@@ -22,6 +22,9 @@
     { "id": "ship-shield-hit", "volumeDb": -12, "pitchSpread": 0.08, "voices": 3 },
     { "id": "ship-breakup", "volumeDb": -4, "pitchSpread": 0, "voices": 1 },
     { "id": "energy-pickup", "volumeDb": -8, "pitchSpread": 0.03, "voices": 2 },
-    { "id": "repair-pickup", "volumeDb": -8, "pitchSpread": 0.03, "voices": 2 }
+    { "id": "repair-pickup", "volumeDb": -8, "pitchSpread": 0.03, "voices": 2 },
+    { "id": "portal-open", "volumeDb": -8, "pitchSpread": 0, "voices": 1 },
+    { "id": "portal-charge", "volumeDb": -10, "pitchSpread": 0, "voices": 1 },
+    { "id": "portal-jump", "volumeDb": -6, "pitchSpread": 0, "voices": 1 }
   ]
 }

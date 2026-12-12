@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// (practice drones and turrets, enemy ships), the rounds and missiles in flight (the hostile rounds apart), and the
 /// time since the start. <see cref="Step"/> flies the ship, moves the targets (drones along their patrols, enemies
 /// as their behavior steers them), bumps ship and targets apart, takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
-/// and the missiles and applies theirs, then lets the targets' guns fire and their rounds hit. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
+/// and the missiles and applies theirs, lets the targets' guns fire and their rounds hit, then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
 /// <param name="Targets">The drones and enemies, in the order the fight plan lists them (<see cref="FightPlan.Targets"/>).</param>
@@ -16,14 +16,16 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     /// <param name="weapons">The weapons in the ship's slots, in slot order (<see cref="WeaponCatalog.Arm"/>); all start loaded, the first one active.</param>
     /// <param name="targets">The drones and enemies at their start (<see cref="FightPlan.Targets"/>).</param>
     /// <param name="pickups">The arena's pickups (<see cref="ArenaLayout.Pickups"/>), all ready; null for none.</param>
-    public static Fight Start(ShipParameters ship, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<ITarget> targets, PickupRules? pickups = null)
+    /// <param name="portal">The arena's exit portal (<see cref="ArenaLayout.Portal"/>), closed; null for none.</param>
+    public static Fight Start(ShipParameters ship, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<ITarget> targets, PickupRules? pickups = null, PortalRules? portal = null)
     {
-        return new Fight(Ship.Start(ship), Armament.Loaded(weapons), targets, [], [], [], 0) { Pickups = PickupField.Start(pickups) };
+        return new Fight(Ship.Start(ship), Armament.Loaded(weapons), targets, [], [], [], 0) { Pickups = PickupField.Start(pickups), Portal = PortalGate.Start(portal) };
     }
 
     /// <summary>
-    /// Lost when the hull is gone, won when every target is broken (a fight without any is never won),
-    /// otherwise null while the fight goes on. A loss counts first.
+    /// Lost when the hull is gone, given up when the player gave it up (<see cref="GiveUp"/>), won when every target is
+    /// broken (a fight without any is never won), fled when the ship left through the exit portal, otherwise null
+    /// while the fight goes on. They count in that order.
     /// </summary>
     public FightOutcome? Outcome
     {
@@ -34,9 +36,25 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
                 return FightOutcome.Lost;
             }
 
-            return Targets.Count > 0 && Targets.All(target => target.IsBroken) ? FightOutcome.Won : null;
+            if (GaveUp)
+            {
+                return FightOutcome.GaveUp;
+            }
+
+            if (IsCleared(Targets))
+            {
+                return FightOutcome.Won;
+            }
+
+            return Portal is { Jumped: true } ? FightOutcome.Fled : null;
         }
     }
+
+    /// <summary>True once the player gave the fight up (<see cref="GiveUp"/>).</summary>
+    public bool GaveUp { get; init; }
+
+    /// <summary>The arena's exit portal, closed or open, with the ship's charge in it; null in an arena without one.</summary>
+    public Portal? Portal { get; init; }
 
     /// <summary>True during the tactical pause (Space): <see cref="Step"/> leaves the fight as it is, while the slot keys still work.</summary>
     public bool Paused { get; init; }
@@ -51,13 +69,29 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     public DamageTaken Damage { get; init; } = DamageTaken.None;
 
     /// <summary>
-    /// The fight's numbers for the result screen: its time, the targets broken, the damage the ship took by source and,
-    /// on a loss, the killing blow. The outcome is given, since leaving the arena (Fled) is not decided in here.
+    /// The fight's numbers for the result screen: how it ended, its time, the targets broken, the damage the ship took
+    /// by source and, when the hull is gone, the killing blow. Null while the fight has no <see cref="Outcome"/>.
     /// </summary>
-    public FightReport Report(FightOutcome outcome)
+    public FightReport? Report()
     {
+        if (Outcome is not { } outcome)
+        {
+            return null;
+        }
+
         var killingBlow = outcome == FightOutcome.Lost ? Damage.KillingBlow : null;
         return new FightReport(outcome, Seconds, Targets.Count(target => target.IsBroken), Targets.Count, Damage.ByTotal, killingBlow);
+    }
+
+    /// <summary>Ends the fight as given up, a loss the player chose (Esc and a confirmation); a decided fight stays as it is.</summary>
+    public Fight GiveUp()
+    {
+        if (Outcome is not null)
+        {
+            return this;
+        }
+
+        return this with { GaveUp = true, Paused = false };
     }
 
     /// <summary>Starts the tactical pause or ends it; a decided fight is not paused any more, since it waits only for the result screen.</summary>
@@ -106,7 +140,13 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var shipMove = volley.Ship.Motion.Position - Ship.Motion.Position;
         var hostile = HostileFire.Step(volley.Ship, shipMove, missiles.Targets, HostileRounds, ship, arena, deltaSeconds);
         IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits];
-        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds) { Pickups = collected.Pickups, Damage = Damage.Add(shipHits) };
+        var portal = StepPortal(hostile.Ship, hostile.Targets, shipHits.Count > 0, arena.Portal, deltaSeconds);
+        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds)
+        {
+            Pickups = collected.Pickups,
+            Damage = Damage.Add(shipHits),
+            Portal = portal?.Portal,
+        };
         // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
         var fight = decided with { Beaming = burned.Beams.Count > 0 && decided.Outcome is null };
         var beam = FightCues.Beam(Beaming, fight.Beaming, fight.Ship.Motion.Position);
@@ -116,7 +156,28 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
             Strikers = strikes.Strikers,
             Fired = [.. volley.Fired, .. hostile.Fired],
             Taken = collected.Taken,
-            Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts],
+            Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts, .. portal?.Cues ?? []],
         };
+    }
+
+    /// <summary>True when the fight brought targets and every one is broken.</summary>
+    private static bool IsCleared(IReadOnlyList<ITarget> targets)
+    {
+        return targets.Count > 0 && targets.All(target => target.IsBroken);
+    }
+
+    /// <summary>Counts the portal down and charges the ship in it; null in an arena without one.</summary>
+    /// <param name="ship">The ship at the end of the step.</param>
+    /// <param name="targets">The targets at the end of the step: when all are broken, the fight is won and the ship stays.</param>
+    /// <param name="hit">True when something hit the ship in the step.</param>
+    private PortalStep? StepPortal(Ship ship, IReadOnlyList<ITarget> targets, bool hit, PortalRules? rules, double deltaSeconds)
+    {
+        if (Portal is not { } portal)
+        {
+            return null;
+        }
+
+        var decided = ship.IsDestroyed || IsCleared(targets);
+        return PortalGate.Step(portal, ship.Motion.Position, hit, rules?.HitResetsCharge ?? false, decided, deltaSeconds);
     }
 }

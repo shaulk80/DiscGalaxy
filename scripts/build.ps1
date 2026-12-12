@@ -347,6 +347,8 @@ try {
     Invoke-Godot 'shield check' @('--headless', '--path', 'game', 'res://checks/ShieldCheck.tscn')
     # Puts the ship with a low hull and bar on a repair pickup, then an energy pickup: each is taken, fills its bar and comes back.
     Invoke-Godot 'pickup check' @('--headless', '--path', 'game', 'res://checks/PickupCheck.tscn')
+    # Opens the exit portal early, charges the ship in it, moves it out (the charge resets), then lets it charge and jump: Fled.
+    Invoke-Godot 'portal check' @('--headless', '--path', 'game', 'res://checks/PortalCheck.tscn')
     # Space pauses the fight: nothing moves with W and fire held, 2 and Alt+1 still work, Esc resumes without leaving.
     Invoke-Godot 'pause check' @('--headless', '--path', 'game', 'res://checks/PauseCheck.tscn')
     # Sets up the pirate fight: the fighter flies in, its nose glows and it fires; then autocannon rounds held on it break it and win.

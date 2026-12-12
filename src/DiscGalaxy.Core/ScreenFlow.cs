@@ -12,7 +12,7 @@ public static class ScreenFlow
         [Screen.About] = [FlowAction.Back],
         [Screen.Settings] = [FlowAction.Back],
         [Screen.Loadout] = [FlowAction.Launch, FlowAction.Back],
-        [Screen.Arena] = [FlowAction.FightWon, FlowAction.FightLost, FlowAction.FightFled],
+        [Screen.Arena] = [FlowAction.FightWon, FlowAction.FightLost, FlowAction.FightFled, FlowAction.FightGivenUp],
         [Screen.Result] = [FlowAction.Refit, FlowAction.ToMainMenu],
         [Screen.Exit] = [],
     };
@@ -47,6 +47,7 @@ public static class ScreenFlow
             FlowAction.FightWon => Screen.Result,
             FlowAction.FightLost => Screen.Result,
             FlowAction.FightFled => Screen.Result,
+            FlowAction.FightGivenUp => Screen.Result,
             FlowAction.Quit => Screen.Exit,
             _ => Screen.MainMenu,
         };
@@ -59,6 +60,7 @@ public static class ScreenFlow
             FlowAction.FightWon => FightOutcome.Won,
             FlowAction.FightLost => FightOutcome.Lost,
             FlowAction.FightFled => FightOutcome.Fled,
+            FlowAction.FightGivenUp => FightOutcome.GaveUp,
             _ => null,
         };
     }

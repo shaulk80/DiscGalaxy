@@ -9,8 +9,9 @@ namespace DiscGalaxy.Game;
 /// physics step it reads the flight keys and the shield button (<see cref="ShipControls"/>), the left mouse button and the
 /// mouse aim, steps the Core <see cref="Fight"/> (ship, weapons, drones and enemies, rounds, missiles), and hands the result
 /// to the ship and the combat view to draw. It stays still until <see cref="Begin"/> gives it its data, once the
-/// fight has an outcome, and during the tactical pause (Space starts and ends it, Esc ends it), when only the weapon
-/// keys work.
+/// fight has an outcome, during the tactical pause (Space starts and ends it, Esc ends it), when only the weapon
+/// keys work, and while the arena holds it (<see cref="Hold"/>) to ask whether to give up. The ship is not drawn once it
+/// left through the exit portal.
 /// </summary>
 public partial class FightNode : Node
 {
@@ -28,6 +29,9 @@ public partial class FightNode : Node
     private CombatView? _combat;
 
     private ShipCamera? _camera;
+
+    /// <summary>True while the arena holds the fight (<see cref="Hold"/>).</summary>
+    private bool _held;
 
     /// <summary>Raised for every hostile round or strike that hit the player's ship, for the HUD bar it took points from.</summary>
     public event Action<ShipHit>? ShipStruck;
@@ -60,7 +64,7 @@ public partial class FightNode : Node
         _ship = ship;
         _combat = combat;
         _camera = camera;
-        _fight = Fight.Start(data.Ship, data.Weapons, data.Targets, data.Arena.Pickups);
+        _fight = Fight.Start(data.Ship, data.Weapons, data.Targets, data.Arena.Pickups, data.Arena.Portal);
         ship.SetHull(data.Ship);
         combat.ShipHull = data.Ship.HullShape;
         Show(FightStep.Still(_fight));
@@ -68,7 +72,7 @@ public partial class FightNode : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_data is null || _fight is null || _fight.Outcome is not null || _fight.Paused)
+        if (_data is null || _fight is null || _fight.Outcome is not null || _fight.Paused || _held)
         {
             return;
         }
@@ -120,6 +124,23 @@ public partial class FightNode : Node
         GetTree().Paused = _fight.Paused;
     }
 
+    /// <summary>
+    /// Freezes the fight and the scene tree while the arena asks whether to give up, or frees them again; the tactical
+    /// pause, if it was on, keeps the tree frozen.
+    /// </summary>
+    public void Hold(bool held)
+    {
+        _held = held;
+        GetTree().Paused = held || _fight is { Paused: true };
+    }
+
+    /// <summary>Gives the fight up (<see cref="Fight.GiveUp"/>) and lets go of any hold; the arena then ends it.</summary>
+    public void GiveUp()
+    {
+        Change(fight => fight.GiveUp());
+        Hold(false);
+    }
+
     /// <summary>Puts the ship somewhere else, keeping its energy; for the checks, which start it near a wall or an asteroid.</summary>
     public void Place(ShipState motion)
     {
@@ -155,6 +176,11 @@ public partial class FightNode : Node
         var fight = step.Fight;
         var aimPoint = AimPoint(fight.Ship);
         _ship?.Show(fight.Ship, Gunnery.AimDirection(fight.Ship.Motion, aimPoint), step.ShipHits);
+        if (_ship is not null)
+        {
+            _ship.Visible = fight.Outcome != FightOutcome.Fled;
+        }
+
         _combat?.Show(step, Gunnery.LockPreview(fight.Armament, fight.Targets, aimPoint), stepSeconds);
         foreach (var hit in step.ShipHits)
         {

@@ -6,7 +6,8 @@ namespace DiscGalaxy.Core;
 /// coming up, a dash, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
 /// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
-/// own sound, and each pickup taken by its kind. A beam's hits sound through its loop, not one by one each step; a burst sounds through its rounds. The
+/// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
+/// breaks off) and its jump. A beam's hits sound through its loop, not one by one each step; a burst sounds through its rounds. The
 /// ids name sounds in game/data/sounds.json.
 /// </summary>
 public static class FightSounds
@@ -64,11 +65,21 @@ public static class FightSounds
     /// <summary>The ship taking a repair pickup.</summary>
     public const string RepairPickup = "repair-pickup";
 
+    /// <summary>The exit portal opening, heard all over the arena.</summary>
+    public const string PortalOpen = "portal-open";
+
+    /// <summary>The ship charging in the open portal, a one-shot as long as the charge, cut off when the charge breaks off.</summary>
+    public const string PortalCharge = "portal-charge";
+
+    /// <summary>The ship leaving the fight through the portal.</summary>
+    public const string PortalJump = "portal-jump";
+
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
     public static readonly IReadOnlyList<string> Ids =
     [
         Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Hit, ShieldHit, Kill, Strike,
         WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
+        PortalOpen, PortalCharge, PortalJump,
     ];
 
     /// <summary>The ids that start and stop with a cue, so the data must make them loop.</summary>
@@ -117,7 +128,7 @@ public static class FightSounds
         return shot.Kind == WeaponKind.Missile ? Missile : Autocannon;
     }
 
-    /// <summary>The loops' starts and stops, the shield, the dash and the targets' signals; nothing for a burst, whose rounds sound.</summary>
+    /// <summary>The loops' starts and stops, the shield, the dash, the targets' signals and the portal's; nothing for a burst, whose rounds sound.</summary>
     private static SoundCue? CueSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
     {
         return cue.Kind switch
@@ -128,6 +139,10 @@ public static class FightSounds
             CueKind.AfterburnerStop => new SoundCue(Afterburner, cue.Position, Stops: true),
             CueKind.ShieldUp => new SoundCue(Shield, cue.Position),
             CueKind.Dash => new SoundCue(Dash, cue.Position),
+            CueKind.PortalOpen => new SoundCue(PortalOpen, cue.Position),
+            CueKind.PortalChargeStart => new SoundCue(PortalCharge, cue.Position),
+            CueKind.PortalChargeStop => new SoundCue(PortalCharge, cue.Position, Stops: true),
+            CueKind.PortalJump => new SoundCue(PortalJump, cue.Position),
             CueKind.WindUp => SignalSound(cue, targets, heavyRoundDamage),
             _ => null,
         };

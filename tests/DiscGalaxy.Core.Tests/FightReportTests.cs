@@ -52,23 +52,53 @@ public class FightReportTests
     }
 
     /// <summary>
-    /// A fight 42 s in, one of two fighters broken, a fighter's round that destroyed the ship counted: the report
-    /// names the killing blow only on a loss.
+    /// A fight 42 s in, one of two fighters broken (both for a win), a fighter's round that took 100 hull points
+    /// counted, then decided each way: the report names the killing blow only when the hull is gone.
     /// </summary>
     [Theory]
-    [InlineData(FightOutcome.Lost, true)]
-    [InlineData(FightOutcome.Fled, false)]
-    [InlineData(FightOutcome.Won, false)]
-    public void The_report_gives_the_time_the_kills_the_damage_and_on_a_loss_the_killing_blow(FightOutcome outcome, bool namesKillingBlow)
+    [InlineData(FightOutcome.Lost, 1, true)]
+    [InlineData(FightOutcome.GaveUp, 1, false)]
+    [InlineData(FightOutcome.Fled, 1, false)]
+    [InlineData(FightOutcome.Won, 2, false)]
+    public void The_report_gives_the_outcome_the_time_the_kills_the_damage_and_when_the_hull_is_gone_the_killing_blow(FightOutcome outcome, int kills, bool namesKillingBlow)
     {
         var source = new DamageSource(RosterShip.Enemy, TestEnemies.Fighter, ShipAttack.Gun);
         var damage = DamageTaken.None.Add(new ShipHit(Vec2.Zero, 120, 20, 100, true, source));
-        var fighters = new List<ITarget> { TestEnemies.At(new Vec2(300, 0), 0), TestEnemies.At(new Vec2(-300, 0), 0).Damaged(100) };
-        var fight = Fight.Start(Parameters, [TestWeapons.Cannon], fighters) with { Seconds = 42, Damage = damage };
+        var fight = Decided(Fight42sIn(kills) with { Damage = damage }, outcome);
 
-        var report = fight.Report(outcome);
+        var report = fight.Report();
 
-        Assert.Equal(new FightReport(outcome, 42, 1, 2, report.Damage, namesKillingBlow ? source : null), report);
+        Assert.Equal(new FightReport(outcome, 42, kills, 2, report!.Damage, namesKillingBlow ? source : null), report);
         Assert.Equal([new DamageEntry(source, 20, 100)], report.Damage);
+    }
+
+    [Fact]
+    public void A_fight_that_goes_on_has_no_report()
+    {
+        Assert.Null(Fight42sIn(1).Report());
+    }
+
+    /// <summary>Two fighters, as many broken as given.</summary>
+    private static Fight Fight42sIn(int broken)
+    {
+        var fighters = new List<ITarget> { TestEnemies.At(new Vec2(300, 0), 0), TestEnemies.At(new Vec2(-300, 0), 0) };
+        for (var index = 0; index < broken; index++)
+        {
+            fighters[index] = fighters[index].Damaged(1000);
+        }
+
+        return Fight.Start(Parameters, [TestWeapons.Cannon], fighters) with { Seconds = 42 };
+    }
+
+    private static Fight Decided(Fight fight, FightOutcome outcome)
+    {
+        var portal = new Portal(new Circle(new Vec2(500, 0), 50), 0, 30, 2, 2);
+        return outcome switch
+        {
+            FightOutcome.Lost => fight with { Ship = fight.Ship with { Hull = 0 } },
+            FightOutcome.GaveUp => fight.GiveUp(),
+            FightOutcome.Fled => fight with { Portal = portal },
+            _ => fight,
+        };
     }
 }

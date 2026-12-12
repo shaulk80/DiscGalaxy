@@ -6,8 +6,9 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Root of the arena scene: loads the fight data, hands it to the fight and the field, and updates the HUD. The
-/// fight ends a moment after it is won or lost (<see cref="Fight.Outcome"/>), so the last break-up shows; until the
-/// exit portal exists (M5), Esc leaves the fight. The arena runs on during the tactical pause (Arena.tscn: the root
+/// fight ends a moment after it is won, lost or left through the exit portal (<see cref="Fight.Outcome"/>), so the last
+/// break-up or the jump shows. Esc holds the fight and asks whether to give it up (<see cref="GiveUpPrompt"/>); giving
+/// up ends it at once, a loss. The arena runs on during the tactical pause and the question (Arena.tscn: the root
 /// always processes, the world's nodes are pausable), so the HUD and the pause overlay follow the weapon keys.
 /// </summary>
 public partial class ArenaScreen : Node2D, IFlowScreen
@@ -64,7 +65,12 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
         LoadFight(_nodes, _loadout, _fightId);
         AddSounds(_nodes.Fight);
+        _nodes.GiveUp.Confirmed += GiveUp;
+        _nodes.GiveUp.Cancelled += () => _nodes.Fight.Hold(false);
     }
+
+    /// <summary>True while the arena asks whether to give the fight up; read by the shell flow check.</summary>
+    public bool AsksToGiveUp => _nodes?.GiveUp.Visible ?? false;
 
     /// <summary>The fight's sound player, or null when the sound data did not load; read by the checks.</summary>
     public SoundPlayer? Sounds { get; private set; }
@@ -89,6 +95,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             _nodes.Pause.Show(state, combinedFireFactor);
             _nodes.Hint.Visible = !state.Paused;
             _nodes.Status.Visible = !state.Paused;
+            _nodes.Portal.Show(state.Portal, state.Outcome is null && !state.Paused);
             WatchOutcome(state.Outcome, delta);
         }
     }
@@ -101,13 +108,29 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
     public override void _UnhandledInput(InputEvent inputEvent)
     {
-        if (_ended || !inputEvent.IsActionPressed("ui_cancel"))
+        if (_ended || _nodes?.Fight.State is not { Outcome: null } || !inputEvent.IsActionPressed("ui_cancel"))
         {
             return;
         }
 
         GetViewport().SetInputAsHandled();
-        End(FightOutcome.Fled);
+        _nodes.Fight.Hold(true);
+        _nodes.GiveUp.Open();
+    }
+
+    /// <summary>Gives the fight up and ends it at once: the player chose it, so there is nothing to wait for.</summary>
+    private void GiveUp()
+    {
+        if (_nodes is null || _ended)
+        {
+            return;
+        }
+
+        _nodes.Fight.GiveUp();
+        if (_nodes.Fight.State?.Outcome is { } outcome)
+        {
+            End(outcome);
+        }
     }
 
     /// <summary>Counts the time since the outcome and ends the fight once it is up.</summary>
@@ -128,15 +151,16 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     private void End(FightOutcome outcome)
     {
         _ended = true;
-        if (_nodes?.Fight.State is { } fight)
+        if (_nodes?.Fight.State?.Report() is { } report)
         {
-            FightEnded?.Invoke(fight.Report(outcome));
+            FightEnded?.Invoke(report);
         }
 
         var action = outcome switch
         {
             FightOutcome.Won => FlowAction.FightWon,
             FightOutcome.Lost => FlowAction.FightLost,
+            FightOutcome.GaveUp => FlowAction.FightGivenUp,
             _ => FlowAction.FightFled,
         };
         ActionRequested?.Invoke(action);

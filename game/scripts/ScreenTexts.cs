@@ -10,7 +10,13 @@ public static class ScreenTexts
         "Arena: a red wall rings it, asteroids stop ships and shots, drones are targets (the grey one shoots back); cyan orbs give energy, green ones repair.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
-        "Hold the right button to raise the shield when a turret or an enemy's nose glows red. Space: tactical pause. Break every target to win; lose the hull and you lose; Esc leaves.";
+        "Hold the right button to raise the shield when a nose glows red. Space: pause. Esc: give up. Win by breaking every target, or leave by the violet portal once open.";
+
+    public const string GiveUpTitle = "Give up the fight?";
+
+    public const string GiveUpBody = "It counts as a loss.";
+
+    public const string GiveUpKeys = "Enter: give up        Esc: back to the fight";
 
     public static string ArenaStatus(FightNode fight)
     {
@@ -19,7 +25,34 @@ public static class ScreenTexts
         var ship = fight.Current;
         var afterburner = HeldSystemName(ship.Afterburner, "burning", "Shift");
         var shield = HeldSystemName(ship.Shield, "raised", "the right button");
-        return $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {afterburner}    Shield: {shield}    Dash: {DashName(ship.Dash)}";
+        var status = $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {afterburner}    Shield: {shield}    Dash: {DashName(ship.Dash)}";
+        return fight.State?.Portal is { } portal ? $"{status}\n{PortalStatus(portal)}" : status;
+    }
+
+    /// <summary>The exit portal on the HUD: its countdown, then how to leave, then the charge left.</summary>
+    public static string PortalStatus(Portal portal)
+    {
+        if (!portal.IsOpen)
+        {
+            return $"Exit portal: opens in {Countdown(portal.Wait)}";
+        }
+
+        return portal.IsCharging
+            ? $"Exit portal: leaving in {portal.Charge - portal.Charged:0.0} s"
+            : $"Exit portal: open, fly in and stay {portal.Charge:0.#} s to leave";
+    }
+
+    /// <summary>Whole seconds left, rounded up, as minutes and seconds, such as "0:23".</summary>
+    public static string Countdown(double seconds)
+    {
+        var whole = (int)Math.Ceiling(seconds);
+        return $"{whole / 60}:{whole % 60:00}";
+    }
+
+    /// <summary>What the pointer to the exit portal says beside its arrow when the portal is out of view.</summary>
+    public static string PortalPointer(Portal portal)
+    {
+        return portal.IsOpen ? "Portal open" : $"Portal {Countdown(portal.Wait)}";
     }
 
     private static string DashName(Dash dash)
@@ -175,7 +208,8 @@ public static class ScreenTexts
         {
             FightOutcome.Won => "Every target is down.",
             FightOutcome.Lost => "Your hull is gone.",
-            FightOutcome.Fled => "You left the arena.",
+            FightOutcome.Fled => "You left through the exit portal.",
+            FightOutcome.GaveUp => "You gave up the fight.",
             _ => string.Empty,
         };
     }
@@ -186,6 +220,7 @@ public static class ScreenTexts
         {
             FightOutcome.Won => "Victory",
             FightOutcome.Lost => "Defeat",
+            FightOutcome.GaveUp => "Defeat",
             FightOutcome.Fled => "You left the fight",
             _ => "Fight over",
         };
