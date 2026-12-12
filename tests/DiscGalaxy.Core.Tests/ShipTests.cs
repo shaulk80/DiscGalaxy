@@ -90,11 +90,11 @@ public class ShipTests
         // The shield costs 2 energy per point of damage it absorbs; the hull has 100 points.
         var ship = Ship.Start(Parameters) with { Energy = new EnergyBar(energy, 100), Shield = new HeldSystem(raised, false) };
 
-        var struck = ship.Struck(damage, new Vec2(5, 0), Parameters.Shield);
+        var struck = ship.Struck(damage, new Vec2(5, 0), Parameters.Shield, null);
 
         Assert.Equal(expectedHull, struck.Ship.Hull, precision: 6);
         Assert.Equal(expectedEnergy, struck.Ship.Energy.Amount, precision: 6);
-        Assert.Equal(new ShipHit(new Vec2(5, 0), damage, expectedAbsorbed, expectedHull == 0), struck.Hit with { Absorbed = Math.Round(struck.Hit.Absorbed, 6) });
+        Assert.Equal(new ShipHit(new Vec2(5, 0), damage, expectedAbsorbed, 100 - expectedHull, expectedHull == 0), struck.Hit with { Absorbed = Math.Round(struck.Hit.Absorbed, 6) });
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class ShipTests
         var free = Parameters.Shield with { EnergyPerDamage = 0 };
         var ship = Ship.Start(Parameters) with { Shield = new HeldSystem(true, false) };
 
-        var struck = ship.Struck(50, Vec2.Zero, free);
+        var struck = ship.Struck(50, Vec2.Zero, free, null);
 
         Assert.Equal(100, struck.Ship.Hull);
         Assert.Equal(100, struck.Ship.Energy.Amount);

@@ -33,7 +33,8 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
     /// per damage; the rest, or all of it with the shield down, comes off the hull.
     /// </summary>
     /// <param name="position">Where the shot met the hull or the raised shield's ring, for the hit the game shows.</param>
-    public ShipStruck Struck(double damage, Vec2 position, ShieldParameters shield)
+    /// <param name="source">What hit the ship, for the result screen; null for a hand-made hostile round.</param>
+    public ShipStruck Struck(double damage, Vec2 position, ShieldParameters shield, DamageSource? source)
     {
         var absorbed = 0.0;
         var energy = Energy;
@@ -45,6 +46,6 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
         }
 
         var ship = this with { Energy = energy, Hull = Math.Max(0, Hull - (damage - absorbed)) };
-        return new ShipStruck(ship, new ShipHit(position, damage, absorbed, ship.IsDestroyed));
+        return new ShipStruck(ship, new ShipHit(position, damage, absorbed, Hull - ship.Hull, ship.IsDestroyed, source));
     }
 }

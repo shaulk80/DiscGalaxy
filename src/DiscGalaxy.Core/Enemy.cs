@@ -94,6 +94,11 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return this with { Hull = hull, Repair = repair };
     }
 
+    public DamageSource Source(ShipAttack attack)
+    {
+        return new DamageSource(RosterShip.Enemy, Kind, attack);
+    }
+
     /// <summary>
     /// A rushing raider discharges once the ship's hull comes within its strike radius
     /// (<see cref="RaidBehavior.StrikeRadius"/>, from its center): the strike hits the hull point nearest it, and the

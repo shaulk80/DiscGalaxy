@@ -3,9 +3,11 @@ namespace DiscGalaxy.Core;
 /// <summary>A hostile round or a strike that hit the player's ship in the last step.</summary>
 /// <param name="Position">Where the round or the strike met the hull, or the shield's ring while the shield was up.</param>
 /// <param name="Damage">The round's or the strike's whole damage.</param>
-/// <param name="Absorbed">The part the raised shield took; the rest came off the hull.</param>
+/// <param name="Absorbed">The part the raised shield took.</param>
+/// <param name="HullLost">The part that came off the hull: the rest, but never more than the hull had left.</param>
 /// <param name="Destroyed">True when this hit took the hull's last points.</param>
-public readonly record struct ShipHit(Vec2 Position, double Damage, double Absorbed, bool Destroyed)
+/// <param name="Source">What hit the ship, for the result screen; null only for a hand-made hostile round.</param>
+public readonly record struct ShipHit(Vec2 Position, double Damage, double Absorbed, double HullLost, bool Destroyed, DamageSource? Source = null)
 {
     public bool IsShielded => Absorbed > 0;
 }

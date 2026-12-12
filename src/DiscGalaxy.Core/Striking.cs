@@ -23,7 +23,7 @@ public static class Striking
                 continue;
             }
 
-            var result = struck.Struck(hit.Damage, HitPoint(struck, hit, shield), shield);
+            var result = struck.Struck(hit.Damage, HitPoint(struck, hit, shield), shield, strike.Target.Source(ShipAttack.Strike));
             struck = result.Ship;
             hits.Add(result.Hit);
             strikers.Add(index);

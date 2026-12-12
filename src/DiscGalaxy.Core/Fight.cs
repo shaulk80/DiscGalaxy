@@ -43,6 +43,19 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     /// <summary>True when the ship's beam burned in the last step and the fight goes on; the next step's beam cues follow it.</summary>
     public bool Beaming { get; init; }
 
+    /// <summary>The damage the ship took so far, by source; each step adds its hits on the ship.</summary>
+    public DamageTaken Damage { get; init; } = DamageTaken.None;
+
+    /// <summary>
+    /// The fight's numbers for the result screen: its time, the targets broken, the damage the ship took by source and,
+    /// on a loss, the killing blow. The outcome is given, since leaving the arena (Fled) is not decided in here.
+    /// </summary>
+    public FightReport Report(FightOutcome outcome)
+    {
+        var killingBlow = outcome == FightOutcome.Lost ? Damage.KillingBlow : null;
+        return new FightReport(outcome, Seconds, Targets.Count(target => target.IsBroken), Targets.Count, Damage.ByTotal, killingBlow);
+    }
+
     /// <summary>Starts the tactical pause or ends it; a decided fight is not paused any more, since it waits only for the result screen.</summary>
     public Fight TogglePause()
     {
@@ -87,12 +100,13 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var missiles = MissileFlight.Step([.. Missiles, .. volley.Missiles], shots.Targets, arena, deltaSeconds);
         var shipMove = volley.Ship.Motion.Position - Ship.Motion.Position;
         var hostile = HostileFire.Step(volley.Ship, shipMove, missiles.Targets, HostileRounds, ship, arena, deltaSeconds);
-        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds);
+        IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits];
+        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds) { Damage = Damage.Add(shipHits) };
         // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
         var fight = decided with { Beaming = burned.Beams.Count > 0 && decided.Outcome is null };
         var beam = FightCues.Beam(Beaming, fight.Beaming, fight.Ship.Motion.Position);
         var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null);
-        return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, [.. strikes.Hits, .. hostile.ShipHits])
+        return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, shipHits)
         {
             Strikers = strikes.Strikers,
             Fired = [.. volley.Fired, .. hostile.Fired],

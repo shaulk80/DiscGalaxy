@@ -22,11 +22,12 @@ public static class HostileFire
         {
             var shot = targets[index].Aimed(ship.Motion, deltaSeconds);
             armed.Add(shot.Target);
-            if (shot.Round is not { } round)
+            if (shot.Round is not { } fresh)
             {
                 continue;
             }
 
+            var round = fresh with { Source = shot.Target.Source(ShipAttack.Gun) };
             flying.Add(round);
             fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage));
             if (shot.OpensBurst)
@@ -53,7 +54,7 @@ public static class HostileFire
             var relative = path with { From = path.From + shipMove };
             if (MeetsShip(struck, relative, hull, parameters.Shield) is { } fraction && (cover is null || fraction <= cover.Value.Fraction))
             {
-                var hit = struck.Struck(round.Damage, relative.PointAt(fraction), parameters.Shield);
+                var hit = struck.Struck(round.Damage, relative.PointAt(fraction), parameters.Shield, round.Source);
                 struck = hit.Ship;
                 shipHits.Add(hit.Hit);
             }
