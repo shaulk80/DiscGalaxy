@@ -77,6 +77,12 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
         return this with { Hull = Math.Max(0, Hull - damage) };
     }
 
+    /// <summary>A practice turret, or a practice drone for one without a gun.</summary>
+    public DamageSource Source(ShipAttack attack)
+    {
+        return new DamageSource(Placement.Gun is null ? RosterShip.Drone : RosterShip.Turret, null, attack);
+    }
+
     public TargetContact? Meets(Segment path)
     {
         return path.EntersAt(Shape) is { } fraction ? new TargetContact(fraction, false) : null;

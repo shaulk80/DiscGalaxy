@@ -1,3 +1,4 @@
+using System;
 using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
@@ -117,7 +118,44 @@ public static class ScreenTexts
     /// <summary>How the preview names a roster line: the enemy's name from enemies.json, or the practice target.</summary>
     public static string RosterName(RosterLine line)
     {
-        return line.Kind?.Name ?? (line.Ship == RosterShip.Turret ? "Practice turret" : "Practice drone");
+        return TargetName(line.Ship, line.Kind);
+    }
+
+    /// <summary>The fight's time as minutes and seconds, and the targets broken of all it brought.</summary>
+    public static string FightSummary(FightReport report)
+    {
+        var seconds = (int)Math.Floor(report.Seconds);
+        return $"Time {seconds / 60}:{seconds % 60:00}    Kills {report.Kills} of {report.Targets}";
+    }
+
+    public static string KillingBlow(DamageSource source)
+    {
+        return $"Killing blow: {SourceName(source)}";
+    }
+
+    /// <summary>How the result screen names what hurt the ship: the target and its attack, such as "Pirate fighter, gun".</summary>
+    public static string SourceName(DamageSource source)
+    {
+        var attack = source.Attack == ShipAttack.Strike ? "discharge" : "gun";
+        return $"{TargetName(source.Ship, source.Kind)}, {attack}";
+    }
+
+    public static string DamageAmount(double damage)
+    {
+        return $"{damage:0}";
+    }
+
+    public const string DamageHeading = "Damage taken";
+
+    public const string ShieldColumn = "Shield";
+
+    public const string HullColumn = "Hull";
+
+    public const string NoDamage = "No damage taken.";
+
+    private static string TargetName(RosterShip ship, EnemyKind? kind)
+    {
+        return kind?.Name ?? (ship == RosterShip.Turret ? "Practice turret" : "Practice drone");
     }
 
     public static string RosterCount(int count)

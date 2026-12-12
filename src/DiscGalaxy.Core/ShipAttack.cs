@@ -1,0 +1,14 @@
+namespace DiscGalaxy.Core;
+
+/// <summary>
+/// How a target hurt the player's ship (<see cref="DamageSource"/>). Bumps into targets, asteroids and the wall do no
+/// damage (decision 0006), so they have no attack.
+/// </summary>
+public enum ShipAttack
+{
+    /// <summary>A round from its gun: a practice turret's, or an enemy's fixed forward gun.</summary>
+    Gun,
+
+    /// <summary>A raider's discharge at point-blank range (<see cref="ITarget.Strike"/>).</summary>
+    Strike,
+}

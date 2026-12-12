@@ -37,6 +37,9 @@ public interface ITarget
 
     ITarget Damaged(double damage);
 
+    /// <summary>It as the source of the damage its attack does to the ship (<see cref="DamageTaken"/>).</summary>
+    DamageSource Source(ShipAttack attack);
+
     /// <summary>Where a shot's path first meets its hull or its shield, or null when it misses.</summary>
     TargetContact? Meets(Segment path);
 

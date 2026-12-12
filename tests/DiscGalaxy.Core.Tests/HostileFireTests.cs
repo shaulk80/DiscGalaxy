@@ -33,7 +33,7 @@ public class HostileFireTests
         Assert.Equal(90, resolved.Ship.Hull);
         Assert.Equal(10, hit.Position.X, 6);
         Assert.Equal(0, hit.Position.Y, 6);
-        Assert.Equal(new ShipHit(hit.Position, 10, 0, false), hit);
+        Assert.Equal(new ShipHit(hit.Position, 10, 0, 10, false), hit);
         Assert.Empty(resolved.Rounds);
     }
 

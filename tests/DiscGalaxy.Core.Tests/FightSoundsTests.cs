@@ -104,7 +104,7 @@ public class FightSoundsTests
     [InlineData(4, true, new[] { FightSounds.ShipShieldHit, FightSounds.ShipBreakup })]
     public void A_hit_on_the_ship_sounds_its_shield_its_hull_or_its_break_up(double absorbed, bool destroyed, string[] expected)
     {
-        var step = StepWith([], [new ShipHit(Here, 10, absorbed, destroyed)]);
+        var step = StepWith([], [new ShipHit(Here, 10, absorbed, 10 - absorbed, destroyed)]);
 
         Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
     }
@@ -115,7 +115,7 @@ public class FightSoundsTests
     {
         var raiderAt = new Vec2(70, 0);
         var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [TestEnemies.At(new Vec2(-500, 0), 0), TestEnemies.RaiderAt(raiderAt, Math.PI)]);
-        var step = new FightStep(fight, [], [], [], [new ShipHit(Here, 10, 0, false)]) { Strikers = [1] };
+        var step = new FightStep(fight, [], [], [], [new ShipHit(Here, 10, 0, 10, false)]) { Strikers = [1] };
 
         Assert.Equal([new SoundCue(FightSounds.Strike, raiderAt), new SoundCue(FightSounds.ShipHullHit, Here)], FightSounds.Of(step, HeavyRoundDamage));
     }
