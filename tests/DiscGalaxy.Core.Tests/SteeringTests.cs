@@ -48,16 +48,25 @@ public class SteeringTests
         Assert.Equal(0, push.Y, 9);
     }
 
-    /// <summary>Spacing 40: a neighbor 10 px east pushes west by 1.5 * (1 - 10 / 40); one 50 px away or on the same spot gives none.</summary>
+    /// <summary>
+    /// Spacing 40, way east: a mate 10 px off pushes sideways only, by 1.5 * (1 - 10 / 40). One south pushes north and
+    /// one north pushes south; one a little off the line ahead pushes to the other side; one straight ahead sends this
+    /// one left (north), one straight behind sends it right (south), so the two split. One 50 px away or on the same
+    /// spot gives none.
+    /// </summary>
     [Theory]
-    [InlineData(10, -1.125)]
-    [InlineData(50, 0)]
-    [InlineData(0, 0)]
-    public void Another_enemy_nearer_than_the_spacing_pushes_away(double x, double expectedX)
+    [InlineData(0, 10, -1.125)]
+    [InlineData(0, -10, 1.125)]
+    [InlineData(8, -6, 1.125)]
+    [InlineData(10, 0, -1.125)]
+    [InlineData(-10, 0, 1.125)]
+    [InlineData(50, 0, 0)]
+    [InlineData(0, 0, 0)]
+    public void A_mate_nearer_than_the_spacing_pushes_sideways_only(double x, double y, double expectedY)
     {
-        var push = Steering.Apart(Vec2.Zero, [new Vec2(x, 0)], 40);
+        var push = Steering.Aside(Vec2.Zero, East, [new Vec2(x, y)], 40);
 
-        Assert.Equal(expectedX, push.X, 9);
-        Assert.Equal(0, push.Y, 9);
+        Assert.Equal(expectedY, push.Y, 9);
+        Assert.Equal(0, push.X, 9);
     }
 }

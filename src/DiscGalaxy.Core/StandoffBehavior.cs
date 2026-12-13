@@ -5,13 +5,13 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Holding off at a middle distance: the "standoff" object of an enemy's entry in game/data/enemies.json (the Brakk
 /// gunship). It keeps its nose on the lead point, closes in while the ship is farther than
-/// <see cref="KeepDistance"/> and brakes nearer, steering around asteroids and other enemies (<see cref="StandoffPilot"/>). Its gun
+/// <see cref="KeepDistance"/> and brakes nearer, steering around asteroids (<see cref="StandoffPilot"/>). Its gun
 /// winds up whenever the ship is within range and the lead point within the fire cone. Its turn rate (its flight
 /// values) decides how fast a ship circling it reaches its flanks.
 /// </summary>
 /// <param name="FireCone">Radians the lead point may be off the nose for a wind-up to start (half the cone).</param>
 /// <param name="KeepDistance">Pixels from the ship it closes in to, and stops at.</param>
-/// <param name="Clearance">Pixels it keeps from asteroids and other enemies.</param>
+/// <param name="Clearance">Pixels it keeps from asteroids.</param>
 public sealed record StandoffBehavior(
     [property: JsonPropertyName("fireCone"), JsonRequired] double FireCone,
     [property: JsonPropertyName("keepDistance"), JsonRequired] double KeepDistance,

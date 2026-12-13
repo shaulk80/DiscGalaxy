@@ -357,7 +357,7 @@ try {
     Invoke-Godot 'gunship check' @('--headless', '--path', 'game', 'res://checks/GunshipCheck.tscn')
     # Sets up the raider fight: it signals, rushes and rams the still ship, then retreats; hit by the check, it repairs part of it.
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
-    # Sets up the war party (gunship, raider, pirates): all fly and hurt the still ship, and keep out of each other's way.
+    # Sets up the war party (gunship, raider, pirates): all fly and hurt the still ship; the pirates gather without waiting out a regroup and never stack.
     Invoke-Godot 'mixed fight check' @('--headless', '--path', 'game', 'res://checks/MixedFightCheck.tscn')
     # The art style (decision 0017): the sprites load, and the training and gunship fights start drawn by the sprite painter.
     Invoke-Godot 'style check' @('--headless', '--path', 'game', 'res://checks/StyleCheck.tscn')

@@ -109,15 +109,14 @@ public class StandoffPilotTests
     }
 
     /// <summary>
-    /// Closing in on a ship 800 px east, it steers around a raider 60 px ahead (hull circle 10 px, grown by the
-    /// gunship's 44.7 and its 20 px clearance): one a little south turns it north, counterclockwise, and the other way
-    /// round; alone it flies straight.
+    /// Closing in on a ship 800 px east, it flies straight through a raider 60 px ahead, a little south or north of
+    /// its way, as it does alone (decision 0025).
     /// </summary>
     [Theory]
-    [InlineData(5.0, -1)]
-    [InlineData(-5.0, 1)]
-    [InlineData(null, 0)]
-    public void It_steers_around_another_enemy_on_its_way(double? raiderY, int turnSign)
+    [InlineData(5.0)]
+    [InlineData(-5.0)]
+    [InlineData(null)]
+    public void It_flies_through_another_enemy_on_its_way(double? raiderY)
     {
         var gunship = TestEnemies.GunshipAtOrigin();
         var ship = new ShipState(new Vec2(800, 0), Vec2.Zero, 0);
@@ -125,6 +124,7 @@ public class StandoffPilotTests
 
         var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, new Surroundings(ship, targets, 0, TestArenas.Open, 0), 0.1);
 
-        Assert.Equal(turnSign, Math.Sign(input.Turn));
+        Assert.Equal(0, input.Turn);
+        Assert.Equal(1, input.Thrust);
     }
 }

@@ -85,21 +85,44 @@ public class EnemyPilotTests
     }
 
     /// <summary>
-    /// In a run-in at a ship 1000 px east, a gunship 80 px ahead and 5 px south (hull circle 44.7 px, grown by the
-    /// fighter's 10 and its 20 px clearance) bends the way north, counterclockwise; a swarm mate on the same spot, 80 px
-    /// off with spacing 40, leaves the way straight.
+    /// In a run-in at a ship 1000 px east, a gunship 30 px ahead and 5 px south flies through (decision 0025): the
+    /// way stays straight and the fighter thrusts. A swarm mate on the same spot, nearer than the spacing of 40, only
+    /// pushes it sideways, north, away from the mate, and never brakes it.
     /// </summary>
     [Theory]
-    [InlineData("gunship", -1)]
-    [InlineData("fighter", 0)]
-    public void A_run_in_steers_around_other_kinds_of_enemy_but_not_around_its_swarm(string other, int turnSign)
+    [InlineData("gunship", 0)]
+    [InlineData("fighter", -1)]
+    public void A_run_in_flies_through_other_enemies_and_slides_aside_from_its_mates(string other, int turnSign)
     {
         var fighter = TestEnemies.At(Vec2.Zero, 0);
-        var position = new ShipState(new Vec2(80, 5), Vec2.Zero, 0);
+        var position = new ShipState(new Vec2(30, 5), Vec2.Zero, 0);
         var ahead = other == "gunship" ? TestEnemies.GunshipAtOrigin() with { Motion = position } : TestEnemies.At(position.Position, 0);
 
         var input = EnemyPilot.Steer(fighter, TestEnemies.Passes, new Surroundings(ShipAt(1000, 0), [fighter, ahead], 0, TestArenas.Open, 0), 0.1);
 
         Assert.Equal(turnSign, Math.Sign(input.Turn));
+        Assert.Equal(1, input.Thrust);
+    }
+
+    /// <summary>
+    /// Holding at the gathering point (300 px west of the ship, which faces east) with its nose east, the fighter
+    /// strafes off a mate 20 px away: one to its right (south) or straight ahead sends it left, one to its left or
+    /// straight behind sends it right; with no mate within the spacing of 40 it does not strafe.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 20, -1)]
+    [InlineData(20, 0, -1)]
+    [InlineData(0, -20, 1)]
+    [InlineData(-20, 0, 1)]
+    [InlineData(0, 60, 0)]
+    public void Holding_at_the_gathering_point_it_strafes_off_a_mate_too_near(double mateX, double mateY, int strafeSign)
+    {
+        var holding = PassState.Begin(PassPhase.Regroup, 0);
+        var fighter = TestEnemies.At(new Vec2(-300, 0), 0, pass: holding);
+        var mate = TestEnemies.At(new Vec2(-300 + mateX, mateY), 0, pass: holding);
+
+        var input = EnemyPilot.Steer(fighter, TestEnemies.Passes, new Surroundings(ShipAt(0, 0), [fighter, mate], 0, TestArenas.Open, 0), 0.1);
+
+        Assert.Equal(strafeSign, Math.Sign(input.Strafe));
     }
 }

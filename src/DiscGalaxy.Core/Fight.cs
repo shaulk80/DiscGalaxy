@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// Everything that changes during a fight: the player's ship, its weapon slots and the set that fires, the targets
 /// (practice drones and turrets, enemy ships), the rounds and missiles in flight (the hostile rounds apart), and the
 /// time since the start. <see cref="Step"/> flies the ship, moves the targets (drones along their patrols, enemies
-/// as their behavior steers them), bumps enemies apart (<see cref="EnemyCollisions"/>), then ship and targets, takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
+/// as their behavior steers them; enemies pass through each other, decision 0025), bumps ship and targets, takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
 /// and the missiles and applies theirs, lets the targets' guns fire and their rounds hit, then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
@@ -127,8 +127,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var seconds = Seconds + deltaSeconds;
         var flown = Ship.Step(flight, ship, arena, deltaSeconds);
         var moved = Targets.Select((target, index) => target.Moved(new Surroundings(flown.Motion, Targets, index, arena, seconds), deltaSeconds)).ToList();
-        var targets = EnemyCollisions.Bump(moved, arena);
-        var bump = TargetCollisions.Bump(flown.Motion, ship.HullShape, targets, arena);
+        var bump = TargetCollisions.Bump(flown.Motion, ship.HullShape, moved, arena);
 
         // A bump may press the ship into an asteroid or the wall; they win, as they do in the ship's own step.
         var bumped = flown with { Motion = ArenaCollisions.Resolve(bump.Ship, ship.HullShape, arena) };
