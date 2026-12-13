@@ -9,3 +9,4 @@ Date: 2026-12-07. Asked by the owner during the M4 playtest (task 6): the ram di
 - **Dodging:** in a 60 s Core run against a still ship with the real data, a sideways dash once the raider is within 150 px dodged every rush (the ram: every rush); within 250 px, 5 of 7 (the ram: 7 of 7); an early dash (400 px or more) dodged almost none, as with the ram. The shield answers it as before.
 - **Rejected:** a separate short wind-up at point-blank range (the 1 s signal is already the warning, and a second one would make it slower than the ram); damage from an expanding ring that the ship could outrun (harder to read, and the strike is meant to be point-blank).
 - **Revisit when:** the playtest finds the late dash too hard against the 70 px ring, the flash too weak or too long, or wants a knockback on the ship.
+- **Changed by 0028 (M7 task 9):** the strike is still the only way a rush ends in a retreat; a rush that does not strike ends in a regroup and a new signal.

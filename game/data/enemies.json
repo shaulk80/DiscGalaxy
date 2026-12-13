@@ -120,6 +120,9 @@
         "rushRange": 1100,
         "signalSeconds": 1.0,
         "runSeconds": 3,
+        "rushSeconds": 8,
+        "loseSeconds": 0.5,
+        "regroupSeconds": 0.8,
         "strikeRadius": 85,
         "strikeDamage": 20,
         "clearance": 60
