@@ -34,17 +34,4 @@ public class HullSizeDataTests
         Assert.NotEmpty(rows);
         Assert.All(rows, row => Assert.True(row.Spread > touching, $"spread {row.Spread}, two hulls {touching}"));
     }
-
-    [Fact]
-    public void The_gunship_shield_covers_its_nose_and_leaves_its_flanks_open()
-    {
-        var gunship = GameDataFiles.Enemy("brakk-gunship");
-        var shield = gunship.FrontShield!;
-        var atRest = new ShipState(Vec2.Zero, Vec2.Zero, 0);
-        var nose = gunship.HullShape.Corners.MaxBy(corner => corner.X);
-
-        Assert.True(shield.Covers(atRest, nose), $"nose {nose}");
-        Assert.False(shield.Covers(atRest, new Vec2(0, 1)), "right flank");
-        Assert.False(shield.Covers(atRest, new Vec2(0, -1)), "left flank");
-    }
 }

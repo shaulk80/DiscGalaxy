@@ -36,10 +36,12 @@ public class SwarmFightTests
     }
 
     /// <summary>
-    /// Against a still ship every regroup ends with the whole swarm at the gathering point, so no pirate held up by a
-    /// mate keeps the others waiting out the phase time. (Behind a circling ship the gathering point swings with its
-    /// nose, and the swarm leaves on the phase time, as it did before decision 0025.) In the run that set this, none
-    /// was waited out; with the old spacing push and bumps, one in the war party was.
+    /// Against a still ship no regroup waits out the phase time because a pirate short of the gathering point has a
+    /// mate nearer than the spacing in its way. (Behind a circling ship the gathering point swings with its nose, and the
+    /// swarm leaves on the phase time, as it did before decision 0025.) A regroup may still wait out the phase time for
+    /// a pirate that flies round an asteroid: the raider's strikes push the still ship about, and in the war party after
+    /// M7 task 8b they push it beside the asteroid at (1300, 300), between it and the gathering point. With the old
+    /// spacing push and bumps, one regroup in the war party was held up by mates.
     /// </summary>
     [Theory]
     [MemberData(nameof(StillRuns))]
@@ -48,7 +50,7 @@ public class SwarmFightTests
         var run = Fly(id, ShipInput.None);
 
         Assert.True(run.Regroups >= 3, $"{run.Regroups} regroups");
-        Assert.True(run.WaitedOut == 0, $"{run.WaitedOut} of {run.Regroups} regroups waited out the phase time");
+        Assert.True(run.HeldUp == 0, $"{run.HeldUp} of {run.Regroups} regroups waited out the phase time for a pirate held up by a mate ({run.WaitedOut} waited out in all)");
     }
 
     /// <summary>
@@ -81,12 +83,12 @@ public class SwarmFightTests
         var ship = GameDataFiles.Ship() with { HullPoints = 1e9 };
         var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Id == id);
         var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies()).Value!);
-        var run = new SwarmRun(0, 0, 0);
+        var run = new SwarmRun(0, 0, 0, 0);
         for (var step = 0; step < Steps; step++)
         {
-            var before = Swarm(fight);
-            fight = fight.Step(flight, WeaponInput.None, ship, arena, Step).Fight;
-            run = run.After(before, Swarm(fight), Step);
+            var next = fight.Step(flight, WeaponInput.None, ship, arena, Step).Fight;
+            run = run.After(fight, next, arena, Step);
+            fight = next;
         }
 
         return run;
@@ -98,15 +100,31 @@ public class SwarmFightTests
         return [.. fight.Targets.OfType<Enemy>().Where(enemy => !enemy.IsBroken && enemy.Kind.Passes is not null)];
     }
 
-    /// <summary>How many regroups ended, how many of them on the phase time, and how many steps ended with two mates stacked.</summary>
-    private sealed record SwarmRun(int Regroups, int WaitedOut, int StackedSteps)
+    /// <summary>
+    /// How many regroups ended, how many of them on the phase time, how many of those with a pirate held up by a mate,
+    /// and how many steps ended with two mates stacked.
+    /// </summary>
+    private sealed record SwarmRun(int Regroups, int WaitedOut, int HeldUp, int StackedSteps)
     {
-        public SwarmRun After(IReadOnlyList<Enemy> before, IReadOnlyList<Enemy> after, double deltaSeconds)
+        public SwarmRun After(Fight beforeStep, Fight afterStep, ArenaLayout arena, double deltaSeconds)
         {
+            var before = Swarm(beforeStep);
+            var after = Swarm(afterStep);
             var left = before.Count == after.Count
                 && Enumerable.Range(0, after.Count).Any(index => before[index].Pass.Phase == PassPhase.Regroup && after[index].Pass.Phase == PassPhase.SwingOut);
             var waitedOut = left && before.Min(enemy => enemy.Pass.Seconds) + deltaSeconds >= before[0].Kind.Passes!.PhaseSeconds;
-            return new SwarmRun(Regroups + (left ? 1 : 0), WaitedOut + (waitedOut ? 1 : 0), StackedSteps + (AnyStacked(after) ? 1 : 0));
+            var heldUp = waitedOut && HeldUpByMate(beforeStep, before, arena);
+            return new SwarmRun(Regroups + (left ? 1 : 0), WaitedOut + (waitedOut ? 1 : 0), HeldUp + (heldUp ? 1 : 0), StackedSteps + (AnyStacked(after) ? 1 : 0));
+        }
+
+        /// <summary>A pirate short of the gathering point (beyond the arrive radius) has a mate nearer than the spacing.</summary>
+        private static bool HeldUpByMate(Fight fight, IReadOnlyList<Enemy> swarm, ArenaLayout arena)
+        {
+            var behavior = swarm[0].Kind.Passes!;
+            var self = fight.Targets.ToList().FindIndex(target => target is Enemy { IsBroken: false, Kind.Passes: not null });
+            var point = PassCycle.GatheringPoint(swarm[0], behavior, new Surroundings(fight.Ship.Motion, fight.Targets, self, arena, fight.Seconds));
+            return Enumerable.Range(0, swarm.Count).Any(pirate => (swarm[pirate].Position - point).Length > behavior.ArriveRadius
+                && Enumerable.Range(0, swarm.Count).Any(mate => mate != pirate && (swarm[mate].Position - swarm[pirate].Position).Length < behavior.Spacing));
         }
 
         private static bool AnyStacked(IReadOnlyList<Enemy> swarm)

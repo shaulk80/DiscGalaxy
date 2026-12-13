@@ -95,6 +95,26 @@ public class StandoffPilotTests
         Assert.Equal(0, input.Turn, 9);
     }
 
+    /// <summary>
+    /// Owner's hand test of M7 task 8b: aiming at the lead point showed a circling ship the open flank. Holding with the
+    /// ship 200 px ahead, crossing south at 200 px/s (its lead point about 0.4 rad off the nose): while the gun cools
+    /// down the nose, and its shield, stays on the ship; when the gun is ready or winds up it turns onto the lead point.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 1, 0)]
+    [InlineData(0, 0, 1)]
+    [InlineData(0.2, 0, 1)]
+    public void Holding_it_faces_the_ship_while_its_gun_cools_down_and_the_lead_point_to_fire(double windUp, double cooldown, double turn)
+    {
+        var gunship = TestEnemies.GunshipAtOrigin() with { Gun = new GunState(windUp, cooldown) };
+        var ship = new ShipState(new Vec2(200, 0), new Vec2(0, 200), 0);
+
+        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, TestArenas.Open), 0.1);
+
+        Assert.Equal(0, input.Thrust);
+        Assert.Equal(turn, input.Turn, 9);
+    }
+
     /// <summary>The gun may wind up with the ship in range (500) and within 0.1 rad of the nose, at any distance in range.</summary>
     [Theory]
     [InlineData(400, 0, true)]
