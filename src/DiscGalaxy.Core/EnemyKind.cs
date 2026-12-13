@@ -20,6 +20,7 @@ namespace DiscGalaxy.Core;
 /// <param name="FrontShield">A shield over its nose; left out, none.</param>
 /// <param name="Repair">Self-repair after some time without a hit; left out, none.</param>
 /// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (arena.json's droneKnock.mass).</param>
+/// <param name="Cost">What one of them takes from a random fight's budget (<see cref="RandomFight"/>); left out, no random fight brings it.</param>
 public sealed record EnemyKind(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -32,7 +33,8 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("raid")] RaidBehavior? Raid = null,
     [property: JsonPropertyName("frontShield")] FrontShieldParameters? FrontShield = null,
     [property: JsonPropertyName("repair")] RepairParameters? Repair = null,
-    [property: JsonPropertyName("mass")] double? Mass = null)
+    [property: JsonPropertyName("mass")] double? Mass = null,
+    [property: JsonPropertyName("cost")] double? Cost = null)
 {
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
     [JsonIgnore]
@@ -62,7 +64,8 @@ public sealed record EnemyKind(
             ?? BehaviorError(name)
             ?? FrontShield?.Error($"{name}.frontShield")
             ?? Repair?.Error($"{name}.repair")
-            ?? (Mass is { } mass ? DataChecks.Positive($"{name}.mass", mass) : null);
+            ?? (Mass is { } mass ? DataChecks.Positive($"{name}.mass", mass) : null)
+            ?? (Cost is { } cost ? DataChecks.Positive($"{name}.cost", cost) : null);
     }
 
     private string? BehaviorError(string name)

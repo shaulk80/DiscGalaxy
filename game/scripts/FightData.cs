@@ -9,7 +9,8 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
     /// <summary>Reads ship.json, arena.json, weapons.json, enemies.json and fights.json, arms the slots and sets up the fight; the first error wins.</summary>
     /// <param name="loadout">The weapon ids picked on the loadout screen, or null for ship.json's slots.</param>
     /// <param name="fightId">The fight picked on the loadout screen, or null for the first in fights.json.</param>
-    public static Result<FightData> Load(Loadout? loadout = null, string? fightId = null)
+    /// <param name="seed">Decides a random fight's enemies and starts; other fights leave it unused.</param>
+    public static Result<FightData> Load(Loadout? loadout = null, string? fightId = null, int seed = 0)
     {
         var ship = DataFiles.LoadShip();
         var arena = DataFiles.LoadArena();
@@ -32,7 +33,12 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
             return Result<FightData>.Fail(weapons.Error ?? "The ship's slots could not be armed.");
         }
 
-        var targets = fights.Value.Find(fightId).Targets(arena.Value, enemies.Value);
-        return Result<FightData>.Ok(new FightData(ship.Value, arena.Value, weapons.Value, targets));
+        var targets = fights.Value.Find(fightId).Targets(arena.Value, enemies.Value, seed);
+        if (targets.Value is null)
+        {
+            return Result<FightData>.Fail(targets.Error ?? "The fight's targets could not be set up.");
+        }
+
+        return Result<FightData>.Ok(new FightData(ship.Value, arena.Value, weapons.Value, targets.Value));
     }
 }

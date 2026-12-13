@@ -11,4 +11,7 @@ public enum FightGroup
 
     /// <summary>Enemies of more than one kind.</summary>
     Mixed,
+
+    /// <summary>Enemies drawn at random for a budget (<see cref="RandomFight"/>).</summary>
+    Random,
 }

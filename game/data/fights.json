@@ -54,6 +54,22 @@
         { "enemy": "rustborn-raider", "x": -1200, "y": 900 },
         { "enemy": "pirate", "x": 0, "y": -1400, "count": 3, "spread": 100 }
       ]
+    },
+    {
+      "id": "random",
+      "name": "Random mix",
+      "random": {
+        "budget": 11,
+        "nearest": 1200,
+        "farthest": 2000,
+        "apart": 800,
+        "spread": 100,
+        "kinds": [
+          { "enemy": "pirate", "most": 3 },
+          { "enemy": "brakk-gunship", "most": 1 },
+          { "enemy": "rustborn-raider", "most": 1 }
+        ]
+      }
     }
   ]
 }
