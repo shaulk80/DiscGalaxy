@@ -5,9 +5,11 @@ namespace DiscGalaxy.Core;
 /// is farther than the keep distance plus what braking takes, or while an asteroid blocks its line to the ship
 /// (owner's hand test: it waited behind a rock the ship hid behind); then its nose turns onto the way to the lead
 /// point (<see cref="EnemyPilot.LeadPoint"/>), bent around asteroids, and the engine thrusts while that way is ahead.
-/// Otherwise it brakes and holds, its nose straight on the lead point, so the bend off a nearby asteroid cannot keep
-/// its gun off the ship (owner's hand test: it sat by a rock, nose away, and never fired). It never backs away: a
-/// ship that comes nearer meets a slow turn.
+/// Otherwise it brakes and holds, its nose straight on the ship while its gun cools down, so its shielded front faces
+/// a ship that circles it (owner's hand test of M7 task 8b: aiming ahead of a circling ship showed it the open flank),
+/// and straight on the lead point once the gun is ready, through the wind-up and the burst; so the bend off a nearby
+/// asteroid cannot keep its gun off the ship (owner's hand test: it sat by a rock, nose away, and never fired). It
+/// never backs away: a ship that comes nearer meets a slow turn.
 /// </summary>
 public static class StandoffPilot
 {
@@ -21,7 +23,8 @@ public static class StandoffPilot
         var room = distance - behavior.KeepDistance - EnemyPilot.StoppingDistance(enemy, closingSpeed);
         var moving = room > 0 || Blocked(enemy.Position, around.Ship.Position, around.Arena);
         var flies = moving && Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
-        return EnemyPilot.Turned(enemy, moving ? way : toGoal, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
+        var facing = enemy.Gun.Cooldown > 0 ? toShip : toGoal;
+        return EnemyPilot.Turned(enemy, moving ? way : facing, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
     }
 
     /// <summary>True when an asteroid lies on the straight line from the enemy to the ship, so its rounds would stop there.</summary>

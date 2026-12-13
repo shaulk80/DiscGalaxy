@@ -64,7 +64,7 @@
         "brakeDeceleration": 200,
         "strafeAcceleration": 100,
         "maxSpeed": 250,
-        "turnRate": 1.2,
+        "turnRate": 1.5,
         "assistDrag": 0.3,
         "assistMode": "sideGrip",
         "assistGrip": 2.0,
