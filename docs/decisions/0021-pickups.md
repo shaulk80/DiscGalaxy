@@ -8,4 +8,4 @@ Date: 2026-12-12. Made by Claude for M7 task 3, on the owner's answer in the pla
 - **Coming back:** a taken pickup is away for its kind's respawn time, then lies ready again. While it is away a faint ring at its spot fills clockwise from the top, so the player can see where and when it returns.
 - **Look and sound:** drawn in code in the M5 style (`PickupArt`), in the color of the HUD bar it fills: cyan with a bolt for energy, green with a cross for repair; taking one flashes it and its HUD bar. Two sounds from the sound bake, `energy-pickup` and `repair-pickup`, picked by the owner.
 - **Result screen:** repairs do not change the damage taken by source; it still counts every hit, so its Hull column can add up to more than the hull points.
-- **First values:** energy 50 of the bar's 100, back after 20 s; repair 25 of 100 hull points, back after 35 s; radius 28; two of each, about 1100 to 1550 px from the center. Tuned in the M7 hand test (task 7).
+- **First values:** energy 50 of the bar's 100, back after 20 s; repair 25 of 100 hull points, back after 35 s; radius 28; two of each, about 1100 to 1550 px from the center. Tuned in the M7 hand test (task 10).

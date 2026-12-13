@@ -1,6 +1,6 @@
 # 0024: Random fights: an enemy budget, kinds capped at the war party, a seed per launch
 
-Date: 2026-12-13. Proposed by Claude in M7 task 6, following the task text in `docs/plan.md` (M7) and the owner's answer of 2026-12-12 (random mode spends an enemy budget). The owner's hand test on 2026-12-13 passed with no changes (`docs/manual/M7.md`); values wait for the hand test of task 7.
+Date: 2026-12-13. Proposed by Claude in M7 task 6, following the task text in `docs/plan.md` (M7) and the owner's answer of 2026-12-12 (random mode spends an enemy budget). The owner's hand test on 2026-12-13 passed with no changes (`docs/manual/M7.md`); values wait for the hand test of task 10.
 
 - **Data:** each enemy kind has a `cost` in `enemies.json` (pirate fighter 2, Rustborn raider 4, Brakk gunship 5); left out, no random fight brings the kind. A fight in `fights.json` with a `random` object instead of `drones` and `enemies` is a random fight: `budget` 11, the `kinds` it may bring with their `most` (3 pirates, 1 gunship, 1 raider), and where groups start: `nearest` 1200 and `farthest` 2000 px from the ship, `apart` 800 px between groups, `spread` 100 px in a row.
 - **Mixes limited to what task 5 tuned:** the most of each kind is the war party (decision 0023), so every random fight is the war party or a part of it; no kind comes twice as a gunship or raider, and pirates never come more than three when mixed.
