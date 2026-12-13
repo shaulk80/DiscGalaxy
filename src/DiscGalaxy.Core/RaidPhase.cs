@@ -15,6 +15,9 @@ public enum RaidPhase
     /// <summary>Flies at the ship at full thrust to strike it at point-blank range.</summary>
     Rush,
 
-    /// <summary>Flies back out to its hold distance.</summary>
+    /// <summary>Flies back out to its hold distance after a strike.</summary>
     Retreat,
+
+    /// <summary>A short hold after a rush that did not strike, which ends in a new signal; it flies as in a hold.</summary>
+    Regroup,
 }

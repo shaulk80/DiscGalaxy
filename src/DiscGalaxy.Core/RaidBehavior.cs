@@ -5,7 +5,8 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Hit and run: the "raid" object of an enemy's entry in game/data/enemies.json (the Rustborn raider). It holds off
 /// at <see cref="HoldDistance"/> from the ship, signals, rushes in and strikes the ship, then retreats to the hold
-/// distance and starts again (<see cref="RaidCycle"/>, <see cref="RaidPilot"/>). It has no gun: its attack is a
+/// distance and starts again (<see cref="RaidCycle"/>, <see cref="RaidPilot"/>). A rush that does not strike ends in a
+/// short regroup and a new signal, not a retreat, so the pressure stays on until it strikes. It has no gun: its attack is a
 /// high-voltage strike at point-blank range in the rush (<see cref="Enemy.Strike"/>), and the signal is its warning.
 /// Its top speed (its flight values) decides whether the ship can outrun it.
 /// </summary>
@@ -13,7 +14,10 @@ namespace DiscGalaxy.Core;
 /// <param name="HoldSeconds">Seconds it holds before the next signal.</param>
 /// <param name="RushRange">A signal starts only with the ship nearer than this; also the length of the signal's line.</param>
 /// <param name="SignalSeconds">Seconds of the signal: glow and line, nose on the ship, before the rush.</param>
-/// <param name="RunSeconds">The longest a rush or a retreat lasts.</param>
+/// <param name="RunSeconds">The longest a retreat lasts.</param>
+/// <param name="RushSeconds">The longest a rush lasts, a safety cap: a rush ends sooner when it misses or loses ground.</param>
+/// <param name="LoseSeconds">A rush ends once it has lost ground on the ship for this long without a break.</param>
+/// <param name="RegroupSeconds">Seconds it holds after a rush that did not strike, before the next signal.</param>
 /// <param name="StrikeRadius">Pixels from its center: in a rush, it strikes once the ship's hull comes this near; the ring the strike flashes.</param>
 /// <param name="StrikeDamage">Damage a strike does to the ship; the ship's shield takes it as it takes a round.</param>
 /// <param name="Clearance">Pixels it keeps from asteroids, and from the ship when it is not rushing; its hold point keeps it from other enemies too.</param>
@@ -23,6 +27,9 @@ public sealed record RaidBehavior(
     [property: JsonPropertyName("rushRange"), JsonRequired] double RushRange,
     [property: JsonPropertyName("signalSeconds"), JsonRequired] double SignalSeconds,
     [property: JsonPropertyName("runSeconds"), JsonRequired] double RunSeconds,
+    [property: JsonPropertyName("rushSeconds"), JsonRequired] double RushSeconds,
+    [property: JsonPropertyName("loseSeconds"), JsonRequired] double LoseSeconds,
+    [property: JsonPropertyName("regroupSeconds"), JsonRequired] double RegroupSeconds,
     [property: JsonPropertyName("strikeRadius"), JsonRequired] double StrikeRadius,
     [property: JsonPropertyName("strikeDamage"), JsonRequired] double StrikeDamage,
     [property: JsonPropertyName("clearance"), JsonRequired] double Clearance) : IEnemyBehavior
@@ -43,7 +50,7 @@ public sealed record RaidBehavior(
         return false;
     }
 
-    /// <summary>How far the signal has come, 0 to 1; full through the rush; 0 while it holds or retreats.</summary>
+    /// <summary>How far the signal has come, 0 to 1; full through the rush; 0 while it holds, regroups or retreats.</summary>
     public double SignalFraction(RaidState raid)
     {
         return raid.Phase switch
@@ -62,6 +69,9 @@ public sealed record RaidBehavior(
             ?? RushRangeError(name)
             ?? DataChecks.Positive($"{name}.signalSeconds", SignalSeconds)
             ?? DataChecks.Positive($"{name}.runSeconds", RunSeconds)
+            ?? DataChecks.Positive($"{name}.rushSeconds", RushSeconds)
+            ?? DataChecks.Positive($"{name}.loseSeconds", LoseSeconds)
+            ?? DataChecks.NonNegative($"{name}.regroupSeconds", RegroupSeconds)
             ?? DataChecks.Positive($"{name}.strikeRadius", StrikeRadius)
             ?? DataChecks.Positive($"{name}.strikeDamage", StrikeDamage)
             ?? DataChecks.NonNegative($"{name}.clearance", Clearance);

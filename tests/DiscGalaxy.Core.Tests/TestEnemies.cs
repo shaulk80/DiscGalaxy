@@ -105,6 +105,9 @@ public static class TestEnemies
         RushRange: 400,
         SignalSeconds: 0.5,
         RunSeconds: 2,
+        RushSeconds: 4,
+        LoseSeconds: 0.3,
+        RegroupSeconds: 0.4,
         StrikeRadius: 30,
         StrikeDamage: 10,
         Clearance: 20);
