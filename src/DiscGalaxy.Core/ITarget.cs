@@ -46,7 +46,7 @@ public interface ITarget
     /// <summary>The point of its hull nearest to the given point, the point itself when it is inside: what a blast reaches.</summary>
     Vec2 NearestPoint(Vec2 point);
 
-    /// <summary>True when its shield covers the side the point lies on, so a blast centered there does no damage.</summary>
+    /// <summary>True when its shield covers the hull point nearest the given point, so a blast centered there does no damage.</summary>
     bool Guards(Vec2 point);
 
     /// <summary>Where the ship's hull overlaps it: the push that moves the ship out, or null.</summary>

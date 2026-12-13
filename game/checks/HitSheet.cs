@@ -1,3 +1,5 @@
+using System.Linq;
+using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game.Checks;
@@ -5,13 +7,21 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// A sheet for a look at the hits and kills (<see cref="HitCheck"/>), drawn by the style's painter on the arena's
 /// background, each row at several ages: a pirate's kill and a raider's, a missile's shockwave, sparks from an
-/// autocannon round and a gunship's round, a hit rippling on the player's shield and on an enemy's front shield.
+/// autocannon round and a gunship's round, a hit rippling on the player's shield and on the gunship's shielded front
+/// (its hull from enemies.json, at <see cref="GunshipScale"/>).
 /// </summary>
 public partial class HitSheet : Node2D
 {
     private const float ColumnWidth = 240;
 
     private const float Left = 130;
+
+    private const string GunshipId = "brakk-gunship";
+
+    /// <summary>The gunship's hull is drawn at this share of its size, so it fits a column.</summary>
+    private const float GunshipScale = 0.6f;
+
+    private static readonly Color HullLine = new(0.5f, 0.5f, 0.6f, 0.6f);
 
     /// <summary>The effects' ages, as shares of their time.</summary>
     private static readonly float[] Ages = [0.02f, 0.12f, 0.3f, 0.5f, 0.75f];
@@ -52,14 +62,22 @@ public partial class HitSheet : Node2D
     private void DrawRipples(StylePainter painter, float x, float age)
     {
         var ripple = new ShieldRipple(null, -0.4f, age * ShieldRipples.Seconds, ShieldRipples.Seconds);
-        var ship = new ShieldRing(new Vector2(x - 55, 660), 36, 0, Mathf.Pi, false);
+        var ship = new ShieldRing(new Vector2(x - 55, 660), 36, 0);
         DrawSetTransform(ship.Center, 0, Vector2.One);
         painter.DrawShield(this, ship.Radius, false);
         painter.DrawShieldRipple(this, ship with { Center = Vector2.Zero }, ripple);
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
 
-        var enemy = new ShieldRing(new Vector2(x + 50, 600), 70, Mathf.Pi / 2, 1.1f, true);
-        painter.DrawFrontShield(this, enemy.Center, enemy.Radius, enemy.Heading, enemy.HalfAngle, false);
-        painter.DrawShieldRipple(this, enemy, ripple with { Angle = 0.7f });
+        if (DataFiles.LoadEnemies().Value?.Find(GunshipId) is not { FrontShield: { } frontShield } gunship)
+        {
+            return;
+        }
+
+        var hull = new Polygon([.. gunship.HullShape.Corners.Select(corner => corner * GunshipScale)]);
+        var enemy = new HullShield(new Vector2(x + 50, 600), Mathf.Pi / 2, (float)frontShield.HalfAngle, hull);
+        Vector2[] outline = [.. hull.Placed(Vec2.Zero, enemy.Heading).Corners.Select(corner => enemy.Center + corner.ToGodot())];
+        DrawPolyline([.. outline, outline[0]], HullLine, 1, true);
+        painter.DrawFrontShield(this, enemy, false);
+        painter.DrawHullShieldRipple(this, enemy, ripple with { Angle = 0.4f });
     }
 }

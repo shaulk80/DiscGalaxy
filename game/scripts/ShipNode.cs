@@ -110,7 +110,7 @@ public partial class ShipNode : Node2D
         }
 
         // The ripples' angles count from the heading, and the node is turned by it, so the ring is drawn with heading 0.
-        var ring = new ShieldRing(Vector2.Zero, _shieldRadius, 0, Mathf.Pi, false);
+        var ring = new ShieldRing(Vector2.Zero, _shieldRadius, 0);
         foreach (var ripple in _ripples.All)
         {
             _painter.DrawShieldRipple(this, ring, ripple);

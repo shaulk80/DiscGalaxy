@@ -268,11 +268,11 @@ public partial class CombatView : Node2D
         _painter.DrawEnemy(this, enemy.Kind.Id, outline, center, heading, radius, (float)enemy.Condition, _effects.IsFlashing(index), enemy.Repairing);
         if (enemy.Kind.FrontShield is { } shield)
         {
-            _painter.DrawFrontShield(this, center, (float)shield.Radius, heading, (float)shield.HalfAngle, _effects.IsShieldFlashing(index));
-            var ring = new ShieldRing(center, (float)shield.Radius, heading, (float)shield.HalfAngle, true);
+            var hullShield = new HullShield(center, heading, (float)shield.HalfAngle, enemy.Kind.HullShape);
+            _painter.DrawFrontShield(this, hullShield, _effects.IsShieldFlashing(index));
             foreach (var ripple in _effects.Ripples.On(index))
             {
-                _painter.DrawShieldRipple(this, ring, ripple);
+                _painter.DrawHullShieldRipple(this, hullShield, ripple);
             }
         }
 

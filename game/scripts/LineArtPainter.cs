@@ -32,8 +32,6 @@ public abstract class LineArtPainter : StylePainter
 
     private static readonly Color DroneColor = new(1f, 0.6f, 0.2f);
 
-    private static readonly Color EnemyShieldColor = new(1f, 0.75f, 0.85f, 0.8f);
-
     private static readonly Color FlashColor = new(1f, 1f, 1f);
 
     private static readonly Color RoundColor = new(1f, 0.95f, 0.6f);
@@ -69,11 +67,6 @@ public abstract class LineArtPainter : StylePainter
 
         arc[DischargeKinks] = arc[0];
         canvas.DrawPolyline(arc, FlashColor with { A = 0.8f * fade }, 2, true);
-    }
-
-    public override void DrawFrontShield(CanvasItem canvas, Vector2 center, float radius, float heading, float halfAngle, bool flashing)
-    {
-        canvas.DrawArc(center, radius, heading - halfAngle, heading + halfAngle, 24, flashing ? FlashColor : EnemyShieldColor, flashing ? 4 : 3, true);
     }
 
     /// <summary>The hull left, as a ring that shrinks clockwise from the top; none while the target is whole.</summary>

@@ -79,7 +79,6 @@
         "aimLine": 1000
       },
       "frontShield": {
-        "radius": 136,
         "halfAngle": 1.1
       },
       "standoff": {

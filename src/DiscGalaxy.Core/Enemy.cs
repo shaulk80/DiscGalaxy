@@ -5,9 +5,10 @@ namespace DiscGalaxy.Core;
 /// moves its own state on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
-/// Shots, blasts and bumps meet its hull outline; a shield over its nose (<see cref="EnemyKind.FrontShield"/>) stops
-/// shots from the front first and takes the blasts in front. A raider has no gun: in a rush it strikes the ship at
-/// point-blank range with a discharge (<see cref="Strike"/>), and may repair itself (<see cref="EnemyKind.Repair"/>).
+/// Shots, blasts and bumps meet its hull outline; a shield on the front of its hull (<see cref="EnemyKind.FrontShield"/>)
+/// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. A raider has no gun:
+/// in a rush it strikes the ship at point-blank range with a discharge (<see cref="Strike"/>), and may repair itself
+/// (<see cref="EnemyKind.Repair"/>).
 /// </summary>
 /// <param name="Hull">Hull points left.</param>
 /// <param name="Pass">Where it is in its pass cycle, for a kind that attacks in passes; a fight starts with a run-in.</param>
@@ -127,16 +128,15 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return this with { Motion = Motion with { Position = Motion.Position + shift, Velocity = Motion.Velocity + velocityChange } };
     }
 
-    /// <summary>The front shield's arc when the path meets it before the hull, otherwise the hull outline.</summary>
+    /// <summary>Where the path meets the hull outline; shielded when that point lies in the front shield's part of the hull.</summary>
     public TargetContact? Meets(Segment path)
     {
-        var hull = path.EntersAt(Outline);
-        if (Kind.FrontShield?.Stops(path, Motion) is { } shield && (hull is null || shield <= hull))
+        if (path.EntersAt(Outline) is not { } fraction)
         {
-            return new TargetContact(shield, true);
+            return null;
         }
 
-        return hull is { } fraction ? new TargetContact(fraction, false) : null;
+        return new TargetContact(fraction, Shields(path.PointAt(fraction)));
     }
 
     public Vec2 NearestPoint(Vec2 point)
@@ -145,14 +145,21 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return outline.Contains(point) ? point : outline.NearestPoint(point);
     }
 
+    /// <summary>True when the hull point nearest the blast lies in the front shield's part of the hull.</summary>
     public bool Guards(Vec2 point)
     {
-        return Kind.FrontShield?.Covers(Motion, point) ?? false;
+        return Shields(NearestPoint(point));
     }
 
     public HullContact? Contact(ShipState ship, Polygon hull)
     {
         return HullOverlap.Between(hull.Placed(ship.Position, ship.Heading), Outline);
+    }
+
+    /// <summary>True when the hull point lies in the front shield's part of the hull, seen from the center.</summary>
+    private bool Shields(Vec2 hullPoint)
+    {
+        return Kind.FrontShield?.Covers(Motion, hullPoint) ?? false;
     }
 
     /// <summary>One step of self-repair, for a kind that repairs: the calm grows, and once it lasted the delay the hull comes back.</summary>

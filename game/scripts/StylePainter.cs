@@ -95,11 +95,8 @@ public abstract class StylePainter
     /// </summary>
     public abstract void DrawDischarge(CanvasItem canvas, Vector2 center, float radius, float progress);
 
-    /// <summary>
-    /// Draws an enemy's front shield: an arc of the radius around its center, <paramref name="halfAngle"/> radians to
-    /// each side of its heading; bright for a moment after it stopped a shot.
-    /// </summary>
-    public abstract void DrawFrontShield(CanvasItem canvas, Vector2 center, float radius, float heading, float halfAngle, bool flashing);
+    /// <summary>Draws an enemy's shield on the front of its hull, a glow along the shielded part; bright for a moment after it took a hit.</summary>
+    public abstract void DrawFrontShield(CanvasItem canvas, HullShield shield, bool flashing);
 
     /// <summary>Draws the player's cannon round at its position, streaked along its velocity.</summary>
     /// <param name="weight">How heavy it looks, from its damage (<see cref="ShotWeight"/>).</param>
@@ -127,8 +124,11 @@ public abstract class StylePainter
     /// <summary>Draws a kill bursting over its wreck, sized by its hull, as it ages.</summary>
     public abstract void DrawExplosion(CanvasItem canvas, Explosion explosion);
 
-    /// <summary>Draws a hit rippling along a shield from where it struck, as it ages.</summary>
+    /// <summary>Draws a hit rippling along the player's shield ring from where it struck, as it ages.</summary>
     public abstract void DrawShieldRipple(CanvasItem canvas, ShieldRing ring, ShieldRipple ripple);
+
+    /// <summary>Draws a hit rippling along an enemy's shielded hull from where it struck, as it ages.</summary>
+    public abstract void DrawHullShieldRipple(CanvasItem canvas, HullShield shield, ShieldRipple ripple);
 
     /// <summary>Draws a beam from the muzzle to where it stopped or its range ended.</summary>
     /// <param name="stopped">True when something stopped it at <paramref name="to"/>, so it burns there.</param>

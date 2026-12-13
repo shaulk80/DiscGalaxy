@@ -13,3 +13,4 @@ Date: 2026-12-06. Proposed by Claude in M4 task 4, following the task text in `d
 - **Revisit when:** the hand test finds the flanks too easy or too hard to reach, the pirate fighters too hard to hit by their outline, or the line too short a warning; mixed fights in M5 need the gunship to keep out of the swarm's way.
 - **Changed by 0023 (M7 task 5):** the gunship steers around the other enemies' hulls in mixed fights, and enemies bump apart; still no friendly fire (owner).
 - **Changed by 0025 (M7 task 7):** the gunship flies through other enemies again; enemies no longer bump apart.
+- **Changed by 0026 (M7 task 8):** the arc is gone; the front part of the hull, within `halfAngle` of the nose, is shielded, and a blast is judged by its nearest hull point.
