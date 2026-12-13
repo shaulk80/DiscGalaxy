@@ -14,3 +14,4 @@ Date: 2026-12-06. Proposed by Claude in M4 task 4, following the task text in `d
 - **Changed by 0023 (M7 task 5):** the gunship steers around the other enemies' hulls in mixed fights, and enemies bump apart; still no friendly fire (owner).
 - **Changed by 0025 (M7 task 7):** the gunship flies through other enemies again; enemies no longer bump apart.
 - **Changed by 0026 (M7 task 8):** the arc is gone; the front part of the hull, within `halfAngle` of the nose, is shielded, and a blast is judged by its nearest hull point.
+- **Changed by 0027 (M7 task 8b):** holding, the gunship keeps its nose on the ship while its gun cools down and turns onto the lead point only to fire; turn rate 1.5 rad/s; a new hull, widest at the shield.
