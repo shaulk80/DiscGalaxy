@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The middle of the result screen: the fight's time and kills, on a loss the killing blow, then the damage the ship
+/// The middle of the result screen: the fight's time and kills, a random fight's seed, on a loss the killing blow, then the damage the ship
 /// took by source (enemy kind and attack), the most first, with the shield's part and the hull's.
 /// <see cref="Setup"/> comes before the panel enters the tree.
 /// </summary>
@@ -22,15 +22,19 @@ public partial class ResultPanel : VBoxContainer
 
     private FightReport? _report;
 
+    private int? _seed;
+
     /// <summary>The report on show, or null before <see cref="Setup"/>; read by the shell flow check.</summary>
     public FightReport? Report => _report;
 
     /// <summary>The panel's texts, one per label, in order; read by the shell flow check.</summary>
     public IReadOnlyList<string> Lines => _lines;
 
-    public void Setup(FightReport report)
+    /// <param name="seed">The seed that drew a random fight; null for other fights.</param>
+    public void Setup(FightReport report, int? seed = null)
     {
         _report = report;
+        _seed = seed;
     }
 
     public override void _Ready()
@@ -44,6 +48,11 @@ public partial class ResultPanel : VBoxContainer
         }
 
         AddChild(CreateLabel(ScreenTexts.FightSummary(_report), HorizontalAlignment.Center));
+        if (_seed is { } seed)
+        {
+            AddChild(CreateLabel(ScreenTexts.Seed(seed), HorizontalAlignment.Center));
+        }
+
         if (_report.KillingBlow is { } blow)
         {
             AddChild(CreateLabel(ScreenTexts.KillingBlow(blow), HorizontalAlignment.Center));

@@ -9,9 +9,10 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
 /// through every screen and path, checks the About text, the Settings screen (<see cref="SettingsSteps"/>) and each screen's music (<see cref="MusicSteps"/>), picks the beam for slot 1 on the first loadout screen and
-/// checks that every fight after it is armed with the picked loadout, picks the pirate fight on the fourth loadout
+/// checks that every fight after it is armed with the picked loadout, picks the random fight on the fourth loadout
 /// screen and checks that the fights before it hold no enemy and the ones after it do, that each loadout screen previews
-/// its fight's ships and that a Refit comes back with the picks kept, wins one fight, loses another and leaves a third
+/// its fight's ships (the random fight's kinds "up to" their most) and that a Refit comes back with the picks kept, that
+/// the result of a random fight shows its seed, wins one fight, loses another and leaves a third
 /// through the exit portal by deciding it (every drone broken, a turret's hit for the whole hull, the ship put in the
 /// opened portal to charge), waits for the result screen and checks its report (time, kills, the killing blow and the
 /// damage by source), gives the fourth up with Esc and Enter after going back to it once with a second Esc, and exits with code 0 when each key led to the expected screen, 1 otherwise.
@@ -28,11 +29,8 @@ public partial class ShellFlowCheck : Node
 
     private const string PickedWeapon = "beam";
 
-    /// <summary>The fight picked on the loadout screen before the last fight (fights.json).</summary>
-    private const string PickedFight = "pirate-swarm";
-
-    /// <summary>The kind of enemy the picked fight brings (fights.json).</summary>
-    private const string PickedEnemy = "pirate";
+    /// <summary>The fight picked on the loadout screen before the last two fights (fights.json): the random fight.</summary>
+    private const string PickedFight = "random";
 
     /// <summary>The fight the session screen lists first (fights.json), picked until the player picks another.</summary>
     private const string FirstFight = "training";
@@ -282,7 +280,8 @@ public partial class ShellFlowCheck : Node
 
     /// <summary>
     /// The result screen shows the fight's report: every target down after a win, the practice turret's gun as the
-    /// killing blow and in the damage table after the loss, and the time and kills after every fight.
+    /// killing blow and in the damage table after the loss, the time and kills after every fight, and below them the
+    /// seed after a random fight only.
     /// </summary>
     private async Task<bool> ExpectTheReport(FightOutcome outcome)
     {
@@ -297,7 +296,9 @@ public partial class ShellFlowCheck : Node
         var turret = new DamageSource(RosterShip.Turret, null, ShipAttack.Gun);
         var turretGun = ScreenTexts.SourceName(turret);
         var shown = string.Join(" | ", panel.Lines);
-        var ok = report.Outcome == outcome && panel.Lines.Count > 0 && panel.Lines[0] == ScreenTexts.FightSummary(report) && outcome switch
+        var seedShown = _router.Seed is { } seed ? panel.Lines.Count > 1 && panel.Lines[1] == ScreenTexts.Seed(seed) : !panel.Lines.Any(line => line.Contains("seed"));
+        var seedOk = seedShown && (_router.Seed is not null) == (_router.FightId == PickedFight);
+        var ok = seedOk && report.Outcome == outcome && panel.Lines.Count > 0 && panel.Lines[0] == ScreenTexts.FightSummary(report) && outcome switch
         {
             FightOutcome.Won => report.Kills == report.Targets && report.KillingBlow is null,
             FightOutcome.Lost => panel.Lines.Contains(ScreenTexts.KillingBlow(turret)) && panel.Lines.Contains(turretGun),
@@ -407,7 +408,8 @@ public partial class ShellFlowCheck : Node
 
     /// <summary>
     /// The preview shows the picked fight's ships: before the pick the training fight's drones and turret, from the pick
-    /// on (a Refit included) only pirates. The router keeps the picked fight and weapon across the screens.
+    /// on (a Refit included) the random fight's enemy kinds, each "up to" its most. The router keeps the picked fight and
+    /// weapon across the screens.
     /// </summary>
     private async Task<bool> ExpectThePreview()
     {
@@ -415,10 +417,10 @@ public partial class ShellFlowCheck : Node
         var shown = (_router!.FindChild(EnemyPreview.NodeName, true, false) as EnemyPreview)?.Shown ?? [];
         var picked = _loadoutVisits >= FightPickVisit;
         var expected = picked
-            ? shown.Count > 0 && shown.All(line => line.Kind?.Id == PickedEnemy)
+            ? shown.Count > 0 && shown.All(line => line.Kind is not null && line.UpTo)
             : shown.Count > 0 && shown.All(line => line.Kind is null);
         var kept = _router.FightId == (picked ? PickedFight : FirstFight) && _router.Loadout?.Slots[0] == PickedWeapon;
-        var described = string.Join(", ", shown.Select(line => $"{ScreenTexts.RosterName(line)} {ScreenTexts.RosterCount(line.Count)}"));
+        var described = string.Join(", ", shown.Select(line => $"{ScreenTexts.RosterName(line)} {ScreenTexts.RosterCount(line)}"));
         if (!expected || !kept)
         {
             GD.PushError($"Loadout visit {_loadoutVisits}: fight {_router.FightId}, slot 1 {_router.Loadout?.Slots[0]}, the preview shows {described}.");

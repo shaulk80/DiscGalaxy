@@ -8,10 +8,15 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The fight list of the session screen: each group's name, then a button per fight in it; one fight is picked at a
-/// time. Pressing a fight's button reports the fight.
+/// time. Pressing a fight's button reports the fight. The groups fill two columns, so the list fits a 720-pixel-high
+/// window: whole groups go into the first until it holds about half the rows, the rest into the second.
 /// </summary>
-public partial class FightListView : VBoxContainer
+public partial class FightListView : HBoxContainer
 {
+    private const int Columns = 2;
+
+    private const int ColumnSeparation = 24;
+
     private static readonly Vector2 ButtonSize = new(260, 0);
 
     private readonly ButtonGroup _picked = new();
@@ -35,13 +40,25 @@ public partial class FightListView : VBoxContainer
 
     public override void _Ready()
     {
+        AddThemeConstantOverride("separation", ColumnSeparation);
+        var columnRows = (_groups.Sum(Rows) + Columns - 1) / Columns;
+        var column = AddColumn();
+        var filled = 0;
         foreach (var group in _groups)
         {
-            AddChild(new Label { Text = ScreenTexts.GroupName(group.Group) });
+            if (filled > 0 && filled + Rows(group) > columnRows && GetChildCount() < Columns)
+            {
+                column = AddColumn();
+                filled = 0;
+            }
+
+            column.AddChild(new Label { Text = ScreenTexts.GroupName(group.Group) });
             foreach (var preview in group.Fights)
             {
-                AddChild(CreateButton(preview));
+                column.AddChild(CreateButton(preview));
             }
+
+            filled += Rows(group);
         }
     }
 
@@ -56,6 +73,19 @@ public partial class FightListView : VBoxContainer
         button.SetPressedNoSignal(true);
         FightPicked?.Invoke(Find(fightId));
         return true;
+    }
+
+    /// <summary>The rows a group takes: its name and a button per fight.</summary>
+    private static int Rows(FightGroupPreview group)
+    {
+        return group.Fights.Count + 1;
+    }
+
+    private VBoxContainer AddColumn()
+    {
+        var column = new VBoxContainer();
+        AddChild(column);
+        return column;
     }
 
     private Button CreateButton(FightPreview preview)

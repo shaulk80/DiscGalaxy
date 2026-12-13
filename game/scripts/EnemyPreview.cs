@@ -62,7 +62,7 @@ public partial class EnemyPreview : VBoxContainer
         icon.Setup(line);
         row.AddChild(icon);
         row.AddChild(new Label { Text = ScreenTexts.RosterName(line), VerticalAlignment = VerticalAlignment.Center, CustomMinimumSize = new Vector2(220, 0) });
-        row.AddChild(new Label { Text = ScreenTexts.RosterCount(line.Count), VerticalAlignment = VerticalAlignment.Center });
+        row.AddChild(new Label { Text = ScreenTexts.RosterCount(line), VerticalAlignment = VerticalAlignment.Center });
         return row;
     }
 }

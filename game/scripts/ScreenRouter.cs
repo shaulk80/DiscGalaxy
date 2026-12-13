@@ -9,7 +9,8 @@ namespace DiscGalaxy.Game;
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
 /// It keeps the loadout and the picked fight for the session: the loadout starts as ship.json's slots, the fight as
 /// the first the session screen lists; that screen changes them, every fight is set up with them, and Refit and Start
-/// come back to them. The result screen shows the report of the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
+/// come back to them. Each launch of a random fight draws a new seed, which the result screen shows with the report of
+/// the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
 /// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
 /// window is closed. Its music player fades to each screen's track (game/data/music.json).
 /// </summary>
@@ -19,6 +20,9 @@ public partial class ScreenRouter : Node
 
     /// <summary>Long enough for a few audio mixes after the music stops (see <see cref="MusicPlayer.StopAll"/>), too short to notice.</summary>
     private const double QuitDelaySeconds = 0.1;
+
+    /// <summary>Random fight seeds are below this, so they have at most six digits.</summary>
+    private const int MaxSeed = 1_000_000;
 
     private FlowState _state = FlowState.Initial;
 
@@ -35,6 +39,8 @@ public partial class ScreenRouter : Node
     /// <summary>The last fight's numbers for the result screen; null until a fight that began has ended.</summary>
     private FightReport? _report;
 
+    private int? _seed;
+
     private SettingsStore? _settings;
 
     private MusicPlayer? _music;
@@ -47,6 +53,9 @@ public partial class ScreenRouter : Node
 
     /// <summary>The id of the fight picked on the session screen, at first the first it lists; null when the fight data did not load. Read by the shell flow check.</summary>
     public string? FightId => _fightId;
+
+    /// <summary>The seed of the last random fight launched; null when the last fight launched was not random. Read by the shell flow check.</summary>
+    public int? Seed => _seed;
 
     /// <summary>Where the settings are loaded from and saved to; the shell flow check sets its own before the router enters the tree.</summary>
     public string SettingsPath { get; set; } = SettingsFile.DefaultPath;
@@ -215,7 +224,7 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new ResultPanel();
-        panel.Setup(_report);
+        panel.Setup(_report, _seed);
         return panel;
     }
 
@@ -249,10 +258,22 @@ public partial class ScreenRouter : Node
             return Result<Node>.Fail($"Cannot load {ArenaScenePath} as an arena screen.");
         }
 
-        arena.Setup(_loadout, _fightId);
+        _seed = IsRandom(_fightId) ? NewSeed() : null;
+        arena.Setup(_loadout, _fightId, _seed ?? 0);
         _report = null;
         arena.FightEnded += report => _report = report;
 
         return Result<Node>.Ok(arena);
+    }
+
+    private bool IsRandom(string? fightId)
+    {
+        return _fightGroups.SelectMany(group => group.Fights).Any(preview => preview.Fight.Id == fightId && preview.Fight.Random is not null);
+    }
+
+    /// <summary>A seed of up to six digits, short enough to read off the result screen.</summary>
+    private static int NewSeed()
+    {
+        return System.Random.Shared.Next(1, MaxSeed);
     }
 }

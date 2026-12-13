@@ -142,6 +142,7 @@ public static class ScreenTexts
         {
             FightGroup.Training => "Training",
             FightGroup.Mixed => "Mixed fights",
+            FightGroup.Random => "Random",
             _ => "One enemy type",
         };
     }
@@ -191,9 +192,16 @@ public static class ScreenTexts
         return kind?.Name ?? (ship == RosterShip.Turret ? "Practice turret" : "Practice drone");
     }
 
-    public static string RosterCount(int count)
+    /// <summary>How many of a roster line's ships come: "x 3", or "up to 3" in a random fight.</summary>
+    public static string RosterCount(RosterLine line)
     {
-        return $"x {count}";
+        return line.UpTo ? $"up to {line.Count}" : $"x {line.Count}";
+    }
+
+    /// <summary>The seed that drew a random fight, on its result screen.</summary>
+    public static string Seed(int seed)
+    {
+        return $"Random fight, seed {seed}";
     }
 
     /// <summary>How the session screen names a weapon slot, counted from 0.</summary>
