@@ -13,7 +13,7 @@ namespace DiscGalaxy.Game;
 /// rounds as fireballs (<see cref="FireballArt"/>), muzzle flashes
 /// (<see cref="MuzzleFlashArt"/>), the beam (<see cref="BeamArt"/>) and missiles with their exhaust
 /// (<see cref="MissileArt"/>). Hits throw sparks (<see cref="SparkArt"/>) or ripple along a shield
-/// (<see cref="RippleArt"/>), a kill bursts (<see cref="ExplosionArt"/>) and a missile's blast is a shockwave
+/// (<see cref="RippleArt"/>; an enemy's shielded hull glows blue, <see cref="HullShieldArt"/>), a kill bursts (<see cref="ExplosionArt"/>) and a missile's blast is a shockwave
 /// (<see cref="BlastArt"/>). The pickups glow in the color of the HUD bar they fill (<see cref="PickupArt"/>), the exit
 /// portal in violet (<see cref="PortalArt"/>). The ship and asteroids are drawn here only when their sprite file is missing. The other
 /// effects stay line art.
@@ -141,6 +141,16 @@ public abstract class RichLineArtPainter : LineArtPainter
     public override void DrawShieldRipple(CanvasItem canvas, ShieldRing ring, ShieldRipple ripple)
     {
         RippleArt.Draw(canvas, ring, ripple);
+    }
+
+    public override void DrawFrontShield(CanvasItem canvas, HullShield shield, bool flashing)
+    {
+        HullShieldArt.Draw(canvas, shield, flashing);
+    }
+
+    public override void DrawHullShieldRipple(CanvasItem canvas, HullShield shield, ShieldRipple ripple)
+    {
+        RippleArt.DrawOnHull(canvas, shield, ripple);
     }
 
     public override void DrawPickup(CanvasItem canvas, Pickup pickup, float seconds)

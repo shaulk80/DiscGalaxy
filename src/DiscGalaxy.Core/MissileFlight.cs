@@ -3,10 +3,9 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Moves blast missiles for one step: each turns toward its target (<see cref="Missile.Steered"/>), then its path
 /// is checked as a swept segment. It explodes where it first touches a target that is not yet broken, an asteroid or
-/// the wall (<see cref="ShotImpacts"/>), or where it is when its time runs out; a shield it touches stops it as well.
-/// The blast takes the weapon's damage from every target that is not yet broken and whose hull reaches into its
-/// radius, except a target whose shield covers the blast's center (<see cref="ITarget.Guards"/>); it does not hurt
-/// the player's ship.
+/// the wall (<see cref="ShotImpacts"/>), or where it is when its time runs out. The blast takes the weapon's damage
+/// from every target that is not yet broken and whose hull reaches into its radius, except a target whose shield
+/// covers the hull point nearest the blast (<see cref="ITarget.Guards"/>); it does not hurt the player's ship.
 /// </summary>
 public static class MissileFlight
 {

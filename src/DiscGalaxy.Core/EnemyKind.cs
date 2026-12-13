@@ -17,7 +17,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Passes">Attack passes in a swarm.</param>
 /// <param name="Standoff">Holding off at a middle distance and firing.</param>
 /// <param name="Raid">Hit and run: rushing in to strike the ship at point-blank range, then retreating.</param>
-/// <param name="FrontShield">A shield over its nose; left out, none.</param>
+/// <param name="FrontShield">A shield on the front of its hull; left out, none.</param>
 /// <param name="Repair">Self-repair after some time without a hit; left out, none.</param>
 /// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (arena.json's droneKnock.mass).</param>
 /// <param name="Cost">What one of them takes from a random fight's budget (<see cref="RandomFight"/>); left out, no random fight brings it.</param>

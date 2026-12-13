@@ -19,6 +19,12 @@ public partial class HitCheck : Node
 
     private const string GunshipId = "brakk-gunship";
 
+    /// <summary>The gunship faces south for the shield hits.</summary>
+    private const double Heading = Mathf.Pi / 2;
+
+    /// <summary>Radians off the nose of the second shield hit.</summary>
+    private const double Aside = 0.5;
+
     /// <summary>A drone of radius 12 east of the origin, and a larger one of radius 30 north of it.</summary>
     private static readonly ITarget[] Drones = [Drone.Start(new DronePlacement(100, 0, 12, 20)), Drone.Start(new DronePlacement(0, -200, 30, 20))];
 
@@ -59,17 +65,18 @@ public partial class HitCheck : Node
 
     private static bool ShieldHitsRippleWhereTheyStruck(EnemyKind kind)
     {
-        // Facing south, the shield's middle is straight below the enemy.
-        var enemy = Enemy.Start(kind, Vec2.Zero) with { Motion = new ShipState(Vec2.Zero, Vec2.Zero, Mathf.Pi / 2) };
-        var radius = kind.FrontShield!.Radius;
+        // Facing south, the nose is straight below the enemy; the second hit is 0.5 rad off it, toward the enemy's right.
+        var enemy = Enemy.Start(kind, Vec2.Zero) with { Motion = new ShipState(Vec2.Zero, Vec2.Zero, Heading) };
+        var nose = OutlineArc.At(kind.HullShape, 0) ?? Vec2.Zero;
+        var side = OutlineArc.At(kind.HullShape, Aside) ?? Vec2.Zero;
         var effects = new HitEffects();
-        effects.Add(Hit(new Vec2(0, radius), HitTarget.Shield, 0, WeaponKind.Cannon, 25), [enemy]);
-        effects.Add(Hit(new Vec2(radius, 0), HitTarget.Shield, 0, WeaponKind.Missile, 20), [enemy]);
+        effects.Add(Hit(nose.Rotated(Heading), HitTarget.Shield, 0, WeaponKind.Cannon, 25), [enemy]);
+        effects.Add(Hit(side.Rotated(Heading), HitTarget.Shield, 0, WeaponKind.Missile, 20), [enemy]);
         var ripples = effects.Ripples.On(0).ToList();
-        var placed = ripples.Count == 2 && Mathf.IsZeroApprox(ripples[0].Angle) && Mathf.IsEqualApprox(ripples[1].Angle, -Mathf.Pi / 2);
+        var placed = ripples.Count == 2 && Mathf.IsZeroApprox(ripples[0].Angle) && Mathf.IsEqualApprox(ripples[1].Angle, (float)Aside);
         var bare = effects.Sparks.Count == 0 && effects.IsShieldFlashing(0) && !effects.IsFlashing(0);
         effects.Advance(ShieldRipples.Seconds);
-        return CheckTools.Report(placed, "Shield hits ripple at their angle from the enemy's heading: dead ahead, and a quarter turn off it.")
+        return CheckTools.Report(placed, "Shield hits ripple at their angle from the enemy's heading: on the nose, and half a radian off it.")
             & CheckTools.Report(bare, "A shield hit flashes the shield, not the hull, and throws no sparks.")
             & CheckTools.Report(effects.IsEmpty, $"Ripples are gone after {ShieldRipples.Seconds} s.");
     }

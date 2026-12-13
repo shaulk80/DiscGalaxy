@@ -74,7 +74,7 @@ public static class TestEnemies
             AssistSteerRate: 0),
         Gun: new GunParameters(Range: 500, WindUp: 0.5, Cooldown: 2, Damage: 5, RoundSpeed: 500),
         Standoff: Standoff,
-        FrontShield: new FrontShieldParameters(Radius: 50, HalfAngle: 1),
+        FrontShield: new FrontShieldParameters(HalfAngle: 1),
         Mass: 4);
 
     /// <summary>The gunship at the origin, nose east (+X), moving at the velocity.</summary>
