@@ -16,7 +16,7 @@ namespace DiscGalaxy.Core;
 /// <param name="RunSeconds">The longest a rush or a retreat lasts.</param>
 /// <param name="StrikeRadius">Pixels from its center: in a rush, it strikes once the ship's hull comes this near; the ring the strike flashes.</param>
 /// <param name="StrikeDamage">Damage a strike does to the ship; the ship's shield takes it as it takes a round.</param>
-/// <param name="Clearance">Pixels it keeps from asteroids and other enemies, and from the ship when it is not rushing.</param>
+/// <param name="Clearance">Pixels it keeps from asteroids, and from the ship when it is not rushing; its hold point keeps it from other enemies too.</param>
 public sealed record RaidBehavior(
     [property: JsonPropertyName("holdDistance"), JsonRequired] double HoldDistance,
     [property: JsonPropertyName("holdSeconds"), JsonRequired] double HoldSeconds,

@@ -10,8 +10,9 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the largest mixed fight, run headless by scripts/build.ps1: the arena is set up with the war party of
 /// fights.json (a gunship, a raider and pirates), as the loadout screen's fight list does, and the ship waits at its
 /// start. The fight must hold enemies of three kinds; within 20 s, or until the ship is lost, every enemy must have
-/// flown off its start, at least two kinds must have hurt the ship, and hulls of two kinds of enemy may overlap in at
-/// most 1 of 100 frames (they steer around and bump off each other, decision 0023). Run in a window with
+/// flown off its start, at least two kinds must have hurt the ship, no regroup of the pirates may have waited out its
+/// phase time for a mate held up, and two pirates' centers may come nearer than 10 px in at most 1 of 100 frames
+/// (enemies fly through each other, mates slide aside, decision 0025). Run in a window with
 /// "-- --shots=&lt;folder&gt;", it saves the screen 4 s and 8 s in as mixed-4s.png and mixed-8s.png. Exit code 0 on
 /// success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -28,6 +29,12 @@ public partial class MixedFightCheck : Node
 
     /// <summary>Pixels each enemy must have flown from its start.</summary>
     private const double MinFlown = 200;
+
+    /// <summary>Two pirates whose centers are nearer than this look like one sprite.</summary>
+    private const double StackDistance = 10;
+
+    /// <summary>A regroup that ends this near its phase time, in seconds (a few frames), counts as waited out.</summary>
+    private const double WaitMargin = 0.1;
 
     private static readonly Dictionary<int, string> Shots = new() { [240] = "mixed-4s", [480] = "mixed-8s" };
 
@@ -62,7 +69,7 @@ public partial class MixedFightCheck : Node
         }
 
         var watch = await Watch(fight);
-        return EveryEnemyFlew(fight, starts) && SeveralKindsHurtTheShip(fight) && FewOverlaps(watch);
+        return EveryEnemyFlew(fight, starts) && SeveralKindsHurtTheShip(fight) && MatesFlewFree(watch);
     }
 
     private static List<Enemy> Enemies(FightNode fight)
@@ -70,22 +77,27 @@ public partial class MixedFightCheck : Node
         return [.. fight.State!.Targets.OfType<Enemy>()];
     }
 
+    /// <summary>The unbroken enemies that fly in passes: the pirates.</summary>
+    private static List<Enemy> Swarm(FightNode fight)
+    {
+        return [.. Enemies(fight).Where(enemy => !enemy.IsBroken && enemy.Kind.Passes is not null)];
+    }
+
     private async Task<Watched> Watch(FightNode fight)
     {
-        var frames = 0;
-        var overlaps = 0;
-        while (frames < MaxFrames && fight.State?.Outcome is null)
+        var watch = new Watched(0, 0, 0, 0);
+        while (watch.Frames < MaxFrames && fight.State?.Outcome is null)
         {
+            var before = Swarm(fight);
             await CheckTools.WaitPhysicsFrames(this, 1);
-            frames++;
-            overlaps += AnyOverlap(Enemies(fight).Where(enemy => !enemy.IsBroken).ToList()) ? 1 : 0;
-            if (Shots.TryGetValue(frames, out var name))
+            watch = watch.After(before, Swarm(fight));
+            if (Shots.TryGetValue(watch.Frames, out var name))
             {
                 CheckTools.SaveShot(_screen!, name);
             }
         }
 
-        return new Watched(frames, overlaps);
+        return watch;
     }
 
     private static bool EveryEnemyFlew(FightNode fight, IReadOnlyList<Vec2> starts)
@@ -100,18 +112,32 @@ public partial class MixedFightCheck : Node
         return CheckTools.Report(sources.Count >= 2, $"The ship was hurt by: {string.Join(", ", sources)}; at least two kinds must hurt it.");
     }
 
-    private static bool FewOverlaps(Watched watch)
+    private static bool MatesFlewFree(Watched watch)
     {
-        return CheckTools.Report(watch.Overlaps * 100 <= watch.Frames, $"Hulls of two kinds of enemy overlapped in {watch.Overlaps} of {watch.Frames} frames; at most 1 in 100 may.");
+        var free = CheckTools.Report(watch.WaitedOut == 0, $"{watch.WaitedOut} of {watch.Regroups} regroups of the pirates waited out their phase time; none may.");
+        var apart = CheckTools.Report(watch.Stacked * 100 <= watch.Frames, $"Two pirates were stacked in {watch.Stacked} of {watch.Frames} frames; at most 1 in 100 may.");
+        return free && apart;
     }
 
-    /// <summary>True when the hulls of two enemies of different kinds overlap.</summary>
-    private static bool AnyOverlap(IReadOnlyList<Enemy> enemies)
+    /// <summary>True when two pirates' centers are nearer than <see cref="StackDistance"/>.</summary>
+    private static bool AnyStacked(IReadOnlyList<Enemy> swarm)
     {
-        return enemies.Where((enemy, index) => enemies.Skip(index + 1)
-            .Any(other => other.Kind.Id != enemy.Kind.Id && HullOverlap.Between(enemy.Outline, other.Outline) is not null)).Any();
+        return swarm.Where((enemy, index) => swarm.Skip(index + 1)
+            .Any(other => (enemy.Position - other.Position).Length < StackDistance)).Any();
     }
 
-    /// <summary>How many frames the check watched, and in how many two kinds of enemy overlapped.</summary>
-    private readonly record struct Watched(int Frames, int Overlaps);
+    /// <summary>
+    /// How many frames the check watched, how many regroups of the pirates ended and how many of them on the phase
+    /// time (the last one to arrive had waited it out), and in how many frames two pirates were stacked.
+    /// </summary>
+    private readonly record struct Watched(int Frames, int Regroups, int WaitedOut, int Stacked)
+    {
+        public Watched After(IReadOnlyList<Enemy> before, IReadOnlyList<Enemy> after)
+        {
+            var left = before.Count == after.Count
+                && Enumerable.Range(0, after.Count).Any(index => before[index].Pass.Phase == PassPhase.Regroup && after[index].Pass.Phase == PassPhase.SwingOut);
+            var waitedOut = left && before.Min(enemy => enemy.Pass.Seconds) >= before[0].Kind.Passes!.PhaseSeconds - WaitMargin;
+            return new Watched(Frames + 1, Regroups + (left ? 1 : 0), WaitedOut + (waitedOut ? 1 : 0), Stacked + (AnyStacked(after) ? 1 : 0));
+        }
+    }
 }
