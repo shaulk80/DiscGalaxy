@@ -18,7 +18,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop), ten tasks in `docs/plan.md`, hand tests in `docs/manual/M7.md`. Done: 1, fights by group with a preview, picks kept; 2, result screen (damage by source, killing blow); 3, pickups that come back (0021); 4, exit portal, Esc gives up (0022); 5, four mixed fights, no friendly fire (0023); 6, random mode with an enemy budget and a seed (0024). New sounds: Stable Audio first, LTX only on request.
 - Owner playtest 2026-12-13 added tasks 7 to 9 (enemy behaviors). Task 7 (0025): enemies fly through each other, pirates slide aside from mates. Task 8 (0026): the gunship's hull within 63 degrees of the nose is its shield. Both hand tests passed.
-- Task 8b (0027): gunship hull widest at the shield, new sprite. Too easy to flank: now faces the ship between shots, turns 1.5 rad/s; retest open.
+- Task 8b (0027): gunship hull widest at the shield, new sprite; faces the ship between shots, turns 1.5 rad/s. Retest passed (kill in ~30 s).
 - Next: task 9 (raider keeps up the pressure); task 10, the session loop hand test, closes M7.
 - Bugs: embers triangulation log #47, check leaks at exit #51.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, turret hardpoints #18, saved loadout #19.
