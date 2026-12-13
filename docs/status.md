@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-12. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-13. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -17,8 +17,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made in ComfyUI by the sound bake (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop), seven tasks in `docs/plan.md`, hand tests in `docs/manual/M7.md`. Done: 1, fights by group with a ship preview, picks kept; 2, result screen (time, kills, damage by source, killing blow); 3, pickups that come back (0021); 4, exit portal after 30 s, Esc asks before giving up (0022). New sounds: Stable Audio first, LTX only on request.
-- Task 5 done: four mixed fights in `fights.json`; enemies steer around each other's hulls, keep their goals off each other and bump apart; no friendly fire (owner; decision 0023). Hand test passed.
-- Next: M7 task 6, random mode (the fight list is then full at 720p).
+- Task 5 done: four mixed fights; enemies steer around and bump apart; no friendly fire (owner; 0023). Hand test passed.
+- Task 6 done: random mode (decision 0024): enemy costs in `enemies.json`, a budget and per-kind limits (the war party) in `fights.json`, random starts; the result screen shows the seed. The fight list fills two columns to fit 720p. Hand test pending.
+- Next: M7 task 7, the owner's hand test of the session loop; it closes M7.
 - Bugs: embers triangulation log #47, check leaks at exit #51.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, turret hardpoints #18, saved loadout #19.
 

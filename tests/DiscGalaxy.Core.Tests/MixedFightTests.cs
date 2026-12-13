@@ -49,7 +49,7 @@ public class MixedFightTests
         var arena = GameDataFiles.Arena();
         var ship = GameDataFiles.Ship() with { HullPoints = 1e9 };
         var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Id == id);
-        var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies()));
+        var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies()).Value!);
         var overlaps = 0;
         for (var step = 0; step < Steps; step++)
         {

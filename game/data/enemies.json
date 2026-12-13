@@ -10,6 +10,7 @@
         { "x": -18, "y": 22 }
       ],
       "hullPoints": 24,
+      "cost": 2,
       "flight": {
         "acceleration": 450,
         "brakeDeceleration": 500,
@@ -56,6 +57,7 @@
         { "x": 70, "y": 36 }
       ],
       "hullPoints": 160,
+      "cost": 5,
       "mass": 4,
       "flight": {
         "acceleration": 150,
@@ -100,6 +102,7 @@
         { "x": 16, "y": 20 }
       ],
       "hullPoints": 80,
+      "cost": 4,
       "mass": 1.5,
       "flight": {
         "acceleration": 700,
