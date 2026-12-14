@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the weapons' effects (<see cref="ShotEffects"/>), run headless by scripts/build.ps1: a shot's muzzle
-/// flash sits at the muzzle that fired it (the tip of the ship's turret, the end of a practice turret's barrel) in
+/// flash sits at the muzzle that fired it (the tip of the gun on the ship's pod, the end of a practice turret's barrel) in
 /// the colors of who fired it, a heavier shot's flash is larger and a launch's lasts longer, and a missile's exhaust
 /// starts behind its tail and fades. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a sheet of the
 /// effects (<see cref="EffectsSheet"/>) and two screenshots of the training fight with the ship firing two weapons at
@@ -36,6 +36,9 @@ public partial class EffectsCheck : Node
     private static readonly Vec2 AimOffset = new(280, -110);
 
     private static readonly Loadout[] FiringLoadouts = [new(CheckTools.BalancedHull, ["autocannon", "missile"]), new(CheckTools.BalancedHull, ["beam", "autocannon"])];
+
+    /// <summary>A gun pod of a ship at the origin, back and to the right of its center, as the balanced hull's second slot.</summary>
+    private static readonly Vec2 ShipPod = new(-15, 18);
 
     /// <summary>A practice turret of radius 12 east of the ship.</summary>
     private static readonly ITarget Turret = Drone.Start(new DronePlacement(100, 0, 12, 20, Gun: new GunParameters(600, 1, 1.5, 15, 500)));
@@ -66,19 +69,19 @@ public partial class EffectsCheck : Node
     private static bool FlashesSitAtTheMuzzle()
     {
         var effects = new ShotEffects();
-        effects.Add(new FiredShot(Vec2.Zero, new Vec2(0, 1), WeaponKind.Cannon, null, 5), [Turret]);
-        effects.Add(new FiredShot(Turret.Position, new Vec2(-1, 0), WeaponKind.Cannon, 0, 15), [Turret]);
-        effects.Add(new FiredShot(Vec2.Zero, new Vec2(1, 0), WeaponKind.Missile, null, 20), [Turret]);
+        effects.Add(new FiredShot(ShipPod, new Vec2(0, 1), WeaponKind.Cannon, null, 5), Vec2.Zero, [Turret]);
+        effects.Add(new FiredShot(Turret.Position, new Vec2(-1, 0), WeaponKind.Cannon, 0, 15), Vec2.Zero, [Turret]);
+        effects.Add(new FiredShot(ShipPod, new Vec2(1, 0), WeaponKind.Missile, null, 20), Vec2.Zero, [Turret]);
         var flashes = effects.Flashes;
         var placed = flashes.Count == 3
-            && flashes[0].Offset.IsEqualApprox(new Vector2(0, StylePainter.TurretReach)) && flashes[0].Colors == ShotColors.Player
+            && flashes[0].Offset.IsEqualApprox(ShipPod.ToGodot() + new Vector2(0, StylePainter.TurretReach)) && flashes[0].Colors == ShotColors.Player
             && flashes[1].Offset.IsEqualApprox(new Vector2(-12 - StylePainter.GunReach, 0)) && flashes[1].Colors == ShotColors.Hostile
             && flashes[2].Colors == ShotColors.Missile;
         var sized = placed && flashes[1].Size > flashes[0].Size && flashes[2].Duration > flashes[0].Duration;
         effects.Advance(0.1);
         var launchLasts = effects.Flashes.Count == 1 && effects.Flashes[0].Colors == ShotColors.Missile;
         effects.Advance(0.1);
-        return CheckTools.Report(placed, "Flashes sit at the ship's turret tip and the turret's barrel end, in the shooter's colors.")
+        return CheckTools.Report(placed, "Flashes sit at the tip of the gun on the ship's pod and the turret's barrel end, in the shooter's colors.")
             & CheckTools.Report(sized, "A heavier round's flash is larger; a launch's lasts longer.")
             & CheckTools.Report(launchLasts && effects.IsEmpty, "A round's flash is gone after 0.1 s, a launch's after 0.2 s.");
     }
@@ -97,9 +100,9 @@ public partial class EffectsCheck : Node
     private async Task SaveSheet(MissileParameters weapon, string folder)
     {
         var flashes = new ShotEffects();
-        flashes.Add(new FiredShot(Vec2.Zero, new Vec2(1, 0), WeaponKind.Cannon, null, 5), []);
-        flashes.Add(new FiredShot(Vec2.Zero, new Vec2(1, 0), WeaponKind.Cannon, 0, 25), [Turret]);
-        flashes.Add(new FiredShot(Vec2.Zero, new Vec2(1, 0), WeaponKind.Missile, null, weapon.Damage), []);
+        flashes.Add(new FiredShot(Vec2.Zero, new Vec2(1, 0), WeaponKind.Cannon, null, 5), Vec2.Zero, []);
+        flashes.Add(new FiredShot(Turret.Position, new Vec2(1, 0), WeaponKind.Cannon, 0, 25), Vec2.Zero, [Turret]);
+        flashes.Add(new FiredShot(Vec2.Zero, new Vec2(1, 0), WeaponKind.Missile, null, weapon.Damage), Vec2.Zero, []);
         var trail = new ShotEffects();
         var missile = new Missile(new Vec2(150, 600), -0.5, 1, null, weapon);
         for (var step = 0; step < TrailSteps; step++)

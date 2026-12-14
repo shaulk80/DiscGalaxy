@@ -11,7 +11,8 @@ namespace DiscGalaxy.Game.Checks;
 /// shot at. With the button up nothing fires; with the left button held the weapon hits the drone until it breaks
 /// up. The drone is found in the arena data, so the check holds for any layout that has such a drone. Firing must
 /// draw energy. Then the weapon keys: 1 and 2 select a slot, Alt+1 and Alt+2 add or remove one (the last one stays),
-/// as the fight and the HUD show; with both slots active, holding the button fires both weapons. Exit code 0 on success.
+/// as the fight and the HUD show; with both slots active, holding the button fires both weapons, a round from the
+/// cannon slot's gun pod and a missile from the launcher slot's (issue #18). Exit code 0 on success.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class GunneryCheck : Node
@@ -40,6 +41,9 @@ public partial class GunneryCheck : Node
         new(Key.Key1, false, 1),
         new(Key.Key2, true, 3),
     ];
+
+    /// <summary>Pixels a shot traced back over its first step may lie from its pod: a missile turns a little in that step.</summary>
+    private const double PodTolerance = 2;
 
     private SubViewport? _screen;
 
@@ -102,17 +106,42 @@ public partial class GunneryCheck : Node
         CheckTools.SetMouseHeld(MouseButton.Left, true);
         var roundSeen = false;
         var missileSeen = false;
+        var roundFromPod = false;
+        var missileFromPod = false;
         for (var frame = 0; frame < CombinedFireFrames; frame++)
         {
             await AimAt(fight, target, 1);
-            roundSeen |= fight.State!.Rounds.Count > 0;
-            missileSeen |= fight.State.Missiles.Count > 0;
+            var state = fight.State!;
+            roundSeen |= state.Rounds.Count > 0;
+            missileSeen |= state.Missiles.Count > 0;
+            roundFromPod |= state.Rounds.Any(round => LeftFromPod(state, WeaponKind.Cannon, round.Position, round.Velocity, round.SecondsLeft));
+            missileFromPod |= state.Missiles.Any(missile => LeftFromPod(state, WeaponKind.Missile, missile.Position, missile.Velocity, missile.SecondsLeft));
         }
 
         CheckTools.SetMouseHeld(MouseButton.Left, false);
-        var passed = roundSeen && missileSeen;
-        Report(passed, $"Both slots active, button held: rounds {(roundSeen ? "seen" : "missing")}, missiles {(missileSeen ? "seen" : "missing")}.");
+        var passed = roundSeen && missileSeen && roundFromPod && missileFromPod;
+        Report(passed, $"Both slots active, button held: rounds {(roundSeen ? "seen" : "missing")}, missiles {(missileSeen ? "seen" : "missing")}; "
+            + $"a new round {(roundFromPod ? "left" : "did not leave")} its slot's pod, a new missile {(missileFromPod ? "left" : "did not leave")} its slot's.");
         return passed;
+    }
+
+    /// <summary>
+    /// True when the shot was fired in the last step and, traced back over that step, starts at the gun pod of the
+    /// slot holding its kind of weapon.
+    /// </summary>
+    /// <param name="secondsLeft">The shot's time left: one step less than its weapon's whole flight when it is new.</param>
+    private static bool LeftFromPod(Fight fight, WeaponKind kind, Vec2 position, Vec2 velocity, double secondsLeft)
+    {
+        var step = 1.0 / Engine.PhysicsTicksPerSecond;
+        var slot = fight.Armament.Slots.FirstOrDefault(candidate => candidate.Weapon.Kind == kind);
+        var lifetime = slot.Weapon?.Cannon?.RoundSeconds ?? slot.Weapon?.Missile?.FlightSeconds;
+        if (lifetime is not { } seconds || secondsLeft < seconds - (1.5 * step))
+        {
+            return false;
+        }
+
+        var pod = slot.Hardpoint.Muzzle(fight.Ship.Motion, Vec2.Zero).Position;
+        return ((position - (velocity * step)) - pod).Length < PodTolerance;
     }
 
     private async Task<bool> StaysQuietWithoutTheButton(FightNode fight, int target)

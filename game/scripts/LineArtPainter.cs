@@ -90,10 +90,10 @@ public abstract class LineArtPainter : StylePainter
         }
     }
 
-    public override void DrawTurret(CanvasItem canvas, Vector2 aim)
+    public override void DrawTurret(CanvasItem canvas, Vector2 pod, Vector2 aim)
     {
-        canvas.DrawCircle(Vector2.Zero, 3, RoundColor);
-        canvas.DrawLine(Vector2.Zero, aim * TurretReach, RoundColor, 2, true);
+        canvas.DrawCircle(pod, 3, RoundColor);
+        canvas.DrawLine(pod, pod + (aim * TurretReach), RoundColor, 2, true);
     }
 
     public override void DrawGun(CanvasItem canvas, Vector2 center, float radius, Vector2 aim, float windUp)

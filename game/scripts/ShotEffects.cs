@@ -43,14 +43,16 @@ public sealed class ShotEffects
 
     public bool IsEmpty => _flashes.Count == 0 && _puffs.Count == 0;
 
+    /// <param name="shipPosition">The center of the player's ship now, which a flash of its own shot follows.</param>
     /// <param name="targets">The fight's targets, for the muzzle of a target that fired.</param>
-    public void Add(FiredShot shot, IReadOnlyList<ITarget> targets)
+    public void Add(FiredShot shot, Vec2 shipPosition, IReadOnlyList<ITarget> targets)
     {
         var direction = shot.Direction.ToGodot();
         var launch = shot.Kind == WeaponKind.Missile;
         var size = FlashSize * ShotWeight.Of(shot.Damage) * (launch ? LaunchShare : 1);
         var colors = launch ? ShotColors.Missile : shot.IsHostile ? ShotColors.Hostile : ShotColors.Player;
-        var offset = direction * MuzzleReach(shot.Shooter, targets);
+        var shooter = shot.Shooter is { } index && index < targets.Count ? targets[index].Position : shipPosition;
+        var offset = (shot.Position - shooter).ToGodot() + (direction * MuzzleReach(shot.Shooter, targets));
         _flashes.Add(new MuzzleFlash(shot.Shooter, offset, direction, size, colors, 0, launch ? LaunchSeconds : FlashSeconds));
     }
 
@@ -77,8 +79,8 @@ public sealed class ShotEffects
     }
 
     /// <summary>
-    /// Pixels from the shooter's center to its muzzle: the tip of the ship's turret, the end of a practice turret's
-    /// barrel, an enemy's nose.
+    /// Pixels from where the shot left to the muzzle: from a slot's pod to the tip of its gun, from a target's center
+    /// to the end of a practice turret's barrel or to an enemy's nose.
     /// </summary>
     private static float MuzzleReach(int? shooter, IReadOnlyList<ITarget> targets)
     {
