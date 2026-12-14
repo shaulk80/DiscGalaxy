@@ -113,7 +113,7 @@ public class FightTests
     }
 
     [Fact]
-    public void Holding_the_beam_on_a_still_drone_burns_it_at_its_damage_per_second_and_ends_the_beam_at_the_drone()
+    public void Holding_the_beam_on_a_still_drone_burns_it_at_its_damage_per_second_and_ends_the_beam_at_the_drone_from_its_pod()
     {
         var fight = Fight.Start(Parameters, [TestWeapons.Beam, TestWeapons.Cannon], TestArenas.Targets(Arena));
         var aim = new WeaponInput(true, new Vec2(400, 0));
@@ -125,7 +125,11 @@ public class FightTests
         }
 
         Assert.Equal(10, last.Fight.Targets[0].Hull, 6);
-        Assert.Equal(new BeamTrace(new Segment(Vec2.Zero, new Vec2(390, 0)), true), Assert.Single(last.Beams));
+        // The beam leaves the first slot's pod and stops on the drone's rim.
+        var beam = Assert.Single(last.Beams);
+        Assert.True(beam.Stopped);
+        Assert.Equal(new Vec2(0, -4), beam.Ray.From);
+        Assert.Equal(10, (beam.Ray.To - new Vec2(400, 0)).Length, 6);
         Assert.Equal(HitTarget.Target, Assert.Single(last.Hits).Target);
         Assert.Empty(last.Fight.Rounds);
     }

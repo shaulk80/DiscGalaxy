@@ -19,7 +19,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     /// <param name="portal">The arena's exit portal (<see cref="ArenaLayout.Portal"/>), closed; null for none.</param>
     public static Fight Start(ShipParameters ship, IReadOnlyList<WeaponParameters> weapons, IReadOnlyList<ITarget> targets, PickupRules? pickups = null, PortalRules? portal = null)
     {
-        return new Fight(Ship.Start(ship), Armament.Loaded(weapons), targets, [], [], [], 0) { Pickups = PickupField.Start(pickups), Portal = PortalGate.Start(portal) };
+        return new Fight(Ship.Start(ship), Armament.Loaded(weapons, ship.Hardpoints), targets, [], [], [], 0) { Pickups = PickupField.Start(pickups), Portal = PortalGate.Start(portal) };
     }
 
     /// <summary>

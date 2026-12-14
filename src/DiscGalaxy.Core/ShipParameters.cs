@@ -77,6 +77,10 @@ public sealed record ShipParameters(
     [JsonIgnore]
     public IReadOnlyList<string> StartingWeapons => [.. Slots.Select(slot => slot.Weapon)];
 
+    /// <summary>Where each slot fires from and how it aims, in slot order.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<Hardpoint> Hardpoints => [.. Slots.Select(slot => slot.Hardpoint)];
+
     /// <summary>The range checks of this hull; the messages name its values without the hull (<see cref="HullCatalog"/> adds it).</summary>
     internal string? Error()
     {

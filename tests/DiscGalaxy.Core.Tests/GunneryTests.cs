@@ -221,15 +221,23 @@ public class GunneryTests
         Assert.Equal(2, next.Ship.Energy.Amount, 9);
     }
 
-    [Theory]
-    [InlineData(0, 0, 0, 1, 0)]
-    [InlineData(0, 0, Math.PI / 2, 0, 1)]
-    [InlineData(0, -50, 0, 0, -1)]
-    public void The_aim_direction_points_from_the_ship_to_the_aim_or_along_the_nose(double aimX, double aimY, double heading, double expectedX, double expectedY)
+    [Fact]
+    public void Each_slot_fires_from_its_pod_a_turret_toward_the_aim_and_a_fixed_mount_along_the_nose()
     {
-        var direction = Gunnery.AimDirection(new ShipState(Vec2.Zero, Vec2.Zero, heading), new Vec2(aimX, aimY));
+        IReadOnlyList<WeaponSlot> slots =
+        [
+            new WeaponSlot(TestWeapons.Cannon, 0) { Hardpoint = new Hardpoint(new Vec2(0, -10), MountKind.Turret) },
+            new WeaponSlot(TestWeapons.Missile, 0) { Hardpoint = new Hardpoint(new Vec2(0, 10), MountKind.Turret) },
+            new WeaponSlot(TestWeapons.Beam, 0) { Hardpoint = new Hardpoint(new Vec2(10, 0), MountKind.Fixed) },
+        ];
 
-        Assert.Equal(expectedX, direction.X, 9);
-        Assert.Equal(expectedY, direction.Y, 9);
+        var volley = Fire(Moving, slots, new WeaponInput(true, new Vec2(0, 300)), activeMask: 7);
+
+        Assert.Equal(new Round(new Vec2(0, -10), new Vec2(100, 1000), 0.5, 5), Assert.Single(volley.Rounds));
+        var missile = Assert.Single(volley.Missiles);
+        Assert.Equal(new Vec2(0, 10), missile.Position);
+        Assert.Equal(Math.PI / 2, missile.Heading, 9);
+        Assert.Equal(new Segment(new Vec2(10, 0), new Vec2(510, 0)), Assert.Single(volley.Beams).Ray);
+        Assert.Equal([new Vec2(0, -10), new Vec2(0, 10)], volley.Fired.Select(shot => shot.Position));
     }
 }

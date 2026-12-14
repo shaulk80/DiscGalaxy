@@ -17,12 +17,13 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028). New sounds: Stable Audio first, LTX only on request.
-- M7 task 10 hand test: fights feel natural; war party is the longest at about 1:30, won about 70 % of the time; single-enemy fights take 25 to 30 s. No values changed; length and balance left for M13 and M14.
+- M7 hand test: war party about 1:30, won about 70 %; single-enemy fights 25 to 30 s; balance left for M13 and M14.
 - M8 (hulls and weapons), 12 tasks in `docs/plan.md`; signatures Overcharge, Ram and Reflect (owner, 2026-12-13).
-- M8 task 1 (0029): `hulls.json` replaces `ship.json`; slots have mount, pod and weapon; weapons list the mounts they fit; hull picker only with several hulls. Hand test: `docs/manual/M8.md`.
-- Next: M8 task 2, hardpoints (#18).
+- M8 task 1 (0029): `hulls.json` replaces `ship.json`; slots have mount, pod and weapon; weapons list the mounts they fit. Hand tests: `docs/manual/M8.md`.
+- M8 task 2 (0030): every shot leaves its slot's gun pod (#18); turrets converge on the mouse point, a fixed mount fires along the nose. Hand test passed.
+- Next: M8 task 3, heavy hull.
 - Bugs: embers triangulation log #47, check leaks at exit #51.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, saved loadout #19. Turret hardpoints #18 is M8 task 2.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, saved loadout #19.
 
 ## Open
 

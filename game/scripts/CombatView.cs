@@ -48,7 +48,7 @@ public partial class CombatView : Node2D
         _lockPreview = lockPreview;
         foreach (var shot in step.Fired)
         {
-            _shots.Add(shot, step.Fight.Targets);
+            _shots.Add(shot, step.Fight.Ship.Motion.Position, step.Fight.Targets);
         }
 
         if (stepSeconds > 0)

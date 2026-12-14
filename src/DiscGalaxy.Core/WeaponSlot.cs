@@ -9,6 +9,9 @@ public readonly record struct WeaponSlot(WeaponParameters Weapon, double ReloadL
     /// <summary>Rounding slack: a reload of 0.2 s counted down in steps of 1/60 s may end a hair above zero.</summary>
     private const double Tolerance = 1e-9;
 
+    /// <summary>Where the slot fires from and how it aims (<see cref="HullSlot.Hardpoint"/>); left out, a turret at the ship's center.</summary>
+    public Hardpoint Hardpoint { get; init; }
+
     public bool IsReady => ReloadLeft <= Tolerance;
 
     /// <summary>It would fire in this step if the bar can pay: a cannon or launcher when loaded, a beam unless it is out.</summary>

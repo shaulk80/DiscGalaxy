@@ -14,7 +14,7 @@ public abstract class StylePainter
     /// <summary>Seconds of motion a velocity arrow shows: at 600 px/s the arrow is 180 px long.</summary>
     protected const float VelocityArrowSeconds = 0.3f;
 
-    /// <summary>Pixels of the ship's turret from its center to the muzzle, past the hull, so it shows the aim at a glance.</summary>
+    /// <summary>Pixels of a ship's gun from its pod to the muzzle, so it shows the aim at a glance.</summary>
     public const float TurretReach = 24;
 
     /// <summary>Pixels a practice turret's barrel reaches past its drone.</summary>
@@ -134,8 +134,8 @@ public abstract class StylePainter
     /// <param name="stopped">True when something stopped it at <paramref name="to"/>, so it burns there.</param>
     public abstract void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to, bool stopped);
 
-    /// <summary>Draws the ship's turret from the canvas origin along the aim, a unit vector in canvas directions.</summary>
-    public abstract void DrawTurret(CanvasItem canvas, Vector2 aim);
+    /// <summary>Draws one of the ship's guns from its pod along its aim, a unit vector in canvas directions.</summary>
+    public abstract void DrawTurret(CanvasItem canvas, Vector2 pod, Vector2 aim);
 
     /// <summary>Draws the sparks a hit throws off a hull, an asteroid or the wall, as they age.</summary>
     public abstract void DrawSpark(CanvasItem canvas, SparkBurst burst);

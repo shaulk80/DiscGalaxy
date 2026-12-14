@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame from
-/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, the turret pointing at the aim and the raised shield. A hit on the shield
+/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, a gun on each slot's pod pointing along its aim and the raised shield. A hit on the shield
 /// flashes its ring and ripples along it from where it struck; a hit that reached the hull flashes the hull white-hot
 /// (the combat view throws its sparks). Draws nothing until it has its hull, and nothing once the hull is gone (the
 /// combat view draws it bursting and breaking up).
@@ -24,8 +24,8 @@ public partial class ShipNode : Node2D
 
     private Ship _ship;
 
-    /// <summary>Unit vector in world directions from the ship toward the aim.</summary>
-    private Vec2 _aim = new(1, 0);
+    /// <summary>Where each slot's gun sits and points, in world coordinates (<see cref="Armament.Muzzles"/>).</summary>
+    private IReadOnlyList<Muzzle> _muzzles = [];
 
     /// <summary>The hull outline from the ship data, for drawing; empty until the fight began.</summary>
     private Vector2[] _hull = [];
@@ -62,12 +62,12 @@ public partial class ShipNode : Node2D
         QueueRedraw();
     }
 
-    /// <param name="aim">Unit vector in world directions toward where the turret points.</param>
+    /// <param name="muzzles">Where each slot's gun sits and points, in world coordinates.</param>
     /// <param name="hits">The turrets' rounds that hit the ship in the last step.</param>
-    public void Show(Ship ship, Vec2 aim, IReadOnlyList<ShipHit> hits)
+    public void Show(Ship ship, IReadOnlyList<Muzzle> muzzles, IReadOnlyList<ShipHit> hits)
     {
         _ship = ship;
-        _aim = aim;
+        _muzzles = muzzles;
         foreach (var hit in hits.Where(hit => hit.IsShielded))
         {
             _shieldFlash = ShieldFlashSeconds;
@@ -116,7 +116,7 @@ public partial class ShipNode : Node2D
             _painter.DrawShieldRipple(this, ring, ripple);
         }
 
-        // The arrow and the turret are in world directions, so undo the ship's own rotation while drawing them.
+        // The arrow and the guns are in world directions, so undo the ship's own rotation while drawing them.
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawVelocity(this, _ship.Motion.Velocity.ToGodot());
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
@@ -138,7 +138,11 @@ public partial class ShipNode : Node2D
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         _painter.DrawShip(this, _hull, Rotation, (float)(_ship.Hull / _fullHull), _hullFlash > 0);
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
-        _painter.DrawTurret(this, _aim.ToGodot());
+        foreach (var muzzle in _muzzles)
+        {
+            _painter.DrawTurret(this, (muzzle.Position - _ship.Motion.Position).ToGodot(), muzzle.Direction.ToGodot());
+        }
+
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 
