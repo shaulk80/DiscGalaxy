@@ -6,7 +6,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Sounds">The sounds, at least one, each with its own id.</param>
 /// <param name="HeavyRoundDamage">
 /// A hostile round of this damage and up sounds as a heavy gun (<see cref="FightSounds.HeavyGun"/>), as it looks a
-/// fireball from the same damage (FireballArt).
+/// fireball from the same damage (FireballArt); a round of the ship's sounds as its heavy cannon
+/// (<see cref="FightSounds.HeavyCannon"/>).
 /// </param>
 /// <param name="HearingDistance">Pixels from the camera's center at which a positional sound fades to silence.</param>
 public sealed record SoundCatalog(

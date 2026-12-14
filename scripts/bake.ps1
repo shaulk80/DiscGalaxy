@@ -1,14 +1,14 @@
 # The sprite bake (docs/art-pipeline.md): builds the game's C#, then runs one step of the bake in headless Godot.
 # Steps: blockouts, render (the local ComfyUI must be running), cut, all (the three in turn); check runs the sprite
 # fit check that scripts/build.ps1 also runs.
-# Examples: .\scripts\bake.ps1 all    .\scripts\bake.ps1 render -Only ship    .\scripts\bake.ps1 check
+# Examples: .\scripts\bake.ps1 all    .\scripts\bake.ps1 render -Only balanced    .\scripts\bake.ps1 check
 # Godot is found from $env:GODOT, then `godot` on PATH. Works in Windows PowerShell 5.1 and PowerShell 7.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
     [ValidateSet('blockouts', 'render', 'cut', 'all', 'check')]
     [string]$Step,
-    # One subject's id from game/art/source/subjects.json, for example ship or backdrop.
+    # One subject's id from game/art/source/subjects.json, for example balanced or backdrop.
     [string]$Only = '',
     # ComfyUI's address when it is not http://127.0.0.1:8188.
     [string]$ComfyUi = ''

@@ -19,9 +19,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028). New sounds: Stable Audio first, LTX only on request.
 - M7 hand test: war party about 1:30, won about 70 %; single-enemy fights 25 to 30 s; balance left for M13 and M14.
 - M8 (hulls and weapons), 12 tasks in `docs/plan.md`; signatures Overcharge, Ram and Reflect (owner, 2026-12-13).
-- M8 task 1 (0029): `hulls.json` replaces `ship.json`; slots have mount, pod and weapon; weapons list the mounts they fit. Hand tests: `docs/manual/M8.md`.
-- M8 task 2 (0030): every shot leaves its slot's gun pod (#18); turrets converge on the mouse point, a fixed mount fires along the nose. Hand test passed.
-- Next: M8 task 3, heavy hull.
+- M8 tasks 1 and 2 (0029, 0030): `hulls.json` with slots (mount, pod, weapon); each shot leaves its slot's pod (#18). Hand tests: `docs/manual/M8.md`.
+- M8 task 3 (0031): heavy hull with a fixed nose slot only the Siege cannon fits; ship's heavy rounds sound `heavy-cannon`; hull sprites named by hull id. Hand test passed.
+- Next: M8 task 4, fast hull.
 - Bugs: embers triangulation log #47, check leaks at exit #51.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, saved loadout #19.
 

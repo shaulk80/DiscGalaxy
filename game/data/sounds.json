@@ -3,6 +3,7 @@
   "hearingDistance": 2200,
   "sounds": [
     { "id": "autocannon", "volumeDb": -18, "pitchSpread": 0.06, "voices": 4 },
+    { "id": "heavy-cannon", "volumeDb": -10, "pitchSpread": 0.05, "voices": 2 },
     { "id": "missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 2 },
     { "id": "beam", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
     { "id": "blast", "volumeDb": -2, "pitchSpread": 0.08, "voices": 3, "positional": true },

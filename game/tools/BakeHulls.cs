@@ -5,9 +5,9 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// The hull a subject renders: its own candidate outline, or the outline in the data by its id: the player's ship
-/// (the first hull of hulls.json, with a gun pod per slot), a practice drone or turret (round, the radius of the first
-/// such drone in arena.json), or an enemy.
+/// The hull a subject renders: its own candidate outline, or the outline in the data by its id: a player hull (an id
+/// in hulls.json, with a gun pod per slot), a practice drone or turret (round, the radius of the first such drone in
+/// arena.json), or an enemy.
 /// </summary>
 public static class BakeHulls
 {
@@ -18,10 +18,15 @@ public static class BakeHulls
             return Result<BakeHull>.Ok(new BakeHull(HullPoint.Outline(subject.Hull), subject.Mounts, subject.Pods ?? []));
         }
 
-        if (subject.Id == ArtSprites.ShipId)
+        var hulls = DataFiles.LoadHulls();
+        if (hulls.Value is null)
         {
-            var ship = DataFiles.LoadShip();
-            return ship.Value is null ? Result<BakeHull>.Fail(ship.Error ?? "No ship data.") : Result<BakeHull>.Ok(PlayerHull(ship.Value));
+            return Result<BakeHull>.Fail(hulls.Error ?? "No hull data.");
+        }
+
+        if (hulls.Value.Find(subject.Id) is { } ship)
+        {
+            return Result<BakeHull>.Ok(PlayerHull(ship));
         }
 
         if (subject.Id is ArtSprites.DroneId or ArtSprites.TurretId)

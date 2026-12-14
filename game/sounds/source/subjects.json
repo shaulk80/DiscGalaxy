@@ -20,6 +20,18 @@
       ]
     },
     {
+      "id": "heavy-cannon",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.4,
+      "prompts": [
+        "A single shot from a huge spaceship siege cannon, a massive deep boom with a heavy mechanical recoil clank and a long rumbling tail. Realistic cinematic sound design.",
+        "A heavy naval-style cannon fires once in a metal hull, a powerful low thud with a sharp concussive crack, then a rolling rumble fading out. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "hostile-gun",
       "pick": "ltx-2.5-p1-s2",
       "models": ["ltx-2.5", "stable-audio-3"],

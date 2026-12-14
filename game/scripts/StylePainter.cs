@@ -58,9 +58,10 @@ public abstract class StylePainter
     /// <summary>
     /// Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation. The hull
     /// is the outline from the ship data (nose along +X), the same shape the collisions use. A damaged ship shows the
-    /// hull it has left (<paramref name="condition"/>, 0 to 1); a flashing hull was just hit.
+    /// hull it has left (<paramref name="condition"/>, 0 to 1); a flashing hull was just hit. The hull's id
+    /// (hulls.json) lets a style draw each hull its own way.
     /// </summary>
-    public abstract void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, float condition, bool flashing);
+    public abstract void DrawShip(CanvasItem canvas, string hullId, Vector2[] hull, float rotation, float condition, bool flashing);
 
     /// <summary>Draws a dust speck of the near or the far layer.</summary>
     /// <param name="variety">From 0 to 1, fixed for the speck, so each looks a little different and keeps its look.</param>
