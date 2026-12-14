@@ -63,8 +63,8 @@ public sealed class HitEffects
     /// a break-up when it was the last hit.
     /// </summary>
     /// <param name="ship">The ship after the hit.</param>
-    /// <param name="hull">The ship's hull outline from the ship data (<see cref="ShipParameters.HullShape"/>).</param>
-    public void Add(ShipHit hit, Ship ship, Polygon hull)
+    /// <param name="hull">The ship's hull from the ship data: its outline and, by its id, its sprite.</param>
+    public void Add(ShipHit hit, Ship ship, ShipParameters hull)
     {
         if (hit.Damage > hit.Absorbed)
         {

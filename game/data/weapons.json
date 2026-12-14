@@ -39,6 +39,19 @@
         "range": 1400,
         "lockRadius": 150
       }
+    },
+    {
+      "id": "siege-cannon",
+      "name": "Siege cannon",
+      "kind": "cannon",
+      "fits": ["fixed"],
+      "cannon": {
+        "reload": 1.1,
+        "energyPerShot": 12,
+        "damage": 35,
+        "roundSpeed": 650,
+        "range": 1300
+      }
     }
   ]
 }

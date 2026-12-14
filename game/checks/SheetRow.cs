@@ -6,4 +6,5 @@ namespace DiscGalaxy.Game.Checks;
 /// <param name="SpriteId">The sprite its pieces are cut from.</param>
 /// <param name="Reach">Pixels from the hull's center to its farthest corner.</param>
 /// <param name="Shards">Its pieces.</param>
-public sealed record SheetRow(string SpriteId, float Reach, IReadOnlyList<Shard> Shards);
+/// <param name="Ship">True for a hull the player flies.</param>
+public sealed record SheetRow(string SpriteId, float Reach, IReadOnlyList<Shard> Shards, bool Ship);

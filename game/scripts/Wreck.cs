@@ -31,11 +31,12 @@ public sealed record Wreck(FadingMark Mark, string SpriteId, float Heading, Vect
         return Broken(mark, id, 0, target.Velocity.ToGodot(), false, Polygon.Round(target.Shape.Radius, ArtSprites.DroneCorners));
     }
 
-    /// <param name="hull">The ship's hull outline from the ship data (<see cref="ShipParameters.HullShape"/>).</param>
-    public static Wreck Of(Ship ship, Polygon hull, double duration)
+    /// <param name="hull">The ship's hull from the ship data: its outline, and its id names its sprite.</param>
+    public static Wreck Of(Ship ship, ShipParameters hull, double duration)
     {
-        var mark = new FadingMark(ship.Motion.Position.ToGodot(), (float)hull.Reach, 0, duration);
-        return Broken(mark, ArtSprites.ShipId, (float)ship.Motion.Heading, ship.Motion.Velocity.ToGodot(), true, hull);
+        var outline = hull.HullShape;
+        var mark = new FadingMark(ship.Motion.Position.ToGodot(), (float)outline.Reach, 0, duration);
+        return Broken(mark, hull.Id, (float)ship.Motion.Heading, ship.Motion.Velocity.ToGodot(), true, outline);
     }
 
     private static Wreck Broken(FadingMark mark, string spriteId, float heading, Vector2 velocity, bool ship, Polygon hull)

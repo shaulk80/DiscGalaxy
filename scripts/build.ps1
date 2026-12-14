@@ -343,6 +343,8 @@ try {
     Invoke-Godot 'flight check' @('--headless', '--path', 'game', 'res://checks/FlightCheck.tscn')
     # Keeps the mouse on a practice drone, holds the left button and checks that the autocannon breaks it.
     Invoke-Godot 'gunnery check' @('--headless', '--path', 'game', 'res://checks/GunneryCheck.tscn')
+    # Flies the heavy hull with the mouse off to its side: its fixed forward gun fires along the nose from its pod.
+    Invoke-Godot 'heavy hull check' @('--headless', '--path', 'game', 'res://checks/HeavyHullCheck.tscn')
     # Puts the ship in the practice turret's range: a hit takes hull points, then with the right button held the shield takes the next one.
     Invoke-Godot 'shield check' @('--headless', '--path', 'game', 'res://checks/ShieldCheck.tscn')
     # Puts the ship with a low hull and bar on a repair pickup, then an energy pickup: each is taken, fills its bar and comes back.

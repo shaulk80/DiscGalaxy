@@ -68,7 +68,8 @@ public partial class WreckCheck : Node
             covers &= CheckTools.Report(shards.Count >= FewestPieces && share <= AreaTolerance, $"{subject.Id}, break {seed}: {shards.Count} pieces cover {pieces / area:P2} of the hull.");
         }
 
-        return covers ? new SheetRow(subject.Id, (float)hull.Value.Shape.Reach, ShardLayout.For(corners, Seeds[0])) : null;
+        var ship = DataFiles.LoadHulls().Value?.Find(subject.Id) is not null;
+        return covers ? new SheetRow(subject.Id, (float)hull.Value.Shape.Reach, ShardLayout.For(corners, Seeds[0]), ship) : null;
     }
 
     private async Task SaveSheet(SheetRow[] rows, string folder)

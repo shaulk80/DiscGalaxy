@@ -35,8 +35,8 @@ public partial class CombatView : Node2D
     /// <summary>Seconds this view has run, the tactical pause left out; the pickups pulse with it.</summary>
     private double _clock;
 
-    /// <summary>The ship's hull outline from the ship data, for its wreck.</summary>
-    public Polygon ShipHull { get; set; } = new([]);
+    /// <summary>The ship's hull from the ship data, for its wreck: its outline and its sprite; null until the fight began.</summary>
+    public ShipParameters? ShipHull { get; set; }
 
     /// <param name="step">The last step: the fight, its shots, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
     /// <param name="lockPreview">The target a missile would lock if launched now, or null.</param>
@@ -70,9 +70,12 @@ public partial class CombatView : Node2D
             _effects.AddStrike(striker);
         }
 
-        foreach (var hit in step.ShipHits)
+        if (ShipHull is { } shipHull)
         {
-            _effects.Add(hit, step.Fight.Ship, ShipHull);
+            foreach (var hit in step.ShipHits)
+            {
+                _effects.Add(hit, step.Fight.Ship, shipHull);
+            }
         }
 
         foreach (var taken in step.Taken)

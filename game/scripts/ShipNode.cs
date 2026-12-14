@@ -30,6 +30,9 @@ public partial class ShipNode : Node2D
     /// <summary>The hull outline from the ship data, for drawing; empty until the fight began.</summary>
     private Vector2[] _hull = [];
 
+    /// <summary>The hull's id in hulls.json, which names its sprite.</summary>
+    private string _hullId = string.Empty;
+
     /// <summary>Pixels of the shield ring from the ship's center (<see cref="ShieldParameters.Radius"/>).</summary>
     private float _shieldRadius;
 
@@ -50,10 +53,11 @@ public partial class ShipNode : Node2D
     /// <summary>Seconds the hull stays bright after a hit that reached it.</summary>
     private double _hullFlash;
 
-    /// <summary>The hull outline, the shield ring and the mounts the flames leave from, from the ship data.</summary>
+    /// <summary>The hull outline and its sprite, the shield ring and the mounts the flames leave from, from the ship data.</summary>
     public void SetHull(ShipParameters ship)
     {
         _hull = [.. ship.HullShape.Corners.Select(corner => corner.ToGodot())];
+        _hullId = ship.Id;
         _shieldRadius = (float)ship.Shield.Radius;
         _fullHull = ship.HullPoints;
         _engine = ship.Mounts.Engine.Point.ToGodot();
@@ -136,7 +140,7 @@ public partial class ShipNode : Node2D
         }
 
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        _painter.DrawShip(this, _hull, Rotation, (float)(_ship.Hull / _fullHull), _hullFlash > 0);
+        _painter.DrawShip(this, _hullId, _hull, Rotation, (float)(_ship.Hull / _fullHull), _hullFlash > 0);
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         foreach (var muzzle in _muzzles)
         {

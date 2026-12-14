@@ -61,8 +61,9 @@ public partial class StyleCheck : Node
 
     private static bool SpritesLoad()
     {
+        var hulls = DataFiles.LoadHulls().Value?.Hulls.Select(hull => hull.Id) ?? [];
         var enemies = DataFiles.LoadEnemies().Value?.Enemies.Select(kind => kind.Id) ?? [];
-        string[] ids = [ArtSprites.ShipId, ArtSprites.DroneId, ArtSprites.TurretId, ArtSprites.RockId, ArtSprites.BackdropId, .. enemies];
+        string[] ids = [.. hulls, ArtSprites.DroneId, ArtSprites.TurretId, ArtSprites.RockId, ArtSprites.BackdropId, .. enemies];
         var missing = ids.Where(id => ArtSprites.Sprite(id) is null).Select(ArtSprites.Path).ToList();
         return CheckTools.Report(missing.Count == 0, missing.Count == 0 ? "The sprites load." : $"Missing sprites: {string.Join(", ", missing)}.");
     }

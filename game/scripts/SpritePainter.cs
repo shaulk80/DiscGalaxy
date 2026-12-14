@@ -6,7 +6,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The style picked in decision 0017, from the M5 spike: the player's ship, the enemies and the practice drones and
+/// The style picked in decision 0017, from the M5 spike: the player's hulls, the enemies and the practice drones and
 /// turret are sprites rendered by an image model from their hull outlines and cut to them (<see cref="ArtSprites"/>),
 /// drawn with their hit flash, burn marks and repair pulse (<see cref="HullSprite"/>); asteroids are their outlines
 /// filled with a rendered rock texture (<see cref="RockSprite"/>), and the sky is a rendered backdrop under the stars.
@@ -49,15 +49,15 @@ public sealed class SpritePainter : RichLineArtPainter
         base.DrawAsteroid(canvas, outline);
     }
 
-    public override void DrawShip(CanvasItem canvas, Vector2[] hull, float rotation, float condition, bool flashing)
+    public override void DrawShip(CanvasItem canvas, string hullId, Vector2[] hull, float rotation, float condition, bool flashing)
     {
-        if (ArtSprites.Sprite(ArtSprites.ShipId) is { } sprite)
+        if (ArtSprites.Sprite(hullId) is { } sprite)
         {
-            HullSprite.Draw(canvas, hull, sprite, Scorches(ArtSprites.ShipId, hull), new SpriteLook(condition, flashing ? HullFlash.Red : HullFlash.None, false));
+            HullSprite.Draw(canvas, hull, sprite, Scorches(hullId, hull), new SpriteLook(condition, flashing ? HullFlash.Red : HullFlash.None, false));
             return;
         }
 
-        base.DrawShip(canvas, hull, rotation, condition, flashing);
+        base.DrawShip(canvas, hullId, hull, rotation, condition, flashing);
     }
 
     public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)

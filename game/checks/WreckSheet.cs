@@ -30,7 +30,7 @@ public partial class WreckSheet : Node2D
             {
                 var place = FirstCell + new Vector2(column * ColumnWidth, row * RowHeight);
                 var mark = new FadingMark(place, Rows[row].Reach, Ages[column] * HitEffects.WreckSeconds, HitEffects.WreckSeconds);
-                painter.DrawWreck(this, new Wreck(mark, Rows[row].SpriteId, 0, Vector2.Zero, Rows[row].SpriteId == ArtSprites.ShipId, Rows[row].Shards));
+                painter.DrawWreck(this, new Wreck(mark, Rows[row].SpriteId, 0, Vector2.Zero, Rows[row].Ship, Rows[row].Shards));
             }
         }
     }

@@ -29,7 +29,7 @@ public static class DataFiles
         return Load(HullsPath, HullCatalog.Parse);
     }
 
-    /// <summary>The hull a session starts with, the first in hulls.json; the checks and the sprite bake fly or draw it.</summary>
+    /// <summary>The hull a session starts with, the first in hulls.json; the checks fly or measure it.</summary>
     public static Result<ShipParameters> LoadShip()
     {
         var hulls = LoadHulls();
