@@ -12,9 +12,20 @@ public static class GameDataFiles
         return result.Value!;
     }
 
+    public static HullCatalog Hulls()
+    {
+        return Read("hulls.json", HullCatalog.Parse);
+    }
+
+    /// <summary>The hull a session starts with, the first in hulls.json.</summary>
     public static ShipParameters Ship()
     {
-        return Read("ship.json", ShipParameters.Parse);
+        return Hulls().First;
+    }
+
+    public static WeaponCatalog Weapons()
+    {
+        return Read("weapons.json", WeaponCatalog.Parse);
     }
 
     public static ArenaLayout Arena()

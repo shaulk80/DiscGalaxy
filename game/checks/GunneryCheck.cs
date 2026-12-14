@@ -66,7 +66,7 @@ public partial class GunneryCheck : Node
         var arenaData = DataFiles.LoadArena().Value;
         if (fight.State is not { } state || arenaData is null || Target(state, arenaData) is not { } target)
         {
-            Report(false, "The arena has a still drone in the first slot's range with a clear shot from the start (arena.json, weapons.json, ship.json).");
+            Report(false, "The arena has a still drone in the first slot's range with a clear shot from the start (arena.json, weapons.json, hulls.json).");
             return false;
         }
 

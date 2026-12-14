@@ -18,7 +18,7 @@ public static class BlockoutWriter
         var size = BlockoutLayout.ImageSize;
         var bounds = SpriteFrame.Bounds(BakeHulls.Corners(hull.Shape));
         var mask = new HullMask(hull.Shape, bounds, BlockoutLayout.Frame(bounds, size));
-        var marks = new BlockoutMarks(hull.Mounts);
+        var marks = new BlockoutMarks(hull.Mounts, hull.Pods);
         var image = Image.CreateEmpty(size, size, false, Image.Format.Rgb8);
         for (var y = 0; y < size; y++)
         {

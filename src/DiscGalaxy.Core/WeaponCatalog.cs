@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Every weapon the game knows, loaded from game/data/weapons.json (decisions 0004 and 0007). The ship's slots
-/// name weapons from it by id (<see cref="ShipParameters.Slots"/>).
+/// Every weapon the game knows, loaded from game/data/weapons.json (decisions 0004 and 0007). The hulls' slots
+/// name weapons from it by id (<see cref="HullSlot.Weapon"/>).
 /// </summary>
 /// <param name="Weapons">The weapons, at least one, each with its own id.</param>
 public sealed record WeaponCatalog(
@@ -15,22 +15,55 @@ public sealed record WeaponCatalog(
         return TuningData.Parse<WeaponCatalog>(json, "Weapon data", catalog => catalog.Error());
     }
 
-    /// <summary>The weapons the slots name, in slot order, or an error naming the first id that is not in the catalog.</summary>
-    public Result<IReadOnlyList<WeaponParameters>> Arm(IReadOnlyList<string> slots)
+    /// <summary>The weapons that can go on a slot with this mount, in the catalog's order.</summary>
+    public IReadOnlyList<WeaponParameters> Fitting(MountKind mount)
     {
-        var armed = new List<WeaponParameters>();
-        foreach (var id in slots)
+        return [.. Weapons.Where(weapon => weapon.FitsOn(mount))];
+    }
+
+    /// <summary>
+    /// The weapons for the hull's slots, in slot order, or an error when the count differs from the hull's slots, an
+    /// id is not in the catalog, or a weapon does not fit its slot's mount.
+    /// </summary>
+    /// <param name="hull">The hull whose slots are armed.</param>
+    /// <param name="weaponIds">One weapon id per slot, such as the hull's starting weapons or a loadout's pick.</param>
+    public Result<IReadOnlyList<WeaponParameters>> Arm(ShipParameters hull, IReadOnlyList<string> weaponIds)
+    {
+        if (weaponIds.Count != hull.Slots.Count)
         {
-            var weapon = Weapons.FirstOrDefault(candidate => candidate.Id == id);
-            if (weapon is null)
+            return Result<IReadOnlyList<WeaponParameters>>.Fail($"The hull '{hull.Id}' has {hull.Slots.Count} slots, but {weaponIds.Count} weapons were given.");
+        }
+
+        var armed = new List<WeaponParameters>();
+        for (var index = 0; index < weaponIds.Count; index++)
+        {
+            var weapon = ArmSlot(hull, index, weaponIds[index]);
+            if (weapon.Value is null)
             {
-                return Result<IReadOnlyList<WeaponParameters>>.Fail($"Ship data names the weapon '{id}', which weapon data does not have.");
+                return Result<IReadOnlyList<WeaponParameters>>.Fail(weapon.Error ?? $"Slot {index + 1} of the hull '{hull.Id}' could not be armed.");
             }
 
-            armed.Add(weapon);
+            armed.Add(weapon.Value);
         }
 
         return Result<IReadOnlyList<WeaponParameters>>.Ok(armed);
+    }
+
+    private Result<WeaponParameters> ArmSlot(ShipParameters hull, int index, string id)
+    {
+        var weapon = Weapons.FirstOrDefault(candidate => candidate.Id == id);
+        if (weapon is null)
+        {
+            return Result<WeaponParameters>.Fail($"Slot {index + 1} of the hull '{hull.Id}' names the weapon '{id}', which weapon data does not have.");
+        }
+
+        var mount = hull.Slots[index].Mount;
+        if (!weapon.FitsOn(mount))
+        {
+            return Result<WeaponParameters>.Fail($"Slot {index + 1} of the hull '{hull.Id}' is a {mount.ToString().ToLowerInvariant()} mount, which the weapon '{id}' does not fit.");
+        }
+
+        return Result<WeaponParameters>.Ok(weapon);
     }
 
     private string? Error()

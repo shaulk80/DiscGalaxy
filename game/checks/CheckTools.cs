@@ -9,6 +9,9 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>Shared steps of the UI checks: a game-sized viewport, key presses, waiting for frames.</summary>
 public static class CheckTools
 {
+    /// <summary>The id in game/data/hulls.json of the hull the checks fly when they pick their own weapons.</summary>
+    public const string BalancedHull = "balanced";
+
     private const string ShotsArgument = "--shots=";
 
     /// <summary>

@@ -7,7 +7,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
-/// It keeps the loadout and the picked fight for the session: the loadout starts as ship.json's slots, the fight as
+/// It keeps the loadout and the picked fight for the session: the loadout starts as the first hull of hulls.json with
+/// its starting weapons, the fight as
 /// the first the session screen lists; that screen changes them, every fight is set up with them, and Refit and Start
 /// come back to them. Each launch of a random fight draws a new seed, which the result screen shows with the report of
 /// the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
@@ -27,6 +28,8 @@ public partial class ScreenRouter : Node
     private FlowState _state = FlowState.Initial;
 
     private Node? _current;
+
+    private HullCatalog? _hulls;
 
     private WeaponCatalog? _catalog;
 
@@ -87,21 +90,22 @@ public partial class ScreenRouter : Node
     }
 
     /// <summary>
-    /// The weapon list, ship.json's slots and the fights by group for the session screen; without them it shows no
-    /// slots or no fight list and the error is logged.
+    /// The hulls, the weapon list and the fights by group for the session screen; without them it shows no slots or no
+    /// fight list and the error is logged.
     /// </summary>
     private void LoadLoadout()
     {
-        var ship = DataFiles.LoadShip();
+        var hulls = DataFiles.LoadHulls();
         var catalog = DataFiles.LoadWeapons();
-        if (ship.Value is null || catalog.Value is null)
+        if (hulls.Value is null || catalog.Value is null)
         {
-            GD.PushError(ship.Error ?? catalog.Error);
+            GD.PushError(hulls.Error ?? catalog.Error);
             return;
         }
 
+        _hulls = hulls.Value;
         _catalog = catalog.Value;
-        _loadout = new Loadout(ship.Value.Slots);
+        _loadout = Loadout.Starting(_hulls.First);
         var fights = DataFiles.LoadFightPreview();
         if (fights.Value is null)
         {
@@ -134,10 +138,10 @@ public partial class ScreenRouter : Node
         GD.Print($"DiscGalaxy: fight {fightId} picked.");
     }
 
-    private void OnSlotPicked(int slot, string weaponId)
+    private void OnLoadoutChanged(Loadout loadout)
     {
-        _loadout = _loadout?.Pick(slot, weaponId);
-        GD.Print($"DiscGalaxy: slot {slot + 1} holds {weaponId}.");
+        _loadout = loadout;
+        GD.Print($"DiscGalaxy: loadout {loadout.Hull} with {string.Join(", ", loadout.Slots)}.");
     }
 
     private void OnActionRequested(FlowAction action)
@@ -238,14 +242,14 @@ public partial class ScreenRouter : Node
 
     private LoadoutPanel? CreateLoadoutPanel()
     {
-        if (_catalog is null || _loadout is null)
+        if (_hulls is null || _catalog is null || _loadout is null)
         {
             return null;
         }
 
         var panel = new LoadoutPanel();
-        panel.Setup(_catalog.Weapons, _loadout, _fightGroups, _fightId);
-        panel.SlotPicked += OnSlotPicked;
+        panel.Setup(_hulls, _catalog, _loadout, _fightGroups, _fightId);
+        panel.LoadoutChanged += OnLoadoutChanged;
         panel.FightPicked += OnFightPicked;
         return panel;
     }

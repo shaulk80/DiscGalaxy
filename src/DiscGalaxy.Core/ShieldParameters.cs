@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The shield, raised while the right button is held (brief: it protects only while raised, drains energy while
-/// held and more when hit). The "shield" object of game/data/ship.json.
+/// held and more when hit). The "shield" object of a hull in game/data/hulls.json.
 /// </summary>
 /// <param name="EnergyPerSecond">Energy drawn from the bar per second while the shield is up.</param>
 /// <param name="EnergyPerDamage">

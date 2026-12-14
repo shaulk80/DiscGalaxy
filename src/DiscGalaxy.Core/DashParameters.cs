@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The dash, a short burst on a double tap: sideways with Q or E, along the nose with W (decision 0010). The same
-/// values serve all three directions. The "dash" object of game/data/ship.json.
+/// values serve all three directions. The "dash" object of a hull in game/data/hulls.json.
 /// </summary>
 /// <param name="EnergyPerDash">Energy the dash takes from the bar at once; with less in the bar, nothing happens.</param>
 /// <param name="Speed">

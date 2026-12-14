@@ -11,8 +11,9 @@ namespace DiscGalaxy.Game.Tools;
 /// A candidate outline that is not in the game data yet, nose along +X; null for a hull from the data. A candidate's
 /// sprite goes to the source folder (<see cref="ArtPaths.Candidate"/>), not to the game.
 /// </param>
-/// <param name="Mounts">A candidate's gun pods, engine and thrusters, marked on its blockout; null for none.</param>
-public sealed record HullSubject(string Id, long Seed, string Prompt, IReadOnlyList<HullPoint>? Hull = null, ShipMounts? Mounts = null)
+/// <param name="Mounts">A candidate's engine and thrusters, marked on its blockout; null for none.</param>
+/// <param name="Pods">A candidate's gun pods, marked on its blockout; null for none.</param>
+public sealed record HullSubject(string Id, long Seed, string Prompt, IReadOnlyList<HullPoint>? Hull = null, ShipMounts? Mounts = null, IReadOnlyList<HullPoint>? Pods = null)
 {
     public bool IsCandidate => Hull is not null;
 }

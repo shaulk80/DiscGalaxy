@@ -10,7 +10,7 @@ namespace DiscGalaxy.Game;
 /// </summary>
 public static class DataFiles
 {
-    private const string ShipPath = "res://data/ship.json";
+    private const string HullsPath = "res://data/hulls.json";
 
     private const string ArenaPath = "res://data/arena.json";
 
@@ -24,9 +24,16 @@ public static class DataFiles
 
     private const string MusicPath = "res://data/music.json";
 
+    public static Result<HullCatalog> LoadHulls()
+    {
+        return Load(HullsPath, HullCatalog.Parse);
+    }
+
+    /// <summary>The hull a session starts with, the first in hulls.json; the checks and the sprite bake fly or draw it.</summary>
     public static Result<ShipParameters> LoadShip()
     {
-        return Load(ShipPath, ShipParameters.Parse);
+        var hulls = LoadHulls();
+        return hulls.Value is null ? Result<ShipParameters>.Fail(hulls.Error ?? "Hull data did not load.") : Result<ShipParameters>.Ok(hulls.Value.First);
     }
 
     public static Result<ArenaLayout> LoadArena()

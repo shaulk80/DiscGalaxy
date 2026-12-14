@@ -114,7 +114,7 @@ public partial class FlightCheck : Node
 
     /// <summary>
     /// Taps the keys that many times, each press and each pause between presses <see cref="TapFrames"/> long, so
-    /// two taps fall well inside the dash's double-tap window of ship.json.
+    /// two taps fall well inside the dash's double-tap window in hulls.json.
     /// </summary>
     private async Task Tap(Key[] keys, int taps)
     {

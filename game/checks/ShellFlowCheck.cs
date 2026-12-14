@@ -374,6 +374,11 @@ public partial class ShellFlowCheck : Node
             return false;
         }
 
+        if (!ExpectTheHullPicker(panel))
+        {
+            return false;
+        }
+
         panel.Pick(0, PickedWeapon);
         _picked = true;
         var slots = _router.Loadout?.Slots ?? [];
@@ -384,6 +389,21 @@ public partial class ShellFlowCheck : Node
         }
 
         GD.Print($"Loadout: picked {PickedWeapon} for slot 1, the loadout is {string.Join(", ", slots)}.");
+        return true;
+    }
+
+    /// <summary>The session screen offers a hull picker only when hulls.json has more than one hull.</summary>
+    private static bool ExpectTheHullPicker(LoadoutPanel panel)
+    {
+        var hullCount = DataFiles.LoadHulls().Value?.Hulls.Count ?? 0;
+        var shown = panel.FindChild(LoadoutPanel.HullPickerName, true, false) is not null;
+        if (hullCount == 0 || shown != hullCount > 1)
+        {
+            GD.PushError($"Loadout: {hullCount} hulls in the data, the hull picker is {(shown ? "shown" : "hidden")}.");
+            return false;
+        }
+
+        GD.Print($"Loadout: {hullCount} hulls in the data, the hull picker is {(shown ? "shown" : "hidden")}.");
         return true;
     }
 

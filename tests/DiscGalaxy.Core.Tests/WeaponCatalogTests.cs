@@ -11,24 +11,28 @@ public class WeaponCatalogTests
               "id": "autocannon",
               "name": "Autocannon",
               "kind": "cannon",
+              "fits": ["turret"],
               "cannon": { "reload": 0.2, "energyPerShot": 2, "damage": 5, "roundSpeed": 1100, "range": 1400 }
             },
             {
               "id": "heavyCannon",
               "name": "Heavy cannon",
               "kind": "cannon",
+              "fits": ["turret", "fixed"],
               "cannon": { "reload": 1, "energyPerShot": 8, "damage": 30, "roundSpeed": 700, "range": 900 }
             },
             {
               "id": "beam",
               "name": "Beam",
               "kind": "beam",
+              "fits": ["turret"],
               "beam": { "range": 450, "damagePerSecond": 40, "energyPerSecond": 30 }
             },
             {
               "id": "missile",
               "name": "Blast missile",
               "kind": "missile",
+              "fits": ["turret"],
               "missile": {
                 "reload": 1.5, "energyPerShot": 12, "damage": 20, "blastRadius": 70,
                 "speed": 700, "turnRate": 4, "range": 1200, "lockRadius": 150
@@ -40,49 +44,59 @@ public class WeaponCatalogTests
 
     private static WeaponCatalog Catalog => WeaponCatalog.Parse(ValidJson).Value!;
 
+    /// <summary>The test ship with one slot per mount, in this order.</summary>
+    private static ShipParameters Hull(params MountKind[] mounts)
+    {
+        return TestShipParameters.Default with { Slots = [.. mounts.Select(mount => new HullSlot(mount, new HullPoint(0, 0), "cannon"))] };
+    }
+
     [Fact]
     public void Valid_json_is_parsed()
     {
         var result = WeaponCatalog.Parse(ValidJson);
 
         Assert.True(result.IsSuccess, result.Error);
-        var autocannon = result.Value!.Weapons[0];
-        Assert.Equal(new WeaponParameters("autocannon", "Autocannon", WeaponKind.Cannon, new CannonParameters(0.2, 2, 5, 1100, 1400)), autocannon);
+        var weapons = result.Value!.Weapons;
+        Assert.Equal([MountKind.Turret], weapons[0].Fits);
+        Assert.Equal([MountKind.Turret, MountKind.Fixed], weapons[1].Fits);
+        // Lists compare by reference inside a record, so each weapon is compared with its own fits list put in.
+        var autocannon = new WeaponParameters("autocannon", "Autocannon", WeaponKind.Cannon, weapons[0].Fits, new CannonParameters(0.2, 2, 5, 1100, 1400));
+        Assert.Equal(autocannon, weapons[0]);
         Assert.Equal(1400.0 / 1100, autocannon.Cannon!.RoundSeconds, 9);
-        Assert.Equal(new WeaponParameters("beam", "Beam", WeaponKind.Beam, Beam: new BeamParameters(450, 40, 30)), result.Value.Weapons[2]);
+        Assert.Equal(new WeaponParameters("beam", "Beam", WeaponKind.Beam, weapons[2].Fits, Beam: new BeamParameters(450, 40, 30)), weapons[2]);
         var missile = new MissileParameters(1.5, 12, 20, 70, 700, 4, 1200, 150);
-        Assert.Equal(new WeaponParameters("missile", "Blast missile", WeaponKind.Missile, Missile: missile), result.Value.Weapons[3]);
+        Assert.Equal(new WeaponParameters("missile", "Blast missile", WeaponKind.Missile, weapons[3].Fits, Missile: missile), weapons[3]);
         Assert.Equal(1200.0 / 700, missile.FlightSeconds, 9);
     }
 
-    [Fact]
-    public void The_game_weapon_data_is_valid_and_arms_the_game_ship()
+    [Theory]
+    [InlineData(MountKind.Turret, new[] { "autocannon", "heavyCannon", "beam", "missile" })]
+    [InlineData(MountKind.Fixed, new[] { "heavyCannon" })]
+    public void The_weapons_fitting_a_mount_keep_the_catalog_order(MountKind mount, string[] expected)
     {
-        var weapons = WeaponCatalog.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "weapons.json")));
-        var ship = ShipParameters.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "ship.json")));
-
-        Assert.True(weapons.IsSuccess, weapons.Error);
-        Assert.True(ship.IsSuccess, ship.Error);
-        var armed = weapons.Value!.Arm(ship.Value!.Slots);
-        Assert.True(armed.IsSuccess, armed.Error);
+        Assert.Equal(expected, Catalog.Fitting(mount).Select(weapon => weapon.Id));
     }
 
     [Fact]
-    public void Slots_are_armed_in_order_with_repeats()
+    public void Slots_are_armed_in_order_with_the_same_weapon_in_several()
     {
-        var result = Catalog.Arm(["heavyCannon", "autocannon", "heavyCannon"]);
+        var result = Catalog.Arm(Hull(MountKind.Fixed, MountKind.Turret, MountKind.Turret), ["heavyCannon", "autocannon", "heavyCannon"]);
 
         Assert.True(result.IsSuccess, result.Error);
         Assert.Equal(["heavyCannon", "autocannon", "heavyCannon"], result.Value!.Select(weapon => weapon.Id));
     }
 
-    [Fact]
-    public void A_slot_naming_an_unknown_weapon_returns_an_error_naming_it()
+    [Theory]
+    [InlineData("autocannon,laser", "'laser'")]
+    [InlineData("autocannon,beam", "'beam'")]
+    [InlineData("autocannon", "2 slots")]
+    [InlineData("autocannon,heavyCannon,beam", "2 slots")]
+    public void Weapons_that_are_unknown_do_not_fit_or_do_not_match_the_slots_return_an_error(string weaponIds, string expected)
     {
-        var result = Catalog.Arm(["autocannon", "laser"]);
+        var result = Catalog.Arm(Hull(MountKind.Turret, MountKind.Fixed), weaponIds.Split(','));
 
         Assert.False(result.IsSuccess);
-        Assert.Contains("'laser'", result.Error);
+        Assert.Contains(expected, result.Error);
     }
 
     [Fact]
@@ -100,8 +114,13 @@ public class WeaponCatalogTests
     [InlineData("\"id\": \"autocannon\",", "")]
     [InlineData("\"id\": \"autocannon\"", "\"id\": \"\"")]
     [InlineData("\"name\": \"Autocannon\"", "\"name\": null")]
-    [InlineData("\"kind\": \"cannon\",\n      \"cannon\"", "\"kind\": \"laser\",\n      \"cannon\"")]
-    [InlineData("\"kind\": \"cannon\",\n      \"cannon\"", "\"kind\": 9,\n      \"cannon\"")]
+    [InlineData("\"kind\": \"cannon\"", "\"kind\": \"laser\"")]
+    [InlineData("\"kind\": \"cannon\"", "\"kind\": 9")]
+    [InlineData("\"fits\": [\"turret\"],\n      \"cannon\"", "\"cannon\"")]
+    [InlineData("\"fits\": [\"turret\"],\n      \"cannon\"", "\"fits\": null,\n      \"cannon\"")]
+    [InlineData("\"fits\": [\"turret\"],\n      \"cannon\"", "\"fits\": [],\n      \"cannon\"")]
+    [InlineData("\"fits\": [\"turret\", \"fixed\"]", "\"fits\": [\"turret\", \"wing\"]")]
+    [InlineData("\"fits\": [\"turret\", \"fixed\"]", "\"fits\": [\"turret\", 5]")]
     [InlineData("\"cannon\": { \"reload\": 0.2", "\"unused\": { \"reload\": 0.2")]
     [InlineData("\"cannon\": { \"reload\": 0.2", "\"cannon\": null, \"unused\": { \"reload\": 0.2")]
     [InlineData("\"reload\": 0.2", "\"reload\": 0")]

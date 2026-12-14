@@ -6,6 +6,8 @@ namespace DiscGalaxy.Core.Tests;
 public static class TestShipParameters
 {
     public static readonly ShipParameters Default = new(
+        Id: "test",
+        Name: "Test",
         Acceleration: 100,
         BrakeDeceleration: 50,
         StrafeAcceleration: 40,
@@ -18,11 +20,11 @@ public static class TestShipParameters
         Energy: new EnergyParameters(Capacity: 100, RechargePerSecond: 10, CombinedFireFactor: 1.5),
         Afterburner: new AfterburnerParameters(Acceleration: 300, MaxSpeed: 400, EnergyPerSecond: 30, Slowdown: 100),
         Hull: TestHulls.Diamond,
-        Slots: ["cannon", "cannon"],
+        Slots: [new(MountKind.Turret, new(0, -4), "cannon"), new(MountKind.Turret, new(0, 4), "cannon")],
         HullPoints: 100,
         Shield: new ShieldParameters(EnergyPerSecond: 20, EnergyPerDamage: 2, Radius: 15),
         Dash: new DashParameters(EnergyPerDash: 25, Speed: 300, Seconds: 0.2, Cooldown: 1, DoubleTapSeconds: 0.3),
-        Mounts: new ShipMounts(Pods: [new(0, -4), new(0, 4)], Engine: new(-5, 0), Thrusters: [new(2, -3), new(2, 3)]));
+        Mounts: new ShipMounts(Engine: new(-5, 0), Thrusters: [new(2, -3), new(2, 3)]));
 
     /// <summary>The same ship without aether drag, so speeds add up exactly.</summary>
     public static readonly ShipParameters NoDrag = Default with { AssistDrag = 0 };

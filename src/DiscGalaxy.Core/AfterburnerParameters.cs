@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace DiscGalaxy.Core;
 
-/// <summary>The afterburner (Shift held). The "afterburner" object of game/data/ship.json.</summary>
+/// <summary>The afterburner (Shift held). The "afterburner" object of a hull in game/data/hulls.json.</summary>
 /// <param name="Acceleration">Speed gained per second along the nose while burning, with or without W.</param>
 /// <param name="MaxSpeed">Speed limit while burning; must be above the ship's normal limit.</param>
 /// <param name="EnergyPerSecond">Energy drawn from the bar per second while burning.</param>

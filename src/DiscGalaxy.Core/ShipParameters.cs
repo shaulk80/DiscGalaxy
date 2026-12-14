@@ -3,8 +3,11 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Tuning values of a ship. They are loaded from a data file (game/data/ship.json, decision 0004), never written in code.
+/// Tuning values of one hull the player can fly, an entry of the "hulls" list of game/data/hulls.json (decisions
+/// 0004 and 0029), never written in code.
 /// </summary>
+/// <param name="Id">Unique key, such as "balanced".</param>
+/// <param name="Name">Shown to the player, such as "Balanced".</param>
 /// <param name="Acceleration">Speed gained per second at full thrust (W).</param>
 /// <param name="BrakeDeceleration">Speed lost per second at full brake (S); braking stops the ship, it never reverses it.</param>
 /// <param name="StrafeAcceleration">Speed gained sideways per second at full strafe (Q, E).</param>
@@ -24,8 +27,8 @@ namespace DiscGalaxy.Core;
 /// meets the arena wall or an asteroid.
 /// </param>
 /// <param name="Slots">
-/// The weapon slots ("slots" list of weapon ids from game/data/weapons.json, 2 to 4, repeats allowed), in the
-/// order of the keys 1 to 4.
+/// The weapon slots ("slots" list of 2 to 4 objects), in the order of the keys 1 to 4: each with its mount, its gun
+/// pod and its starting weapon; several slots may start with the same weapon.
 /// </param>
 /// <param name="HullPoints">
 /// Hull points ("hullPoints"); every fight starts with all of them, and the fight is lost when they are gone.
@@ -33,8 +36,10 @@ namespace DiscGalaxy.Core;
 /// </param>
 /// <param name="Shield">The shield, right button held ("shield" object).</param>
 /// <param name="Dash">The dash, a double tap of Q or E ("dash" object).</param>
-/// <param name="Mounts">Where the gun pods, the engine and the side thrusters sit on the hull ("mounts" object).</param>
+/// <param name="Mounts">Where the engine and the side thrusters sit on the hull ("mounts" object).</param>
 public sealed record ShipParameters(
+    [property: JsonPropertyName("id"), JsonRequired] string Id,
+    [property: JsonPropertyName("name"), JsonRequired] string Name,
     [property: JsonPropertyName("acceleration"), JsonRequired] double Acceleration,
     [property: JsonPropertyName("brakeDeceleration"), JsonRequired] double BrakeDeceleration,
     [property: JsonPropertyName("strafeAcceleration"), JsonRequired] double StrafeAcceleration,
@@ -47,7 +52,7 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("energy"), JsonRequired] EnergyParameters Energy,
     [property: JsonPropertyName("afterburner"), JsonRequired] AfterburnerParameters Afterburner,
     [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull,
-    [property: JsonPropertyName("slots"), JsonRequired] IReadOnlyList<string> Slots,
+    [property: JsonPropertyName("slots"), JsonRequired] IReadOnlyList<HullSlot> Slots,
     [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
     [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield,
     [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash,
@@ -68,14 +73,16 @@ public sealed record ShipParameters(
     [JsonIgnore]
     public Polygon HullShape => HullPoint.Outline(Hull);
 
-    public static Result<ShipParameters> Parse(string json)
-    {
-        return TuningData.Parse<ShipParameters>(json, "Ship data", parameters => parameters.Error());
-    }
+    /// <summary>The weapon each slot starts with, in slot order.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> StartingWeapons => [.. Slots.Select(slot => slot.Weapon)];
 
-    private string? Error()
+    /// <summary>The range checks of this hull; the messages name its values without the hull (<see cref="HullCatalog"/> adds it).</summary>
+    internal string? Error()
     {
-        return Flight.Error(string.Empty)
+        return DataChecks.Text("id", Id)
+            ?? DataChecks.Text("name", Name)
+            ?? Flight.Error(string.Empty)
             ?? DataChecks.Positive("hullPoints", HullPoints)
             ?? HullPoint.OutlineError("hull", Hull)
             ?? SlotsError()
@@ -83,7 +90,7 @@ public sealed record ShipParameters(
             ?? AfterburnerError()
             ?? (Shield is null ? DataChecks.Missing("shield") : Shield.Error(HullShape.Reach))
             ?? (Dash is null ? DataChecks.Missing("dash") : Dash.Error(Energy.Capacity))
-            ?? (Mounts is null ? DataChecks.Missing("mounts") : Mounts.Error(HullShape, Slots.Count));
+            ?? (Mounts is null ? DataChecks.Missing("mounts") : Mounts.Error(HullShape));
     }
 
     private string? SlotsError()
@@ -91,10 +98,11 @@ public sealed record ShipParameters(
         // "slots": null and null entries pass JsonRequired, so they can be null here despite the types.
         if (Slots is null || Slots.Count < MinSlots || Slots.Count > MaxSlots)
         {
-            return $"'slots' must be a list of {MinSlots} to {MaxSlots} weapon ids.";
+            return $"'slots' must be a list of {MinSlots} to {MaxSlots} slots.";
         }
 
-        return Slots.Select((id, index) => DataChecks.Text($"slots[{index}]", id)).FirstOrDefault(error => error is not null);
+        var hull = HullShape;
+        return DataChecks.Entries("slots", Slots, (slot, name) => slot.Error(name, hull));
     }
 
     private string? EnergyError()
