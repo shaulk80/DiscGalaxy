@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The ship's shared energy bar (brief: one bar feeds weapons, shields and afterburner). The "energy" object of
-/// game/data/ship.json.
+/// a hull in game/data/hulls.json.
 /// </summary>
 /// <param name="Capacity">Energy of a full bar; every fight starts full.</param>
 /// <param name="RechargePerSecond">Energy gained per second, always, also while something draws from the bar.</param>

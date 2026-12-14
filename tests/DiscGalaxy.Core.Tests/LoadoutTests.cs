@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core.Tests;
 
 public class LoadoutTests
 {
-    private static readonly Loadout CannonAndMissile = new(["cannon", "missile"]);
+    private static readonly Loadout CannonAndMissile = new("test", ["cannon", "missile"]);
 
     [Theory]
     [InlineData(0, "beam", "beam", "missile")]
@@ -16,7 +16,17 @@ public class LoadoutTests
         var picked = CannonAndMissile.Pick(slot, weaponId);
 
         Assert.Equal([expectedFirst, expectedSecond], picked.Slots);
+        Assert.Equal("test", picked.Hull);
         Assert.Equal(["cannon", "missile"], CannonAndMissile.Slots);
+    }
+
+    [Fact]
+    public void A_starting_loadout_is_the_hull_with_its_starting_weapons()
+    {
+        var loadout = Loadout.Starting(TestShipParameters.Default);
+
+        Assert.Equal("test", loadout.Hull);
+        Assert.Equal(["cannon", "cannon"], loadout.Slots);
     }
 
     [Fact]
@@ -24,7 +34,7 @@ public class LoadoutTests
     {
         var catalog = new WeaponCatalog([TestWeapons.Cannon, TestWeapons.Beam, TestWeapons.Missile]);
 
-        var armed = catalog.Arm(CannonAndMissile.Pick(0, "beam").Slots);
+        var armed = catalog.Arm(TestShipParameters.Default, CannonAndMissile.Pick(0, "beam").Slots);
 
         Assert.Equal([TestWeapons.Beam, TestWeapons.Missile], armed.Value);
     }

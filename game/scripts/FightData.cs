@@ -6,19 +6,19 @@ namespace DiscGalaxy.Game;
 /// <summary>The data a fight runs on: the ship, the arena, the weapons in the ship's slots, and the picked fight's targets at their start.</summary>
 public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnlyList<WeaponParameters> Weapons, IReadOnlyList<ITarget> Targets)
 {
-    /// <summary>Reads ship.json, arena.json, weapons.json, enemies.json and fights.json, arms the slots and sets up the fight; the first error wins.</summary>
-    /// <param name="loadout">The weapon ids picked on the loadout screen, or null for ship.json's slots.</param>
+    /// <summary>Reads hulls.json, arena.json, weapons.json, enemies.json and fights.json, arms the slots and sets up the fight; the first error wins.</summary>
+    /// <param name="loadout">The hull and weapons picked on the loadout screen, or null for the first hull with its starting weapons.</param>
     /// <param name="fightId">The fight picked on the loadout screen, or null for the first in fights.json.</param>
     /// <param name="seed">Decides a random fight's enemies and starts; other fights leave it unused.</param>
     public static Result<FightData> Load(Loadout? loadout = null, string? fightId = null, int seed = 0)
     {
-        var ship = DataFiles.LoadShip();
+        var hulls = DataFiles.LoadHulls();
         var arena = DataFiles.LoadArena();
         var catalog = DataFiles.LoadWeapons();
         var enemies = DataFiles.LoadEnemies();
-        if (ship.Value is null || arena.Value is null || catalog.Value is null || enemies.Value is null)
+        if (hulls.Value is null || arena.Value is null || catalog.Value is null || enemies.Value is null)
         {
-            return Result<FightData>.Fail(ship.Error ?? arena.Error ?? catalog.Error ?? enemies.Error ?? "Fight data did not load.");
+            return Result<FightData>.Fail(hulls.Error ?? arena.Error ?? catalog.Error ?? enemies.Error ?? "Fight data did not load.");
         }
 
         var fights = DataFiles.LoadFights(arena.Value, enemies.Value);
@@ -27,7 +27,14 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
             return Result<FightData>.Fail(fights.Error ?? "Fight data did not load.");
         }
 
-        var weapons = catalog.Value.Arm(loadout?.Slots ?? ship.Value.Slots);
+        loadout ??= Loadout.Starting(hulls.Value.First);
+        var ship = hulls.Value.Find(loadout.Hull);
+        if (ship is null)
+        {
+            return Result<FightData>.Fail($"The loadout names the hull '{loadout.Hull}', which hull data does not have.");
+        }
+
+        var weapons = catalog.Value.Arm(ship, loadout.Slots);
         if (weapons.Value is null)
         {
             return Result<FightData>.Fail(weapons.Error ?? "The ship's slots could not be armed.");
@@ -39,6 +46,6 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
             return Result<FightData>.Fail(targets.Error ?? "The fight's targets could not be set up.");
         }
 
-        return Result<FightData>.Ok(new FightData(ship.Value, arena.Value, weapons.Value, targets.Value));
+        return Result<FightData>.Ok(new FightData(ship, arena.Value, weapons.Value, targets.Value));
     }
 }

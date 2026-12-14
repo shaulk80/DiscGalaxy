@@ -6,11 +6,13 @@ using Godot;
 namespace DiscGalaxy.Game.Tools;
 
 /// <summary>
-/// The marks a blockout carries for the ship's parts (<see cref="ShipMounts"/>), so the image model paints
-/// them there: a dark bar along the nose for each gun pod, a light disc for the engine, a dark square for each
-/// thruster. The subject's prompt says what each mark is. Sizes are in ship pixels.
+/// The marks a blockout carries for the ship's parts (<see cref="ShipMounts"/> and <see cref="HullSlot.Pod"/>), so
+/// the image model paints them there: a dark bar along the nose for each gun pod, a light disc for the engine, a dark
+/// square for each thruster. The subject's prompt says what each mark is. Sizes are in ship pixels.
 /// </summary>
-public sealed class BlockoutMarks(ShipMounts? mounts)
+/// <param name="mounts">The engine and thrusters; null for a hull without marks.</param>
+/// <param name="pods">The gun pods.</param>
+public sealed class BlockoutMarks(ShipMounts? mounts, IReadOnlyList<HullPoint> pods)
 {
     private const float EngineRadius = 6;
 
@@ -37,7 +39,7 @@ public sealed class BlockoutMarks(ShipMounts? mounts)
             return EngineColor;
         }
 
-        if (Within(mounts.Pods, point, PodHalfSize))
+        if (Within(pods, point, PodHalfSize))
         {
             return PodColor;
         }

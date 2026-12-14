@@ -5,9 +5,9 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// What each flight key must do, independent of the tuning values in ship.json: only directions, "faster or
+/// What each flight key must do, independent of the tuning values in hulls.json: only directions, "faster or
 /// slower" and "more or less energy" are checked, never amounts. The ship flies with the flight assist mode of
-/// ship.json; only the turn scenario depends on it, and for side grip or steering it needs a grip or a steering
+/// hulls.json; only the turn scenario depends on it, and for side grip or steering it needs a grip or a steering
 /// rate above zero.
 /// </summary>
 public static class FlightScenarios

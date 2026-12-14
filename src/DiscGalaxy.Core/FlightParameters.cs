@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// What the flight model (<see cref="ShipMotion"/>) needs of a ship: its engines, its speed limit, its turn rate and
-/// how flight assist holds it. The player's ship takes them from the top level of game/data/ship.json
+/// how flight assist holds it. The player's ship takes them from the top level of its hull in game/data/hulls.json
 /// (<see cref="ShipParameters.Flight"/>), an enemy from the "flight" object of its entry in game/data/enemies.json.
 /// </summary>
 /// <param name="Acceleration">Speed gained per second at full thrust.</param>

@@ -9,7 +9,7 @@ How a ship, a texture or the sky gets into the game in the style of decision 001
 | `game/art/<id>.png` | What the game draws: a hull's sprite (`ship`, `drone`, `turret`, or an enemy's id in `enemies.json`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
 | `game/art/source/subjects.json` | What the bake renders: hulls (id, seed, prompt) and textures (id, seed, size, prompt). |
 | `game/art/source/workflows/` | The ComfyUI workflows, API format: `hull-edit.json` (a hull from its blockout, Qwen-Image-Edit 2511 with the 4-step Lightning LoRA) and `texture.json` (a texture from a prompt, Z-Image Turbo). |
-| `game/art/source/blockouts/` | Each hull's outline from the data, flat grey on black, nose along +X, written by the bake. The player's ship carries marks for its mounts in `ship.json`: a dark bar per gun pod, a light disc for the engine, a dark square per thruster. |
+| `game/art/source/blockouts/` | Each hull's outline from the data, flat grey on black, nose along +X, written by the bake. The player's ship carries marks for its parts in `hulls.json`: a dark bar per gun pod (each slot's `pod`), a light disc for the engine, a dark square per thruster (`mounts`). |
 | `game/art/source/renders/` | The raw images ComfyUI returned, kept so a cut can be rerun without rendering. |
 | `game/art/source/candidates/` | Sprites of candidate outlines, not committed (see below). |
 | `scripts/bake.ps1` | Runs a bake step: `blockouts`, `render`, `cut`, `all`, or `check`. |
@@ -43,7 +43,7 @@ The cut crops each hull render to the frame its blockout used, scales it to the 
 
 ## A new ship
 
-1. Put its hull in the data: an enemy in `game/data/enemies.json` (nose along +X, at the 2x size), or the player's ship in `ship.json` with its mounts.
+1. Put its hull in the data: an enemy in `game/data/enemies.json` (nose along +X, at the 2x size), or a player hull in `game/data/hulls.json` with its slots and mounts.
 2. Add a hull subject to `subjects.json`: the enemy's id, a seed, and a prompt (below).
 3. `.\scripts\bake.ps1 blockouts -Only <id>` and look at the blockout in `game/art/source/blockouts/`.
 4. `.\scripts\bake.ps1 render -Only <id>`, then `cut -Only <id>`. Look at the sprite; if the model ignored part of the outline, or the cut fails, try another seed or make the prompt clearer, and render again.
@@ -75,7 +75,7 @@ What was learned so far:
 
 ## Candidate outlines
 
-To compare outlines before one goes into the data, give a hull subject its own `hull` and `mounts` (same format as `ship.json`) and a new id. The bake renders it like any other hull but cuts its sprite into `game/art/source/candidates/` (not committed), and the game never sees it. Once the owner picks, the outline goes into the data and the candidate subjects are removed.
+To compare outlines before one goes into the data, give a hull subject its own `hull`, `mounts` (same format as in `hulls.json`) and `pods` (a list of points) and a new id. The bake renders it like any other hull but cuts its sprite into `game/art/source/candidates/` (not committed), and the game never sees it. Once the owner picks, the outline goes into the data and the candidate subjects are removed.
 
 ## Models
 

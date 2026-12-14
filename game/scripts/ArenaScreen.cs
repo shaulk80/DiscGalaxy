@@ -38,8 +38,8 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     public event Action<FightReport>? FightEnded;
 
     /// <summary>
-    /// The weapons and the fight picked on the loadout screen; call it before the arena enters the tree. Without it
-    /// the ship carries ship.json's slots into the first fight of fights.json.
+    /// The hull, weapons and fight picked on the loadout screen; call it before the arena enters the tree. Without it
+    /// the first hull of hulls.json carries its starting weapons into the first fight of fights.json.
     /// </summary>
     /// <param name="fightId">The id of the fight in fights.json, or null for the first.</param>
     /// <param name="seed">Decides a random fight's enemies and starts; other fights leave it unused.</param>

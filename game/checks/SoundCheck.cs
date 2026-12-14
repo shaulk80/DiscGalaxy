@@ -59,8 +59,8 @@ public partial class SoundCheck : Node
             return false;
         }
 
-        // Weapon ids of game/data/weapons.json; key 2 picks the beam below.
-        arena.Setup(new Loadout(["autocannon", "beam"]), TrainingFight);
+        // Hull and weapon ids of game/data; key 2 picks the beam below.
+        arena.Setup(new Loadout(CheckTools.BalancedHull, ["autocannon", "beam"]), TrainingFight);
         fight.Stepped += step =>
         {
             _cues.AddRange(FightSounds.Of(step, catalog.HeavyRoundDamage));

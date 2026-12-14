@@ -4,6 +4,7 @@
       "id": "autocannon",
       "name": "Autocannon",
       "kind": "cannon",
+      "fits": ["turret"],
       "cannon": {
         "reload": 0.2,
         "energyPerShot": 2,
@@ -16,6 +17,7 @@
       "id": "beam",
       "name": "Beam",
       "kind": "beam",
+      "fits": ["turret"],
       "beam": {
         "range": 450,
         "damagePerSecond": 40,
@@ -26,6 +28,7 @@
       "id": "missile",
       "name": "Blast missile",
       "kind": "missile",
+      "fits": ["turret"],
       "missile": {
         "reload": 1.5,
         "energyPerShot": 12,

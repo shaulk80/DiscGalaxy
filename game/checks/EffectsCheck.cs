@@ -35,7 +35,7 @@ public partial class EffectsCheck : Node
     /// <summary>Where the first drone is moved for the screenshots, from the ship; the mouse follows it on its patrol.</summary>
     private static readonly Vec2 AimOffset = new(280, -110);
 
-    private static readonly Loadout[] FiringLoadouts = [new(["autocannon", "missile"]), new(["beam", "autocannon"])];
+    private static readonly Loadout[] FiringLoadouts = [new(CheckTools.BalancedHull, ["autocannon", "missile"]), new(CheckTools.BalancedHull, ["beam", "autocannon"])];
 
     /// <summary>A practice turret of radius 12 east of the ship.</summary>
     private static readonly ITarget Turret = Drone.Start(new DronePlacement(100, 0, 12, 20, Gun: new GunParameters(600, 1, 1.5, 15, 500)));
