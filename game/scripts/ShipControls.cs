@@ -6,7 +6,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe (a double tap dashes, which
 /// Core spots from the strafe axis, <see cref="Dash"/>), Ctrl (hold) drift,
-/// Shift (hold) afterburner, and the right mouse button (hold) for the shield. Physical keys, so the layout stays in place on any keyboard language.
+/// Shift (hold) afterburner, the right mouse button (hold) for the shield, and F for the hull's signature system
+/// (Core starts it on the press, <see cref="Signature"/>). Physical keys, so the layout stays in place on any keyboard language.
 /// </summary>
 public static class ShipControls
 {
@@ -19,7 +20,8 @@ public static class ShipControls
             Strafe: Axis(Key.Q, Key.E),
             Drift: Input.IsPhysicalKeyPressed(Key.Ctrl),
             Afterburner: Input.IsPhysicalKeyPressed(Key.Shift),
-            Shield: Input.IsMouseButtonPressed(MouseButton.Right));
+            Shield: Input.IsMouseButtonPressed(MouseButton.Right),
+            Signature: Input.IsPhysicalKeyPressed(Key.F));
     }
 
     private static double Held(Key key)

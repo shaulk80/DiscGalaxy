@@ -1,12 +1,16 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The player's ship for one step: its motion, its shared energy bar, its afterburner, shield and dash, and the
-/// hull points it has left. <see cref="Step"/> pays the afterburner, the shield and a dash from the bar, recharges
-/// the bar, moves the ship, then bounces it off the arena's wall and asteroids. <see cref="Struck"/> takes a hit.
+/// The player's ship for one step: its motion, its shared energy bar, its afterburner, shield, dash and signature
+/// system, and the hull points it has left. <see cref="Step"/> pays the afterburner, the shield, a dash and a start
+/// of the signature system from the bar, recharges the bar (as fast as the signature system lets it), moves the ship,
+/// then bounces it off the arena's wall and asteroids. <see cref="Struck"/> takes a hit.
 /// </summary>
 public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSystem Afterburner, HeldSystem Shield, double Hull, Dash Dash)
 {
+    /// <summary>The hull's signature system (decision 0033); ready at the start.</summary>
+    public Signature Signature { get; init; }
+
     /// <summary>At the origin, at rest, nose along +X, with a full bar, a whole hull and the dash ready.</summary>
     public static Ship Start(ShipParameters parameters)
     {
@@ -21,11 +25,19 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
         var afterburner = Afterburner.Step(input.Afterburner, Energy, parameters.Afterburner.EnergyPerSecond, deltaSeconds);
         var shield = Shield.Step(input.Shield, afterburner.Energy, parameters.Shield.EnergyPerSecond, deltaSeconds);
         var dash = Dash.Step(input, shield.Energy, parameters.Dash, deltaSeconds);
-        var energy = dash.Energy.Recharge(parameters.Energy.RechargePerSecond * deltaSeconds);
+        var signature = Signature.Step(input.Signature, dash.Energy, parameters.Signature, deltaSeconds);
+        var recharge = parameters.Energy.RechargePerSecond * signature.Signature.RechargeFactor(parameters.Signature);
+        var energy = signature.Energy.Recharge(recharge * deltaSeconds);
         var kicked = ShipMotion.Kick(Motion, dash.Started, parameters.Dash.Speed);
         var flown = ShipMotion.Step(kicked, input, afterburner.System.On, parameters.Flight, deltaSeconds, dash.Dash.Active);
         var motion = ArenaCollisions.Resolve(flown, parameters.HullShape, arena);
-        return new Ship(motion, energy, afterburner.System, shield.System, Hull, dash.Dash);
+        return new Ship(motion, energy, afterburner.System, shield.System, Hull, dash.Dash) { Signature = signature.Signature };
+    }
+
+    /// <summary>What combined fire multiplies the energy of its shots by now: 1 while Overcharge runs, otherwise the hull's factor.</summary>
+    public double CombinedFireFactor(ShipParameters parameters)
+    {
+        return Signature.CombinedFireFactor(parameters.Energy, parameters.Signature);
     }
 
     /// <summary>

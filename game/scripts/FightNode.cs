@@ -51,8 +51,11 @@ public partial class FightNode : Node
     /// <summary>The speed limit from the ship data, or null before the fight began.</summary>
     public double? MaxSpeed => _data?.Ship.MaxSpeed;
 
-    /// <summary>What combined fire multiplies the energy by, from the ship data, or null before the fight began; for the HUD.</summary>
-    public double? CombinedFireFactor => _data?.Ship.Energy.CombinedFireFactor;
+    /// <summary>What combined fire multiplies the energy by now (1 while Overcharge runs), or null before the fight began; for the HUD.</summary>
+    public double? CombinedFireFactor => _data is null || _fight is null ? null : _fight.Ship.CombinedFireFactor(_data.Ship);
+
+    /// <summary>The hull's signature system from the ship data, or null for a hull without one or before the fight began; for the HUD.</summary>
+    public SignatureParameters? Signature => _data?.Ship.Signature;
 
     /// <summary>The ship's hull points at the start, from the ship data, or null before the fight began; for the HUD.</summary>
     public double? HullPoints => _data?.Ship.HullPoints;

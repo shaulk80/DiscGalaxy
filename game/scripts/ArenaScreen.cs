@@ -89,9 +89,10 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         var fight = _nodes.Fight;
         _nodes.Status.Text = ScreenTexts.ArenaStatus(fight);
         var ship = fight.Current;
-        _nodes.Energy.SetLevel(ship.Energy.Amount, ship.Energy.Fraction, ship.Afterburner.LockedOut || ship.Shield.LockedOut);
+        _nodes.Energy.SetLevel(ship.Energy.Amount, ship.Energy.Fraction, ship.Afterburner.LockedOut || ship.Shield.LockedOut, EnergyTint(ship.Signature));
         var hull = fight.HullPoints is > 0 ? ship.Hull / fight.HullPoints.Value : 0;
         _nodes.Hull.SetLevel(ship.Hull, hull, hull < LowHull);
+        _nodes.Signature.SetSignature(fight.Signature, ship.Signature);
         if (fight.State is { } state)
         {
             var combinedFireFactor = fight.CombinedFireFactor ?? 1;
@@ -168,6 +169,17 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             _ => FlowAction.FightFled,
         };
         ActionRequested?.Invoke(action);
+    }
+
+    /// <summary>The energy bar's color while Overcharge runs (gold) or stalls the recharge (grey); null for its own.</summary>
+    private static Color? EnergyTint(Signature signature)
+    {
+        return signature.Phase switch
+        {
+            SignaturePhase.Running => SignatureColors.Overcharge,
+            SignaturePhase.Afterward => SignatureColors.Stalled,
+            _ => null,
+        };
     }
 
     /// <summary>Flashes the HUD bar a hit took points from: the energy bar when the shield took it, the hull bar when it got through.</summary>

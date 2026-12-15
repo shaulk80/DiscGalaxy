@@ -70,6 +70,25 @@ public class FightCuesTests
     }
 
     [Theory]
+    [InlineData(0.0, 4.0, false, SignatureKind.Overcharge, new[] { CueKind.OverchargeStart })]
+    [InlineData(4.0, 3.9, false, SignatureKind.Overcharge, new CueKind[0])]
+    [InlineData(0.1, 0.0, false, SignatureKind.Overcharge, new[] { CueKind.OverchargeEnd })]
+    [InlineData(0.0, 0.0, false, SignatureKind.Overcharge, new CueKind[0])]
+    [InlineData(0.0, 4.0, true, SignatureKind.Overcharge, new CueKind[0])]
+    [InlineData(0.1, 0.0, true, SignatureKind.Overcharge, new CueKind[0])]
+    [InlineData(0.0, 4.0, false, null, new CueKind[0])]
+    public void Overcharge_cues_its_start_and_its_end_in_a_fight_that_goes_on(double runningBefore, double runningAfter, bool decided, SignatureKind? signature, CueKind[] expected)
+    {
+        var start = Core.Ship.Start(TestShipParameters.Default);
+        var before = start with { Signature = Signature.Ready with { Running = runningBefore } };
+        var after = start with { Signature = Signature.Ready with { Running = runningAfter } };
+
+        var cues = FightCues.Ship(before, after, decided, signature);
+
+        Assert.Equal(expected, cues.Select(cue => cue.Kind));
+    }
+
+    [Theory]
     [InlineData(0.0, 0.0, false)]
     [InlineData(0.0, 0.1, true)]
     [InlineData(0.1, 0.2, false)]

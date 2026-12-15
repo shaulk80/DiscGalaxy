@@ -48,6 +48,17 @@
         "energyPerSecond": 30,
         "slowdown": 300
       },
+      "signature": {
+        "kind": "overcharge",
+        "name": "Overcharge",
+        "energy": 25,
+        "seconds": 4,
+        "cooldown": 18,
+        "overcharge": {
+          "rechargeFactor": 3,
+          "stallSeconds": 3
+        }
+      },
       "dash": {
         "energyPerDash": 20,
         "speed": 900,

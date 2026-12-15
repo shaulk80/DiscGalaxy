@@ -133,7 +133,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var bumped = flown with { Motion = ArenaCollisions.Resolve(bump.Ship, ship.HullShape, arena) };
         var collected = PickupField.Collect(bumped, ship, Pickups, arena.Pickups, deltaSeconds);
         var strikes = Striking.Resolve(collected.Ship, ship.HullShape, bump.Targets, ship.Shield);
-        var volley = Gunnery.Fire(strikes.Ship, Armament, strikes.Targets, weapons, ship.Energy.CombinedFireFactor, deltaSeconds);
+        var volley = Gunnery.Fire(strikes.Ship, Armament, strikes.Targets, weapons, strikes.Ship.CombinedFireFactor(ship), deltaSeconds);
         var burned = BeamStrike.Resolve(volley.Beams, strikes.Targets, arena);
         var shots = RoundFlight.Step([.. Rounds, .. volley.Rounds], burned.Targets, arena, deltaSeconds);
         var missiles = MissileFlight.Step([.. Missiles, .. volley.Missiles], shots.Targets, arena, deltaSeconds);
@@ -150,7 +150,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
         var fight = decided with { Beaming = burned.Beams.Count > 0 && decided.Outcome is null };
         var beam = FightCues.Beam(Beaming, fight.Beaming, fight.Ship.Motion.Position);
-        var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null);
+        var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null, ship.Signature?.Kind);
         return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, shipHits)
         {
             Strikers = strikes.Strikers,

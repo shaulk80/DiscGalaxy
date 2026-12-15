@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The sounds of a fight step, from what Core reports it did: every round and missile fired (the ship's light and
 /// heavy cannons and its scatter gun, the targets' light and heavy guns), the beam and the afterburner as loops from their start to their stop, the shield
-/// coming up, a dash, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
+/// coming up, a dash, Overcharge's start and end, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
 /// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
@@ -35,6 +35,12 @@ public static class FightSounds
     public const string Shield = "shield";
 
     public const string Dash = "dash";
+
+    /// <summary>The ship's Overcharge starting.</summary>
+    public const string Overcharge = "overcharge";
+
+    /// <summary>The ship's Overcharge running out: the recharge stops for a while.</summary>
+    public const string OverchargeEnd = "overcharge-end";
 
     /// <summary>A round or missile on a target's hull.</summary>
     public const string Hit = "hit";
@@ -83,7 +89,7 @@ public static class FightSounds
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
     public static readonly IReadOnlyList<string> Ids =
     [
-        Autocannon, HeavyCannon, ScatterGun, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Hit, ShieldHit, Kill, Strike,
+        Autocannon, HeavyCannon, ScatterGun, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Hit, ShieldHit, Kill, Strike,
         WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
         PortalOpen, PortalCharge, PortalJump,
     ];
@@ -156,6 +162,8 @@ public static class FightSounds
             CueKind.AfterburnerStop => new SoundCue(Afterburner, cue.Position, Stops: true),
             CueKind.ShieldUp => new SoundCue(Shield, cue.Position),
             CueKind.Dash => new SoundCue(Dash, cue.Position),
+            CueKind.OverchargeStart => new SoundCue(Overcharge, cue.Position),
+            CueKind.OverchargeEnd => new SoundCue(OverchargeEnd, cue.Position),
             CueKind.PortalOpen => new SoundCue(PortalOpen, cue.Position),
             CueKind.PortalChargeStart => new SoundCue(PortalCharge, cue.Position),
             CueKind.PortalChargeStop => new SoundCue(PortalCharge, cue.Position, Stops: true),

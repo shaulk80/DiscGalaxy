@@ -27,6 +27,12 @@ public enum CueKind
     /// <summary>The ship started a dash in this step.</summary>
     Dash,
 
+    /// <summary>The ship's Overcharge started in this step.</summary>
+    OverchargeStart,
+
+    /// <summary>The ship's Overcharge ran out in this step, so its recharge stops for a while.</summary>
+    OverchargeEnd,
+
     /// <summary>The exit portal opened in this step.</summary>
     PortalOpen,
 

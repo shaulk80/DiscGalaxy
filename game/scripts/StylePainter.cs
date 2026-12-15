@@ -30,6 +30,12 @@ public abstract class StylePainter
 
     private const float FlameHalfWidth = 7;
 
+    /// <summary>Radians Overcharge's pulse advances each frame: about one beat every 0.4 s at 60 frames a second.</summary>
+    private const float OverchargePulsePerFrame = 0.26f;
+
+    /// <summary>How far out Overcharge's two rims trace the hull, as a scale of its outline.</summary>
+    private static readonly float[] OverchargeRims = [1.15f, 1.3f];
+
     private static readonly Color FlameColor = new(1f, 0.55f, 0.15f);
 
     public abstract Color Background { get; }
@@ -206,6 +212,27 @@ public abstract class StylePainter
         {
             Vector2[] flame = [thruster + new Vector2(-FlameHalfWidth, 0), thruster + new Vector2(0, flank * length), thruster + new Vector2(FlameHalfWidth, 0)];
             canvas.DrawPolyline(flame, FlameColor, 2, true);
+        }
+    }
+
+    /// <summary>
+    /// Draws Overcharge running (nose along +X), the same in every style: the hull's outline traced twice outside it
+    /// in electric gold, pulsing with the frame count, the outer rim fainter; drawn before the hull, so it rims it.
+    /// </summary>
+    public static void DrawOvercharge(CanvasItem canvas, Vector2[] hull)
+    {
+        var pulse = 0.5f + (0.5f * Mathf.Sin(Engine.GetProcessFrames() * OverchargePulsePerFrame));
+        for (var rim = 0; rim < OverchargeRims.Length; rim++)
+        {
+            var scale = OverchargeRims[rim];
+            var outline = new Vector2[hull.Length + 1];
+            for (var corner = 0; corner <= hull.Length; corner++)
+            {
+                outline[corner] = hull[corner % hull.Length] * scale;
+            }
+
+            var alpha = (0.35f + (0.55f * pulse)) / (rim + 1);
+            canvas.DrawPolyline(outline, SignatureColors.Overcharge with { A = alpha }, 2.5f - rim, true);
         }
     }
 

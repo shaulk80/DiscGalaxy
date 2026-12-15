@@ -60,7 +60,7 @@ public partial class WeaponsHudView : Control
         var font = ThemeDB.FallbackFont;
         if (_active.IsCombined)
         {
-            var header = $"Combined fire: energy x{_combinedFireFactor:0.##}";
+            var header = PauseTexts.CombinedFireHeader(_combinedFireFactor);
             DrawString(font, new Vector2(0, font.GetAscent(FontSize)), header, HorizontalAlignment.Left, -1, FontSize, ActiveColor);
         }
 

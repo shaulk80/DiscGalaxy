@@ -289,6 +289,30 @@
       ]
     },
     {
+      "id": "overcharge",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.6,
+      "prompts": [
+        "A spaceship's power core is pushed past its limit, a fast rising electric whine that surges into a deep humming roar with crackling arcs. Realistic cinematic sound design.",
+        "A huge capacitor bank charges up in a second, a sharp ascending electrical sweep ending in a powerful buzzing thrum and a snap of static. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "overcharge-end",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.4,
+      "prompts": [
+        "A spaceship's overloaded power core shuts down, a falling electric whine that sputters out with a few dying crackles and a low clunk. Realistic cinematic sound design.",
+        "A large electrical generator powers down after an overload, a descending hum that drains away with a hiss of discharge and a dull relay click. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "menu-music",
       "pick": "ace-step-1.5-p2-s3",
       "models": ["ace-step-1.5"],
