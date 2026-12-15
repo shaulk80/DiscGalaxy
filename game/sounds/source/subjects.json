@@ -32,6 +32,18 @@
       ]
     },
     {
+      "id": "scatter-gun",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.9,
+      "prompts": [
+        "A single blast from a spaceship scatter gun, a sharp punchy shotgun boom with a spray of metallic pellet rattle and a short tail. Realistic cinematic sound design.",
+        "A heavy pump shotgun fires once inside a metal cockpit, a crisp loud crack with a burst of hissing fragments and a quick mechanical clack. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "hostile-gun",
       "pick": "ltx-2.5-p1-s2",
       "models": ["ltx-2.5", "stable-audio-3"],

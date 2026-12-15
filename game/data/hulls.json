@@ -124,6 +124,67 @@
         "engine": { "x": -42, "y": 0 },
         "thrusters": [ { "x": 26, "y": -12 }, { "x": 26, "y": 12 } ]
       }
+    },
+    {
+      "id": "fast",
+      "name": "Fast",
+      "acceleration": 560,
+      "brakeDeceleration": 800,
+      "strafeAcceleration": 800,
+      "maxSpeed": 780,
+      "turnRate": 4.6,
+      "assistDrag": 0.3,
+      "assistMode": "sideGrip",
+      "assistGrip": 3.0,
+      "assistSteerRate": 2.5,
+      "hull": [
+        { "x": 42, "y": 0 },
+        { "x": 18, "y": -6 },
+        { "x": -6, "y": -10 },
+        { "x": -20, "y": -24 },
+        { "x": -28, "y": -24 },
+        { "x": -24, "y": -8 },
+        { "x": -30, "y": -5 },
+        { "x": -30, "y": 5 },
+        { "x": -24, "y": 8 },
+        { "x": -28, "y": 24 },
+        { "x": -20, "y": 24 },
+        { "x": -6, "y": 10 },
+        { "x": 18, "y": 6 }
+      ],
+      "slots": [
+        { "mount": "turret", "pod": { "x": 14, "y": 0 }, "weapon": "scatter-gun" },
+        { "mount": "turret", "pod": { "x": -16, "y": 0 }, "weapon": "autocannon" }
+      ],
+      "heavyWeapons": false,
+      "hullPoints": 65,
+      "shield": {
+        "energyPerSecond": 15,
+        "energyPerDamage": 0.5,
+        "radius": 52
+      },
+      "energy": {
+        "capacity": 100,
+        "rechargePerSecond": 12,
+        "combinedFireFactor": 1.5
+      },
+      "afterburner": {
+        "acceleration": 1300,
+        "maxSpeed": 1150,
+        "energyPerSecond": 30,
+        "slowdown": 300
+      },
+      "dash": {
+        "energyPerDash": 18,
+        "speed": 1100,
+        "seconds": 0.2,
+        "cooldown": 0.8,
+        "doubleTapSeconds": 0.25
+      },
+      "mounts": {
+        "engine": { "x": -26, "y": 0 },
+        "thrusters": [ { "x": 10, "y": -6 }, { "x": 10, "y": 6 } ]
+      }
     }
   ]
 }

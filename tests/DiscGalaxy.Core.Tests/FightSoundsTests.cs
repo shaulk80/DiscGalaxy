@@ -38,6 +38,17 @@ public class FightSoundsTests
     }
 
     [Theory]
+    [InlineData(6, 24, FightSounds.ScatterGun)]
+    [InlineData(2, 8, FightSounds.ScatterGun)]
+    [InlineData(1, 24, FightSounds.HeavyCannon)]
+    public void A_ship_shot_of_several_pellets_sounds_as_the_scatter_gun_whatever_its_weight(int pellets, double damage, string expected)
+    {
+        var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), WeaponKind.Cannon, null, damage, pellets));
+
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    [Theory]
     [InlineData(CueKind.BeamStart, FightSounds.Beam, false)]
     [InlineData(CueKind.BeamStop, FightSounds.Beam, true)]
     [InlineData(CueKind.AfterburnerStart, FightSounds.Afterburner, false)]
