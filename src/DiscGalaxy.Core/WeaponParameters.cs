@@ -4,8 +4,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// One weapon, an entry of the "weapons" list of game/data/weapons.json (decision 0007): an id that the hulls' slots
-/// name (game/data/hulls.json), a name for the screens, a kind, the mounts it fits, and the object of that kind with
-/// the weapon's values.
+/// name (game/data/hulls.json), a name for the screens, a kind, the mounts it fits, whether it is built into a hull or
+/// heavy, and the object of that kind with the weapon's values.
 /// </summary>
 /// <param name="Id">Unique key, such as "autocannon".</param>
 /// <param name="Name">Shown to the player, such as "Autocannon".</param>
@@ -14,6 +14,14 @@ namespace DiscGalaxy.Core;
 /// <param name="Cannon">The values of a cannon; required when the kind is "cannon".</param>
 /// <param name="Beam">The values of a beam; required when the kind is "beam".</param>
 /// <param name="Missile">The values of a blast missile; required when the kind is "missile".</param>
+/// <param name="BuiltIn">
+/// A hull's own weapon, such as the fast hull's scatter gun ("builtIn": true; left out, false; decision 0032): it goes
+/// only in a slot that starts with it, and such a slot holds nothing else.
+/// </param>
+/// <param name="Heavy">
+/// A heavy weapon, such as the blast missile ("heavy": true; left out, false): a hull whose
+/// <see cref="ShipParameters.HeavyWeapons"/> is false does not take it (decision 0032).
+/// </param>
 public sealed record WeaponParameters(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -21,7 +29,9 @@ public sealed record WeaponParameters(
     [property: JsonPropertyName("fits"), JsonRequired] IReadOnlyList<MountKind> Fits,
     [property: JsonPropertyName("cannon")] CannonParameters? Cannon = null,
     [property: JsonPropertyName("beam")] BeamParameters? Beam = null,
-    [property: JsonPropertyName("missile")] MissileParameters? Missile = null)
+    [property: JsonPropertyName("missile")] MissileParameters? Missile = null,
+    [property: JsonPropertyName("builtIn")] bool BuiltIn = false,
+    [property: JsonPropertyName("heavy")] bool Heavy = false)
 {
     /// <summary>Seconds between shots of a cannon or a launcher; 0 for a beam, which has no reload.</summary>
     [JsonIgnore]
@@ -48,6 +58,12 @@ public sealed record WeaponParameters(
     public bool FitsOn(MountKind mount)
     {
         return Fits.Contains(mount);
+    }
+
+    /// <summary>The hull can carry the weapon: it is not heavy, or the hull takes heavy weapons.</summary>
+    public bool IsCarriedBy(ShipParameters hull)
+    {
+        return !Heavy || hull.HeavyWeapons;
     }
 
     /// <param name="name">How error messages name this entry, such as "weapons[0]".</param>

@@ -37,6 +37,10 @@ namespace DiscGalaxy.Core;
 /// <param name="Shield">The shield, right button held ("shield" object).</param>
 /// <param name="Dash">The dash, a double tap of Q or E ("dash" object).</param>
 /// <param name="Mounts">Where the engine and the side thrusters sit on the hull ("mounts" object).</param>
+/// <param name="HeavyWeapons">
+/// Whether its slots take heavy weapons (<see cref="WeaponParameters.Heavy"/>, "heavyWeapons"); left out, true
+/// (decision 0032).
+/// </param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -56,7 +60,8 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
     [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield,
     [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash,
-    [property: JsonPropertyName("mounts"), JsonRequired] ShipMounts Mounts)
+    [property: JsonPropertyName("mounts"), JsonRequired] ShipMounts Mounts,
+    [property: JsonPropertyName("heavyWeapons")] bool HeavyWeapons = true)
 {
     private const int MinSlots = 2;
 

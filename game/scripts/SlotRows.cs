@@ -7,7 +7,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The session screen's weapon slots of one hull: for each slot its key and a list of the weapons that fit its mount
+/// The session screen's weapon slots of one hull: for each slot its key and a list of the weapons that can go in it
 /// (<see cref="WeaponCatalog.Fitting"/>), set to the loadout's pick. Choosing a weapon reports the slot and the
 /// weapon's id; <see cref="Setup"/> comes before the rows enter the tree.
 /// </summary>
@@ -47,7 +47,7 @@ public partial class SlotRows : GridContainer
         for (var slot = 0; slot < _hull.Slots.Count; slot++)
         {
             AddChild(new Label { Text = ScreenTexts.SlotName(slot) });
-            _choices.Add(_catalog.Fitting(_hull.Slots[slot].Mount));
+            _choices.Add(_catalog.Fitting(_hull, slot));
             var picker = CreatePicker(slot);
             _pickers.Add(picker);
             AddChild(picker);
