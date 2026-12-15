@@ -77,6 +77,7 @@ public class HullCatalogTests
         // Lists compare by reference inside a record, so the rest is compared with the expected lists put in.
         Assert.Equal(expected, hull with { Hull = TestHulls.Dart, Slots = Slots, Mounts = Mounts });
         Assert.Same(hull, result.Value.First);
+        Assert.True(hull.HeavyWeapons);
     }
 
     [Fact]
@@ -89,6 +90,16 @@ public class HullCatalogTests
             var armed = weapons.Arm(hull, hull.StartingWeapons);
             Assert.True(armed.IsSuccess, armed.Error);
         }
+    }
+
+    [Fact]
+    public void Every_built_in_game_weapon_starts_in_a_slot_of_a_game_hull()
+    {
+        var starting = GameDataFiles.Hulls().Hulls.SelectMany(hull => hull.StartingWeapons).ToList();
+
+        var builtIn = GameDataFiles.Weapons().Weapons.Where(weapon => weapon.BuiltIn).Select(weapon => weapon.Id);
+
+        Assert.All(builtIn, id => Assert.Contains(id, starting));
     }
 
     [Theory]
@@ -117,6 +128,15 @@ public class HullCatalogTests
         var result = HullCatalog.Parse(ValidJson.Replace(validText, zeroText));
 
         Assert.True(result.IsSuccess, result.Error);
+    }
+
+    [Fact]
+    public void A_hull_can_refuse_heavy_weapons()
+    {
+        var result = HullCatalog.Parse(ValidJson.Replace("\"hullPoints\": 80,", "\"hullPoints\": 80, \"heavyWeapons\": false,"));
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.False(result.Value!.First.HeavyWeapons);
     }
 
     [Theory]
@@ -198,6 +218,7 @@ public class HullCatalogTests
     [InlineData("\"weapon\": \"beam\"", "\"weapon\": \" \"")]
     [InlineData("\"hullPoints\": 80", "\"hullPoints\": 0")]
     [InlineData("\"hullPoints\": 80,", "")]
+    [InlineData("\"hullPoints\": 80,", "\"hullPoints\": 80, \"heavyWeapons\": 0,")]
     [InlineData("\"shield\": {", "\"shield\": null, \"unused\": {")]
     [InlineData("\"shield\": {", "\"unused\": {")]
     [InlineData("\"energyPerSecond\": 12", "\"energyPerSecond\": 0")]

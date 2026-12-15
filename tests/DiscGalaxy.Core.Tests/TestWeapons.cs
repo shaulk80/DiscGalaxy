@@ -16,6 +16,14 @@ public static class TestWeapons
         Turret,
         new CannonParameters(Reload: 0.5, EnergyPerShot: 10, Damage: 5, RoundSpeed: 1000, Range: 500));
 
+    /// <summary>The cannon's shot as three pellets of 5 damage in a fan of 0.4 rad.</summary>
+    public static readonly WeaponParameters Scatter = new(
+        "scatter",
+        "Scatter",
+        WeaponKind.Cannon,
+        Turret,
+        new CannonParameters(Reload: 0.5, EnergyPerShot: 10, Damage: 5, RoundSpeed: 1000, Range: 500, Pellets: 3, Spread: 0.4));
+
     /// <summary>Reaches 500 px, 10 damage and 20 energy a second.</summary>
     public static readonly WeaponParameters Beam = new(
         "beam",

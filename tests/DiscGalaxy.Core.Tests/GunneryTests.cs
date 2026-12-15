@@ -163,6 +163,40 @@ public class GunneryTests
     }
 
     [Fact]
+    public void A_scatter_shot_fires_its_pellets_in_an_even_fan_around_the_aim_for_the_price_of_one_shot()
+    {
+        var volley = Fire(Moving, [new WeaponSlot(TestWeapons.Scatter, 0)], new WeaponInput(true, new Vec2(0, 300)));
+
+        double[] expectedAngles = [(Math.PI / 2) - 0.2, Math.PI / 2, (Math.PI / 2) + 0.2];
+        Assert.Equal(3, volley.Rounds.Count);
+        for (var index = 0; index < expectedAngles.Length; index++)
+        {
+            var round = volley.Rounds[index];
+            var own = round.Velocity - Moving.Motion.Velocity;
+            Assert.Equal(expectedAngles[index], own.Angle, 9);
+            Assert.Equal(1000, own.Length, 9);
+            Assert.Equal(new Round(Vec2.Zero, round.Velocity, 0.5, 5), round);
+        }
+
+        Assert.Equal(new FiredShot(Vec2.Zero, new Vec2(0, 1), WeaponKind.Cannon, null, 15, 3), Assert.Single(volley.Fired));
+        Assert.Equal(90, volley.Ship.Energy.Amount);
+        Assert.Equal(0.5, volley.Armament.Slots[0].ReloadLeft);
+    }
+
+    [Theory]
+    [InlineData(1, 0.4)]
+    [InlineData(4, 0)]
+    public void A_cannon_of_one_pellet_or_no_spread_fires_every_round_along_the_aim(int pellets, double spread)
+    {
+        var cannon = TestWeapons.Cannon.Cannon! with { Pellets = pellets, Spread = spread };
+
+        var directions = cannon.Directions(new Vec2(0, 1));
+
+        Assert.Equal(pellets, directions.Count);
+        Assert.All(directions, direction => Assert.Equal(Math.PI / 2, direction.Angle, 9));
+    }
+
+    [Fact]
     public void Nothing_is_reported_fired_when_the_bar_cannot_pay()
     {
         var ship = Moving with { Energy = new EnergyBar(5, 100) };

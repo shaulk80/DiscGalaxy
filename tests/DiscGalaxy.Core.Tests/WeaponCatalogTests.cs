@@ -22,6 +22,14 @@ public class WeaponCatalogTests
               "cannon": { "reload": 1, "energyPerShot": 8, "damage": 30, "roundSpeed": 700, "range": 900 }
             },
             {
+              "id": "scatter",
+              "name": "Scatter gun",
+              "kind": "cannon",
+              "fits": ["turret"],
+              "builtIn": true,
+              "cannon": { "reload": 0.8, "energyPerShot": 8, "damage": 4, "roundSpeed": 1000, "range": 550, "pellets": 3, "spread": 0.4 }
+            },
+            {
               "id": "beam",
               "name": "Beam",
               "kind": "beam",
@@ -33,6 +41,7 @@ public class WeaponCatalogTests
               "name": "Blast missile",
               "kind": "missile",
               "fits": ["turret"],
+              "heavy": true,
               "missile": {
                 "reload": 1.5, "energyPerShot": 12, "damage": 20, "blastRadius": 70,
                 "speed": 700, "turnRate": 4, "range": 1200, "lockRadius": 150
@@ -50,6 +59,13 @@ public class WeaponCatalogTests
         return TestShipParameters.Default with { Slots = [.. mounts.Select(mount => new HullSlot(mount, new HullPoint(0, 0), "cannon"))] };
     }
 
+    /// <summary>A hull with a turret in slot 1, starting with the weapon given, and a fixed mount in slot 2.</summary>
+    private static ShipParameters TurretAndFixed(string firstWeapon = "cannon", bool heavyWeapons = true)
+    {
+        var hull = Hull(MountKind.Turret, MountKind.Fixed);
+        return hull with { Slots = [hull.Slots[0] with { Weapon = firstWeapon }, hull.Slots[1]], HeavyWeapons = heavyWeapons };
+    }
+
     [Fact]
     public void Valid_json_is_parsed()
     {
@@ -63,18 +79,64 @@ public class WeaponCatalogTests
         var autocannon = new WeaponParameters("autocannon", "Autocannon", WeaponKind.Cannon, weapons[0].Fits, new CannonParameters(0.2, 2, 5, 1100, 1400));
         Assert.Equal(autocannon, weapons[0]);
         Assert.Equal(1400.0 / 1100, autocannon.Cannon!.RoundSeconds, 9);
-        Assert.Equal(new WeaponParameters("beam", "Beam", WeaponKind.Beam, weapons[2].Fits, Beam: new BeamParameters(450, 40, 30)), weapons[2]);
+        Assert.False(weapons[0].BuiltIn);
+        Assert.False(weapons[0].Heavy);
+        Assert.True(weapons[4].Heavy);
+        Assert.Equal(1, autocannon.Cannon.Pellets);
+        Assert.Equal(0, autocannon.Cannon.Spread);
+        Assert.True(weapons[2].BuiltIn);
+        Assert.Equal(new CannonParameters(0.8, 8, 4, 1000, 550, 3, 0.4), weapons[2].Cannon);
+        Assert.Equal(new WeaponParameters("beam", "Beam", WeaponKind.Beam, weapons[3].Fits, Beam: new BeamParameters(450, 40, 30)), weapons[3]);
         var missile = new MissileParameters(1.5, 12, 20, 70, 700, 4, 1200, 150);
-        Assert.Equal(new WeaponParameters("missile", "Blast missile", WeaponKind.Missile, weapons[3].Fits, Missile: missile), weapons[3]);
+        Assert.Equal(new WeaponParameters("missile", "Blast missile", WeaponKind.Missile, weapons[4].Fits, Missile: missile, Heavy: true), weapons[4]);
         Assert.Equal(1200.0 / 700, missile.FlightSeconds, 9);
     }
 
     [Theory]
-    [InlineData(MountKind.Turret, new[] { "autocannon", "heavyCannon", "beam", "missile" })]
-    [InlineData(MountKind.Fixed, new[] { "heavyCannon" })]
-    public void The_weapons_fitting_a_mount_keep_the_catalog_order(MountKind mount, string[] expected)
+    [InlineData("cannon", 0, new[] { "autocannon", "heavyCannon", "beam", "missile" })]
+    [InlineData("cannon", 1, new[] { "heavyCannon" })]
+    [InlineData("scatter", 0, new[] { "scatter" })]
+    [InlineData("scatter", 1, new[] { "heavyCannon" })]
+    public void A_slot_offers_the_weapons_that_fit_its_mount_or_only_the_built_in_one_it_starts_with(string firstWeapon, int slot, string[] expected)
     {
-        Assert.Equal(expected, Catalog.Fitting(mount).Select(weapon => weapon.Id));
+        Assert.Equal(expected, Catalog.Fitting(TurretAndFixed(firstWeapon), slot).Select(weapon => weapon.Id));
+    }
+
+    [Theory]
+    [InlineData(true, new[] { "autocannon", "heavyCannon", "beam", "missile" })]
+    [InlineData(false, new[] { "autocannon", "heavyCannon", "beam" })]
+    public void A_hull_that_takes_no_heavy_weapons_is_not_offered_them(bool heavyWeapons, string[] expected)
+    {
+        Assert.Equal(expected, Catalog.Fitting(TurretAndFixed(heavyWeapons: heavyWeapons), 0).Select(weapon => weapon.Id));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void A_heavy_weapon_is_armed_only_on_a_hull_that_takes_heavy_weapons(bool heavyWeapons, bool armed)
+    {
+        var result = Catalog.Arm(TurretAndFixed(heavyWeapons: heavyWeapons), ["missile", "heavyCannon"]);
+
+        Assert.Equal(armed, result.IsSuccess);
+        if (!armed)
+        {
+            Assert.Contains("heavy", result.Error);
+        }
+    }
+
+    [Theory]
+    [InlineData("scatter", "scatter", null)]
+    [InlineData("scatter", "autocannon", "only its built-in weapon 'scatter'")]
+    [InlineData("cannon", "scatter", "built into other slots")]
+    public void A_built_in_weapon_is_armed_only_in_the_slot_that_starts_with_it(string firstWeapon, string picked, string? expected)
+    {
+        var result = Catalog.Arm(TurretAndFixed(firstWeapon), [picked, "heavyCannon"]);
+
+        Assert.Equal(expected is null, result.IsSuccess);
+        if (expected is not null)
+        {
+            Assert.Contains(expected, result.Error);
+        }
     }
 
     [Fact]
@@ -145,6 +207,12 @@ public class WeaponCatalogTests
     [InlineData("\"range\": 1200", "\"range\": 0")]
     [InlineData("\"lockRadius\": 150", "\"lockRadius\": -1")]
     [InlineData("\"lockRadius\": 150", "\"unused\": 150")]
+    [InlineData("\"heavy\": true", "\"heavy\": \"yes\"")]
+    [InlineData("\"builtIn\": true", "\"builtIn\": 1")]
+    [InlineData("\"pellets\": 3", "\"pellets\": 0")]
+    [InlineData("\"pellets\": 3", "\"pellets\": 2.5")]
+    [InlineData("\"spread\": 0.4", "\"spread\": -0.1")]
+    [InlineData("\"spread\": 0.4", "\"spread\": 3.2")]
     public void Bad_or_missing_values_return_an_error_naming_the_weapon_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);

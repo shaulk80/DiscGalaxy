@@ -29,6 +29,7 @@
       "name": "Blast missile",
       "kind": "missile",
       "fits": ["turret"],
+      "heavy": true,
       "missile": {
         "reload": 1.5,
         "energyPerShot": 12,
@@ -45,12 +46,29 @@
       "name": "Siege cannon",
       "kind": "cannon",
       "fits": ["fixed"],
+      "builtIn": true,
       "cannon": {
         "reload": 1.1,
         "energyPerShot": 12,
         "damage": 35,
         "roundSpeed": 650,
         "range": 1300
+      }
+    },
+    {
+      "id": "scatter-gun",
+      "name": "Scatter gun",
+      "kind": "cannon",
+      "fits": ["turret"],
+      "builtIn": true,
+      "cannon": {
+        "reload": 0.8,
+        "energyPerShot": 8,
+        "damage": 4,
+        "roundSpeed": 1000,
+        "range": 550,
+        "pellets": 6,
+        "spread": 0.35
       }
     }
   ]
