@@ -55,6 +55,8 @@ public class FightSoundsTests
     [InlineData(CueKind.AfterburnerStop, FightSounds.Afterburner, true)]
     [InlineData(CueKind.ShieldUp, FightSounds.Shield, false)]
     [InlineData(CueKind.Dash, FightSounds.Dash, false)]
+    [InlineData(CueKind.OverchargeStart, FightSounds.Overcharge, false)]
+    [InlineData(CueKind.OverchargeEnd, FightSounds.OverchargeEnd, false)]
     [InlineData(CueKind.PortalOpen, FightSounds.PortalOpen, false)]
     [InlineData(CueKind.PortalChargeStart, FightSounds.PortalCharge, false)]
     [InlineData(CueKind.PortalChargeStop, FightSounds.PortalCharge, true)]

@@ -15,13 +15,15 @@ public static class FightCues
     }
 
     /// <summary>
-    /// The ship's own cues: the afterburner's start and stop, the shield coming up, a dash starting. A decided fight
-    /// steps no more, so an afterburner that burns in the deciding step stops with it, and nothing new starts.
+    /// The ship's own cues: the afterburner's start and stop, the shield coming up, a dash starting, and its signature
+    /// system's start and end. A decided fight steps no more, so an afterburner that burns in the deciding step stops
+    /// with it, and nothing new starts or ends.
     /// </summary>
     /// <param name="before">The ship at the start of the step.</param>
     /// <param name="after">The ship at its end.</param>
     /// <param name="decided">True when the step decided the fight (<see cref="Fight.Outcome"/>).</param>
-    public static IReadOnlyList<FightCue> Ship(Ship before, Ship after, bool decided)
+    /// <param name="signature">What the hull's signature system does; null for a hull without one.</param>
+    public static IReadOnlyList<FightCue> Ship(Ship before, Ship after, bool decided, SignatureKind? signature = null)
     {
         var position = after.Motion.Position;
         var burns = after.Afterburner.On && !decided;
@@ -42,7 +44,26 @@ public static class FightCues
             cues.Add(new FightCue(CueKind.Dash, position, null));
         }
 
+        cues.AddRange(SignatureCues(before.Signature, after.Signature, position, signature));
         return cues;
+    }
+
+    /// <summary>Overcharge's start (the time it has left grows, as only a start makes it) and its end (it ran and runs no more).</summary>
+    private static IEnumerable<FightCue> SignatureCues(Signature before, Signature after, Vec2 position, SignatureKind? signature)
+    {
+        if (signature != SignatureKind.Overcharge)
+        {
+            yield break;
+        }
+
+        if (after.Running > before.Running)
+        {
+            yield return new FightCue(CueKind.OverchargeStart, position, null);
+        }
+        else if (before.IsRunning && !after.IsRunning)
+        {
+            yield return new FightCue(CueKind.OverchargeEnd, position, null);
+        }
     }
 
     /// <summary>One cue for each target whose signal (<see cref="ITarget.WindUpFraction"/>) was off before the step and is on after it.</summary>

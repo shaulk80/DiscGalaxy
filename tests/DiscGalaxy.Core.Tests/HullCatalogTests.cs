@@ -52,6 +52,19 @@ public class HullCatalogTests
 
     private static readonly string ValidJson = Catalog(ValidHull);
 
+    /// <summary>The valid hull under another id, with Overcharge (decision 0033).</summary>
+    private static readonly string SignedHull = ValidHull.Replace("\"dart\"", "\"signed\"").Replace("\"hullPoints\": 80,", """
+              "hullPoints": 80,
+              "signature": {
+                "kind": "overcharge",
+                "name": "Overcharge",
+                "energy": 25,
+                "seconds": 4,
+                "cooldown": 18,
+                "overcharge": { "rechargeFactor": 3, "stallSeconds": 3 }
+              },
+        """);
+
     private static readonly IReadOnlyList<HullSlot> Slots =
     [
         new(MountKind.Turret, new(-6, -5), "autocannon"),
@@ -265,6 +278,45 @@ public class HullCatalogTests
 
         Assert.False(result.IsSuccess);
         Assert.Contains(expected, result.Error);
+    }
+
+    [Fact]
+    public void A_signature_system_is_parsed_and_a_hull_without_one_has_none()
+    {
+        var result = HullCatalog.Parse(Catalog(ValidHull, SignedHull));
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Null(result.Value!.Hulls[0].Signature);
+        var expected = new SignatureParameters(SignatureKind.Overcharge, "Overcharge", 25, 4, 18, new OverchargeParameters(3, 3));
+        Assert.Equal(expected, result.Value.Hulls[1].Signature);
+        Assert.Equal(3, expected.AfterSeconds);
+    }
+
+    [Theory]
+    [InlineData("\"kind\": \"overcharge\"", "\"kind\": \"ram-o-matic\"")]
+    [InlineData("\"kind\": \"overcharge\"", "\"kind\": 7")]
+    [InlineData("\"kind\": \"overcharge\",", "")]
+    [InlineData("\"name\": \"Overcharge\"", "\"name\": \" \"")]
+    [InlineData("\"energy\": 25", "\"energy\": 0")]
+    [InlineData("\"energy\": 25", "\"energy\": 121")]
+    [InlineData("\"seconds\": 4,", "\"seconds\": 0,")]
+    [InlineData("\"cooldown\": 18", "\"cooldown\": 6.9")]
+    [InlineData("\"cooldown\": 18", "\"cooldown\": \"soon\"")]
+    [InlineData("\"overcharge\": {", "\"unused\": {")]
+    [InlineData("\"overcharge\": {", "\"overcharge\": null, \"unused\": {")]
+    [InlineData("\"rechargeFactor\": 3", "\"rechargeFactor\": 0.5")]
+    [InlineData("\"stallSeconds\": 3", "\"stallSeconds\": -1")]
+    [InlineData("\"signature\": {", "\"signature\": 7, \"unused\": {")]
+    public void Bad_or_missing_signature_values_return_an_error_naming_the_hull_data(string validText, string badText)
+    {
+        var json = Catalog(SignedHull);
+        var bad = json.Replace(validText, badText);
+        Assert.NotEqual(json, bad);
+
+        var result = HullCatalog.Parse(bad);
+
+        Assert.False(result.IsSuccess);
+        Assert.StartsWith("Hull data", result.Error);
     }
 
     [Fact]

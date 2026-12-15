@@ -41,6 +41,7 @@ namespace DiscGalaxy.Core;
 /// Whether its slots take heavy weapons (<see cref="WeaponParameters.Heavy"/>, "heavyWeapons"); left out, true
 /// (decision 0032).
 /// </param>
+/// <param name="Signature">The hull's signature system, used with F ("signature" object); left out, none (decision 0033).</param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -61,7 +62,8 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("shield"), JsonRequired] ShieldParameters Shield,
     [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash,
     [property: JsonPropertyName("mounts"), JsonRequired] ShipMounts Mounts,
-    [property: JsonPropertyName("heavyWeapons")] bool HeavyWeapons = true)
+    [property: JsonPropertyName("heavyWeapons")] bool HeavyWeapons = true,
+    [property: JsonPropertyName("signature")] SignatureParameters? Signature = null)
 {
     private const int MinSlots = 2;
 
@@ -99,7 +101,8 @@ public sealed record ShipParameters(
             ?? AfterburnerError()
             ?? (Shield is null ? DataChecks.Missing("shield") : Shield.Error(HullShape.Reach))
             ?? (Dash is null ? DataChecks.Missing("dash") : Dash.Error(Energy.Capacity))
-            ?? (Mounts is null ? DataChecks.Missing("mounts") : Mounts.Error(HullShape));
+            ?? (Mounts is null ? DataChecks.Missing("mounts") : Mounts.Error(HullShape))
+            ?? Signature?.Error(Energy.Capacity);
     }
 
     private string? SlotsError()

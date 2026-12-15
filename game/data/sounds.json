@@ -13,6 +13,8 @@
     { "id": "afterburner", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
     { "id": "shield", "volumeDb": -6, "pitchSpread": 0.04, "voices": 1 },
     { "id": "dash", "volumeDb": -11, "pitchSpread": 0.06, "voices": 2 },
+    { "id": "overcharge", "volumeDb": -8, "pitchSpread": 0, "voices": 1 },
+    { "id": "overcharge-end", "volumeDb": -10, "pitchSpread": 0, "voices": 1 },
     { "id": "hit", "volumeDb": -15, "pitchSpread": 0.1, "voices": 4, "positional": true },
     { "id": "shield-hit", "volumeDb": -15, "pitchSpread": 0.1, "voices": 4, "positional": true },
     { "id": "kill", "volumeDb": -6, "pitchSpread": 0.05, "voices": 3, "positional": true },

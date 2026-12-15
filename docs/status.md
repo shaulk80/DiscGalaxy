@@ -17,11 +17,12 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028).
-- M7 hand test: war party about 1:30, won about 70 %; single-enemy fights 25 to 30 s; balance left for M13 and M14.
+- M7 hand test: war party about 1:30, won about 70 %; single enemies 25 to 30 s; balance for M13, M14.
 - M8 (hulls and weapons), 12 tasks in `docs/plan.md`; signatures Overcharge, Ram and Reflect (owner, 2026-12-13). Hand tests: `docs/manual/M8.md`.
-- M8 tasks 1 to 3 (0029 to 0031): `hulls.json` with slots; each shot leaves its slot's pod (#18); heavy hull with a fixed siege cannon; hull sprites named by hull id.
-- M8 task 4 (0032): fast hull, 65 hull points, shield at 0.5 energy per point; built-in scatter gun (6 pellets in a fan) on the front turret; takes no heavy weapons (missile).
-- Next: M8 task 5, signature systems and Overcharge.
+- M8 tasks 1 to 3 (0029 to 0031): `hulls.json` with slots; shots leave their pods (#18); heavy hull with a fixed siege cannon.
+- M8 task 4 (0032): fast hull, fragile, cheap shield, built-in scatter gun; takes no heavy weapons (missile).
+- M8 task 5 (0033): signatures on F; Overcharge (Balanced): 4 s of combined fire at x1 and triple recharge, then 3 s with none.
+- Next: M8 task 6, Ram (heavy hull).
 - Bugs: embers log #47, check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, saved loadout #19.
 

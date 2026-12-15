@@ -11,6 +11,9 @@ public static class PauseTexts
 
     public const string SlotKeys = "1, 2: pick one slot    Alt+1, Alt+2: add or remove one";
 
+    /// <summary>Combined fire while Overcharge runs, when it costs no more than the weapons' own energy.</summary>
+    private const string NoCombinedFireCost = "Combined fire: no extra energy (Overcharge)";
+
     /// <summary>A target's mark: its kind and the hull it has left, such as "Turret 45/60"; how to beat it is the player's to find out (owner).</summary>
     public static string TargetName(ITarget target)
     {
@@ -69,8 +72,25 @@ public static class PauseTexts
         };
     }
 
+    /// <param name="factor">What combined fire multiplies the energy by now; 1 or less while Overcharge runs.</param>
     public static string CombinedFire(double factor)
     {
+        if (factor <= 1)
+        {
+            return NoCombinedFireCost;
+        }
+
         return $"Combined fire: every shot costs x{factor:0.##} energy";
+    }
+
+    /// <summary>The weapons HUD's line over the slots while combined fire is on, by what it multiplies the energy by now.</summary>
+    public static string CombinedFireHeader(double factor)
+    {
+        if (factor <= 1)
+        {
+            return NoCombinedFireCost;
+        }
+
+        return $"Combined fire: energy x{factor:0.##}";
     }
 }

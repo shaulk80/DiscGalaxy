@@ -12,7 +12,7 @@ public static class Gunnery
 {
     /// <param name="ship">The ship after its own step, so shots leave from where it is now.</param>
     /// <param name="targets">The targets now, for a missile's lock.</param>
-    /// <param name="combinedFireFactor">The ship's <see cref="EnergyParameters.CombinedFireFactor"/>.</param>
+    /// <param name="combinedFireFactor">What combined fire multiplies the energy by now (<see cref="Ship.CombinedFireFactor"/>).</param>
     public static Volley Fire(Ship ship, Armament armament, IReadOnlyList<ITarget> targets, WeaponInput input, double combinedFireFactor, double deltaSeconds)
     {
         var slots = armament.Slots.Select(slot => slot.Reloaded(deltaSeconds, input.Fire)).ToList();
