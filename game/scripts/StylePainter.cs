@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -35,6 +36,9 @@ public abstract class StylePainter
 
     /// <summary>How far out Overcharge's two rims trace the hull, as a scale of its outline.</summary>
     private static readonly float[] OverchargeRims = [1.15f, 1.3f];
+
+    /// <summary>How far out Ram's three glows trace the prow, as a scale of its outline.</summary>
+    private static readonly float[] RamRims = [1.06f, 1.14f, 1.24f];
 
     private static readonly Color FlameColor = new(1f, 0.55f, 0.15f);
 
@@ -233,6 +237,26 @@ public abstract class StylePainter
 
             var alpha = (0.35f + (0.55f * pulse)) / (rim + 1);
             canvas.DrawPolyline(outline, SignatureColors.Overcharge with { A = alpha }, 2.5f - rim, true);
+        }
+    }
+
+    /// <summary>
+    /// Draws Ram running (nose along +X), the same in every style: the prow traced three times just outside the hull in a
+    /// hot orange that fades outward, like armor glowing as it plows ahead; drawn before the hull, so it rims it.
+    /// </summary>
+    /// <param name="prow">The part of the hull outline that rams, from one end through the nose to the other.</param>
+    public static void DrawRam(CanvasItem canvas, Vector2[] prow)
+    {
+        if (prow.Length < 2)
+        {
+            return;
+        }
+
+        for (var rim = 0; rim < RamRims.Length; rim++)
+        {
+            var scale = RamRims[rim];
+            var outline = prow.Select(point => point * scale).ToArray();
+            canvas.DrawPolyline(outline, SignatureColors.Ram with { A = 0.9f / (rim + 1) }, 4f - rim, true);
         }
     }
 

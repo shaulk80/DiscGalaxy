@@ -13,7 +13,8 @@ namespace DiscGalaxy.Game;
 /// burns where it stops. A target that breaks bursts (<see cref="Explosion"/>) over its wreck (<see cref="Wreck"/>),
 /// and so does the player's ship when its hull is gone; a hostile round or a strike on the ship's hull throws sparks
 /// (the ship's own flash and its shield's ripples are <see cref="ShipNode"/>'s). A missile's blast is a shockwave
-/// (<see cref="BlastArt"/>), and a raider's strike flashes as a white ring around it. Only drawing; the hits
+/// (<see cref="BlastArt"/>), and a raider's strike flashes as a white ring around it. A ram's prow on a target shows
+/// as a heavy round on it. Only drawing; the hits
 /// themselves are Core rules.
 /// </summary>
 public sealed class HitEffects
@@ -86,31 +87,18 @@ public sealed class HitEffects
     /// <param name="targets">The targets after the hit, for the place and size of a break-up and the heading of a shield.</param>
     public void Add(ShotHit hit, IReadOnlyList<ITarget> targets)
     {
-        var position = hit.Position.ToGodot();
-        var target = hit.TargetIndex is { } index && index < targets.Count ? targets[index] : null;
-        if (hit.Target == HitTarget.Shield && target is not null)
-        {
-            _shieldFlashes[hit.TargetIndex!.Value] = FlashSeconds;
-            var heading = target is Enemy enemy ? (float)enemy.Motion.Heading : 0;
-            _ripples.Add(hit.TargetIndex, target.Position.ToGodot(), heading, position);
-            return;
-        }
+        var target = TargetAt(hit.TargetIndex, targets);
+        var sparks = hit.Weapon == WeaponKind.Beam ? (double?)null : hit.Damage;
+        AddOn(new TargetMark(hit.Position, hit.TargetIndex, target, hit.Target == HitTarget.Shield, hit.BrokeTarget), sparks, Normal(hit, target));
+    }
 
-        if (hit.Weapon != WeaponKind.Beam)
-        {
-            AddSparks(position, Normal(hit, target), hit.Damage);
-        }
-
-        if (target is null)
-        {
-            return;
-        }
-
-        _flashes[hit.TargetIndex!.Value] = FlashSeconds;
-        if (hit.BrokeTarget)
-        {
-            AddWreck(Wreck.Of(target, WreckSeconds));
-        }
+    /// <summary>The prow of the ramming ship met a target (decision 0034): as a heavy round on its hull or its shield.</summary>
+    /// <param name="targets">The targets after the ram, for the place and size of a break-up and the heading of a shield.</param>
+    public void Add(RamHit hit, IReadOnlyList<ITarget> targets)
+    {
+        var target = TargetAt(hit.TargetIndex, targets);
+        var normal = target is null ? Vector2.Zero : Off(hit.Position, target.Position);
+        AddOn(new TargetMark(hit.Position, hit.TargetIndex, target, hit.Shielded, hit.BrokeTarget), hit.Damage, normal);
     }
 
     /// <summary>A target struck the ship (<see cref="FightStep.Strikers"/>): its discharge ring flashes around it.</summary>
@@ -147,6 +135,45 @@ public sealed class HitEffects
         _blasts = [.. _blasts.Select(mark => Older(mark, delta)).Where(mark => mark.Progress < 1)];
         _wrecks = [.. _wrecks.Select(wreck => wreck with { Mark = Older(wreck.Mark, delta) }).Where(wreck => wreck.Mark.Progress < 1)];
         _explosions = [.. _explosions.Select(burst => burst with { Mark = Older(burst.Mark, delta) }).Where(burst => burst.Mark.Progress < 1)];
+    }
+
+    /// <summary>
+    /// A hit on a target's shield flashes it and ripples along it; any other throws sparks (unless there is no spark
+    /// damage), flashes the target it hit and bursts it when it broke.
+    /// </summary>
+    /// <param name="sparkDamage">The damage the sparks are sized by; null for none (a beam's step).</param>
+    /// <param name="normal">Which way the sparks fly.</param>
+    private void AddOn(TargetMark mark, double? sparkDamage, Vector2 normal)
+    {
+        var position = mark.Position.ToGodot();
+        if (mark is { Shielded: true, Target: { } shielded, Index: { } shieldIndex })
+        {
+            _shieldFlashes[shieldIndex] = FlashSeconds;
+            var heading = shielded is Enemy enemy ? (float)enemy.Motion.Heading : 0;
+            _ripples.Add(shieldIndex, shielded.Position.ToGodot(), heading, position);
+            return;
+        }
+
+        if (sparkDamage is { } damage)
+        {
+            AddSparks(position, normal, damage);
+        }
+
+        if (mark is not { Target: { } target, Index: { } index })
+        {
+            return;
+        }
+
+        _flashes[index] = FlashSeconds;
+        if (mark.Broke)
+        {
+            AddWreck(Wreck.Of(target, WreckSeconds));
+        }
+    }
+
+    private static ITarget? TargetAt(int? index, IReadOnlyList<ITarget> targets)
+    {
+        return index is { } at && at < targets.Count ? targets[at] : null;
     }
 
     private void AddSparks(Vector2 position, Vector2 normal, double damage)

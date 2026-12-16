@@ -313,6 +313,30 @@
       ]
     },
     {
+      "id": "ram",
+      "pick": "stable-audio-3-p2-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.2,
+      "prompts": [
+        "A massive armored spaceship lunges forward, a deep heavy engine roar that slams to full thrust with a rumbling low boom and a metallic groan of the hull. Realistic cinematic sound design.",
+        "A heavy battering ram of a starship surges ahead, a sudden thunderous burst of thrusters with a deep rising rumble and rattling armor plates. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "ram-hit",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.4,
+      "prompts": [
+        "Two armored spaceships collide head-on, a huge crunching metal impact with a deep thud, tearing steel and a short ringing tail. Realistic cinematic sound design.",
+        "A heavy steel prow smashes into a ship's hull, a violent low boom with crumpling metal plates and scattering debris. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "menu-music",
       "pick": "ace-step-1.5-p2-s3",
       "models": ["ace-step-1.5"],

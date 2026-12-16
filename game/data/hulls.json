@@ -124,6 +124,18 @@
         "energyPerSecond": 30,
         "slowdown": 300
       },
+      "signature": {
+        "kind": "ram",
+        "name": "Ram",
+        "energy": 35,
+        "seconds": 0.6,
+        "cooldown": 7,
+        "ram": {
+          "speed": 950,
+          "damage": 60,
+          "halfAngle": 1.2
+        }
+      },
       "dash": {
         "energyPerDash": 25,
         "speed": 700,

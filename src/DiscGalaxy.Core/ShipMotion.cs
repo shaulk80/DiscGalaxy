@@ -6,7 +6,8 @@ namespace DiscGalaxy.Core;
 /// so the ship keeps its momentum. Brake works in both modes, because it is the pilot's own engines.
 /// The afterburner pushes harder along the nose and raises the speed limit; whether it burns is decided by
 /// <see cref="Ship.Step"/>, which pays for it. Enemies fly by the same rules with their own values and no afterburner. The dash (<see cref="Dash"/>) gives a sideways or forward <see cref="Kick"/>;
-/// while its burst runs, side grip pauses as it does while strafing, and the ship keeps the speed it has.
+/// while its burst runs, side grip pauses as it does while strafing, and the ship keeps the speed it has; Ram's
+/// <see cref="Lunge"/> flies it at the mouse point on the same terms.
 /// </summary>
 public static class ShipMotion
 {
@@ -42,6 +43,19 @@ public static class ShipMotion
         var along = state.Velocity.Dot(axis);
         var velocity = state.Velocity + (axis * (Math.Max(speed, along) - along));
         return state with { Velocity = velocity };
+    }
+
+    /// <summary>
+    /// Ram's lunge (decision 0034): the ship flies straight at the point at <paramref name="speed"/>, or faster when it
+    /// already moves faster that way; whatever it had across that line is gone, so it goes where it was sent. A point
+    /// on the ship's center sends it along the nose.
+    /// </summary>
+    public static ShipState Lunge(ShipState state, Vec2 toward, double speed)
+    {
+        var offset = toward - state.Position;
+        var axis = offset.Length > 0 ? offset * (1 / offset.Length) : Vec2.FromAngle(state.Heading);
+        var along = state.Velocity.Dot(axis);
+        return state with { Velocity = axis * Math.Max(speed, along) };
     }
 
     /// <summary>Radians from the nose to the dash direction; positive turns clockwise on screen, toward the right.</summary>

@@ -16,7 +16,7 @@ public static class FightCues
 
     /// <summary>
     /// The ship's own cues: the afterburner's start and stop, the shield coming up, a dash starting, and its signature
-    /// system's start and end. A decided fight steps no more, so an afterburner that burns in the deciding step stops
+    /// system's start (and Overcharge's end). A decided fight steps no more, so an afterburner that burns in the deciding step stops
     /// with it, and nothing new starts or ends.
     /// </summary>
     /// <param name="before">The ship at the start of the step.</param>
@@ -48,19 +48,26 @@ public static class FightCues
         return cues;
     }
 
-    /// <summary>Overcharge's start (the time it has left grows, as only a start makes it) and its end (it ran and runs no more).</summary>
+    /// <summary>
+    /// A start (the time it has left grows, as only a start makes it) of Overcharge or Ram, and Overcharge's end (it ran
+    /// and runs no more); Ram's end sounds through its hit, if any.
+    /// </summary>
     private static IEnumerable<FightCue> SignatureCues(Signature before, Signature after, Vec2 position, SignatureKind? signature)
     {
-        if (signature != SignatureKind.Overcharge)
-        {
-            yield break;
-        }
-
         if (after.Running > before.Running)
         {
-            yield return new FightCue(CueKind.OverchargeStart, position, null);
+            var start = signature switch
+            {
+                SignatureKind.Overcharge => CueKind.OverchargeStart,
+                SignatureKind.Ram => CueKind.RamStart,
+                _ => (CueKind?)null,
+            };
+            if (start is { } kind)
+            {
+                yield return new FightCue(kind, position, null);
+            }
         }
-        else if (before.IsRunning && !after.IsRunning)
+        else if (signature == SignatureKind.Overcharge && before.IsRunning && !after.IsRunning)
         {
             yield return new FightCue(CueKind.OverchargeEnd, position, null);
         }

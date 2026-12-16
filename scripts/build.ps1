@@ -349,6 +349,8 @@ try {
     Invoke-Godot 'fast hull check' @('--headless', '--path', 'game', 'res://checks/FastHullCheck.tscn')
     # Presses F on the balanced hull: Overcharge runs (HUD, free combined fire, fast recharge), then stalls the recharge; F in its cooldown does nothing.
     Invoke-Godot 'overcharge check' @('--headless', '--path', 'game', 'res://checks/OverchargeCheck.tscn')
+    # Presses F on the heavy hull, nose square to a practice drone and the mouse on it: Ram lunges at it, takes its hull points and stops; the ship takes none.
+    Invoke-Godot 'ram check' @('--headless', '--path', 'game', 'res://checks/RamCheck.tscn')
     # Puts the ship in the practice turret's range: a hit takes hull points, then with the right button held the shield takes the next one.
     Invoke-Godot 'shield check' @('--headless', '--path', 'game', 'res://checks/ShieldCheck.tscn')
     # Puts the ship with a low hull and bar on a repair pickup, then an energy pickup: each is taken, fills its bar and comes back.

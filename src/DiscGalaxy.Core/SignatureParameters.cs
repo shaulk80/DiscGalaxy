@@ -8,7 +8,7 @@ namespace DiscGalaxy.Core;
 /// It then runs for a while, and some kinds have an aftermath. The "signature" object of a hull in
 /// game/data/hulls.json; a hull without one does nothing on F.
 /// </summary>
-/// <param name="Kind">What it does: "overcharge" (later Ram and Reflect).</param>
+/// <param name="Kind">What it does: "overcharge" or "ram" (later Reflect).</param>
 /// <param name="Name">Shown to the player, such as "Overcharge".</param>
 /// <param name="Energy">Energy it takes from the bar when it starts; with less in the bar, nothing happens.</param>
 /// <param name="Seconds">How long it runs once started.</param>
@@ -17,13 +17,15 @@ namespace DiscGalaxy.Core;
 /// starts while either lasts.
 /// </param>
 /// <param name="Overcharge">The values of Overcharge; required when the kind is "overcharge".</param>
+/// <param name="Ram">The values of Ram; required when the kind is "ram".</param>
 public sealed record SignatureParameters(
     [property: JsonPropertyName("kind"), JsonRequired, JsonConverter(typeof(JsonStringEnumConverter<SignatureKind>))] SignatureKind Kind,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
     [property: JsonPropertyName("energy"), JsonRequired] double Energy,
     [property: JsonPropertyName("seconds"), JsonRequired] double Seconds,
     [property: JsonPropertyName("cooldown"), JsonRequired] double Cooldown,
-    [property: JsonPropertyName("overcharge")] OverchargeParameters? Overcharge = null)
+    [property: JsonPropertyName("overcharge")] OverchargeParameters? Overcharge = null,
+    [property: JsonPropertyName("ram")] RamParameters? Ram = null)
 {
     private const string Prefix = "signature";
 
@@ -47,9 +49,10 @@ public sealed record SignatureParameters(
         return Kind switch
         {
             SignatureKind.Overcharge => Overcharge is null ? DataChecks.Missing($"{Prefix}.overcharge") : Overcharge.Error($"{Prefix}.overcharge"),
+            SignatureKind.Ram => Ram is null ? DataChecks.Missing($"{Prefix}.ram") : Ram.Error($"{Prefix}.ram"),
 
             // The enum converter also accepts numbers, so a value outside the enum can arrive here.
-            _ => $"'{Prefix}.kind' must be \"overcharge\".",
+            _ => $"'{Prefix}.kind' must be \"overcharge\" or \"ram\".",
         };
     }
 
