@@ -23,14 +23,13 @@ public class FightSoundsTests
 
     [Theory]
     [InlineData(WeaponKind.Cannon, null, 5, FightSounds.Autocannon)]
-    [InlineData(WeaponKind.Cannon, null, 19.9, FightSounds.Autocannon)]
-    [InlineData(WeaponKind.Cannon, null, 20, FightSounds.HeavyCannon)]
+    [InlineData(WeaponKind.Cannon, null, 35, FightSounds.Autocannon)]
     [InlineData(WeaponKind.Missile, null, 20, FightSounds.Missile)]
     [InlineData(WeaponKind.Cannon, 2, 4, FightSounds.HostileGun)]
     [InlineData(WeaponKind.Cannon, 2, 19.9, FightSounds.HostileGun)]
     [InlineData(WeaponKind.Cannon, 2, 20, FightSounds.HeavyGun)]
     [InlineData(WeaponKind.Cannon, 0, 25, FightSounds.HeavyGun)]
-    public void Each_shot_fired_sounds_its_gun_and_rounds_by_their_weight(WeaponKind kind, int? shooter, double damage, string expected)
+    public void A_ship_shot_whose_weapon_names_no_sound_sounds_by_its_kind_and_a_targets_round_by_its_weight(WeaponKind kind, int? shooter, double damage, string expected)
     {
         var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), kind, shooter, damage));
 
@@ -38,12 +37,12 @@ public class FightSoundsTests
     }
 
     [Theory]
-    [InlineData(6, 24, FightSounds.ScatterGun)]
-    [InlineData(2, 8, FightSounds.ScatterGun)]
-    [InlineData(1, 24, FightSounds.HeavyCannon)]
-    public void A_ship_shot_of_several_pellets_sounds_as_the_scatter_gun_whatever_its_weight(int pellets, double damage, string expected)
+    [InlineData(WeaponKind.Cannon, null, "heavy-cannon", "heavy-cannon")]
+    [InlineData(WeaponKind.Missile, null, "swarm-missile", "swarm-missile")]
+    [InlineData(WeaponKind.Cannon, 2, "heavy-cannon", FightSounds.HostileGun)]
+    public void A_ship_shot_sounds_as_its_weapon_names_in_the_data_and_a_targets_does_not(WeaponKind kind, int? shooter, string sound, string expected)
     {
-        var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), WeaponKind.Cannon, null, damage, pellets));
+        var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), kind, shooter, 8, 4, sound));
 
         Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
     }

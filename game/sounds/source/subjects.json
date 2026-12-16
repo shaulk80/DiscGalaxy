@@ -44,6 +44,42 @@
       ]
     },
     {
+      "id": "rapid-cannon",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 2,
+      "keep": 0.25,
+      "prompts": [
+        "A single very short shot from a light rapid-fire spaceship gun, a tight snappy metallic crack with a tiny click and almost no tail. Realistic cinematic sound design.",
+        "One round from a fast electric rotary cannon, a short dry high-pitched snap with a faint mechanical whir, very quick decay. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "heavy-autocannon",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 2,
+      "keep": 0.9,
+      "prompts": [
+        "A single shot from a heavy spaceship autocannon, a hard deep punch with a chunky metallic bolt clack and a short low rumble. Realistic cinematic sound design.",
+        "One round from a large-caliber mounted machine cannon, a thick booming thud with a sharp crack and a quick mechanical recoil. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "swarm-missile",
+      "pick": "stable-audio-3-p2-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 4,
+      "keep": 1.6,
+      "prompts": [
+        "A salvo of four small rockets launches in rapid succession, quick popping ignitions overlapping into a hissing rocket whoosh fading away. Realistic cinematic sound design.",
+        "A swarm of mini missiles fires from a pod in a fast ripple, several sharp thumps and fizzing rocket trails streaking off. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "hostile-gun",
       "pick": "ltx-2.5-p1-s2",
       "models": ["ltx-2.5", "stable-audio-3"],

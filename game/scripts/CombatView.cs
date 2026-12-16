@@ -25,7 +25,7 @@ public partial class CombatView : Node2D
 
     private IReadOnlyList<BeamTrace> _beams = [];
 
-    private int? _lockPreview;
+    private IReadOnlyList<int> _lockPreview = [];
 
     private List<PickupFlash> _pickupFlashes = [];
 
@@ -39,9 +39,9 @@ public partial class CombatView : Node2D
     public ShipParameters? ShipHull { get; set; }
 
     /// <param name="step">The last step: the fight, its shots, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
-    /// <param name="lockPreview">The target a missile would lock if launched now, or null.</param>
+    /// <param name="lockPreview">The targets the missiles would lock if launched now; empty for none.</param>
     /// <param name="stepSeconds">How long the step ran, for the missiles' exhaust; 0 for a fight that did not move.</param>
-    public void Show(FightStep step, int? lockPreview, double stepSeconds)
+    public void Show(FightStep step, IReadOnlyList<int> lockPreview, double stepSeconds)
     {
         _fight = step.Fight;
         _beams = step.Beams;
@@ -262,7 +262,7 @@ public partial class CombatView : Node2D
                 _painter.DrawGun(this, center, radius, aim, (float)target.WindUpFraction);
             }
 
-            if (locked.Contains(index) || _lockPreview == index)
+            if (locked.Contains(index) || _lockPreview.Contains(index))
             {
                 _painter.DrawLock(this, center, radius, locked.Contains(index));
             }

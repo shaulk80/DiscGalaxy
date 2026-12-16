@@ -12,7 +12,14 @@ namespace DiscGalaxy.Core;
 /// <param name="Range">
 /// Pixels it flies before it explodes on its own; it lives range / speed seconds.
 /// </param>
-/// <param name="LockRadius">Pixels from the mouse to a drone's center within which a launch locks that drone.</param>
+/// <param name="LockRadius">Pixels from the mouse to a target's center within which a launch locks that target.</param>
+/// <param name="Count">
+/// Missiles one launch fires, each of <paramref name="Damage"/> and each locking a target of its own when there are
+/// enough near the mouse (<see cref="MissileLock.Spread"/>); left out, 1 (decision 0036).
+/// </param>
+/// <param name="Spread">
+/// Radians of the fan the missiles of one launch leave in, centered on the aim (<see cref="Fan"/>); left out, 0.
+/// </param>
 public sealed record MissileParameters(
     [property: JsonPropertyName("reload"), JsonRequired] double Reload,
     [property: JsonPropertyName("energyPerShot"), JsonRequired] double EnergyPerShot,
@@ -21,10 +28,19 @@ public sealed record MissileParameters(
     [property: JsonPropertyName("speed"), JsonRequired] double Speed,
     [property: JsonPropertyName("turnRate"), JsonRequired] double TurnRate,
     [property: JsonPropertyName("range"), JsonRequired] double Range,
-    [property: JsonPropertyName("lockRadius"), JsonRequired] double LockRadius)
+    [property: JsonPropertyName("lockRadius"), JsonRequired] double LockRadius,
+    [property: JsonPropertyName("count")] int Count = 1,
+    [property: JsonPropertyName("spread")] double Spread = 0)
 {
     [JsonIgnore]
     public double FlightSeconds => Range / Speed;
+
+    /// <summary>The heading each missile of a launch leaves on, from one edge of the fan to the other.</summary>
+    /// <param name="aim">Unit vector of the launcher's aim, the middle of the fan.</param>
+    public IReadOnlyList<Vec2> Directions(Vec2 aim)
+    {
+        return Fan.Directions(aim, Count, Spread);
+    }
 
     /// <param name="name">How error messages name this object, such as "weapons[2].missile".</param>
     internal string? Error(string name)
@@ -36,6 +52,8 @@ public sealed record MissileParameters(
             ?? DataChecks.Positive($"{name}.speed", Speed)
             ?? DataChecks.NonNegative($"{name}.turnRate", TurnRate)
             ?? DataChecks.Positive($"{name}.range", Range)
-            ?? DataChecks.NonNegative($"{name}.lockRadius", LockRadius);
+            ?? DataChecks.NonNegative($"{name}.lockRadius", LockRadius)
+            ?? DataChecks.AtLeast($"{name}.count", Count, 1)
+            ?? Fan.SpreadError($"{name}.spread", Spread);
     }
 }

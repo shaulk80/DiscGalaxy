@@ -3,10 +3,11 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Firing: every slot reloads on its own clock; while the button is held, every active slot that is due (a loaded
 /// cannon or launcher, a beam that is not out) shoots from its gun pod (<see cref="Hardpoint"/>): a turret toward the
-/// aim, a fixed mount along the nose; a cannon of several pellets fires them in a fan around that line. The shots of one step are paid together: the
-/// sum of their energy, times the combined-fire factor while more than one slot is active. When the bar cannot pay
-/// the sum, nothing fires (owner's answer, so a combined burst stays a decision), and a beam among them goes out
-/// until the button is released.
+/// aim, a fixed mount along the nose; a cannon of several pellets and a launcher of several missiles fire them in a fan
+/// around that line, and each missile of a swarm locks a target of its own (<see cref="MissileLock.Spread"/>). The
+/// shots of one step are paid together: the sum of their energy, times the combined-fire factor while more than one
+/// slot is active. When the bar cannot pay the sum, nothing fires (owner's answer, so a combined burst stays a
+/// decision), and a beam among them goes out until the button is released.
 /// </summary>
 public static class Gunnery
 {
@@ -39,15 +40,17 @@ public static class Gunnery
     }
 
     /// <summary>
-    /// The target a missile from an active slot would lock if it were launched now, for the game to mark; null when
-    /// no active slot holds a missile or no target is near the aim.
+    /// The targets the missiles from the active slots would lock if they were launched now, for the game to mark: for
+    /// each launcher as many of those nearest the aim as it fires missiles (<see cref="MissileLock.Targets"/>); empty
+    /// when no active slot holds a launcher or no target is near the aim.
     /// </summary>
-    public static int? LockPreview(Armament armament, IReadOnlyList<ITarget> targets, Vec2 aim)
+    public static IReadOnlyList<int> LockPreview(Armament armament, IReadOnlyList<ITarget> targets, Vec2 aim)
     {
-        var launcher = armament.Active.Slots(armament.Slots.Count)
+        return [.. armament.Active.Slots(armament.Slots.Count)
             .Select(index => armament.Slots[index].Weapon.Missile)
-            .FirstOrDefault(missile => missile is not null);
-        return launcher is null ? null : MissileLock.Target(targets, aim, launcher.LockRadius);
+            .OfType<MissileParameters>()
+            .SelectMany(launcher => MissileLock.Targets(targets, aim, launcher.LockRadius, launcher.Count))
+            .Distinct()];
     }
 
     /// <summary>
@@ -70,15 +73,16 @@ public static class Gunnery
             {
                 case WeaponKind.Cannon when weapon.Cannon is { } cannon:
                     rounds.AddRange(cannon.Directions(aim).Select(direction => new Round(from, (direction * cannon.RoundSpeed) + muzzle.Velocity, cannon.RoundSeconds, cannon.Damage)));
-                    fired.Add(new FiredShot(from, aim, WeaponKind.Cannon, null, cannon.Damage * cannon.Pellets, cannon.Pellets));
+                    fired.Add(new FiredShot(from, aim, WeaponKind.Cannon, null, cannon.Damage * cannon.Pellets, cannon.Pellets, weapon.Sound));
                     break;
                 case WeaponKind.Beam when weapon.Beam is { } beam:
                     beams.Add(new BeamShot(new Segment(from, from + (aim * beam.Range)), beam.DamagePerSecond * deltaSeconds));
                     break;
                 case WeaponKind.Missile when weapon.Missile is { } missile:
-                    var target = MissileLock.Target(targets, aimPoint, missile.LockRadius);
-                    missiles.Add(new Missile(from, aim.Angle, missile.FlightSeconds, target, missile));
-                    fired.Add(new FiredShot(from, aim, WeaponKind.Missile, null, missile.Damage));
+                    var headings = missile.Directions(aim);
+                    var locks = MissileLock.Spread(targets, from, aim, headings, aimPoint, missile.LockRadius);
+                    missiles.AddRange(headings.Select((heading, index) => new Missile(from, heading.Angle, missile.FlightSeconds, locks[index], missile)));
+                    fired.Add(new FiredShot(from, aim, WeaponKind.Missile, null, missile.Damage * missile.Count, missile.Count, weapon.Sound));
                     break;
             }
         }

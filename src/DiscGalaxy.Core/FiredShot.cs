@@ -9,14 +9,15 @@ namespace DiscGalaxy.Core;
 /// <param name="Kind">The weapon kind: <see cref="WeaponKind.Cannon"/> for every round, the targets' included.</param>
 /// <param name="Shooter">Index of the target that fired it in <see cref="Fight.Targets"/>; null for the player's ship.</param>
 /// <param name="Damage">
-/// Hull points its rounds together (all the pellets of a scatter shot), or its missile's blast, take from what they hit;
+/// Hull points its rounds together (all the pellets of a scatter shot), or its missiles' blasts, take from what they hit;
 /// the game sizes the flash by it.
 /// </param>
-/// <param name="Pellets">Rounds the shot fired in a fan (<see cref="CannonParameters.Pellets"/>); 1 for every other shot.</param>
-public readonly record struct FiredShot(Vec2 Position, Vec2 Direction, WeaponKind Kind, int? Shooter, double Damage, int Pellets = 1)
+/// <param name="Pellets">
+/// Rounds or missiles the shot fired in a fan (<see cref="CannonParameters.Pellets"/>, <see cref="MissileParameters.Count"/>);
+/// 1 for every other shot.
+/// </param>
+/// <param name="Sound">The id of the sound the weapon names in the data (<see cref="WeaponParameters.Sound"/>); null when it names none.</param>
+public readonly record struct FiredShot(Vec2 Position, Vec2 Direction, WeaponKind Kind, int? Shooter, double Damage, int Pellets = 1, string? Sound = null)
 {
     public bool IsHostile => Shooter is not null;
-
-    /// <summary>A shot of several rounds in a fan, such as the scatter gun's.</summary>
-    public bool IsScatter => Pellets > 1;
 }

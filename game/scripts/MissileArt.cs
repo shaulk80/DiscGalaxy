@@ -73,7 +73,8 @@ public static class MissileArt
 
     private static float Scale(float weight)
     {
-        // A missile's weight comes from its blast damage (20 is weight 2); its body grows more slowly.
-        return 0.6f + (0.3f * weight);
+        // A missile's weight comes from its blast damage (20 is weight 2, a swarm missile's 7 about 1.2); its body
+        // grows more slowly, but enough that a swarm's small missiles read as small next to a blast missile.
+        return 0.3f + (0.45f * weight);
     }
 }

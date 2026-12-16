@@ -42,7 +42,7 @@ The cut, for a one-shot: silence trimmed at the start (5 ms kept before the firs
 
 ## A new sound
 
-1. Give it an id in `game/data/sounds.json` and a place where Core reports it (`FightSounds`).
+1. Give it an id in `game/data/sounds.json` and a place where Core reports it (`FightSounds`); a weapon's shot sound needs no code: the weapon names it in `game/data/weapons.json` (`"sound"`, decision 0036).
 2. Add it to `subjects.json`: models, prompt, render length, `keep` or `loop`. Start with Stable Audio 3 alone (`"models": ["stable-audio-3"]`), two prompts and four seeds (`"seeds": [1, 2, 3, 4]`): it renders in about a second, while LTX-2.5 can take minutes per candidate when the GPU is short of memory.
 3. `render -Only <id>`, `listen -Only <id>`, open `game/sounds/source/candidates/index.html`, pick. Only for a sound the owner calls "none good enough", add `ltx-2.5` to its models (or a new prompt), render and listen again for that sound alone.
 4. Set `pick`, then `keep -Only <id>` and `cut -Only <id>`; run the game once (or `godot --headless --path game --import`) so Godot writes the `.import` file.

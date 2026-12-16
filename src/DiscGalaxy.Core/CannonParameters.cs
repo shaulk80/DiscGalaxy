@@ -25,23 +25,14 @@ public sealed record CannonParameters(
     [property: JsonPropertyName("pellets")] int Pellets = 1,
     [property: JsonPropertyName("spread")] double Spread = 0)
 {
-    /// <summary>Widest fan a shot may have, a little under a half circle, so no pellet flies backward.</summary>
-    private const double WidestSpread = 3;
-
     [JsonIgnore]
     public double RoundSeconds => Range / RoundSpeed;
 
-    /// <summary>The flight direction of each pellet of a shot, from one edge of the fan to the other.</summary>
+    /// <summary>The flight direction of each pellet of a shot, from one edge of the fan to the other (<see cref="Fan"/>).</summary>
     /// <param name="aim">Unit vector of the gun's aim, the middle of the fan.</param>
     public IReadOnlyList<Vec2> Directions(Vec2 aim)
     {
-        if (Pellets <= 1)
-        {
-            return [aim];
-        }
-
-        var gap = Spread / (Pellets - 1);
-        return [.. Enumerable.Range(0, Pellets).Select(index => aim.Rotated((index * gap) - (Spread / 2)))];
+        return Fan.Directions(aim, Pellets, Spread);
     }
 
     /// <param name="name">How error messages name this object, such as "weapons[0].cannon".</param>
@@ -53,16 +44,6 @@ public sealed record CannonParameters(
             ?? DataChecks.Positive($"{name}.roundSpeed", RoundSpeed)
             ?? DataChecks.Positive($"{name}.range", Range)
             ?? DataChecks.AtLeast($"{name}.pellets", Pellets, 1)
-            ?? SpreadError(name);
-    }
-
-    private string? SpreadError(string name)
-    {
-        if (double.IsFinite(Spread) && Spread >= 0 && Spread <= WidestSpread)
-        {
-            return null;
-        }
-
-        return $"'{name}.spread' must be a number from 0 to {WidestSpread}.";
+            ?? Fan.SpreadError($"{name}.spread", Spread);
     }
 }

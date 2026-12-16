@@ -135,15 +135,42 @@ public class GunneryTests
     }
 
     [Theory]
-    [InlineData(2, 300, -100, 1)]
-    [InlineData(3, 300, -100, 1)]
-    [InlineData(2, 0, 300, null)]
-    [InlineData(1, 300, -100, null)]
-    public void The_lock_preview_names_the_drone_a_missile_from_an_active_slot_would_lock(int activeMask, double aimX, double aimY, int? expected)
+    [InlineData(2, 300, -100, new[] { 1 })]
+    [InlineData(3, 300, -100, new[] { 1 })]
+    [InlineData(2, 0, 300, new int[0])]
+    [InlineData(1, 300, -100, new int[0])]
+    [InlineData(4, 300, -40, new[] { 0, 1 })]
+    [InlineData(6, 300, -40, new[] { 0, 1 })]
+    [InlineData(6, 300, -100, new[] { 1, 0 })]
+    public void The_lock_preview_names_the_drones_the_missiles_from_the_active_slots_would_lock(int activeMask, double aimX, double aimY, int[] expected)
     {
-        var armament = new Armament(CannonAndMissile(), new ActiveSlots(activeMask));
+        var armament = new Armament([.. CannonAndMissile(), new WeaponSlot(TestWeapons.Swarm, 0)], new ActiveSlots(activeMask));
 
         Assert.Equal(expected, Gunnery.LockPreview(armament, Drones, new Vec2(aimX, aimY)));
+    }
+
+    [Fact]
+    public void A_swarm_launches_its_missiles_in_a_fan_each_locking_the_drone_on_its_side_for_the_price_of_one_launch()
+    {
+        var volley = Fire(Moving, [new WeaponSlot(TestWeapons.Swarm, 0)], new WeaponInput(true, new Vec2(300, -40)));
+
+        var aim = new Vec2(300, -40).Angle;
+        double[] expectedHeadings = [aim - 0.3, aim, aim + 0.3];
+        Assert.Equal(3, volley.Missiles.Count);
+        for (var index = 0; index < expectedHeadings.Length; index++)
+        {
+            Assert.Equal(expectedHeadings[index], volley.Missiles[index].Heading, 9);
+            Assert.Equal(Vec2.Zero, volley.Missiles[index].Position);
+        }
+
+        Assert.Equal([1, 1, 0], volley.Missiles.Select(missile => missile.Target));
+        var fired = Assert.Single(volley.Fired);
+        Assert.Equal(WeaponKind.Missile, fired.Kind);
+        Assert.Equal(24, fired.Damage, 9);
+        Assert.Equal(3, fired.Pellets);
+        Assert.Equal("swarm", fired.Sound);
+        Assert.Equal(90, volley.Ship.Energy.Amount);
+        Assert.Equal(1, volley.Armament.Slots[0].ReloadLeft);
     }
 
     [Fact]

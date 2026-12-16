@@ -27,6 +27,7 @@ public class WeaponCatalogTests
               "kind": "cannon",
               "fits": ["turret"],
               "builtIn": true,
+              "sound": "scatter-gun",
               "cannon": { "reload": 0.8, "energyPerShot": 8, "damage": 4, "roundSpeed": 1000, "range": 550, "pellets": 3, "spread": 0.4 }
             },
             {
@@ -44,7 +45,7 @@ public class WeaponCatalogTests
               "heavy": true,
               "missile": {
                 "reload": 1.5, "energyPerShot": 12, "damage": 20, "blastRadius": 70,
-                "speed": 700, "turnRate": 4, "range": 1200, "lockRadius": 150
+                "speed": 700, "turnRate": 4, "range": 1200, "lockRadius": 150, "count": 2, "spread": 0.5
               }
             }
           ]
@@ -85,9 +86,11 @@ public class WeaponCatalogTests
         Assert.Equal(1, autocannon.Cannon.Pellets);
         Assert.Equal(0, autocannon.Cannon.Spread);
         Assert.True(weapons[2].BuiltIn);
+        Assert.Equal("scatter-gun", weapons[2].Sound);
+        Assert.Null(weapons[0].Sound);
         Assert.Equal(new CannonParameters(0.8, 8, 4, 1000, 550, 3, 0.4), weapons[2].Cannon);
         Assert.Equal(new WeaponParameters("beam", "Beam", WeaponKind.Beam, weapons[3].Fits, Beam: new BeamParameters(450, 40, 30)), weapons[3]);
-        var missile = new MissileParameters(1.5, 12, 20, 70, 700, 4, 1200, 150);
+        var missile = new MissileParameters(1.5, 12, 20, 70, 700, 4, 1200, 150, 2, 0.5);
         Assert.Equal(new WeaponParameters("missile", "Blast missile", WeaponKind.Missile, weapons[4].Fits, Missile: missile, Heavy: true), weapons[4]);
         Assert.Equal(1200.0 / 700, missile.FlightSeconds, 9);
     }
@@ -213,6 +216,10 @@ public class WeaponCatalogTests
     [InlineData("\"pellets\": 3", "\"pellets\": 2.5")]
     [InlineData("\"spread\": 0.4", "\"spread\": -0.1")]
     [InlineData("\"spread\": 0.4", "\"spread\": 3.2")]
+    [InlineData("\"count\": 2", "\"count\": 0")]
+    [InlineData("\"spread\": 0.5", "\"spread\": 3.5")]
+    [InlineData("\"sound\": \"scatter-gun\"", "\"sound\": \" \"")]
+    [InlineData("\"sound\": \"scatter-gun\"", "\"sound\": 5")]
     public void Bad_or_missing_values_return_an_error_naming_the_weapon_data(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);
