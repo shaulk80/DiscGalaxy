@@ -71,6 +71,16 @@ public class FightSoundsTests
         Assert.Equal(Expected(expected, stops), FightSounds.Of(step, HeavyRoundDamage));
     }
 
+    [Theory]
+    [InlineData(CueKind.BeamStart, false)]
+    [InlineData(CueKind.BeamStop, true)]
+    public void A_beam_cue_plays_or_stops_the_loop_it_names(CueKind kind, bool stops)
+    {
+        var step = new FightStep(Fight, [], [], [], []) { Cues = [new FightCue(kind, Here, null, "wide-beam")] };
+
+        Assert.Equal(Expected("wide-beam", stops), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
     /// <summary>Targets 0 to 2: a fighter with a light gun (5 damage), a gunship with a heavy one, a raider with none; 3 is past the list.</summary>
     [Theory]
     [InlineData(0, FightSounds.WindUp)]
@@ -111,6 +121,19 @@ public class FightSoundsTests
     public void A_hit_on_a_target_sounds_a_hit_or_its_break_up(HitTarget target, int? index, bool broke, WeaponKind weapon, string? expected)
     {
         var step = StepWith([new ShotHit(Here, target, index, broke, weapon, 5)], []);
+
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    [Theory]
+    [InlineData(HitTarget.Target, false, FightSounds.Hit)]
+    [InlineData(HitTarget.Shield, false, FightSounds.ShieldHit)]
+    [InlineData(HitTarget.Target, true, FightSounds.Kill)]
+    [InlineData(HitTarget.Asteroid, false, null)]
+    public void A_pulse_beams_hit_sounds_as_a_rounds(HitTarget target, bool broke, string? expected)
+    {
+        int? index = target == HitTarget.Asteroid ? null : 0;
+        var step = StepWith([new ShotHit(Here, target, index, broke, WeaponKind.Beam, 26) { Pulse = true }], []);
 
         Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
     }

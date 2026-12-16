@@ -8,14 +8,20 @@ namespace DiscGalaxy.Game.Checks;
 /// A sheet for a look at the weapons' effects (<see cref="EffectsCheck"/>), drawn by the style's painter on the
 /// arena's background: the player's tracers and the hostile ones at the weights the data gives them (the gunship's a
 /// fireball), muzzle flashes
-/// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, and a missile with
-/// its exhaust trail.
+/// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, a wide beam burning on
+/// two targets in its strip and one stopped by cover, a pulse as it fades, and a missile with its exhaust trail.
 /// </summary>
 public partial class EffectsSheet : Node2D
 {
     private const float ColumnWidth = 190;
 
     private const float TracerSpeed = 1100;
+
+    /// <summary>Half the wide beam's strip in the weapon data (80 px across).</summary>
+    private const float WideHalfWidth = 40;
+
+    /// <summary>A pulse's strength as it fades: fresh, halfway, nearly gone.</summary>
+    private static readonly float[] PulseStrengths = [1, 0.5f, 0.15f];
 
     /// <summary>Weights of the rounds in the data: a pirate's, the autocannon's, the practice turret's, a gunship's.</summary>
     private static readonly float[] Weights = [ShotWeight.Of(4), ShotWeight.Of(5), ShotWeight.Of(15), ShotWeight.Of(25)];
@@ -43,8 +49,15 @@ public partial class EffectsSheet : Node2D
         }
 
         DrawFlashes(painter);
-        painter.DrawBeam(this, new Vector2(100, 400), new Vector2(560, 400), true);
-        painter.DrawBeam(this, new Vector2(700, 400), new Vector2(1150, 400), false);
+        painter.DrawBeam(this, new BeamView(new Vector2(100, 400), new Vector2(560, 400), true, 0, [], false, 1));
+        painter.DrawBeam(this, new BeamView(new Vector2(700, 400), new Vector2(1150, 400), false, 0, [], false, 1));
+        painter.DrawBeam(this, new BeamView(new Vector2(100, 490), new Vector2(360, 490), false, WideHalfWidth, [new Vector2(180, 470), new Vector2(290, 525)], false, 1));
+        painter.DrawBeam(this, new BeamView(new Vector2(420, 490), new Vector2(620, 490), true, WideHalfWidth, [], false, 1));
+        for (var row = 0; row < PulseStrengths.Length; row++)
+        {
+            var y = 560 + (row * 45);
+            painter.DrawBeam(this, new BeamView(new Vector2(500, y), new Vector2(1150, y), row == 0, 0, [], true, PulseStrengths[row]));
+        }
         foreach (var puff in Puffs)
         {
             painter.DrawExhaust(this, puff);

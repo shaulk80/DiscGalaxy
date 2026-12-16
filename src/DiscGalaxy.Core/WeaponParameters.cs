@@ -23,8 +23,9 @@ namespace DiscGalaxy.Core;
 /// <see cref="ShipParameters.HeavyWeapons"/> is false does not take it (decision 0032).
 /// </param>
 /// <param name="Sound">
-/// The id in game/data/sounds.json of the sound each shot of a cannon or a launcher makes ("sound"; decision 0036);
-/// left out, the autocannon's or the blast missile's by its kind (<see cref="FightSounds"/>). A beam sounds as its loop.
+/// The id in game/data/sounds.json of the sound each shot of a cannon, a launcher or a pulse beam makes ("sound";
+/// decision 0036); left out, the autocannon's or the blast missile's by its kind (<see cref="FightSounds"/>). For a
+/// held beam, the loop it sounds as while it burns (decision 0037); left out, the beam's.
 /// </param>
 public sealed record WeaponParameters(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
@@ -38,22 +39,27 @@ public sealed record WeaponParameters(
     [property: JsonPropertyName("heavy")] bool Heavy = false,
     [property: JsonPropertyName("sound")] string? Sound = null)
 {
-    /// <summary>Seconds between shots of a cannon or a launcher; 0 for a beam, which has no reload.</summary>
+    /// <summary>Seconds between shots of a cannon, a launcher or a pulse beam; 0 for a held beam, which has no reload.</summary>
     [JsonIgnore]
     public double Reload => Kind switch
     {
         WeaponKind.Cannon => Cannon?.Reload ?? 0,
+        WeaponKind.Beam => Beam?.Reload ?? 0,
         WeaponKind.Missile => Missile?.Reload ?? 0,
         _ => 0,
     };
 
-    /// <summary>Energy one shot costs, or for a beam what it costs in a step of this length; before any combined-fire factor.</summary>
+    /// <summary>A beam that burns while the button is held (not one that fires pulses): it has no reload and goes out when the bar runs dry.</summary>
+    [JsonIgnore]
+    public bool IsHeldBeam => Kind == WeaponKind.Beam && Beam is { IsHeld: true };
+
+    /// <summary>Energy one shot or pulse costs, or for a held beam what it costs in a step of this length; before any combined-fire factor.</summary>
     public double EnergyCost(double deltaSeconds)
     {
         return Kind switch
         {
             WeaponKind.Cannon => Cannon?.EnergyPerShot ?? 0,
-            WeaponKind.Beam => (Beam?.EnergyPerSecond ?? 0) * deltaSeconds,
+            WeaponKind.Beam => Beam?.EnergyCost(deltaSeconds) ?? 0,
             WeaponKind.Missile => Missile?.EnergyPerShot ?? 0,
             _ => 0,
         };

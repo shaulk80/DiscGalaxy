@@ -10,6 +10,8 @@
     { "id": "missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 2 },
     { "id": "swarm-missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 2 },
     { "id": "beam", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
+    { "id": "wide-beam", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
+    { "id": "pulse-beam", "volumeDb": -12, "pitchSpread": 0.05, "voices": 2 },
     { "id": "blast", "volumeDb": -2, "pitchSpread": 0.08, "voices": 3, "positional": true },
     { "id": "hostile-gun", "volumeDb": -6, "pitchSpread": 0.08, "voices": 4, "positional": true },
     { "id": "heavy-gun", "volumeDb": -7, "pitchSpread": 0.05, "voices": 2, "positional": true },

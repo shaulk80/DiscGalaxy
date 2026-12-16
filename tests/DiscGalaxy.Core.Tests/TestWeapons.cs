@@ -32,6 +32,23 @@ public static class TestWeapons
         Turret,
         Beam: new BeamParameters(Range: 500, DamagePerSecond: 10, EnergyPerSecond: 20));
 
+    /// <summary>The beam as a strip 40 px wide, with a loop of its own.</summary>
+    public static readonly WeaponParameters WideBeam = Beam with
+    {
+        Id = "wide",
+        Beam = Beam.Beam! with { Width = 40 },
+        Sound = "wide",
+    };
+
+    /// <summary>Reaches 500 px; a pulse of 6 damage a second, 10 energy each, with a sound of its own.</summary>
+    public static readonly WeaponParameters PulseBeam = new(
+        "pulse",
+        "Pulse beam",
+        WeaponKind.Beam,
+        Turret,
+        Beam: new BeamParameters(Range: 500, Pulse: new PulseParameters(Reload: 1, Damage: 6, EnergyPerShot: 10)),
+        Sound: "pulse");
+
     /// <summary>
     /// One launch a second, 10 energy, 8 damage in a blast of radius 50; flies 500 px/s for one second, turns 2 rad/s,
     /// locks a drone up to 100 px from the mouse.

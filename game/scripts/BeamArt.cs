@@ -5,7 +5,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Draws a beam: a white-hot core inside a blue band and a wide soft glow whose width flickers, with a bright
 /// emitter at the muzzle. Where something stopped it, it burns: a hot spot with an orange halo and sparks thrown
-/// back off the surface; at the end of its range with nothing in the way, it narrows and fades out instead.
+/// back off the surface; at the end of its range with nothing in the way, it narrows and fades out instead. A pulse
+/// (decision 0037) flares thicker than a held beam and thins and fades over its moment.
 /// </summary>
 public static class BeamArt
 {
@@ -29,6 +30,12 @@ public static class BeamArt
     /// <summary>How widely the sparks spread around the way back along the beam, in radians.</summary>
     private const float SparkSpread = 2.6f;
 
+    /// <summary>A fresh pulse's width as a share of a held beam's.</summary>
+    private const float PulseFlare = 1.7f;
+
+    /// <summary>A pulse's width as a share of a held beam's when it is gone.</summary>
+    private const float PulseThinnest = 0.4f;
+
     private const ulong GlowSalt = 0xBEA0;
 
     private const ulong BurnSalt = 0xB0F0;
@@ -45,10 +52,10 @@ public static class BeamArt
 
     private static readonly Color SparkTail = new(1.4f, 0.9f, 0.3f, 0);
 
-    /// <param name="from">The muzzle.</param>
-    /// <param name="stopped">True when something stopped the beam at <paramref name="to"/>, so it burns there.</param>
-    public static void Draw(CanvasItem canvas, Vector2 from, Vector2 to, bool stopped)
+    public static void Draw(CanvasItem canvas, BeamView beam)
     {
+        var from = beam.From;
+        var to = beam.To;
         var length = from.DistanceTo(to);
         if (length <= 0)
         {
@@ -57,46 +64,51 @@ public static class BeamArt
 
         var forward = (to - from) / length;
         var glow = 0.8f + (0.4f * GlowStroke.Flicker(GlowSalt));
-        if (stopped)
+        var thick = beam.Pulse ? Mathf.Lerp(PulseThinnest, PulseFlare, beam.Strength) : 1;
+        var strength = beam.Strength;
+        if (beam.Stopped)
         {
-            DrawBody(canvas, from, to, new BeamEnds(glow, glow, 1, 1));
-            DrawBurn(canvas, to, forward);
+            DrawBody(canvas, from, to, new BeamEnds(glow, glow, strength, strength), thick);
+            DrawBurn(canvas, to, forward, strength);
         }
         else
         {
             var fadeStart = to - (forward * Mathf.Min(FadeLength, length / 3));
-            DrawBody(canvas, from, fadeStart, new BeamEnds(glow, glow, 1, 1));
-            DrawBody(canvas, fadeStart, to, new BeamEnds(glow, glow * 0.4f, 1, 0));
+            DrawBody(canvas, from, fadeStart, new BeamEnds(glow, glow, strength, strength), thick);
+            DrawBody(canvas, fadeStart, to, new BeamEnds(glow, glow * 0.4f, strength, 0), thick);
         }
 
-        canvas.DrawCircle(from, BandHalfWidth * 1.8f, Band);
-        canvas.DrawCircle(from, CoreHalfWidth * 2.2f, Core);
+        canvas.DrawCircle(from, BandHalfWidth * 1.8f * thick, Faded(Band, strength));
+        canvas.DrawCircle(from, CoreHalfWidth * 2.2f * thick, Faded(Core, strength));
     }
 
-    /// <summary>The three layers of the beam between two points, each end with its own glow width and strength.</summary>
-    private static void DrawBody(CanvasItem canvas, Vector2 from, Vector2 to, BeamEnds ends)
-    {
-        GlowStroke.Draw(canvas, from, to, GlowHalfWidth * ends.FromGlow, GlowHalfWidth * ends.ToGlow, Faded(Glow, ends.FromStrength), Faded(Glow, ends.ToStrength));
-        GlowStroke.Draw(canvas, from, to, BandHalfWidth, BandHalfWidth * Mathf.Max(ends.ToStrength, 0.3f), Faded(Band, ends.FromStrength), Faded(Band, ends.ToStrength));
-        GlowStroke.Draw(canvas, from, to, CoreHalfWidth, CoreHalfWidth * Mathf.Max(ends.ToStrength, 0.4f), Faded(Core, ends.FromStrength), Faded(Core, ends.ToStrength));
-    }
-
-    /// <summary>The burn where the beam stopped: a hot spot, a flickering halo and sparks thrown back toward the muzzle's side.</summary>
-    private static void DrawBurn(CanvasItem canvas, Vector2 spot, Vector2 forward)
+    /// <summary>The burn where a beam stops or touches a target: a hot spot, a flickering halo and sparks thrown back toward the muzzle's side.</summary>
+    /// <param name="forward">Unit vector along the beam, toward the spot.</param>
+    /// <param name="strength">1 for a held beam, less as a pulse fades.</param>
+    public static void DrawBurn(CanvasItem canvas, Vector2 spot, Vector2 forward, float strength)
     {
         var flare = 0.85f + (0.3f * GlowStroke.Flicker(BurnSalt));
-        canvas.DrawCircle(spot, BurnOuterHalo * flare, BurnGlow with { A = 0.1f });
-        canvas.DrawCircle(spot, BurnHalo * flare, BurnGlow);
+        canvas.DrawCircle(spot, BurnOuterHalo * flare, BurnGlow with { A = 0.1f * strength });
+        canvas.DrawCircle(spot, BurnHalo * flare, Faded(BurnGlow, strength));
         for (var index = 0; index < BurnSparks; index++)
         {
             var salt = BurnSalt + (ulong)index + 1;
             var turn = (GlowStroke.Flicker(salt) - 0.5f) * SparkSpread;
             var reach = 10 + (16 * GlowStroke.Flicker(salt * 31));
             var tip = spot - (forward.Rotated(turn) * reach);
-            GlowStroke.Draw(canvas, spot, tip, 1.2f, 0, BurnCore, SparkTail);
+            GlowStroke.Draw(canvas, spot, tip, 1.2f, 0, Faded(BurnCore, strength), SparkTail);
         }
 
-        canvas.DrawCircle(spot, BurnSpot, BurnCore);
+        canvas.DrawCircle(spot, BurnSpot, Faded(BurnCore, strength));
+    }
+
+    /// <summary>The three layers of the beam between two points, each end with its own glow width and strength.</summary>
+    /// <param name="thick">The widths as a share of a held beam's.</param>
+    private static void DrawBody(CanvasItem canvas, Vector2 from, Vector2 to, BeamEnds ends, float thick)
+    {
+        GlowStroke.Draw(canvas, from, to, GlowHalfWidth * ends.FromGlow * thick, GlowHalfWidth * ends.ToGlow * thick, Faded(Glow, ends.FromStrength), Faded(Glow, ends.ToStrength));
+        GlowStroke.Draw(canvas, from, to, BandHalfWidth * thick, BandHalfWidth * thick * Mathf.Max(ends.ToStrength, 0.3f), Faded(Band, ends.FromStrength), Faded(Band, ends.ToStrength));
+        GlowStroke.Draw(canvas, from, to, CoreHalfWidth * thick, CoreHalfWidth * thick * Mathf.Max(ends.ToStrength, 0.4f), Faded(Core, ends.FromStrength), Faded(Core, ends.ToStrength));
     }
 
     private static Color Faded(Color color, float strength)

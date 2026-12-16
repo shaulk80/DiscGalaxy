@@ -54,6 +54,34 @@
       }
     },
     {
+      "id": "wide-beam",
+      "name": "Wide beam",
+      "kind": "beam",
+      "fits": ["turret"],
+      "sound": "wide-beam",
+      "beam": {
+        "range": 260,
+        "width": 80,
+        "damagePerSecond": 28,
+        "energyPerSecond": 32
+      }
+    },
+    {
+      "id": "pulse-beam",
+      "name": "Pulse beam",
+      "kind": "beam",
+      "fits": ["turret"],
+      "sound": "pulse-beam",
+      "beam": {
+        "range": 900,
+        "pulse": {
+          "reload": 1.0,
+          "damage": 26,
+          "energyPerShot": 12
+        }
+      }
+    },
+    {
       "id": "missile",
       "name": "Blast missile",
       "kind": "missile",

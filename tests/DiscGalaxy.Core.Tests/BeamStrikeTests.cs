@@ -4,13 +4,18 @@ namespace DiscGalaxy.Core.Tests;
 
 /// <summary>
 /// Beams of 1 damage in an arena with a wall at 1000 px and an asteroid of radius 50 at (300, 0)
-/// (<see cref="TestArenas.OneAsteroid"/>); drones have radius 10.
+/// (<see cref="TestArenas.OneAsteroid"/>); drones have radius 10. Wide beams burn a strip 40 px across.
 /// </summary>
 public class BeamStrikeTests
 {
     private static BeamsResolved Burn(Vec2 from, Vec2 to, params ITarget[] drones)
     {
         return BeamStrike.Resolve([new BeamShot(new Segment(from, to), 1)], drones, TestArenas.OneAsteroid);
+    }
+
+    private static BeamsResolved BurnStrip(Vec2 from, Vec2 to, params ITarget[] drones)
+    {
+        return BeamStrike.Resolve([new BeamShot(new Segment(from, to), 1, Width: 40)], drones, TestArenas.OneAsteroid);
     }
 
     private static Drone DroneAt(double x, double y, double hull = 20)
@@ -68,5 +73,64 @@ public class BeamStrikeTests
         Assert.True(beam.Stopped);
         Assert.Equal(new ShotHit(new Vec2(endX, endY), target, null, false, WeaponKind.Beam, 1), Assert.Single(resolved.Hits));
         Assert.Equal(20, resolved.Targets[0].Hull);
+    }
+
+    [Fact]
+    public void A_wide_beam_hits_every_drone_that_reaches_into_its_strip_once_and_passes_through_them()
+    {
+        // The strip runs along y = 200 from x = 0 to 500, its edges at y = 180 and 220; a drone reaches 10 px from its center.
+        var resolved = BurnStrip(new Vec2(0, 200), new Vec2(500, 200), DroneAt(100, 200), DroneAt(200, 229), DroneAt(300, 231), DroneAt(400, 175), DroneAt(450, 200, hull: 0));
+
+        var beam = Assert.Single(resolved.Beams);
+        Assert.Equal(new BeamTrace(new Segment(new Vec2(0, 200), new Vec2(500, 200)), false, 40) { Burns = beam.Burns }, beam);
+        Assert.Equal([0, 1, 3], resolved.Hits.Select(hit => hit.TargetIndex ?? -1));
+        Assert.All(resolved.Hits, hit => Assert.True(hit.IsBurn));
+        Assert.Equal([19.0, 19.0, 20.0, 19.0, 0.0], resolved.Targets.Select(drone => drone.Hull));
+        // Each drone is hit where the line of the strip nearest its center enters it.
+        Vec2[] burns = [new Vec2(90, 200), new Vec2(200 - Math.Sqrt(19), 220), new Vec2(400 - Math.Sqrt(75), 180)];
+        Assert.Equal(burns.Length, beam.Burns.Count);
+        Assert.All(burns.Zip(beam.Burns), pair => Assert.Equal(0, (pair.First - pair.Second).Length, 9));
+    }
+
+    [Fact]
+    public void An_asteroid_on_a_wide_beams_middle_line_ends_its_strip_and_covers_the_drones_behind_it()
+    {
+        // The asteroid at (300, 0) of radius 50 lies across the whole strip along y = 0 from x = 250 on.
+        var resolved = BurnStrip(Vec2.Zero, new Vec2(500, 0), DroneAt(100, 15), DroneAt(380, 0), DroneAt(380, 28));
+
+        var beam = Assert.Single(resolved.Beams);
+        Assert.Equal(new Vec2(250, 0), beam.Ray.To);
+        Assert.True(beam.Stopped);
+        Assert.Equal([HitTarget.Target, HitTarget.Asteroid], resolved.Hits.Select(hit => hit.Target));
+        Assert.Equal([19.0, 20.0, 20.0], resolved.Targets.Select(drone => drone.Hull));
+    }
+
+    [Fact]
+    public void An_asteroid_beside_a_wide_beams_middle_line_covers_only_the_drones_on_its_side()
+    {
+        // The strip along y = 60 has its edges at y = 40 and 80; the asteroid reaches up to y = 50, below the middle line.
+        var resolved = BurnStrip(new Vec2(0, 60), new Vec2(500, 60), DroneAt(380, 40), DroneAt(380, 75));
+
+        var beam = Assert.Single(resolved.Beams);
+        Assert.Equal(new Vec2(500, 60), beam.Ray.To);
+        Assert.False(beam.Stopped);
+        Assert.Equal(1, Assert.Single(resolved.Hits).TargetIndex);
+        Assert.Equal([20.0, 19.0], resolved.Targets.Select(drone => drone.Hull));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(40)]
+    public void A_pulse_marks_its_trace_and_its_hits_as_a_pulse(double width)
+    {
+        var shot = new BeamShot(new Segment(Vec2.Zero, new Vec2(0, 200)), 6, width, Loop: null);
+
+        var resolved = BeamStrike.Resolve([shot], [DroneAt(0, 100)], TestArenas.OneAsteroid);
+
+        Assert.True(Assert.Single(resolved.Beams).Pulse);
+        var hit = Assert.Single(resolved.Hits);
+        Assert.True(hit.Pulse);
+        Assert.False(hit.IsBurn);
+        Assert.Equal(14, resolved.Targets[0].Hull);
     }
 }

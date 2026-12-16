@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// What firing looks like for a moment: a muzzle flash for every round and missile a step fired
 /// (<see cref="FightStep.Fired"/>), at the muzzle of the ship or the target that fired it, and the exhaust trail
-/// every missile in flight leaves behind. Sized from the shot's damage in the data (<see cref="ShotWeight"/>). Only
+/// every missile in flight leaves behind, and each pulse of a pulse beam fading after its step. Sized from the shot's damage in the data (<see cref="ShotWeight"/>). Only
 /// drawing; the shots themselves are Core rules.
 /// </summary>
 public sealed class ShotEffects
@@ -36,12 +36,17 @@ public sealed class ShotEffects
 
     private List<FadingMark> _puffs = [];
 
+    private List<PulseTrace> _pulses = [];
+
     public IReadOnlyList<MuzzleFlash> Flashes => _flashes;
 
     /// <summary>The missiles' exhaust trails.</summary>
     public IReadOnlyList<FadingMark> Puffs => _puffs;
 
-    public bool IsEmpty => _flashes.Count == 0 && _puffs.Count == 0;
+    /// <summary>The pulse beams' pulses, fading.</summary>
+    public IReadOnlyList<PulseTrace> Pulses => _pulses;
+
+    public bool IsEmpty => _flashes.Count == 0 && _puffs.Count == 0 && _pulses.Count == 0;
 
     /// <param name="shipPosition">The center of the player's ship now, which a flash of its own shot follows.</param>
     /// <param name="targets">The fight's targets, for the muzzle of a target that fired.</param>
@@ -54,6 +59,13 @@ public sealed class ShotEffects
         var shooter = shot.Shooter is { } index && index < targets.Count ? targets[index].Position : shipPosition;
         var offset = (shot.Position - shooter).ToGodot() + (direction * MuzzleReach(shot.Shooter, targets));
         _flashes.Add(new MuzzleFlash(shot.Shooter, offset, direction, size, colors, 0, launch ? LaunchSeconds : FlashSeconds));
+    }
+
+    /// <summary>A pulse beam's pulse of the last step, to fade from the ship's muzzle.</summary>
+    /// <param name="shipPosition">The center of the player's ship now, which the pulse's start follows.</param>
+    public void AddPulse(BeamTrace pulse, Vec2 shipPosition)
+    {
+        _pulses.Add(new PulseTrace(pulse, (pulse.Ray.From - shipPosition).ToGodot(), 0));
     }
 
     /// <summary>The puffs the missiles leave in one fight step of the given length, from their tails back along their move.</summary>
@@ -76,6 +88,7 @@ public sealed class ShotEffects
     {
         _flashes = [.. _flashes.Select(flash => flash with { Age = flash.Age + delta }).Where(flash => flash.Progress < 1)];
         _puffs = [.. _puffs.Select(puff => puff with { Age = puff.Age + delta }).Where(puff => puff.Progress < 1)];
+        _pulses = [.. _pulses.Select(pulse => pulse with { Age = pulse.Age + delta }).Where(pulse => pulse.Progress < 1)];
     }
 
     /// <summary>

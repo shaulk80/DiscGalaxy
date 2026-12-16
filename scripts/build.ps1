@@ -349,6 +349,8 @@ try {
     Invoke-Godot 'fast hull check' @('--headless', '--path', 'game', 'res://checks/FastHullCheck.tscn')
     # Flies the balanced hull with the swarm missile on the practice drone group: each launch is a fan of missiles from the pod, each drone near the mouse locked.
     Invoke-Godot 'swarm missile check' @('--headless', '--path', 'game', 'res://checks/SwarmMissileCheck.tscn')
+    # Flies the balanced hull with the wide and the pulse beam: the wide beam burns the drone group at once, the pulse beam fires a pulse a reload.
+    Invoke-Godot 'beam variants check' @('--headless', '--path', 'game', 'res://checks/BeamVariantsCheck.tscn')
     # Presses F on the balanced hull: Overcharge runs (HUD, free combined fire, fast recharge), then stalls the recharge; F in its cooldown does nothing.
     Invoke-Godot 'overcharge check' @('--headless', '--path', 'game', 'res://checks/OverchargeCheck.tscn')
     # Presses F on the heavy hull, nose square to a practice drone and the mouse on it: Ram lunges at it, takes its hull points and stops; the ship takes none.

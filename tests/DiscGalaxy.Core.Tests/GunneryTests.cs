@@ -100,6 +100,42 @@ public class GunneryTests
     }
 
     [Fact]
+    public void A_wide_beam_fires_its_strip_with_its_own_loop()
+    {
+        var volley = Fire(Moving, [new WeaponSlot(TestWeapons.WideBeam, 0)], new WeaponInput(true, new Vec2(0, -300)));
+
+        Assert.Equal(new BeamShot(new Segment(Vec2.Zero, new Vec2(0, -500)), 1, 40, "wide"), Assert.Single(volley.Beams));
+        Assert.Empty(volley.Fired);
+    }
+
+    [Fact]
+    public void A_pulse_beam_fires_a_pulse_of_its_whole_damage_pays_per_pulse_reloads_and_sounds_as_a_shot()
+    {
+        var volley = Fire(Moving, [new WeaponSlot(TestWeapons.PulseBeam, 0)], new WeaponInput(true, new Vec2(0, -300)));
+
+        var pulse = Assert.Single(volley.Beams);
+        Assert.Equal(new BeamShot(new Segment(Vec2.Zero, new Vec2(0, -500)), 6, 0, null), pulse);
+        Assert.True(pulse.IsPulse);
+        Assert.Equal(90, volley.Ship.Energy.Amount, 9);
+        Assert.Equal(1, volley.Armament.Slots[0].ReloadLeft);
+        Assert.Equal(new FiredShot(Vec2.Zero, new Vec2(0, -1), WeaponKind.Beam, null, 6, 1, "pulse"), Assert.Single(volley.Fired));
+    }
+
+    [Theory]
+    [InlineData(0.3, 100, 0)]
+    [InlineData(0, 9.9, 0)]
+    [InlineData(0, 10, 1)]
+    public void A_pulse_beam_waits_for_its_reload_and_the_energy_and_never_goes_out(double reloadLeft, double energy, int expectedPulses)
+    {
+        var ship = Moving with { Energy = new EnergyBar(energy, 100) };
+
+        var volley = Fire(ship, [new WeaponSlot(TestWeapons.PulseBeam, reloadLeft)], new WeaponInput(true, new Vec2(300, 0)));
+
+        Assert.Equal(expectedPulses, volley.Beams.Count);
+        Assert.False(volley.Armament.Slots[0].LockedOut);
+    }
+
+    [Fact]
     public void A_missile_leaves_toward_the_aim_at_its_own_speed_locked_on_the_drone_nearest_the_aim()
     {
         var volley = Fire(Moving, [new WeaponSlot(TestWeapons.Missile, 0)], new WeaponInput(true, new Vec2(300, 0)));
