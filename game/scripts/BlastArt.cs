@@ -4,9 +4,10 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws a blast missile's explosion (the mark's size is the blast radius): a white-hot flash, then a fireball with
-/// embers that turns to smoke, like a kill's but sized to the blast (<see cref="ExplosionArt.DrawFire"/>), under a
+/// embers that turns to smoke, like a kill's but sized to the blast (<see cref="ExplosionArt.AddFire"/>), under a
 /// soft, uneven front of heat that races out to the blast radius, slows there and fades, so the reach shows without
-/// a hard ring (owner's hand test, 2026-12-09). Colors above 1 bloom with the 2D glow.
+/// a hard ring (owner's hand test, 2026-12-09). Colors above 1 bloom with the 2D glow. All of it is one draw call
+/// (<see cref="TriangleBatch"/>).
 /// </summary>
 public static class BlastArt
 {
@@ -39,13 +40,16 @@ public static class BlastArt
         var clear = Heat with { A = 0 };
         var behind = new RingArc(center, front * 0.7f, front, 0, Mathf.Tau, Wobble, seed);
         var ahead = behind with { Inner = front, Outer = front + (size * 0.08f) };
-        RingBand.Draw(canvas, behind, clear, Heat with { A = strength });
-        RingBand.Draw(canvas, ahead, Heat with { A = strength }, clear);
-        ExplosionArt.DrawFire(canvas, center, size * FireShare, progress, seed);
+        var batch = new TriangleBatch();
+        RingBand.Add(batch, behind, clear, Heat with { A = strength });
+        RingBand.Add(batch, ahead, Heat with { A = strength }, clear);
+        ExplosionArt.AddFire(batch, center, size * FireShare, progress, seed);
         if (progress < FlashUntil)
         {
             var flash = 1 - (progress / FlashUntil);
-            SoftDisc.Draw(canvas, center, size * 0.45f, Flash with { A = flash * flash });
+            SoftDisc.Add(batch, center, size * 0.45f, Flash with { A = flash * flash });
         }
+
+        batch.Draw(canvas);
     }
 }

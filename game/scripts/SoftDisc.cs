@@ -16,6 +16,14 @@ public static class SoftDisc
 
     public static void Draw(CanvasItem canvas, Vector2 center, float radius, Color color)
     {
+        var batch = new TriangleBatch();
+        Add(batch, center, radius, color);
+        batch.Draw(canvas);
+    }
+
+    /// <summary>The disc of <see cref="Draw"/>, added to a batch drawn later with other shapes.</summary>
+    public static void Add(TriangleBatch batch, Vector2 center, float radius, Color color)
+    {
         if (radius <= 0 || color.A <= 0)
         {
             return;
@@ -23,7 +31,7 @@ public static class SoftDisc
 
         for (var layer = 0; layer < Radii.Length; layer++)
         {
-            canvas.DrawCircle(center, radius * Radii[layer], color with { A = color.A * Strengths[layer] });
+            batch.AddDisc(center, radius * Radii[layer], color with { A = color.A * Strengths[layer] });
         }
     }
 }

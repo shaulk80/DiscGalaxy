@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Draws a band of a ring (<see cref="RingArc"/>) whose color runs from its inner edge to its outer one: a shockwave's
 /// front, a smoke ring, a ripple along a shield; it may wobble in and out (<see cref="RingArc.Wobble"/>). Drawn as
-/// short quads, since a ring is no simple polygon.
+/// short quads in one draw call (<see cref="TriangleBatch"/>), since a ring is no simple polygon.
 /// </summary>
 public static class RingBand
 {
@@ -14,6 +14,14 @@ public static class RingBand
 
     public static void Draw(CanvasItem canvas, RingArc arc, Color innerColor, Color outerColor)
     {
+        var batch = new TriangleBatch();
+        Add(batch, arc, innerColor, outerColor);
+        batch.Draw(canvas);
+    }
+
+    /// <summary>The band of <see cref="Draw"/>, added to a batch drawn later with other shapes.</summary>
+    public static void Add(TriangleBatch batch, RingArc arc, Color innerColor, Color outerColor)
+    {
         var span = arc.To - arc.From;
         if (span <= 0 || arc.Outer <= arc.Inner)
         {
@@ -21,19 +29,19 @@ public static class RingBand
         }
 
         var steps = Mathf.Max(1, Mathf.CeilToInt(span / MaxStep));
-        Color[] colors = [innerColor, outerColor, outerColor, innerColor];
         var previous = Spoke(arc, arc.From);
         for (var step = 1; step <= steps; step++)
         {
             var next = Spoke(arc, arc.From + (span * step / steps));
-            Vector2[] corners =
-            [
+            batch.AddQuad(
                 arc.Center + (previous * arc.Inner),
                 arc.Center + (previous * arc.Outer),
                 arc.Center + (next * arc.Outer),
                 arc.Center + (next * arc.Inner),
-            ];
-            canvas.DrawPolygon(corners, colors);
+                innerColor,
+                outerColor,
+                outerColor,
+                innerColor);
             previous = next;
         }
     }
