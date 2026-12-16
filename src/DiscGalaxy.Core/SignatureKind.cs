@@ -8,4 +8,7 @@ public enum SignatureKind
 
     /// <summary>The heavy hull's: an armored lunge at the mouse point; the hull's leading side deals heavy damage to the first target it meets.</summary>
     Ram,
+
+    /// <summary>The fast hull's: a short window of a reflecting shield; a hostile round that meets it flies back at its shooter.</summary>
+    Reflect,
 }

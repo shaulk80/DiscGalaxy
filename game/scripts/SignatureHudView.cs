@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The hull's signature system on the HUD (decision 0033): a box with its key and name, where it stands and a bar.
-/// Running, the bar drains in the system's color (Overcharge gold, Ram orange) with the seconds left; in Overcharge's aftermath it drains in grey ("no recharge");
+/// Running, the bar drains in the system's color (Overcharge gold, Ram orange, Reflect mint) with the seconds left; in Overcharge's aftermath it drains in grey ("no recharge");
 /// cooling down, it fills in blue with the seconds to wait; ready, it is full and the box bright. Hidden for a hull
 /// without a signature system.
 /// </summary>

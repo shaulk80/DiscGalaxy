@@ -49,8 +49,8 @@ public static class FightCues
     }
 
     /// <summary>
-    /// A start (the time it has left grows, as only a start makes it) of Overcharge or Ram, and Overcharge's end (it ran
-    /// and runs no more); Ram's end sounds through its hit, if any.
+    /// A start (the time it has left grows, as only a start makes it) of Overcharge, Ram or Reflect, and Overcharge's end
+    /// (it ran and runs no more); Ram's end sounds through its hit, if any, and Reflect's window ends quietly.
     /// </summary>
     private static IEnumerable<FightCue> SignatureCues(Signature before, Signature after, Vec2 position, SignatureKind? signature)
     {
@@ -60,6 +60,7 @@ public static class FightCues
             {
                 SignatureKind.Overcharge => CueKind.OverchargeStart,
                 SignatureKind.Ram => CueKind.RamStart,
+                SignatureKind.Reflect => CueKind.ReflectStart,
                 _ => (CueKind?)null,
             };
             if (start is { } kind)

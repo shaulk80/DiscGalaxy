@@ -7,8 +7,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame from
-/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, a gun on each slot's pod pointing along its aim, the raised shield, a pulsing gold rim while Overcharge runs, and while Ram runs a hot glow on the side of the hull that leads the lunge, with the afterburner flame or the side jets that push it that way. A hit on the shield
-/// flashes its ring and ripples along it from where it struck; a hit that reached the hull flashes the hull white-hot
+/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, a gun on each slot's pod pointing along its aim, the raised shield, a pulsing gold rim while Overcharge runs, while Ram runs a hot glow on the side of the hull that leads the lunge, with the afterburner flame or the side jets that push it that way, and while Reflect runs a mint mirror ring at the shield's radius. A hit on the shield
+/// or a round reflected flashes its ring and ripples along it from where it struck; a hit that reached the hull flashes the hull white-hot
 /// (the combat view throws its sparks). Draws nothing until it has its hull, and nothing once the hull is gone (the
 /// combat view draws it bursting and breaking up).
 /// </summary>
@@ -80,14 +80,16 @@ public partial class ShipNode : Node2D
 
     /// <param name="muzzles">Where each slot's gun sits and points, in world coordinates.</param>
     /// <param name="hits">The turrets' rounds that hit the ship in the last step.</param>
-    public void Show(Ship ship, IReadOnlyList<Muzzle> muzzles, IReadOnlyList<ShipHit> hits)
+    /// <param name="reflections">The rounds Reflect sent back in the last step.</param>
+    public void Show(Ship ship, IReadOnlyList<Muzzle> muzzles, IReadOnlyList<ShipHit> hits, IReadOnlyList<RoundReflected> reflections)
     {
         _ship = ship;
         _muzzles = muzzles;
-        foreach (var hit in hits.Where(hit => hit.IsShielded))
+        var struck = hits.Where(hit => hit.IsShielded).Select(hit => hit.Position).Concat(reflections.Select(reflection => reflection.Position));
+        foreach (var point in struck)
         {
             _shieldFlash = ShieldFlashSeconds;
-            _ripples.Add(null, ship.Motion.Position.ToGodot(), (float)ship.Motion.Heading, hit.Position.ToGodot());
+            _ripples.Add(null, ship.Motion.Position.ToGodot(), (float)ship.Motion.Heading, point.ToGodot());
         }
 
         if (hits.Any(hit => hit.Damage > hit.Absorbed))
@@ -123,6 +125,11 @@ public partial class ShipNode : Node2D
         if (_ship.Shield.On)
         {
             _painter.DrawShield(this, _shieldRadius, _shieldFlash > 0);
+        }
+
+        if (Runs(SignatureKind.Reflect))
+        {
+            StylePainter.DrawReflect(this, _shieldRadius, _shieldFlash > 0);
         }
 
         // The ripples' angles count from the heading, and the node is turned by it, so the ring is drawn with heading 0.

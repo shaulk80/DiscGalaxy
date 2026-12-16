@@ -78,6 +78,19 @@ public class HullCatalogTests
               },
         """);
 
+    /// <summary>The valid hull under another id, with Reflect (decision 0035).</summary>
+    private static readonly string ReflectHull = ValidHull.Replace("\"dart\"", "\"reflector\"").Replace("\"hullPoints\": 80,", """
+              "hullPoints": 80,
+              "signature": {
+                "kind": "reflect",
+                "name": "Reflect",
+                "energy": 20,
+                "seconds": 0.5,
+                "cooldown": 3,
+                "reflect": { "damageFactor": 2, "speedFactor": 1.5, "roundSeconds": 1.2 }
+              },
+        """);
+
     private static readonly IReadOnlyList<HullSlot> Slots =
     [
         new(MountKind.Turret, new(-6, -5), "autocannon"),
@@ -353,6 +366,35 @@ public class HullCatalogTests
     public void Bad_or_missing_ram_values_return_an_error_naming_the_hull_data(string validText, string badText)
     {
         var json = Catalog(RamHull);
+        var bad = json.Replace(validText, badText);
+        Assert.NotEqual(json, bad);
+
+        var result = HullCatalog.Parse(bad);
+
+        Assert.False(result.IsSuccess);
+        Assert.StartsWith("Hull data", result.Error);
+    }
+
+    [Fact]
+    public void Reflect_is_parsed_with_its_values_and_no_aftermath()
+    {
+        var result = HullCatalog.Parse(Catalog(ReflectHull));
+
+        Assert.True(result.IsSuccess, result.Error);
+        var expected = new SignatureParameters(SignatureKind.Reflect, "Reflect", 20, 0.5, 3, Reflect: new ReflectParameters(2, 1.5, 1.2));
+        Assert.Equal(expected, result.Value!.Hulls[0].Signature);
+        Assert.Equal(0, expected.AfterSeconds);
+    }
+
+    [Theory]
+    [InlineData("\"reflect\": {", "\"unused\": {")]
+    [InlineData("\"damageFactor\": 2", "\"damageFactor\": 0")]
+    [InlineData("\"speedFactor\": 1.5", "\"speedFactor\": -1")]
+    [InlineData("\"roundSeconds\": 1.2", "\"roundSeconds\": 0")]
+    [InlineData("\"cooldown\": 3", "\"cooldown\": 0.4")]
+    public void Bad_or_missing_reflect_values_return_an_error_naming_the_hull_data(string validText, string badText)
+    {
+        var json = Catalog(ReflectHull);
         var bad = json.Replace(validText, badText);
         Assert.NotEqual(json, bad);
 

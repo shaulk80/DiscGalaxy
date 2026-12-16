@@ -71,6 +71,12 @@ public readonly record struct Signature(double Running, double Afterward, double
         return IsRunning && parameters is { Kind: SignatureKind.Ram, Ram: { } ram } ? ram : null;
     }
 
+    /// <summary>The values of Reflect while it runs; null when it does not run or the hull's system is not Reflect.</summary>
+    public ReflectParameters? Reflecting(SignatureParameters? parameters)
+    {
+        return IsRunning && parameters is { Kind: SignatureKind.Reflect, Reflect: { } reflect } ? reflect : null;
+    }
+
     /// <summary>How many times as fast as usual the bar recharges now: Overcharge's factor while it runs, 0 in its aftermath, otherwise 1.</summary>
     public double RechargeFactor(SignatureParameters? parameters)
     {

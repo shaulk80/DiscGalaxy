@@ -36,6 +36,9 @@ public enum CueKind
     /// <summary>The ship's Ram started its lunge in this step.</summary>
     RamStart,
 
+    /// <summary>The ship's Reflect raised its reflecting shield in this step.</summary>
+    ReflectStart,
+
     /// <summary>The exit portal opened in this step.</summary>
     PortalOpen,
 

@@ -337,6 +337,30 @@
       ]
     },
     {
+      "id": "reflect",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.9,
+      "prompts": [
+        "A crystalline energy barrier snaps up around a small starfighter, a bright glassy shimmer with a rising electric whine and a short metallic ring. Realistic cinematic sound design.",
+        "A mirror-like force field flashes on, a quick sharp electric swell with a high resonant chime and a faint crackle. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "reflect-hit",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.7,
+      "prompts": [
+        "A plasma bolt ricochets off a hard energy shield, a sharp bright ping with a metallic twang and a fast whoosh flying away. Realistic cinematic sound design.",
+        "A projectile deflects off a crystal force field, a crisp glassy clang and a short zinging ricochet. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "menu-music",
       "pick": "ace-step-1.5-p2-s3",
       "models": ["ace-step-1.5"],

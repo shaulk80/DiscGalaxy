@@ -17,6 +17,8 @@
     { "id": "overcharge-end", "volumeDb": -10, "pitchSpread": 0, "voices": 1 },
     { "id": "ram", "volumeDb": -8, "pitchSpread": 0.03, "voices": 1 },
     { "id": "ram-hit", "volumeDb": -5, "pitchSpread": 0.05, "voices": 2, "positional": true },
+    { "id": "reflect", "volumeDb": -8, "pitchSpread": 0.03, "voices": 1 },
+    { "id": "reflect-hit", "volumeDb": -8, "pitchSpread": 0.08, "voices": 3, "positional": true },
     { "id": "hit", "volumeDb": -15, "pitchSpread": 0.1, "voices": 4, "positional": true },
     { "id": "shield-hit", "volumeDb": -15, "pitchSpread": 0.1, "voices": 4, "positional": true },
     { "id": "kill", "volumeDb": -6, "pitchSpread": 0.05, "voices": 3, "positional": true },
