@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 /// the hull turning into pieces; a lumpy fireball of soft puffs that swell and drift apart, cooling from white-hot
 /// through orange to red and on to smoke that fades; embers flung out that cool as they fly; and a smoke ring that
 /// spreads and thins. It drifts on with the wreck (<see cref="WreckArt.Travel"/>). Colors above 1 bloom with the 2D
-/// glow.
+/// glow. All of it is one draw call (<see cref="TriangleBatch"/>).
 /// </summary>
 public static class ExplosionArt
 {
@@ -51,59 +51,62 @@ public static class ExplosionArt
         var mark = explosion.Mark;
         var progress = Mathf.Clamp(mark.Progress, 0, 1);
         var center = mark.Position + (explosion.Velocity * WreckArt.Travel((float)mark.Age));
-        DrawSmokeRing(canvas, center, mark.Size, progress);
-        DrawFire(canvas, center, mark.Size, progress, explosion.Seed);
+        var batch = new TriangleBatch();
+        AddSmokeRing(batch, center, mark.Size, progress);
+        AddFire(batch, center, mark.Size, progress, explosion.Seed);
         if (progress < FlashUntil)
         {
             var fade = 1 - (progress / FlashUntil);
-            SoftDisc.Draw(canvas, center, mark.Size * (1 + (0.4f * progress / FlashUntil)), Flash with { A = fade * fade });
+            SoftDisc.Add(batch, center, mark.Size * (1 + (0.4f * progress / FlashUntil)), Flash with { A = fade * fade });
         }
+
+        batch.Draw(canvas);
     }
 
     /// <summary>
     /// The fireball turning to smoke and the embers, sized by <paramref name="size"/>, at the share of their time
-    /// given; also the heart of a missile's blast (<see cref="BlastArt"/>).
+    /// given, added to the batch; also the heart of a missile's blast (<see cref="BlastArt"/>).
     /// </summary>
-    public static void DrawFire(CanvasItem canvas, Vector2 center, float size, float progress, ulong seed)
+    public static void AddFire(TriangleBatch batch, Vector2 center, float size, float progress, ulong seed)
     {
-        DrawFireball(canvas, center, size, progress, seed);
-        DrawEmbers(canvas, center, size, progress, seed);
+        AddFireball(batch, center, size, progress, seed);
+        AddEmbers(batch, center, size, progress, seed);
     }
 
     /// <summary>A soft ring of smoke that spreads from the hull's edge to a little over twice its reach.</summary>
-    private static void DrawSmokeRing(CanvasItem canvas, Vector2 center, float size, float progress)
+    private static void AddSmokeRing(TriangleBatch batch, Vector2 center, float size, float progress)
     {
         var spread = 1 - ((1 - progress) * (1 - progress));
         var radius = size * (0.8f + (1.4f * spread));
         var half = size * 0.45f * (1 - (0.4f * progress));
         var strength = 0.5f * Mathf.Pow(1 - progress, 1.5f);
         var clear = Smoke with { A = 0 };
-        RingBand.Draw(canvas, RingArc.Full(center, Mathf.Max(radius - half, 0), radius), clear, Smoke with { A = strength });
-        RingBand.Draw(canvas, RingArc.Full(center, radius, radius + half), Smoke with { A = strength }, clear);
+        RingBand.Add(batch, RingArc.Full(center, Mathf.Max(radius - half, 0), radius), clear, Smoke with { A = strength });
+        RingBand.Add(batch, RingArc.Full(center, radius, radius + half), Smoke with { A = strength }, clear);
     }
 
     /// <summary>
     /// A red glow under soft puffs on places fixed by the seed, each a little ahead of or behind the others in
     /// cooling, and a white-hot heart while the fire burns.
     /// </summary>
-    private static void DrawFireball(CanvasItem canvas, Vector2 center, float size, float progress, ulong seed)
+    private static void AddFireball(TriangleBatch batch, Vector2 center, float size, float progress, ulong seed)
     {
         var burn = Mathf.Min(progress / FireUntil, 1);
         var swell = Mathf.Sqrt(progress);
         var flicker = 0.9f + (0.2f * GlowStroke.Flicker(seed));
-        SoftDisc.Draw(canvas, center, size * (1.3f + (0.5f * swell)) * flicker, Halo with { A = 0.35f * (1 - burn) });
+        SoftDisc.Add(batch, center, size * (1.3f + (0.5f * swell)) * flicker, Halo with { A = 0.35f * (1 - burn) });
         for (var puff = 0; puff < Puffs; puff++)
         {
             var own = Mathf.Clamp(progress * (0.85f + (0.3f * SeedNoise.Unit(seed, 100 + (puff * 3)))), 0, 1);
             var direction = Vector2.Right.Rotated(Mathf.Tau * ((puff + SeedNoise.Unit(seed, 101 + (puff * 3))) / Puffs));
             var distance = size * (0.15f + (0.3f * SeedNoise.Unit(seed, 102 + (puff * 3)))) * (0.6f + (0.8f * swell));
             var radius = size * (0.35f + (0.2f * SeedNoise.Unit(seed, 103 + (puff * 3)))) * (0.8f + (0.8f * swell));
-            SoftDisc.Draw(canvas, center + (direction * distance), radius, Heat(own));
+            SoftDisc.Add(batch, center + (direction * distance), radius, Heat(own));
         }
 
         if (burn < 1)
         {
-            SoftDisc.Draw(canvas, center, size * 0.45f * (1 - burn) * flicker, Core);
+            SoftDisc.Add(batch, center, size * 0.45f * (1 - burn) * flicker, Core);
         }
     }
 
@@ -125,7 +128,7 @@ public static class ExplosionArt
     }
 
     /// <summary>Embers flung out on paths fixed by the seed, slowing, cooling and burning out one by one.</summary>
-    private static void DrawEmbers(CanvasItem canvas, Vector2 center, float size, float progress, ulong seed)
+    private static void AddEmbers(TriangleBatch batch, Vector2 center, float size, float progress, ulong seed)
     {
         var count = Mathf.Clamp(Mathf.RoundToInt(size / ReachPerEmber), FewestEmbers, MostEmbers);
         for (var ember = 0; ember < count; ember++)
@@ -143,7 +146,7 @@ public static class ExplosionArt
             var tip = center + (direction * reach * flown);
             var tail = tip - (direction * size * 0.5f * (1 - age));
             var color = EmberHot.Lerp(EmberCool, age);
-            GlowStroke.Draw(canvas, tail, tip, 0, 2.2f * (1 - (0.5f * age)), color with { A = 0 }, color with { A = 1 - (age * age) });
+            GlowStroke.Add(batch, tail, tip, 0, 2.2f * (1 - (0.5f * age)), color with { A = 0 }, color with { A = 1 - (age * age) });
         }
     }
 }

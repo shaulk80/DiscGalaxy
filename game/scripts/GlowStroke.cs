@@ -18,19 +18,25 @@ public static class GlowStroke
     /// </summary>
     public static void Draw(CanvasItem canvas, Vector2 from, Vector2 to, float fromHalf, float toHalf, Color fromColor, Color toColor)
     {
+        var batch = new TriangleBatch();
+        Add(batch, from, to, fromHalf, toHalf, fromColor, toColor);
+        batch.Draw(canvas);
+    }
+
+    /// <summary>The stroke of <see cref="Draw"/>, added to a batch drawn later with other shapes.</summary>
+    public static void Add(TriangleBatch batch, Vector2 from, Vector2 to, float fromHalf, float toHalf, Color fromColor, Color toColor)
+    {
         var along = to - from;
         if (along.LengthSquared() <= 0)
         {
             return;
         }
 
-        // Two corners in one place would fail the polygon's triangulation, so a point stays a hair wide.
+        // A point stays a hair wide, so the stroke never thins to nothing.
         fromHalf = Mathf.Max(fromHalf, MinHalfWidth);
         toHalf = Mathf.Max(toHalf, MinHalfWidth);
         var side = along.Normalized().Orthogonal();
-        Vector2[] corners = [from + (side * fromHalf), to + (side * toHalf), to - (side * toHalf), from - (side * fromHalf)];
-        Color[] colors = [fromColor, toColor, toColor, fromColor];
-        canvas.DrawPolygon(corners, colors);
+        batch.AddQuad(from + (side * fromHalf), to + (side * toHalf), to - (side * toHalf), from - (side * fromHalf), fromColor, toColor, toColor, fromColor);
     }
 
     /// <summary>A number from 0 to 1 for this frame and salt; another salt gives an unrelated one.</summary>

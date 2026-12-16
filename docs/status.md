@@ -18,16 +18,17 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028).
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
-- M8 (hulls and weapons), 12 tasks in `docs/plan.md`; signatures Overcharge, Ram and Reflect (owner, 2026-12-13). Hand tests: `docs/manual/M8.md`.
-- M8 tasks 1 to 3 (0029 to 0031): `hulls.json` with slots; shots leave pods (#18); heavy hull, fixed siege cannon.
+- M8 (hulls and weapons), 12 tasks in `docs/plan.md`; hand tests in `docs/manual/M8.md`.
+- M8 tasks 1 to 3 (0029 to 0031): `hulls.json`, slots; shots leave pods (#18); heavy hull, siege cannon.
 - M8 task 4 (0032): fast hull, fragile, cheap shield, scatter gun; no heavy weapons.
 - M8 task 5 (0033): signatures on F; Overcharge (Balanced): 4 s of cheap combined fire and fast recharge, 3 s stall.
 - M8 task 6 (0034): Ram (Heavy): a lunge at the mouse, 60 to the first target met.
-- M8 task 7 (0035): Reflect (Fast): a 0.5 s mirror ring; rounds fly back at their shooter, x2 damage.
-- M8 task 8 (0036): rapid and heavy autocannons; swarm missile, 4 in a fan, each locks its own target; sound per weapon in data.
+- M8 task 7 (0035): Reflect (Fast): a 0.5 s mirror ring; rounds fly back at the shooter, x2 damage.
+- M8 task 8 (0036): rapid, heavy autocannons; swarm missile, 4 in a fan, each its own lock; sound per weapon in data.
+- Lag at blasts fixed: one draw call each (`TriangleBatch`), #47 gone; `BurstLoadCheck` by hand in a window.
 - Next: M8 task 9, beam variants.
-- Bugs: embers log #47, check leaks at exit #51, flaky fled step #74.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, saved loadout #19.
+- Bugs: check leaks at exit #51, flaky fled step #74.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19.
 
 ## Open
 
