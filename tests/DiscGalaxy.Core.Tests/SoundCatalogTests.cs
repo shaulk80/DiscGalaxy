@@ -37,6 +37,16 @@ public class SoundCatalogTests
         Assert.All(FightSounds.Loops, id => Assert.True(catalog.Find(id)!.Loop, $"'{id}' must loop."));
     }
 
+    [Fact]
+    public void The_game_data_file_has_every_sound_a_weapon_names_and_none_of_them_loops()
+    {
+        var catalog = GameDataFiles.Read("sounds.json", SoundCatalog.Parse);
+        var named = GameDataFiles.Weapons().Weapons.Select(weapon => weapon.Sound).OfType<string>().ToList();
+
+        Assert.NotEmpty(named);
+        Assert.All(named, id => Assert.False(catalog.Find(id)?.Loop ?? true, $"'{id}' must be a sound that does not loop."));
+    }
+
     [Theory]
     [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [] }""", "'sounds' must be a list")]
     [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }] }""", "'sounds[0].id' must be a text")]

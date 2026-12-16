@@ -43,6 +43,14 @@ public static class TestWeapons
         Turret,
         Missile: new MissileParameters(Reload: 1, EnergyPerShot: 10, Damage: 8, BlastRadius: 50, Speed: 500, TurnRate: 2, Range: 500, LockRadius: 100));
 
+    /// <summary>The missile as a swarm of three in a fan of 0.6 rad, locking drones up to 200 px from the mouse, with a sound of its own.</summary>
+    public static readonly WeaponParameters Swarm = Missile with
+    {
+        Id = "swarm",
+        Missile = Missile.Missile! with { LockRadius = 200, Count = 3, Spread = 0.6 },
+        Sound = "swarm",
+    };
+
     public static IReadOnlyList<WeaponSlot> Slots(params double[] reloadsLeft)
     {
         return [.. reloadsLeft.Select(left => new WeaponSlot(Cannon, left))];

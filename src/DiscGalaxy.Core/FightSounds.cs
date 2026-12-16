@@ -1,8 +1,8 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The sounds of a fight step, from what Core reports it did: every round and missile fired (the ship's light and
-/// heavy cannons and its scatter gun, the targets' light and heavy guns), the beam and the afterburner as loops from their start to their stop, the shield
+/// The sounds of a fight step, from what Core reports it did: every round and missile fired (the ship's by the sound
+/// its weapon names in the data, the targets' light and heavy guns by the weight of their rounds), the beam and the afterburner as loops from their start to their stop, the shield
 /// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
 /// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
@@ -12,14 +12,10 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public static class FightSounds
 {
+    /// <summary>A round of the ship's whose weapon names no sound of its own (<see cref="WeaponParameters.Sound"/>).</summary>
     public const string Autocannon = "autocannon";
 
-    /// <summary>A round of the ship's that is heavy by its damage (<see cref="SoundCatalog.HeavyRoundDamage"/>), such as the heavy hull's forward gun.</summary>
-    public const string HeavyCannon = "heavy-cannon";
-
-    /// <summary>A shot of the ship's that fires several rounds in a fan (<see cref="FiredShot.IsScatter"/>), such as the fast hull's scatter gun.</summary>
-    public const string ScatterGun = "scatter-gun";
-
+    /// <summary>A launch of the ship's whose weapon names no sound of its own.</summary>
     public const string Missile = "missile";
 
     public const string Beam = "beam";
@@ -101,7 +97,7 @@ public static class FightSounds
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
     public static readonly IReadOnlyList<string> Ids =
     [
-        Autocannon, HeavyCannon, ScatterGun, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, Hit, ShieldHit, Kill, Strike,
+        Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, Hit, ShieldHit, Kill, Strike,
         WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
         PortalOpen, PortalCharge, PortalJump,
     ];
@@ -113,7 +109,7 @@ public static class FightSounds
     /// The sounds in the order the step reports what caused them: shots fired, the step's cues, the pickups taken,
     /// blasts, hits on targets, the ram's hits, strikes, the rounds reflected, hits on the ship.
     /// </summary>
-    /// <param name="heavyRoundDamage">A round of this damage and up sounds as a heavy gun, the ship's or a target's (<see cref="SoundCatalog.HeavyRoundDamage"/>).</param>
+    /// <param name="heavyRoundDamage">A target's round of this damage and up sounds as a heavy gun (<see cref="SoundCatalog.HeavyRoundDamage"/>).</param>
     public static IReadOnlyList<SoundCue> Of(FightStep step, double heavyRoundDamage)
     {
         var cues = new List<SoundCue>();
@@ -143,26 +139,15 @@ public static class FightSounds
         return cues;
     }
 
-    /// <summary>The ship's missile launch, its scatter shot, or its round by its weight; a target's round by its weight.</summary>
+    /// <summary>The ship's shot by the sound its weapon names, or else by its kind; a target's round by its weight.</summary>
     private static string ShotSound(FiredShot shot, double heavyRoundDamage)
     {
-        var heavy = IsHeavy(shot.Damage, heavyRoundDamage);
         if (shot.IsHostile)
         {
-            return heavy ? HeavyGun : HostileGun;
+            return IsHeavy(shot.Damage, heavyRoundDamage) ? HeavyGun : HostileGun;
         }
 
-        if (shot.Kind == WeaponKind.Missile)
-        {
-            return Missile;
-        }
-
-        if (shot.IsScatter)
-        {
-            return ScatterGun;
-        }
-
-        return heavy ? HeavyCannon : Autocannon;
+        return shot.Sound ?? (shot.Kind == WeaponKind.Missile ? Missile : Autocannon);
     }
 
     /// <summary>The loops' starts and stops, the shield, the dash, the targets' signals and the portal's; nothing for a burst, whose rounds sound.</summary>

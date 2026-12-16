@@ -63,13 +63,24 @@ public static class PauseTexts
         return weapon.Kind switch
         {
             WeaponKind.Cannon when weapon.Cannon is { } cannon =>
-                $"{cannon.Damage:0} damage a round, every {cannon.Reload:0.##} s, {cannon.EnergyPerShot:0.#} energy, reach {cannon.Range:0} px",
+                $"{Times(cannon.Pellets)}{cannon.Damage:0.#} damage a round, every {cannon.Reload:0.##} s, {cannon.EnergyPerShot:0.#} energy, reach {cannon.Range:0} px",
             WeaponKind.Beam when weapon.Beam is { } beam =>
                 $"{beam.DamagePerSecond:0} damage a second, {beam.EnergyPerSecond:0.#} energy a second, reach {beam.Range:0} px",
             WeaponKind.Missile when weapon.Missile is { } missile =>
-                $"{missile.Damage:0} damage in {missile.BlastRadius:0} px, every {missile.Reload:0.##} s, {missile.EnergyPerShot:0.#} energy, locks near the mouse",
+                $"{Times(missile.Count)}{missile.Damage:0} damage in {missile.BlastRadius:0} px, every {missile.Reload:0.##} s, {missile.EnergyPerShot:0.#} energy, {Locks(missile.Count)} near the mouse",
             _ => string.Empty,
         };
+    }
+
+    /// <summary>"6 x " in front of a shot of several rounds or missiles; nothing for a shot of one.</summary>
+    private static string Times(int count)
+    {
+        return count > 1 ? $"{count} x " : string.Empty;
+    }
+
+    private static string Locks(int count)
+    {
+        return count > 1 ? "each locks its own target" : "locks";
     }
 
     /// <param name="factor">What combined fire multiplies the energy by now; 1 or less while Overcharge runs.</param>

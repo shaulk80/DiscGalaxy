@@ -16,6 +16,9 @@ public partial class HeavyHullCheck : Node
     /// <summary>The id of the heavy hull in game/data/hulls.json.</summary>
     private const string HeavyHull = "heavy";
 
+    /// <summary>The id in game/data/sounds.json the siege cannon names in game/data/weapons.json.</summary>
+    private const string HeavyCannonSound = "heavy-cannon";
+
     /// <summary>Frames of fire, 2.5 s: long enough for the fixed gun to fire at least twice.</summary>
     private const int FireFrames = 150;
 
@@ -76,7 +79,7 @@ public partial class HeavyHullCheck : Node
 
         CheckTools.SetMouseHeld(MouseButton.Left, false);
         var passed = CheckTools.Report(rounds >= 2 && offNose == 0 && offPod == 0, $"Mouse off to the side, slot 1 held: {rounds} rounds, {offNose} not along the nose, {offPod} not from the fixed pod.");
-        return passed & check.Sounds.Report("the fixed gun", FightSounds.HeavyCannon);
+        return passed & check.Sounds.Report("the fixed gun", HeavyCannonSound);
     }
 
     /// <summary>A point square to the nose, on the ship's right.</summary>

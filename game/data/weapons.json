@@ -14,6 +14,35 @@
       }
     },
     {
+      "id": "rapid-cannon",
+      "name": "Rapid autocannon",
+      "kind": "cannon",
+      "fits": ["turret"],
+      "sound": "rapid-cannon",
+      "cannon": {
+        "reload": 0.08,
+        "energyPerShot": 1,
+        "damage": 2.5,
+        "roundSpeed": 1250,
+        "range": 1100
+      }
+    },
+    {
+      "id": "heavy-autocannon",
+      "name": "Heavy autocannon",
+      "kind": "cannon",
+      "fits": ["turret"],
+      "heavy": true,
+      "sound": "heavy-autocannon",
+      "cannon": {
+        "reload": 0.4,
+        "energyPerShot": 5,
+        "damage": 16,
+        "roundSpeed": 1000,
+        "range": 1400
+      }
+    },
+    {
       "id": "beam",
       "name": "Beam",
       "kind": "beam",
@@ -42,11 +71,32 @@
       }
     },
     {
+      "id": "swarm-missile",
+      "name": "Swarm missile",
+      "kind": "missile",
+      "fits": ["turret"],
+      "heavy": true,
+      "sound": "swarm-missile",
+      "missile": {
+        "reload": 2.2,
+        "energyPerShot": 18,
+        "damage": 7,
+        "blastRadius": 40,
+        "speed": 650,
+        "turnRate": 5,
+        "range": 1300,
+        "lockRadius": 250,
+        "count": 4,
+        "spread": 0.8
+      }
+    },
+    {
       "id": "siege-cannon",
       "name": "Siege cannon",
       "kind": "cannon",
       "fits": ["fixed"],
       "builtIn": true,
+      "sound": "heavy-cannon",
       "cannon": {
         "reload": 1.1,
         "energyPerShot": 12,
@@ -61,6 +111,7 @@
       "kind": "cannon",
       "fits": ["turret"],
       "builtIn": true,
+      "sound": "scatter-gun",
       "cannon": {
         "reload": 0.8,
         "energyPerShot": 8,

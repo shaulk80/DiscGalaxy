@@ -22,6 +22,10 @@ namespace DiscGalaxy.Core;
 /// A heavy weapon, such as the blast missile ("heavy": true; left out, false): a hull whose
 /// <see cref="ShipParameters.HeavyWeapons"/> is false does not take it (decision 0032).
 /// </param>
+/// <param name="Sound">
+/// The id in game/data/sounds.json of the sound each shot of a cannon or a launcher makes ("sound"; decision 0036);
+/// left out, the autocannon's or the blast missile's by its kind (<see cref="FightSounds"/>). A beam sounds as its loop.
+/// </param>
 public sealed record WeaponParameters(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -31,7 +35,8 @@ public sealed record WeaponParameters(
     [property: JsonPropertyName("beam")] BeamParameters? Beam = null,
     [property: JsonPropertyName("missile")] MissileParameters? Missile = null,
     [property: JsonPropertyName("builtIn")] bool BuiltIn = false,
-    [property: JsonPropertyName("heavy")] bool Heavy = false)
+    [property: JsonPropertyName("heavy")] bool Heavy = false,
+    [property: JsonPropertyName("sound")] string? Sound = null)
 {
     /// <summary>Seconds between shots of a cannon or a launcher; 0 for a beam, which has no reload.</summary>
     [JsonIgnore]
@@ -72,6 +77,7 @@ public sealed record WeaponParameters(
         return DataChecks.Text($"{name}.id", Id)
             ?? DataChecks.Text($"{name}.name", Name)
             ?? FitsError(name)
+            ?? (Sound is null ? null : DataChecks.Text($"{name}.sound", Sound))
             ?? KindError(name);
     }
 

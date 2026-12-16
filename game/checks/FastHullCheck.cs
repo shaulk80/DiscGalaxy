@@ -18,6 +18,9 @@ public partial class FastHullCheck : Node
     /// <summary>The id of the fast hull in game/data/hulls.json.</summary>
     private const string FastHull = "fast";
 
+    /// <summary>The id in game/data/sounds.json the scatter gun names in game/data/weapons.json.</summary>
+    private const string ScatterGunSound = "scatter-gun";
+
     /// <summary>Frames of fire, 2 s: long enough for the scatter gun to fire at least twice.</summary>
     private const int FireFrames = 120;
 
@@ -89,7 +92,7 @@ public partial class FastHullCheck : Node
         CheckTools.SetMouseHeld(MouseButton.Left, false);
         var detail = bad.Count == 0 ? "each a fan as wide as its spread, centered on the aim, from the pod" : string.Join("; ", bad);
         var passed = CheckTools.Report(shots >= 2 && bad.Count == 0, $"Mouse off to the side, slot 1 held: {shots} scatter shots of {cannon.Pellets} pellets, {detail}.");
-        return passed & check.Sounds.Report("the scatter gun", FightSounds.ScatterGun);
+        return passed & check.Sounds.Report("the scatter gun", ScatterGunSound);
     }
 
     /// <summary>What is wrong with one shot's pellets, or null: their count, where they leave, the fan's width and its middle on the aim.</summary>
