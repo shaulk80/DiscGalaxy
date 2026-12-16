@@ -2,12 +2,12 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Firing: every slot reloads on its own clock; while the button is held, every active slot that is due (a loaded
-/// cannon or launcher, a beam that is not out) shoots from its gun pod (<see cref="Hardpoint"/>): a turret toward the
+/// cannon, launcher or pulse beam, a held beam that is not out) shoots from its gun pod (<see cref="Hardpoint"/>): a turret toward the
 /// aim, a fixed mount along the nose; a cannon of several pellets and a launcher of several missiles fire them in a fan
 /// around that line, and each missile of a swarm locks a target of its own (<see cref="MissileLock.Spread"/>). The
 /// shots of one step are paid together: the sum of their energy, times the combined-fire factor while more than one
 /// slot is active. When the bar cannot pay the sum, nothing fires (owner's answer, so a combined burst stays a
-/// decision), and a beam among them goes out until the button is released.
+/// decision), and a held beam among them goes out until the button is released.
 /// </summary>
 public static class Gunnery
 {
@@ -76,7 +76,14 @@ public static class Gunnery
                     fired.Add(new FiredShot(from, aim, WeaponKind.Cannon, null, cannon.Damage * cannon.Pellets, cannon.Pellets, weapon.Sound));
                     break;
                 case WeaponKind.Beam when weapon.Beam is { } beam:
-                    beams.Add(new BeamShot(new Segment(from, from + (aim * beam.Range)), beam.DamagePerSecond * deltaSeconds));
+                    var damage = beam.Damage(deltaSeconds);
+                    var loop = beam.IsHeld ? weapon.Sound ?? FightSounds.Beam : null;
+                    beams.Add(new BeamShot(new Segment(from, from + (aim * beam.Range)), damage, beam.Width, loop));
+                    if (!beam.IsHeld)
+                    {
+                        fired.Add(new FiredShot(from, aim, WeaponKind.Beam, null, damage, 1, weapon.Sound));
+                    }
+
                     break;
                 case WeaponKind.Missile when weapon.Missile is { } missile:
                     var headings = missile.Directions(aim);

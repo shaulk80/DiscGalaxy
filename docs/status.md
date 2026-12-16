@@ -21,12 +21,11 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M8 (hulls and weapons), 12 tasks in `docs/plan.md`; hand tests in `docs/manual/M8.md`.
 - M8 tasks 1 to 3 (0029 to 0031): `hulls.json`, slots; shots leave pods (#18); heavy hull, siege cannon.
 - M8 task 4 (0032): fast hull, fragile, cheap shield, scatter gun; no heavy weapons.
-- M8 task 5 (0033): signatures on F; Overcharge (Balanced): 4 s of cheap combined fire and fast recharge, 3 s stall.
-- M8 task 6 (0034): Ram (Heavy): a lunge at the mouse, 60 to the first target met.
-- M8 task 7 (0035): Reflect (Fast): a 0.5 s mirror ring; rounds fly back at the shooter, x2 damage.
+- M8 tasks 5 to 7 (0033 to 0035): signatures on F: Overcharge (Balanced), Ram (Heavy), Reflect (Fast).
 - M8 task 8 (0036): rapid, heavy autocannons; swarm missile, 4 in a fan, each its own lock; sound per weapon in data.
 - Lag at blasts fixed: one draw call each (`TriangleBatch`), #47 gone; `BurstLoadCheck` by hand in a window.
-- Next: M8 task 9, beam variants.
+- M8 task 9 (0037): wide beam, an 80 px strip that hits every target in it; pulse beam, a 900 px hitscan pulse every 1 s; a loop per held beam.
+- Next: M8 task 10, mines.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19.
 

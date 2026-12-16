@@ -61,8 +61,11 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     /// <summary>True during the tactical pause (Space): <see cref="Step"/> leaves the fight as it is, while the slot keys still work.</summary>
     public bool Paused { get; init; }
 
-    /// <summary>True when the ship's beam burned in the last step and the fight goes on; the next step's beam cues follow it.</summary>
-    public bool Beaming { get; init; }
+    /// <summary>
+    /// The loops of the ship's held beams that burned in the last step (<see cref="BeamShot.Loop"/>), each once, while
+    /// the fight goes on; the next step's beam cues follow them.
+    /// </summary>
+    public IReadOnlyList<string> BeamLoops { get; init; } = [];
 
     /// <summary>The arena's energy and repair pickups, ready or on their way back (<see cref="PickupField"/>).</summary>
     public IReadOnlyList<Pickup> Pickups { get; init; } = [];
@@ -151,8 +154,9 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
             Portal = portal?.Portal,
         };
         // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
-        var fight = decided with { Beaming = burned.Beams.Count > 0 && decided.Outcome is null };
-        var beam = FightCues.Beam(Beaming, fight.Beaming, fight.Ship.Motion.Position);
+        IReadOnlyList<string> loops = decided.Outcome is null ? [.. volley.Beams.Select(shot => shot.Loop).OfType<string>().Distinct()] : [];
+        var fight = decided with { BeamLoops = loops };
+        var beam = FightCues.Beam(BeamLoops, fight.BeamLoops, fight.Ship.Motion.Position);
         var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null, ship.Signature?.Kind);
         return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. hostile.Hits], burned.Beams, missiles.Blasts, shipHits)
         {

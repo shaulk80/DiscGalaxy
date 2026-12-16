@@ -38,13 +38,16 @@ public class SoundCatalogTests
     }
 
     [Fact]
-    public void The_game_data_file_has_every_sound_a_weapon_names_and_none_of_them_loops()
+    public void The_game_data_file_has_every_sound_a_weapon_names_looping_only_a_held_beams()
     {
         var catalog = GameDataFiles.Read("sounds.json", SoundCatalog.Parse);
-        var named = GameDataFiles.Weapons().Weapons.Select(weapon => weapon.Sound).OfType<string>().ToList();
+        var naming = GameDataFiles.Weapons().Weapons.Where(weapon => weapon.Sound is not null).ToList();
 
-        Assert.NotEmpty(named);
-        Assert.All(named, id => Assert.False(catalog.Find(id)?.Loop ?? true, $"'{id}' must be a sound that does not loop."));
+        Assert.Contains(naming, weapon => weapon.IsHeldBeam);
+        Assert.Contains(naming, weapon => !weapon.IsHeldBeam);
+        Assert.All(naming, weapon => Assert.True(
+            catalog.Find(weapon.Sound!)?.Loop == weapon.IsHeldBeam,
+            $"'{weapon.Sound}' must be in the sound data and {(weapon.IsHeldBeam ? "loop" : "not loop")}."));
     }
 
     [Theory]

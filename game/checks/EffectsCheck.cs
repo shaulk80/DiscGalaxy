@@ -10,9 +10,9 @@ namespace DiscGalaxy.Game.Checks;
 /// flash sits at the muzzle that fired it (the tip of the gun on the ship's pod, the end of a practice turret's barrel) in
 /// the colors of who fired it, a heavier shot's flash is larger and a launch's lasts longer, and a missile's exhaust
 /// starts behind its tail and fades. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a sheet of the
-/// effects (<see cref="EffectsSheet"/>) and two screenshots of the training fight with the ship firing two weapons at
-/// once: autocannon and missile, beam and autocannon. Exit code 0 on success. Not exported (export_presets.cfg
-/// excludes checks/).
+/// effects (<see cref="EffectsSheet"/>) and three screenshots of the training fight with the ship firing two weapons at
+/// once: autocannon and missile, beam and autocannon, wide beam and pulse beam. Exit code 0 on success. Not exported
+/// (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class EffectsCheck : Node
 {
@@ -33,9 +33,9 @@ public partial class EffectsCheck : Node
     private const int FireFrames = 20;
 
     /// <summary>Where the first drone is moved for the screenshots, from the ship; the mouse follows it on its patrol.</summary>
-    private static readonly Vec2 AimOffset = new(280, -110);
+    private static readonly Vec2 AimOffset = new(220, -90);
 
-    private static readonly Loadout[] FiringLoadouts = [new(CheckTools.BalancedHull, ["autocannon", "missile"]), new(CheckTools.BalancedHull, ["beam", "autocannon"])];
+    private static readonly Loadout[] FiringLoadouts = [new(CheckTools.BalancedHull, ["autocannon", "missile"]), new(CheckTools.BalancedHull, ["beam", "autocannon"]), new(CheckTools.BalancedHull, ["wide-beam", "pulse-beam"])];
 
     /// <summary>A gun pod of a ship at the origin, back and to the right of its center, as the balanced hull's second slot.</summary>
     private static readonly Vec2 ShipPod = new(-15, 18);

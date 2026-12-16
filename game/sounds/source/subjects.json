@@ -80,6 +80,30 @@
       ]
     },
     {
+      "id": "wide-beam",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 6,
+      "loop": { "start": 0.5, "length": 3, "crossfade": 0.6 },
+      "prompts": [
+        "The continuous sound of a wide sweeping energy beam weapon firing, a broad deep roaring electric hum with a rushing plasma hiss, constant intensity. Realistic cinematic sound design.",
+        "A steady thick wall of crackling plasma pouring from a spaceship emitter, a low throbbing drone with a dense sizzling texture, constant intensity. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "pulse-beam",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.9,
+      "prompts": [
+        "A single short pulse from a long-range laser weapon, a sharp bright electric zap with a quick rising whine and a crisp crack, short tail. Realistic cinematic sound design.",
+        "One powerful energy lance shot from a spaceship, a tight charged burst of plasma with a high metallic ring snapping off quickly. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "hostile-gun",
       "pick": "ltx-2.5-p1-s2",
       "models": ["ltx-2.5", "stable-audio-3"],

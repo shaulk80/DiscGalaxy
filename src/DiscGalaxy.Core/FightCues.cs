@@ -7,11 +7,20 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public static class FightCues
 {
-    /// <summary>A start when the beam burns now and did not before, a stop when it burned before and does not now; otherwise none.</summary>
+    /// <summary>
+    /// For each beam loop (<see cref="Fight.BeamLoops"/>) a start when it burns now and did not before, a stop when it
+    /// burned before and does not now; each cue names its loop.
+    /// </summary>
+    /// <param name="before">The loops that burned in the step before.</param>
+    /// <param name="now">The loops that burn in this step.</param>
     /// <param name="ship">Where the ship is now.</param>
-    public static IReadOnlyList<FightCue> Beam(bool burnedBefore, bool burnsNow, Vec2 ship)
+    public static IReadOnlyList<FightCue> Beam(IReadOnlyList<string> before, IReadOnlyList<string> now, Vec2 ship)
     {
-        return Held(burnedBefore, burnsNow, ship, CueKind.BeamStart, CueKind.BeamStop);
+        return
+        [
+            .. now.Except(before).Select(loop => new FightCue(CueKind.BeamStart, ship, null, loop)),
+            .. before.Except(now).Select(loop => new FightCue(CueKind.BeamStop, ship, null, loop)),
+        ];
     }
 
     /// <summary>

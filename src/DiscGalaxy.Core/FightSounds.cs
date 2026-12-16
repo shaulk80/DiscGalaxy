@@ -2,12 +2,12 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The sounds of a fight step, from what Core reports it did: every round and missile fired (the ship's by the sound
-/// its weapon names in the data, the targets' light and heavy guns by the weight of their rounds), the beam and the afterburner as loops from their start to their stop, the shield
+/// its weapon names in the data, the targets' light and heavy guns by the weight of their rounds), each held beam's loop and the afterburner from their start to their stop, the shield
 /// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
 /// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
-/// breaks off) and its jump. A beam's hits sound through its loop, not one by one each step; a burst sounds through its rounds. The
+/// breaks off) and its jump. A held beam's hits sound through its loop, not one by one each step, a pulse beam's as a round's; a burst sounds through its rounds. The
 /// ids name sounds in game/data/sounds.json.
 /// </summary>
 public static class FightSounds
@@ -18,6 +18,7 @@ public static class FightSounds
     /// <summary>A launch of the ship's whose weapon names no sound of its own.</summary>
     public const string Missile = "missile";
 
+    /// <summary>The loop of a held beam whose weapon names none of its own (<see cref="BeamShot.Loop"/>).</summary>
     public const string Beam = "beam";
 
     public const string Blast = "blast";
@@ -102,7 +103,7 @@ public static class FightSounds
         PortalOpen, PortalCharge, PortalJump,
     ];
 
-    /// <summary>The ids that start and stop with a cue, so the data must make them loop.</summary>
+    /// <summary>The ids that start and stop with a cue, so the data must make them loop; so must the loop a held beam names in the weapon data.</summary>
     public static readonly IReadOnlyList<string> Loops = [Beam, Afterburner];
 
     /// <summary>
@@ -155,8 +156,8 @@ public static class FightSounds
     {
         return cue.Kind switch
         {
-            CueKind.BeamStart => new SoundCue(Beam, cue.Position),
-            CueKind.BeamStop => new SoundCue(Beam, cue.Position, Stops: true),
+            CueKind.BeamStart => new SoundCue(cue.Sound ?? Beam, cue.Position),
+            CueKind.BeamStop => new SoundCue(cue.Sound ?? Beam, cue.Position, Stops: true),
             CueKind.AfterburnerStart => new SoundCue(Afterburner, cue.Position),
             CueKind.AfterburnerStop => new SoundCue(Afterburner, cue.Position, Stops: true),
             CueKind.ShieldUp => new SoundCue(Shield, cue.Position),
@@ -192,8 +193,8 @@ public static class FightSounds
     }
 
     /// <summary>
-    /// A break-up for the hit that broke a target; a hit for a round or missile on its hull or its shield; nothing for
-    /// an asteroid, the wall or a beam's step.
+    /// A break-up for the hit that broke a target; a hit for a round, missile or pulse on its hull or its shield; nothing
+    /// for an asteroid, the wall or a held beam's step.
     /// </summary>
     private static string? TargetHitSound(ShotHit hit)
     {
@@ -207,7 +208,7 @@ public static class FightSounds
             return Kill;
         }
 
-        if (hit.Weapon == WeaponKind.Beam)
+        if (hit.IsBurn)
         {
             return null;
         }

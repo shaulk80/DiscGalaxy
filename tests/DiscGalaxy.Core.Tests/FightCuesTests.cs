@@ -10,16 +10,19 @@ public class FightCuesTests
     private static readonly Drone Turret = Drone.Start(new DronePlacement(200, 0, 10, 20, Gun: TestGuns.Gun));
 
     [Theory]
-    [InlineData(false, false, null)]
-    [InlineData(true, true, null)]
-    [InlineData(false, true, CueKind.BeamStart)]
-    [InlineData(true, false, CueKind.BeamStop)]
-    public void A_beam_cues_only_when_it_starts_or_stops_burning(bool burnedBefore, bool burnsNow, CueKind? expected)
+    [InlineData(new string[0], new string[0], new string[0])]
+    [InlineData(new[] { "beam" }, new[] { "beam" }, new string[0])]
+    [InlineData(new string[0], new[] { "beam" }, new[] { "BeamStart beam" })]
+    [InlineData(new[] { "beam" }, new string[0], new[] { "BeamStop beam" })]
+    [InlineData(new[] { "beam" }, new[] { "beam", "wide" }, new[] { "BeamStart wide" })]
+    [InlineData(new[] { "beam", "wide" }, new[] { "wide" }, new[] { "BeamStop beam" })]
+    [InlineData(new[] { "beam" }, new[] { "wide" }, new[] { "BeamStart wide", "BeamStop beam" })]
+    public void Each_beam_loop_cues_only_when_it_starts_or_stops_burning(string[] before, string[] now, string[] expected)
     {
-        var cues = FightCues.Beam(burnedBefore, burnsNow, Ship);
+        var cues = FightCues.Beam(before, now, Ship);
 
-        IReadOnlyList<FightCue> wanted = expected is { } kind ? [new FightCue(kind, Ship, null)] : [];
-        Assert.Equal(wanted, cues);
+        Assert.Equal(expected, cues.Select(cue => $"{cue.Kind} {cue.Sound}"));
+        Assert.All(cues, cue => Assert.Equal(new FightCue(cue.Kind, Ship, null, cue.Sound), cue));
     }
 
     [Theory]

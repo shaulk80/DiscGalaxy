@@ -118,9 +118,16 @@ public abstract class RichLineArtPainter : LineArtPainter
         MuzzleFlashArt.Draw(canvas, muzzle, flash);
     }
 
-    public override void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to, bool stopped)
+    public override void DrawBeam(CanvasItem canvas, BeamView beam)
     {
-        BeamArt.Draw(canvas, from, to, stopped);
+        if (beam.HalfWidth > 0)
+        {
+            WideBeamArt.Draw(canvas, beam);
+        }
+        else
+        {
+            BeamArt.Draw(canvas, beam);
+        }
     }
 
     public override void DrawSpark(CanvasItem canvas, SparkBurst burst)

@@ -9,8 +9,8 @@ namespace DiscGalaxy.Game;
 /// What the hits of the fight look like for a moment. A hit on a hull flashes it white-hot and throws sparks off it
 /// (<see cref="SparkBurst"/>), more and farther for a heavier hit; a hit on an enemy's shield flashes the shield and
 /// ripples along it from where it struck (<see cref="ShieldRipples"/>), with no sparks, so the two read apart at a
-/// glance. Rounds and blasts on an asteroid or the wall throw sparks too; a beam's hits throw none, since the beam
-/// burns where it stops. A target that breaks bursts (<see cref="Explosion"/>) over its wreck (<see cref="Wreck"/>),
+/// glance. Rounds, pulses and blasts on an asteroid or the wall throw sparks too; a held beam's hits throw none, since
+/// the beam burns where it touches. A target that breaks bursts (<see cref="Explosion"/>) over its wreck (<see cref="Wreck"/>),
 /// and so does the player's ship when its hull is gone; a hostile round or a strike on the ship's hull throws sparks
 /// (the ship's own flash and its shield's ripples are <see cref="ShipNode"/>'s). A missile's blast is a shockwave
 /// (<see cref="BlastArt"/>), and a raider's strike flashes as a white ring around it. A ram's prow on a target shows
@@ -88,7 +88,7 @@ public sealed class HitEffects
     public void Add(ShotHit hit, IReadOnlyList<ITarget> targets)
     {
         var target = TargetAt(hit.TargetIndex, targets);
-        var sparks = hit.Weapon == WeaponKind.Beam ? (double?)null : hit.Damage;
+        var sparks = hit.IsBurn ? (double?)null : hit.Damage;
         AddOn(new TargetMark(hit.Position, hit.TargetIndex, target, hit.Target == HitTarget.Shield, hit.BrokeTarget), sparks, Normal(hit, target));
     }
 

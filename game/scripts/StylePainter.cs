@@ -147,9 +147,8 @@ public abstract class StylePainter
     /// <summary>Draws a hit rippling along an enemy's shielded hull from where it struck, as it ages.</summary>
     public abstract void DrawHullShieldRipple(CanvasItem canvas, HullShield shield, ShieldRipple ripple);
 
-    /// <summary>Draws a beam from the muzzle to where it stopped or its range ended.</summary>
-    /// <param name="stopped">True when something stopped it at <paramref name="to"/>, so it burns there.</param>
-    public abstract void DrawBeam(CanvasItem canvas, Vector2 from, Vector2 to, bool stopped);
+    /// <summary>Draws a beam from the muzzle to where it stopped or its range ended: a ray or a wide strip, held or a fading pulse.</summary>
+    public abstract void DrawBeam(CanvasItem canvas, BeamView beam);
 
     /// <summary>Draws one of the ship's guns from its pod along its aim, a unit vector in canvas directions.</summary>
     public abstract void DrawTurret(CanvasItem canvas, Vector2 pod, Vector2 aim);

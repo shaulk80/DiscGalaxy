@@ -44,7 +44,12 @@ public partial class CombatView : Node2D
     public void Show(FightStep step, IReadOnlyList<int> lockPreview, double stepSeconds)
     {
         _fight = step.Fight;
-        _beams = step.Beams;
+        _beams = [.. step.Beams.Where(beam => !beam.Pulse)];
+        foreach (var pulse in step.Beams.Where(beam => beam.Pulse))
+        {
+            _shots.AddPulse(pulse, step.Fight.Ship.Motion.Position);
+        }
+
         _lockPreview = lockPreview;
         foreach (var shot in step.Fired)
         {
@@ -208,10 +213,13 @@ public partial class CombatView : Node2D
 
         foreach (var beam in _beams)
         {
-            var from = beam.Ray.From.ToGodot();
-            var to = beam.Ray.To.ToGodot();
-            var muzzle = from + (from.DirectionTo(to) * Mathf.Min(StylePainter.TurretReach, from.DistanceTo(to)));
-            _painter.DrawBeam(this, muzzle, to, beam.Stopped);
+            _painter.DrawBeam(this, View(beam, beam.Ray.From.ToGodot(), 1));
+        }
+
+        var ship = fight.Ship.Motion.Position.ToGodot();
+        foreach (var pulse in _shots.Pulses)
+        {
+            _painter.DrawBeam(this, View(pulse.Trace, ship + pulse.Offset, 1 - pulse.Progress));
         }
 
         foreach (var flash in _shots.Flashes)
@@ -219,6 +227,14 @@ public partial class CombatView : Node2D
             var shooter = flash.Shooter is { } index && index < fight.Targets.Count ? fight.Targets[index].Position : fight.Ship.Motion.Position;
             _painter.DrawMuzzleFlash(this, shooter.ToGodot() + flash.Offset, flash);
         }
+    }
+
+    /// <summary>A beam as the painter draws it, from the muzzle at the tip of the turret at <paramref name="pod"/>.</summary>
+    private static BeamView View(BeamTrace beam, Vector2 pod, float strength)
+    {
+        var to = beam.Ray.To.ToGodot();
+        var muzzle = pod + (pod.DirectionTo(to) * Mathf.Min(StylePainter.TurretReach, pod.DistanceTo(to)));
+        return new BeamView(muzzle, to, beam.Stopped, (float)beam.Width / 2, [.. beam.Burns.Select(burn => burn.ToGodot())], beam.Pulse, strength);
     }
 
     /// <summary>

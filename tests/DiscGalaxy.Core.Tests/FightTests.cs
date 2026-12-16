@@ -154,6 +154,22 @@ public class FightTests
     }
 
     [Fact]
+    public void Two_held_beams_with_their_own_loops_cue_each_loop_and_a_pulse_beam_cues_none()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.Beam, TestWeapons.WideBeam, TestWeapons.PulseBeam], TestArenas.Targets(Arena)).ToggleSlot(1).ToggleSlot(2);
+        var held = new WeaponInput(true, new Vec2(400, 0));
+
+        var started = fight.Step(ShipInput.None, held, Parameters, Arena, Step);
+        var released = started.Fight.Step(ShipInput.None, WeaponInput.None, Parameters, Arena, Step);
+
+        Assert.Equal(["BeamStart beam", "BeamStart wide"], started.Cues.Select(cue => $"{cue.Kind} {cue.Sound}"));
+        Assert.Equal(["beam", "wide"], started.Fight.BeamLoops);
+        Assert.Equal(3, started.Beams.Count);
+        Assert.Equal("pulse", Assert.Single(started.Fired).Sound);
+        Assert.Equal(["BeamStop beam", "BeamStop wide"], released.Cues.Select(cue => $"{cue.Kind} {cue.Sound}"));
+    }
+
+    [Fact]
     public void A_held_afterburner_cues_its_start_once_and_its_stop_when_the_key_is_released()
     {
         var fight = Start();
@@ -185,7 +201,7 @@ public class FightTests
         Assert.Equal(CueKind.BeamStart, Assert.Single(started.Cues).Kind);
         Assert.Equal(FightOutcome.Won, won.Fight.Outcome);
         Assert.Equal(CueKind.BeamStop, Assert.Single(won.Cues).Kind);
-        Assert.False(won.Fight.Beaming);
+        Assert.Empty(won.Fight.BeamLoops);
     }
 
     [Fact]

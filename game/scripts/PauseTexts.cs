@@ -64,8 +64,10 @@ public static class PauseTexts
         {
             WeaponKind.Cannon when weapon.Cannon is { } cannon =>
                 $"{Times(cannon.Pellets)}{cannon.Damage:0.#} damage a round, every {cannon.Reload:0.##} s, {cannon.EnergyPerShot:0.#} energy, reach {cannon.Range:0} px",
+            WeaponKind.Beam when weapon.Beam is { Pulse: { } pulse } beam =>
+                $"{pulse.Damage:0.#} damage a pulse, every {pulse.Reload:0.##} s, {pulse.EnergyPerShot:0.#} energy, reach {beam.Range:0} px",
             WeaponKind.Beam when weapon.Beam is { } beam =>
-                $"{beam.DamagePerSecond:0} damage a second, {beam.EnergyPerSecond:0.#} energy a second, reach {beam.Range:0} px",
+                $"{beam.DamagePerSecond:0} damage a second{Strip(beam.Width)}, {beam.EnergyPerSecond:0.#} energy a second, reach {beam.Range:0} px",
             WeaponKind.Missile when weapon.Missile is { } missile =>
                 $"{Times(missile.Count)}{missile.Damage:0} damage in {missile.BlastRadius:0} px, every {missile.Reload:0.##} s, {missile.EnergyPerShot:0.#} energy, {Locks(missile.Count)} near the mouse",
             _ => string.Empty,
@@ -76,6 +78,12 @@ public static class PauseTexts
     private static string Times(int count)
     {
         return count > 1 ? $"{count} x " : string.Empty;
+    }
+
+    /// <summary>" to each target in a strip 80 px wide" for a wide beam; nothing for a ray.</summary>
+    private static string Strip(double width)
+    {
+        return width > 0 ? $" to each target in a strip {width:0} px wide" : string.Empty;
     }
 
     private static string Locks(int count)
