@@ -3,7 +3,7 @@ using Godot;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>The colors of the signature systems, shared by their HUD mark, the energy bar and the ship's look (decisions 0033, 0034).</summary>
+/// <summary>The colors of the signature systems, shared by their HUD mark, the energy bar and the ship's look (decisions 0033 to 0035).</summary>
 public static class SignatureColors
 {
     /// <summary>Overcharge running: an electric gold.</summary>
@@ -15,9 +15,17 @@ public static class SignatureColors
     /// <summary>Ram running: the hot orange of glowing armor.</summary>
     public static readonly Color Ram = new(1f, 0.45f, 0.15f);
 
+    /// <summary>Reflect running: a pale mint mirror, apart from the shield's blue and the portal's violet.</summary>
+    public static readonly Color Reflect = new(0.7f, 1f, 0.85f);
+
     /// <summary>The color of the system while it runs, by its kind.</summary>
     public static Color Running(SignatureKind? kind)
     {
-        return kind == SignatureKind.Ram ? Ram : Overcharge;
+        return kind switch
+        {
+            SignatureKind.Ram => Ram,
+            SignatureKind.Reflect => Reflect,
+            _ => Overcharge,
+        };
     }
 }

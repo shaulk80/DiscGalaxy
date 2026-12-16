@@ -11,6 +11,12 @@ public sealed record HostileFireResolved(Ship Ship, IReadOnlyList<ITarget> Targe
     /// <summary>The rounds the targets' guns fired in the step, for their muzzle flashes.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
 
+    /// <summary>The rounds Reflect sent back in the step (decision 0035), now the ship's own, to fly from the next step.</summary>
+    public IReadOnlyList<Round> Reflected { get; init; } = [];
+
+    /// <summary>Where Reflect met each of those rounds, for the game to show and sound.</summary>
+    public IReadOnlyList<RoundReflected> Reflections { get; init; } = [];
+
     /// <summary>The bursts the targets' guns opened in the step, one cue at each burst's first round.</summary>
     public IReadOnlyList<FightCue> Bursts { get; init; } = [];
 }

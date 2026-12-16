@@ -58,6 +58,7 @@ public class FightSoundsTests
     [InlineData(CueKind.OverchargeStart, FightSounds.Overcharge, false)]
     [InlineData(CueKind.OverchargeEnd, FightSounds.OverchargeEnd, false)]
     [InlineData(CueKind.RamStart, FightSounds.Ram, false)]
+    [InlineData(CueKind.ReflectStart, FightSounds.Reflect, false)]
     [InlineData(CueKind.PortalOpen, FightSounds.PortalOpen, false)]
     [InlineData(CueKind.PortalChargeStart, FightSounds.PortalCharge, false)]
     [InlineData(CueKind.PortalChargeStop, FightSounds.PortalCharge, true)]
@@ -124,6 +125,14 @@ public class FightSoundsTests
         var step = StepWith([], []) with { Rams = [new RamHit(Here, 0, shielded, broke, 30)] };
 
         Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    [Fact]
+    public void A_reflected_round_sounds_where_it_met_the_shield()
+    {
+        var step = StepWith([], []) with { Reflections = [new RoundReflected(Here, 0, 20)] };
+
+        Assert.Equal([new SoundCue(FightSounds.ReflectHit, Here)], FightSounds.Of(step, HeavyRoundDamage));
     }
 
     /// <summary>A hit of 10 damage: the shield's sound for the part it took, the hull's for the rest, the break-up instead of the hull's for the last points.</summary>

@@ -6,7 +6,8 @@ namespace DiscGalaxy.Core;
 /// time since the start. <see cref="Step"/> flies the ship, moves the targets (drones along their patrols, enemies
 /// as their behavior steers them; enemies pass through each other, decision 0025), lets a ramming ship hit the
 /// targets it meets (<see cref="Ramming"/>), bumps ship and targets, takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
-/// and the missiles and applies theirs, lets the targets' guns fire and their rounds hit, then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
+/// and the missiles and applies theirs, lets the targets' guns fire and their rounds hit (or, while Reflect runs, fly
+/// back as the ship's own, decision 0035), then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
 /// <param name="Targets">The drones and enemies, in the order the fight plan lists them (<see cref="FightPlan.Targets"/>).</param>
@@ -143,7 +144,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var hostile = HostileFire.Step(volley.Ship, shipMove, missiles.Targets, HostileRounds, ship, arena, deltaSeconds);
         IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits];
         var portal = StepPortal(hostile.Ship, hostile.Targets, shipHits.Count > 0, arena.Portal, deltaSeconds);
-        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, shots.Rounds, missiles.Missiles, hostile.Rounds, seconds)
+        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, [.. shots.Rounds, .. hostile.Reflected], missiles.Missiles, hostile.Rounds, seconds)
         {
             Pickups = collected.Pickups,
             Damage = Damage.Add(shipHits),
@@ -157,6 +158,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         {
             Strikers = strikes.Strikers,
             Rams = ram.Hits,
+            Reflections = hostile.Reflections,
             Fired = [.. volley.Fired, .. hostile.Fired],
             Taken = collected.Taken,
             Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts, .. portal?.Cues ?? []],

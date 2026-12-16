@@ -6,7 +6,9 @@ namespace DiscGalaxy.Core;
 /// ship: its hull outline, or the shield's ring while the shield is up (<see cref="ShieldParameters.Radius"/>), so
 /// a shielded hit stops at the ring. Against the ship it is swept relative to the ship's own move in the step, so a
 /// fast ship cannot slip through a round between two frames. The first thing on the path stops it. Hostile rounds
-/// pass through targets. A round that meets the ship strikes it (<see cref="Ship.Struck"/>).
+/// pass through targets. A round that meets the ship strikes it (<see cref="Ship.Struck"/>), unless Reflect runs
+/// (decision 0035): then the round meets the shield's ring, raised or not, and flies back at its shooter as the ship's
+/// own (<see cref="ReflectParameters.Bounced"/>), and the ship takes nothing from it.
 /// </summary>
 public static class HostileFire
 {
@@ -27,7 +29,7 @@ public static class HostileFire
                 continue;
             }
 
-            var round = fresh with { Source = shot.Target.Source(ShipAttack.Gun) };
+            var round = fresh with { Source = shot.Target.Source(ShipAttack.Gun), Shooter = index };
             flying.Add(round);
             fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage));
             if (shot.OpensBurst)
@@ -43,18 +45,30 @@ public static class HostileFire
     {
         var struck = ship;
         var hull = parameters.HullShape.Placed(ship.Motion.Position, ship.Motion.Heading);
+        var reflect = ship.Signature.Reflecting(parameters.Signature);
         var left = new List<Round>();
         var shipHits = new List<ShipHit>();
         var hits = new List<ShotHit>();
+        var reflected = new List<Round>();
+        var reflections = new List<RoundReflected>();
         foreach (var round in rounds)
         {
             var path = new Segment(round.Position, round.Position + (round.Velocity * Math.Min(deltaSeconds, round.SecondsLeft)));
             var cover = ShotImpacts.First(path, [], arena);
             // Seen from the ship where it ends the step: the round started where it was, plus the ship's move.
             var relative = path with { From = path.From + shipMove };
-            if (MeetsShip(struck, relative, hull, parameters.Shield) is { } fraction && (cover is null || fraction <= cover.Value.Fraction))
+            if (MeetsShip(struck, relative, hull, parameters.Shield, reflect is not null) is { } fraction && (cover is null || fraction <= cover.Value.Fraction))
             {
-                var hit = struck.Struck(round.Damage, relative.PointAt(fraction), parameters.Shield, round.Source);
+                var point = relative.PointAt(fraction);
+                if (reflect is not null)
+                {
+                    var back = reflect.Bounced(round, point, ShooterOf(round, targets));
+                    reflected.Add(back);
+                    reflections.Add(new RoundReflected(point, round.Shooter, back.Damage));
+                    continue;
+                }
+
+                var hit = struck.Struck(round.Damage, point, parameters.Shield, round.Source);
                 struck = hit.Ship;
                 shipHits.Add(hit.Hit);
             }
@@ -68,18 +82,28 @@ public static class HostileFire
             }
         }
 
-        return new HostileFireResolved(struck, targets, left, shipHits, hits);
+        return new HostileFireResolved(struck, targets, left, shipHits, hits) { Reflected = reflected, Reflections = reflections };
     }
 
-    /// <summary>Where the path meets the raised shield's ring or, with the shield down, the hull; null when it misses or the ship is destroyed.</summary>
+    /// <summary>
+    /// Where the path meets the shield's ring, while the shield is raised or Reflect runs, or else the hull; null when
+    /// it misses or the ship is destroyed.
+    /// </summary>
     /// <param name="hull">The hull outline where the ship is now.</param>
-    private static double? MeetsShip(Ship ship, Segment path, Polygon hull, ShieldParameters shield)
+    /// <param name="reflecting">True while Reflect runs.</param>
+    private static double? MeetsShip(Ship ship, Segment path, Polygon hull, ShieldParameters shield, bool reflecting)
     {
         if (ship.IsDestroyed)
         {
             return null;
         }
 
-        return ship.Shield.On ? path.EntersAt(new Circle(ship.Motion.Position, shield.Radius)) : path.EntersAt(hull);
+        return ship.Shield.On || reflecting ? path.EntersAt(new Circle(ship.Motion.Position, shield.Radius)) : path.EntersAt(hull);
+    }
+
+    /// <summary>The target that fired the round, as it is now; null when the round names none the fight has.</summary>
+    private static ITarget? ShooterOf(Round round, IReadOnlyList<ITarget> targets)
+    {
+        return round.Shooter is { } index && index >= 0 && index < targets.Count ? targets[index] : null;
     }
 }

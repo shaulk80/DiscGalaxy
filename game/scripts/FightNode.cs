@@ -178,7 +178,7 @@ public partial class FightNode : Node
     {
         var fight = step.Fight;
         var aimPoint = AimPoint(fight.Ship);
-        _ship?.Show(fight.Ship, fight.Armament.Muzzles(fight.Ship.Motion, aimPoint), step.ShipHits);
+        _ship?.Show(fight.Ship, fight.Armament.Muzzles(fight.Ship.Motion, aimPoint), step.ShipHits, step.Reflections);
         if (_ship is not null)
         {
             _ship.Visible = fight.Outcome != FightOutcome.Fled;

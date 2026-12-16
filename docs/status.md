@@ -21,9 +21,10 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M8 (hulls and weapons), 12 tasks in `docs/plan.md`; signatures Overcharge, Ram and Reflect (owner, 2026-12-13). Hand tests: `docs/manual/M8.md`.
 - M8 tasks 1 to 3 (0029 to 0031): `hulls.json` with slots; shots leave pods (#18); heavy hull, fixed siege cannon.
 - M8 task 4 (0032): fast hull, fragile, cheap shield, built-in scatter gun; no heavy weapons.
-- M8 task 5 (0033): signatures on F; Overcharge (Balanced): 4 s of combined fire at x1 and triple recharge, then 3 s with none.
-- M8 task 6 (0034): Ram (Heavy): a lunge at the mouse, 950 px/s for up to 0.6 s; deals 60 to the first target ahead and stops.
-- Next: M8 task 7, Reflect (fast hull).
+- M8 task 5 (0033): signatures on F; Overcharge (Balanced): 4 s of cheap combined fire, fast recharge, then 3 s none.
+- M8 task 6 (0034): Ram (Heavy): a lunge at the mouse; 60 to the first target ahead, then stops.
+- M8 task 7 (0035): Reflect (Fast): a 0.5 s mirror ring; rounds fly back at their shooter, x2 damage.
+- Next: M8 task 8, cannon and missile variants.
 - Bugs: embers log #47, check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by the ships #44 (stage 1 settings), random arena music #54, hide the arena hint #60; later: blast cover #16, saved loadout #19.
 

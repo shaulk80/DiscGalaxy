@@ -15,6 +15,9 @@ public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOn
     /// <summary>The targets the ramming ship met in the step (<see cref="Ramming"/>).</summary>
     public IReadOnlyList<RamHit> Rams { get; init; } = [];
 
+    /// <summary>The hostile rounds the ship's reflecting shield sent back in the step (<see cref="HostileFire"/>, decision 0035).</summary>
+    public IReadOnlyList<RoundReflected> Reflections { get; init; } = [];
+
     /// <summary>The rounds and missiles fired in the step, the player's first, then the targets'.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
 

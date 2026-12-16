@@ -34,6 +34,12 @@ public abstract class StylePainter
     /// <summary>Radians Overcharge's pulse advances each frame: about one beat every 0.4 s at 60 frames a second.</summary>
     private const float OverchargePulsePerFrame = 0.26f;
 
+    /// <summary>Radians Reflect's inner ring shimmers each frame: a quick flicker, about 5 times a second at 60 frames a second.</summary>
+    private const float ReflectShimmerPerFrame = 0.55f;
+
+    /// <summary>Pixels between Reflect's mirror ring and its inner shimmer.</summary>
+    private const float ReflectInnerGap = 4;
+
     /// <summary>How far out Overcharge's two rims trace the hull, as a scale of its outline.</summary>
     private static readonly float[] OverchargeRims = [1.15f, 1.3f];
 
@@ -258,6 +264,21 @@ public abstract class StylePainter
             var outline = prow.Select(point => point * scale).ToArray();
             canvas.DrawPolyline(outline, SignatureColors.Ram with { A = 0.9f / (rim + 1) }, 4f - rim, true);
         }
+    }
+
+    /// <summary>
+    /// Draws Reflect running, the same in every style: a mirror ring at the shield's radius in pale mint, a faint
+    /// fill and a thin second ring just inside it that shimmers with the frame count; brighter while a reflected round
+    /// flashes it.
+    /// </summary>
+    /// <param name="radius">Pixels of the shield's ring from the ship's center.</param>
+    public static void DrawReflect(CanvasItem canvas, float radius, bool flashing)
+    {
+        var shimmer = 0.5f + (0.5f * Mathf.Sin(Engine.GetProcessFrames() * ReflectShimmerPerFrame));
+        var color = SignatureColors.Reflect;
+        canvas.DrawCircle(Vector2.Zero, radius, color with { A = flashing ? 0.3f : 0.12f });
+        canvas.DrawArc(Vector2.Zero, radius, 0, Mathf.Tau, 48, flashing ? Colors.White : color, flashing ? 4 : 3, true);
+        canvas.DrawArc(Vector2.Zero, radius - ReflectInnerGap, 0, Mathf.Tau, 48, color with { A = 0.3f + (0.5f * shimmer) }, 1.5f, true);
     }
 
     protected abstract void DrawArrow(CanvasItem canvas, Vector2 tip);

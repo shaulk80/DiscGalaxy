@@ -197,6 +197,18 @@
         "energyPerSecond": 30,
         "slowdown": 300
       },
+      "signature": {
+        "kind": "reflect",
+        "name": "Reflect",
+        "energy": 20,
+        "seconds": 0.5,
+        "cooldown": 3,
+        "reflect": {
+          "damageFactor": 2,
+          "speedFactor": 1.5,
+          "roundSeconds": 1.2
+        }
+      },
       "dash": {
         "energyPerDash": 18,
         "speed": 1100,

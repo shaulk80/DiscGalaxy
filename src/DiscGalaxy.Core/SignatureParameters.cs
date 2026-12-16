@@ -8,7 +8,7 @@ namespace DiscGalaxy.Core;
 /// It then runs for a while, and some kinds have an aftermath. The "signature" object of a hull in
 /// game/data/hulls.json; a hull without one does nothing on F.
 /// </summary>
-/// <param name="Kind">What it does: "overcharge" or "ram" (later Reflect).</param>
+/// <param name="Kind">What it does: "overcharge", "ram" or "reflect".</param>
 /// <param name="Name">Shown to the player, such as "Overcharge".</param>
 /// <param name="Energy">Energy it takes from the bar when it starts; with less in the bar, nothing happens.</param>
 /// <param name="Seconds">How long it runs once started.</param>
@@ -18,6 +18,7 @@ namespace DiscGalaxy.Core;
 /// </param>
 /// <param name="Overcharge">The values of Overcharge; required when the kind is "overcharge".</param>
 /// <param name="Ram">The values of Ram; required when the kind is "ram".</param>
+/// <param name="Reflect">The values of Reflect; required when the kind is "reflect".</param>
 public sealed record SignatureParameters(
     [property: JsonPropertyName("kind"), JsonRequired, JsonConverter(typeof(JsonStringEnumConverter<SignatureKind>))] SignatureKind Kind,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -25,7 +26,8 @@ public sealed record SignatureParameters(
     [property: JsonPropertyName("seconds"), JsonRequired] double Seconds,
     [property: JsonPropertyName("cooldown"), JsonRequired] double Cooldown,
     [property: JsonPropertyName("overcharge")] OverchargeParameters? Overcharge = null,
-    [property: JsonPropertyName("ram")] RamParameters? Ram = null)
+    [property: JsonPropertyName("ram")] RamParameters? Ram = null,
+    [property: JsonPropertyName("reflect")] ReflectParameters? Reflect = null)
 {
     private const string Prefix = "signature";
 
@@ -50,9 +52,10 @@ public sealed record SignatureParameters(
         {
             SignatureKind.Overcharge => Overcharge is null ? DataChecks.Missing($"{Prefix}.overcharge") : Overcharge.Error($"{Prefix}.overcharge"),
             SignatureKind.Ram => Ram is null ? DataChecks.Missing($"{Prefix}.ram") : Ram.Error($"{Prefix}.ram"),
+            SignatureKind.Reflect => Reflect is null ? DataChecks.Missing($"{Prefix}.reflect") : Reflect.Error($"{Prefix}.reflect"),
 
             // The enum converter also accepts numbers, so a value outside the enum can arrive here.
-            _ => $"'{Prefix}.kind' must be \"overcharge\" or \"ram\".",
+            _ => $"'{Prefix}.kind' must be \"overcharge\", \"ram\" or \"reflect\".",
         };
     }
 
