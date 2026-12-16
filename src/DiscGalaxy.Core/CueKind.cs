@@ -33,6 +33,9 @@ public enum CueKind
     /// <summary>The ship's Overcharge ran out in this step, so its recharge stops for a while.</summary>
     OverchargeEnd,
 
+    /// <summary>The ship's Ram started its lunge in this step.</summary>
+    RamStart,
+
     /// <summary>The exit portal opened in this step.</summary>
     PortalOpen,
 

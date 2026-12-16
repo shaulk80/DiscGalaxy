@@ -12,6 +12,9 @@ public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOn
     /// <summary>The indexes of the targets that struck the ship in the step (<see cref="ITarget.Strike"/>), in <see cref="Fight.Targets"/>.</summary>
     public IReadOnlyList<int> Strikers { get; init; } = [];
 
+    /// <summary>The targets the ramming ship met in the step (<see cref="Ramming"/>).</summary>
+    public IReadOnlyList<RamHit> Rams { get; init; } = [];
+
     /// <summary>The rounds and missiles fired in the step, the player's first, then the targets'.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
 

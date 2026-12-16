@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The hull's signature system on the HUD (decision 0033): a box with its key and name, where it stands and a bar.
-/// Running, the bar drains in gold with the seconds left; in Overcharge's aftermath it drains in grey ("no recharge");
+/// Running, the bar drains in the system's color (Overcharge gold, Ram orange) with the seconds left; in Overcharge's aftermath it drains in grey ("no recharge");
 /// cooling down, it fills in blue with the seconds to wait; ready, it is full and the box bright. Hidden for a hull
 /// without a signature system.
 /// </summary>
@@ -65,7 +65,7 @@ public partial class SignatureHudView : Control
         DrawString(font, baseline, Status(phase), HorizontalAlignment.Right, width, FontSize, TextColor);
 
         var bar = new Rect2(0, Size.Y - BarHeight, Size.X * (float)BarFraction(parameters, phase), BarHeight);
-        DrawRect(bar, BarColor(phase));
+        DrawRect(bar, BarColor(parameters.Kind, phase));
     }
 
     private string Status(SignaturePhase phase)
@@ -91,11 +91,11 @@ public partial class SignatureHudView : Control
         };
     }
 
-    private static Color BarColor(SignaturePhase phase)
+    private static Color BarColor(SignatureKind kind, SignaturePhase phase)
     {
         return phase switch
         {
-            SignaturePhase.Running => SignatureColors.Overcharge,
+            SignaturePhase.Running => SignatureColors.Running(kind),
             SignaturePhase.Afterward => SignatureColors.Stalled,
             _ => ReadyColor,
         };

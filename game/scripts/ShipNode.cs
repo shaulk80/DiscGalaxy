@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the player's ship as the fight (<see cref="FightNode"/>) last left it: the hull, the afterburner flame from
-/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, a gun on each slot's pod pointing along its aim, the raised shield, and a pulsing gold rim while Overcharge runs. A hit on the shield
+/// its engine, the dash's side jets from its thrusters (a forward dash shows the afterburner flame), an arrow of its velocity, a gun on each slot's pod pointing along its aim, the raised shield, a pulsing gold rim while Overcharge runs, and while Ram runs a hot glow on the side of the hull that leads the lunge, with the afterburner flame or the side jets that push it that way. A hit on the shield
 /// flashes its ring and ripples along it from where it struck; a hit that reached the hull flashes the hull white-hot
 /// (the combat view throws its sparks). Draws nothing until it has its hull, and nothing once the hull is gone (the
 /// combat view draws it bursting and breaking up).
@@ -36,6 +36,12 @@ public partial class ShipNode : Node2D
     /// <summary>What the hull's signature system does, or null for a hull without one.</summary>
     private SignatureKind? _signature;
 
+    /// <summary>The hull outline in ship coordinates, for the side that leads Ram's lunge.</summary>
+    private Polygon? _hullShape;
+
+    /// <summary>Ram's values, for the width of the side that rams (<see cref="RamParameters.HalfAngle"/>); null for a hull without Ram.</summary>
+    private RamParameters? _ram;
+
     /// <summary>Pixels of the shield ring from the ship's center (<see cref="ShieldParameters.Radius"/>).</summary>
     private float _shieldRadius;
 
@@ -62,6 +68,8 @@ public partial class ShipNode : Node2D
         _hull = [.. ship.HullShape.Corners.Select(corner => corner.ToGodot())];
         _hullId = ship.Id;
         _signature = ship.Signature?.Kind;
+        _hullShape = ship.HullShape;
+        _ram = ship.Signature?.Kind == SignatureKind.Ram ? ship.Signature.Ram : null;
         _shieldRadius = (float)ship.Shield.Radius;
         _fullHull = ship.HullPoints;
         _engine = ship.Mounts.Engine.Point.ToGodot();
@@ -128,25 +136,32 @@ public partial class ShipNode : Node2D
         DrawSetTransform(Vector2.Zero, -Rotation, Vector2.One);
         _painter.DrawVelocity(this, _ship.Motion.Velocity.ToGodot());
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        if (_ship.Afterburner.On || _ship.Dash.Direction == DashDirection.Forward)
+        var ramming = Runs(SignatureKind.Ram);
+        var push = ramming && _ship.Dash.Direction == DashDirection.None ? LungePush() : _ship.Dash.Direction;
+        if (_ship.Afterburner.On || push == DashDirection.Forward)
         {
             _painter.DrawAfterburner(this, _engine);
         }
 
-        // A dash to the right pushes off the left flank, and the other way round.
-        if (_ship.Dash.Direction == DashDirection.Right)
+        // A push to the right comes off the left flank, and the other way round.
+        if (push == DashDirection.Right)
         {
             _painter.DrawSideDash(this, _leftThrusters, -1);
         }
-        else if (_ship.Dash.Direction == DashDirection.Left)
+        else if (push == DashDirection.Left)
         {
             _painter.DrawSideDash(this, _rightThrusters, 1);
         }
 
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        if (_signature == SignatureKind.Overcharge && _ship.Signature.IsRunning)
+        if (Runs(SignatureKind.Overcharge))
         {
             StylePainter.DrawOvercharge(this, _hull);
+        }
+
+        if (ramming)
+        {
+            StylePainter.DrawRam(this, LeadingSide());
         }
 
         _painter.DrawShip(this, _hullId, _hull, Rotation, (float)(_ship.Hull / _fullHull), _hullFlash > 0);
@@ -157,6 +172,44 @@ public partial class ShipNode : Node2D
         }
 
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+    }
+
+    /// <summary>Ram's lunge relative to the nose, in radians: positive toward the ship's right.</summary>
+    private double LungeAngle()
+    {
+        return Mathf.Wrap(RamParameters.Leading(_ship.Motion) - _ship.Motion.Heading, -Mathf.Pi, Mathf.Pi);
+    }
+
+    /// <summary>What pushes the lunge on: the afterburner within 45 degrees of the nose, a flank's jets off to a side; nothing backward.</summary>
+    private DashDirection LungePush()
+    {
+        var angle = LungeAngle();
+        return System.Math.Abs(angle) switch
+        {
+            <= Mathf.Pi / 4 => DashDirection.Forward,
+            <= 3 * Mathf.Pi / 4 => angle > 0 ? DashDirection.Right : DashDirection.Left,
+            _ => DashDirection.None,
+        };
+    }
+
+    /// <summary>The part of the hull outline that leads the lunge and rams, in ship coordinates; empty for a hull without Ram.</summary>
+    private Vector2[] LeadingSide()
+    {
+        if (_ram is null || _hullShape is null)
+        {
+            return [];
+        }
+
+        // Turned so the lunge lies along +X, the side never spans the half turn where angles wrap round.
+        var angle = LungeAngle();
+        var turned = _hullShape.Placed(Vec2.Zero, -angle);
+        return [.. OutlineArc.Between(turned, -_ram.HalfAngle, _ram.HalfAngle).Select(point => point.Rotated(angle).ToGodot())];
+    }
+
+    /// <summary>True while the hull's signature system is of that kind and runs.</summary>
+    private bool Runs(SignatureKind kind)
+    {
+        return _signature == kind && _ship.Signature.IsRunning;
     }
 
     private static Vector2[] Points(IEnumerable<HullPoint> points)

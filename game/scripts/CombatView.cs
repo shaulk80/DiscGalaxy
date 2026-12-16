@@ -65,6 +65,11 @@ public partial class CombatView : Node2D
             _effects.Add(blast);
         }
 
+        foreach (var ram in step.Rams)
+        {
+            _effects.Add(ram, step.Fight.Targets);
+        }
+
         foreach (var striker in step.Strikers)
         {
             _effects.AddStrike(striker);

@@ -46,12 +46,29 @@ public readonly record struct Signature(double Running, double Afterward, double
         var pressed = held && !Held;
         if (pressed && parameters is not null && cooldown <= 0 && energy.Amount >= parameters.Energy)
         {
-            return new SignatureStep(new Signature(parameters.Seconds, 0, parameters.Cooldown, held), energy.Spend(parameters.Energy));
+            return new SignatureStep(new Signature(parameters.Seconds, 0, parameters.Cooldown, held), energy.Spend(parameters.Energy), Started: true);
         }
 
         var running = Math.Max(0, Running - deltaSeconds);
         var afterward = IsRunning && running <= 0 ? parameters?.AfterSeconds ?? 0 : Math.Max(0, Afterward - deltaSeconds);
         return new SignatureStep(new Signature(running, afterward, cooldown, held), energy);
+    }
+
+    /// <summary>Stopped before its time (Ram, when it met a target): its aftermath begins now; the cooldown runs on.</summary>
+    public Signature Stopped(SignatureParameters? parameters)
+    {
+        if (!IsRunning)
+        {
+            return this;
+        }
+
+        return this with { Running = 0, Afterward = parameters?.AfterSeconds ?? 0 };
+    }
+
+    /// <summary>The values of Ram while it runs; null when it does not run or the hull's system is not Ram.</summary>
+    public RamParameters? Ramming(SignatureParameters? parameters)
+    {
+        return IsRunning && parameters is { Kind: SignatureKind.Ram, Ram: { } ram } ? ram : null;
     }
 
     /// <summary>How many times as fast as usual the bar recharges now: Overcharge's factor while it runs, 0 in its aftermath, otherwise 1.</summary>

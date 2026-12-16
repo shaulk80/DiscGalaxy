@@ -77,7 +77,10 @@ public class FightCuesTests
     [InlineData(0.0, 4.0, true, SignatureKind.Overcharge, new CueKind[0])]
     [InlineData(0.1, 0.0, true, SignatureKind.Overcharge, new CueKind[0])]
     [InlineData(0.0, 4.0, false, null, new CueKind[0])]
-    public void Overcharge_cues_its_start_and_its_end_in_a_fight_that_goes_on(double runningBefore, double runningAfter, bool decided, SignatureKind? signature, CueKind[] expected)
+    [InlineData(0.0, 0.5, false, SignatureKind.Ram, new[] { CueKind.RamStart })]
+    [InlineData(0.1, 0.0, false, SignatureKind.Ram, new CueKind[0])]
+    [InlineData(0.0, 0.5, true, SignatureKind.Ram, new CueKind[0])]
+    public void A_signature_cues_its_start_and_Overcharge_its_end_in_a_fight_that_goes_on(double runningBefore, double runningAfter, bool decided, SignatureKind? signature, CueKind[] expected)
     {
         var start = Core.Ship.Start(TestShipParameters.Default);
         var before = start with { Signature = Signature.Ready with { Running = runningBefore } };

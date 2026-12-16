@@ -65,6 +65,19 @@ public class HullCatalogTests
               },
         """);
 
+    /// <summary>The valid hull under another id, with Ram (decision 0034).</summary>
+    private static readonly string RamHull = ValidHull.Replace("\"dart\"", "\"rammer\"").Replace("\"hullPoints\": 80,", """
+              "hullPoints": 80,
+              "signature": {
+                "kind": "ram",
+                "name": "Ram",
+                "energy": 35,
+                "seconds": 0.5,
+                "cooldown": 7,
+                "ram": { "speed": 950, "damage": 60, "halfAngle": 0.7 }
+              },
+        """);
+
     private static readonly IReadOnlyList<HullSlot> Slots =
     [
         new(MountKind.Turret, new(-6, -5), "autocannon"),
@@ -310,6 +323,36 @@ public class HullCatalogTests
     public void Bad_or_missing_signature_values_return_an_error_naming_the_hull_data(string validText, string badText)
     {
         var json = Catalog(SignedHull);
+        var bad = json.Replace(validText, badText);
+        Assert.NotEqual(json, bad);
+
+        var result = HullCatalog.Parse(bad);
+
+        Assert.False(result.IsSuccess);
+        Assert.StartsWith("Hull data", result.Error);
+    }
+
+    [Fact]
+    public void Ram_is_parsed_with_its_values_and_no_aftermath()
+    {
+        var result = HullCatalog.Parse(Catalog(RamHull));
+
+        Assert.True(result.IsSuccess, result.Error);
+        var expected = new SignatureParameters(SignatureKind.Ram, "Ram", 35, 0.5, 7, Ram: new RamParameters(950, 60, 0.7));
+        Assert.Equal(expected, result.Value!.Hulls[0].Signature);
+        Assert.Equal(0, expected.AfterSeconds);
+    }
+
+    [Theory]
+    [InlineData("\"ram\": {", "\"unused\": {")]
+    [InlineData("\"speed\": 950", "\"speed\": 0")]
+    [InlineData("\"damage\": 60", "\"damage\": -5")]
+    [InlineData("\"halfAngle\": 0.7", "\"halfAngle\": 0")]
+    [InlineData("\"halfAngle\": 0.7", "\"halfAngle\": 1.6")]
+    [InlineData("\"cooldown\": 7", "\"cooldown\": 0.4")]
+    public void Bad_or_missing_ram_values_return_an_error_naming_the_hull_data(string validText, string badText)
+    {
+        var json = Catalog(RamHull);
         var bad = json.Replace(validText, badText);
         Assert.NotEqual(json, bad);
 

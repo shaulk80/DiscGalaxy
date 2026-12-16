@@ -3,8 +3,9 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The player's ship for one step: its motion, its shared energy bar, its afterburner, shield, dash and signature
 /// system, and the hull points it has left. <see cref="Step"/> pays the afterburner, the shield, a dash and a start
-/// of the signature system from the bar, recharges the bar (as fast as the signature system lets it), moves the ship,
-/// then bounces it off the arena's wall and asteroids. <see cref="Struck"/> takes a hit.
+/// of the signature system from the bar, recharges the bar (as fast as the signature system lets it), moves the ship
+/// (a dash or a start of Ram, at the aim point, kicks it first, and it keeps its speed while either runs), then bounces it off the
+/// arena's wall and asteroids. <see cref="Struck"/> takes a hit.
 /// </summary>
 public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSystem Afterburner, HeldSystem Shield, double Hull, Dash Dash)
 {
@@ -20,7 +21,8 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
 
     public bool IsDestroyed => Hull <= 0;
 
-    public Ship Step(ShipInput input, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)
+    /// <param name="aim">The mouse point in the world, where a start of Ram sends the ship; null sends it along the nose.</param>
+    public Ship Step(ShipInput input, ShipParameters parameters, ArenaLayout arena, double deltaSeconds, Vec2? aim = null)
     {
         var afterburner = Afterburner.Step(input.Afterburner, Energy, parameters.Afterburner.EnergyPerSecond, deltaSeconds);
         var shield = Shield.Step(input.Shield, afterburner.Energy, parameters.Shield.EnergyPerSecond, deltaSeconds);
@@ -28,16 +30,35 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
         var signature = Signature.Step(input.Signature, dash.Energy, parameters.Signature, deltaSeconds);
         var recharge = parameters.Energy.RechargePerSecond * signature.Signature.RechargeFactor(parameters.Signature);
         var energy = signature.Energy.Recharge(recharge * deltaSeconds);
-        var kicked = ShipMotion.Kick(Motion, dash.Started, parameters.Dash.Speed);
-        var flown = ShipMotion.Step(kicked, input, afterburner.System.On, parameters.Flight, deltaSeconds, dash.Dash.Active);
+        var kicked = Kicked(dash, signature, parameters, aim);
+        var ramming = signature.Signature.Ramming(parameters.Signature) is not null;
+        var flown = ShipMotion.Step(kicked, input, afterburner.System.On, parameters.Flight, deltaSeconds, dash.Dash.Active || ramming);
         var motion = ArenaCollisions.Resolve(flown, parameters.HullShape, arena);
         return new Ship(motion, energy, afterburner.System, shield.System, Hull, dash.Dash) { Signature = signature.Signature };
+    }
+
+    /// <summary>True while Ram runs (<see cref="Signature.Ramming"/>): a target it meets now takes its damage (<see cref="Ramming"/>).</summary>
+    public bool IsRamming(ShipParameters parameters)
+    {
+        return Signature.Ramming(parameters.Signature) is not null;
     }
 
     /// <summary>What combined fire multiplies the energy of its shots by now: 1 while Overcharge runs, otherwise the hull's factor.</summary>
     public double CombinedFireFactor(ShipParameters parameters)
     {
         return Signature.CombinedFireFactor(parameters.Energy, parameters.Signature);
+    }
+
+    /// <summary>The motion after the kicks of a dash and of Ram's lunge at the aim point that started in this step, the dash's first.</summary>
+    private ShipState Kicked(DashStep dash, SignatureStep signature, ShipParameters parameters, Vec2? aim)
+    {
+        var dashed = ShipMotion.Kick(Motion, dash.Started, parameters.Dash.Speed);
+        if (!signature.Started || signature.Signature.Ramming(parameters.Signature) is not { } ram)
+        {
+            return dashed;
+        }
+
+        return ShipMotion.Lunge(dashed, aim ?? dashed.Position, ram.Speed);
     }
 
     /// <summary>

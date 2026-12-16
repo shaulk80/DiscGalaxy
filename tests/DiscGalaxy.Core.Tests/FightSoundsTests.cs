@@ -57,6 +57,7 @@ public class FightSoundsTests
     [InlineData(CueKind.Dash, FightSounds.Dash, false)]
     [InlineData(CueKind.OverchargeStart, FightSounds.Overcharge, false)]
     [InlineData(CueKind.OverchargeEnd, FightSounds.OverchargeEnd, false)]
+    [InlineData(CueKind.RamStart, FightSounds.Ram, false)]
     [InlineData(CueKind.PortalOpen, FightSounds.PortalOpen, false)]
     [InlineData(CueKind.PortalChargeStart, FightSounds.PortalCharge, false)]
     [InlineData(CueKind.PortalChargeStop, FightSounds.PortalCharge, true)]
@@ -112,6 +113,17 @@ public class FightSoundsTests
         var step = StepWith([new ShotHit(Here, target, index, broke, weapon, 5)], []);
 
         Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    [Theory]
+    [InlineData(false, false, new[] { FightSounds.RamHit })]
+    [InlineData(false, true, new[] { FightSounds.RamHit, FightSounds.Kill })]
+    [InlineData(true, false, new[] { FightSounds.ShieldHit })]
+    public void A_ram_sounds_its_crunch_on_a_hull_a_shield_hit_on_a_shield_and_a_break_up(bool shielded, bool broke, string[] expected)
+    {
+        var step = StepWith([], []) with { Rams = [new RamHit(Here, 0, shielded, broke, 30)] };
+
+        Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
     }
 
     /// <summary>A hit of 10 damage: the shield's sound for the part it took, the hull's for the rest, the break-up instead of the hull's for the last points.</summary>

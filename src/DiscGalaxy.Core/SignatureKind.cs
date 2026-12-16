@@ -5,4 +5,7 @@ public enum SignatureKind
 {
     /// <summary>The balanced hull's: combined fire without its extra cost and a fast recharge, then the recharge stops for a while.</summary>
     Overcharge,
+
+    /// <summary>The heavy hull's: an armored lunge at the mouse point; the hull's leading side deals heavy damage to the first target it meets.</summary>
+    Ram,
 }
