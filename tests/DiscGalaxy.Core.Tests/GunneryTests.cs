@@ -319,6 +319,43 @@ public class GunneryTests
     }
 
     [Fact]
+    public void A_mine_layer_lays_a_still_mine_at_its_pod_and_pays_for_it_as_a_shot()
+    {
+        IReadOnlyList<WeaponSlot> slots =
+        [
+            new WeaponSlot(TestWeapons.Cannon, 0),
+            new WeaponSlot(TestWeapons.MineLayer, 0) { Hardpoint = new Hardpoint(new Vec2(-10, 0), MountKind.Turret) },
+        ];
+
+        var volley = Fire(Moving, slots, new WeaponInput(true, new Vec2(0, 300)), activeMask: 2);
+
+        Assert.Equal(new Mine(new Vec2(-10, 0), 0, 1, TestWeapons.MineLayer.Mine!), Assert.Single(volley.Mines));
+        var laid = Assert.Single(volley.Fired);
+        Assert.Equal(WeaponKind.Mine, laid.Kind);
+        Assert.Equal(new Vec2(-10, 0), laid.Position);
+        Assert.Equal(90, volley.Ship.Energy.Amount);
+        Assert.Equal(0.5, volley.Armament.Slots[1].ReloadLeft);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 1)]
+    [InlineData(1, 0, 1)]
+    [InlineData(2, 0, 0)]
+    [InlineData(0, 2, 1)]
+    public void A_mine_layer_lays_no_mine_and_pays_nothing_while_its_cap_of_its_own_mines_is_out(int ownOut, int otherSlotOut, int expectedMines)
+    {
+        IReadOnlyList<WeaponSlot> slots = [new WeaponSlot(TestWeapons.MineLayer, 0), new WeaponSlot(TestWeapons.MineLayer, 0)];
+        var mine = new Mine(new Vec2(50, 50), 0.2, 0, TestWeapons.MineLayer.Mine!);
+        IReadOnlyList<Mine> mines = [.. Enumerable.Repeat(mine, ownOut), .. Enumerable.Repeat(mine with { Slot = 1 }, otherSlotOut)];
+
+        var volley = Gunnery.Fire(Moving, new Armament(slots, ActiveSlots.First), Drones, new WeaponInput(true, new Vec2(300, 0)), CombinedFireFactor, Step, mines);
+
+        Assert.Equal(expectedMines, volley.Mines.Count);
+        Assert.Equal(100 - (10 * expectedMines), volley.Ship.Energy.Amount);
+        Assert.Equal(expectedMines == 0, Gunnery.IsCapped(slots[0], 0, mines));
+    }
+
+    [Fact]
     public void Each_slot_fires_from_its_pod_a_turret_toward_the_aim_and_a_fixed_mount_along_the_nose()
     {
         IReadOnlyList<WeaponSlot> slots =

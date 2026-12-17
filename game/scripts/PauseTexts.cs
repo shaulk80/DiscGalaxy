@@ -49,11 +49,14 @@ public static class PauseTexts
         return $"Targets left: {left} of {all}, {outOfView} out of view";
     }
 
-    /// <summary>A slot's first line: key, weapon, whether it fires, and its reload.</summary>
-    public static string SlotLine(int index, WeaponSlot slot, bool active)
+    /// <summary>A slot's first line: key, weapon, whether it fires, and its reload, or that all its mines are out.</summary>
+    /// <param name="capped">The slot lays mines and its cap of them is out (<see cref="Gunnery.IsCapped"/>).</param>
+    public static string SlotLine(int index, WeaponSlot slot, bool active, bool capped = false)
     {
         var fires = active ? "active" : "idle";
-        var reload = slot.LockedOut ? "out of energy, release the button" : slot.IsReady ? "ready" : $"reloading {slot.ReloadLeft:0.0} s";
+        var reload = slot.LockedOut ? "out of energy, release the button"
+            : capped ? "all its mines are out"
+            : slot.IsReady ? "ready" : $"reloading {slot.ReloadLeft:0.0} s";
         return $"{index + 1}  {slot.Weapon.Name}  ({fires}, {reload})";
     }
 
@@ -70,8 +73,16 @@ public static class PauseTexts
                 $"{beam.DamagePerSecond:0} damage a second{Strip(beam.Width)}, {beam.EnergyPerSecond:0.#} energy a second, reach {beam.Range:0} px",
             WeaponKind.Missile when weapon.Missile is { } missile =>
                 $"{Times(missile.Count)}{missile.Damage:0} damage in {missile.BlastRadius:0} px, every {missile.Reload:0.##} s, {missile.EnergyPerShot:0.#} energy, {Locks(missile.Count)} near the mouse",
+            WeaponKind.Mine when weapon.Mine is { } mine =>
+                $"{mine.Damage:0} damage in {mine.BlastRadius:0} px, every {mine.Reload:0.##} s, {mine.EnergyPerShot:0.#} energy; arms in {mine.ArmSeconds:0.#} s, blows when a target comes within {mine.TriggerRadius:0} px or after {mine.LifeSeconds:0} s; {mine.Cap} out at most",
             _ => string.Empty,
         };
+    }
+
+    /// <summary>The mines a slot has out of its cap on the weapons HUD, such as "3/4"; nothing for a slot that lays no mines.</summary>
+    public static string MinesOut(WeaponParameters weapon, int minesOut)
+    {
+        return weapon.Mine is { } mine ? $"{minesOut}/{mine.Cap}" : string.Empty;
     }
 
     /// <summary>"6 x " in front of a shot of several rounds or missiles; nothing for a shot of one.</summary>

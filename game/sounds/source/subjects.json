@@ -80,6 +80,18 @@
       ]
     },
     {
+      "id": "mine",
+      "pick": "stable-audio-3-p1-s1",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.9,
+      "prompts": [
+        "A space mine dropped from a ship's hatch, a heavy metallic clunk of a latch releasing, a short mechanical clank and a faint low electronic hum starting up. Realistic cinematic sound design.",
+        "A metal proximity mine ejected from a spaceship, a solid hollow thunk with a quick servo whir and a soft rising electronic beep. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "wide-beam",
       "pick": "stable-audio-3-p1-s2",
       "models": ["stable-audio-3"],

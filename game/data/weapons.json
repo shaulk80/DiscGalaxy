@@ -119,6 +119,22 @@
       }
     },
     {
+      "id": "mine-layer",
+      "name": "Mine layer",
+      "kind": "mine",
+      "fits": ["turret"],
+      "mine": {
+        "reload": 0.6,
+        "energyPerShot": 10,
+        "damage": 25,
+        "blastRadius": 80,
+        "armSeconds": 1.0,
+        "triggerRadius": 55,
+        "lifeSeconds": 12,
+        "cap": 4
+      }
+    },
+    {
       "id": "siege-cannon",
       "name": "Siege cannon",
       "kind": "cannon",

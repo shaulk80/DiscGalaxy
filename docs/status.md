@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-16. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-17. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -25,7 +25,8 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M8 task 8 (0036): rapid, heavy autocannons; swarm missile, 4 in a fan, each its own lock; sound per weapon in data.
 - Lag at blasts fixed: one draw call each (`TriangleBatch`), #47 gone; `BurstLoadCheck` by hand in a window.
 - M8 task 9 (0037): wide beam, an 80 px strip that hits every target in it; pulse beam, a 900 px hitscan pulse every 1 s; a loop per held beam.
-- Next: M8 task 10, mines.
+- M8 task 10 (0038): mine layer, a fourth weapon kind; mines laid at the pod arm in 1 s, blow on a target within 55 px or after 12 s; 4 out per slot; never hurt the ship.
+- Next: M8 task 11, loadout screen.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19.
 

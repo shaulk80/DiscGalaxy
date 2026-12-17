@@ -123,6 +123,9 @@ public abstract class StylePainter
     /// <param name="weight">How heavy it looks, from its blast damage (<see cref="ShotWeight"/>).</param>
     public abstract void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight);
 
+    /// <summary>Draws one of the ship's mines, arming or armed and blinking (decision 0038).</summary>
+    public abstract void DrawMine(CanvasItem canvas, MineLook mine);
+
     /// <summary>Draws a puff of a missile's exhaust trail, which cools to smoke and fades as the mark ages.</summary>
     public abstract void DrawExhaust(CanvasItem canvas, FadingMark puff);
 

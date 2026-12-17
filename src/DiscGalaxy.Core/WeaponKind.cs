@@ -14,4 +14,7 @@ public enum WeaponKind
 
     /// <summary>Launches a missile that homes on the drone nearest the mouse and damages everything in its blast.</summary>
     Missile,
+
+    /// <summary>Lays a mine at the gun pod that arms after a delay and blows up when a target comes near or its time runs out (decision 0038).</summary>
+    Mine,
 }
