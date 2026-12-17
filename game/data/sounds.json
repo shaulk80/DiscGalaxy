@@ -9,6 +9,7 @@
     { "id": "scatter-gun", "volumeDb": -12, "pitchSpread": 0.05, "voices": 2 },
     { "id": "missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 2 },
     { "id": "swarm-missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 2 },
+    { "id": "mine", "volumeDb": -12, "pitchSpread": 0.06, "voices": 2 },
     { "id": "beam", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
     { "id": "wide-beam", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
     { "id": "pulse-beam", "volumeDb": -12, "pitchSpread": 0.05, "voices": 2 },

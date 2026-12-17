@@ -3,9 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Moves blast missiles for one step: each turns toward its target (<see cref="Missile.Steered"/>), then its path
 /// is checked as a swept segment. It explodes where it first touches a target that is not yet broken, an asteroid or
-/// the wall (<see cref="ShotImpacts"/>), or where it is when its time runs out. The blast takes the weapon's damage
-/// from every target that is not yet broken and whose hull reaches into its radius, except a target whose shield
-/// covers the hull point nearest the blast (<see cref="ITarget.Guards"/>); it does not hurt the player's ship.
+/// the wall (<see cref="ShotImpacts"/>), or where it is when its time runs out (<see cref="Blasting"/>).
 /// </summary>
 public static class MissileFlight
 {
@@ -37,24 +35,8 @@ public static class MissileFlight
         return new MissilesResolved(flying, struck, hits, blasts);
     }
 
-    /// <param name="targets">The targets, changed in place.</param>
-    /// <param name="hits">Gets one hit for every target the blast reaches, on its shield when that covers the blast.</param>
     private static Blast Explode(ITarget[] targets, Vec2 center, MissileParameters weapon, List<ShotHit> hits)
     {
-        for (var index = 0; index < targets.Length; index++)
-        {
-            var target = targets[index];
-            var edge = target.NearestPoint(center);
-            if (target.IsBroken || (edge - center).Length > weapon.BlastRadius)
-            {
-                continue;
-            }
-
-            var shielded = target.Guards(center);
-            targets[index] = shielded ? target : target.Damaged(weapon.Damage);
-            hits.Add(new ShotHit(edge, shielded ? HitTarget.Shield : HitTarget.Target, index, targets[index].IsBroken, WeaponKind.Missile, weapon.Damage));
-        }
-
-        return new Blast(center, weapon.BlastRadius);
+        return Blasting.Explode(targets, center, weapon.Damage, weapon.BlastRadius, WeaponKind.Missile, hits);
     }
 }

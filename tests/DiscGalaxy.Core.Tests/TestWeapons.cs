@@ -68,6 +68,17 @@ public static class TestWeapons
         Sound = "swarm",
     };
 
+    /// <summary>
+    /// A mine every half second, 10 energy, 8 damage in a blast of radius 50; arms after 0.5 s, set off by a drone within
+    /// 30 px, blows on its own after 2 s; at most 2 out per slot.
+    /// </summary>
+    public static readonly WeaponParameters MineLayer = new(
+        "mines",
+        "Mine layer",
+        WeaponKind.Mine,
+        Turret,
+        Mine: new MineParameters(Reload: 0.5, EnergyPerShot: 10, Damage: 8, BlastRadius: 50, ArmSeconds: 0.5, TriggerRadius: 30, LifeSeconds: 2, Cap: 2));
+
     public static IReadOnlyList<WeaponSlot> Slots(params double[] reloadsLeft)
     {
         return [.. reloadsLeft.Select(left => new WeaponSlot(Cannon, left))];

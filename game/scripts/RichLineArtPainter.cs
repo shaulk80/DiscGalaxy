@@ -108,6 +108,11 @@ public abstract class RichLineArtPainter : LineArtPainter
         MissileArt.Draw(canvas, position, velocity, weight);
     }
 
+    public override void DrawMine(CanvasItem canvas, MineLook mine)
+    {
+        MineArt.Draw(canvas, mine);
+    }
+
     public override void DrawExhaust(CanvasItem canvas, FadingMark puff)
     {
         MissileArt.DrawPuff(canvas, puff);

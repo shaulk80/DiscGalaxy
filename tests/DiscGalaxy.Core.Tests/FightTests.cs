@@ -79,6 +79,42 @@ public class FightTests
     }
 
     [Fact]
+    public void A_mine_laid_under_the_ship_blows_up_when_its_time_runs_out_and_never_hurts_the_ship()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.MineLayer], TestArenas.Targets(Arena));
+        var laid = fight.Step(ShipInput.None, new WeaponInput(true, new Vec2(400, 0)), Parameters, Arena, Step).Fight;
+        var blasts = new List<Blast>();
+        var shipHits = 0;
+        for (var step = 0; step < 150 && blasts.Count == 0; step++)
+        {
+            var next = laid.Step(ShipInput.None, WeaponInput.None, Parameters, Arena, Step);
+            blasts.AddRange(next.Blasts);
+            shipHits += next.ShipHits.Count;
+            laid = next.Fight;
+        }
+
+        // Laid at the slot's pod, 4 px north of the ship's center, it lies there for its 2 s with no drone near, then
+        // blows up around the still ship.
+        var blast = Assert.Single(blasts);
+        Assert.Equal(new Vec2(0, -4), blast.Center);
+        Assert.Empty(laid.Mines);
+        Assert.Equal(0, shipHits);
+        Assert.Equal(Parameters.HullPoints, laid.Ship.Hull);
+        Assert.Equal([20.0, 20.0], laid.Targets.Select(drone => drone.Hull));
+    }
+
+    [Fact]
+    public void A_mine_out_lies_in_the_fight_and_holding_fire_lays_no_more_than_the_cap()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.MineLayer], TestArenas.Targets(Arena));
+
+        var held = Run(fight, new WeaponInput(true, new Vec2(400, 0)), 1.5);
+
+        Assert.Equal(2, held.Mines.Count);
+        Assert.All(held.Mines, mine => Assert.Equal(new Vec2(0, -4), mine.Position));
+    }
+
+    [Fact]
     public void A_locked_missile_turns_after_a_patrolling_drone_it_was_not_aimed_straight_at()
     {
         var fight = Fight.Start(Parameters, [TestWeapons.Missile, TestWeapons.Cannon], TestArenas.Targets(Arena));

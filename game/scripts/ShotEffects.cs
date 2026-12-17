@@ -52,6 +52,12 @@ public sealed class ShotEffects
     /// <param name="targets">The fight's targets, for the muzzle of a target that fired.</param>
     public void Add(FiredShot shot, Vec2 shipPosition, IReadOnlyList<ITarget> targets)
     {
+        // A mine is laid, not fired: it shows as itself where it lies (MineArt), with no flash at a gun's tip.
+        if (shot.Kind == WeaponKind.Mine)
+        {
+            return;
+        }
+
         var direction = shot.Direction.ToGodot();
         var launch = shot.Kind == WeaponKind.Missile;
         var size = FlashSize * ShotWeight.Of(shot.Damage) * (launch ? LaunchShare : 1);

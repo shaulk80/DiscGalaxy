@@ -96,7 +96,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         if (fight.State is { } state)
         {
             var combinedFireFactor = fight.CombinedFireFactor ?? 1;
-            _nodes.Weapons.SetArmament(state.Armament, combinedFireFactor);
+            _nodes.Weapons.SetArmament(state.Armament, state.Mines, combinedFireFactor);
             _nodes.Pause.Show(state, combinedFireFactor);
             _nodes.Hint.Visible = !state.Paused;
             _nodes.Status.Visible = !state.Paused;

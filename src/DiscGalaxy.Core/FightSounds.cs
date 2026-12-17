@@ -1,7 +1,7 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The sounds of a fight step, from what Core reports it did: every round and missile fired (the ship's by the sound
+/// The sounds of a fight step, from what Core reports it did: every round and missile fired and every mine laid (the ship's by the sound
 /// its weapon names in the data, the targets' light and heavy guns by the weight of their rounds), each held beam's loop and the afterburner from their start to their stop, the shield
 /// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
 /// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
@@ -17,6 +17,9 @@ public static class FightSounds
 
     /// <summary>A launch of the ship's whose weapon names no sound of its own.</summary>
     public const string Missile = "missile";
+
+    /// <summary>A mine laid by a mine layer that names no sound of its own (decision 0038).</summary>
+    public const string Mine = "mine";
 
     /// <summary>The loop of a held beam whose weapon names none of its own (<see cref="BeamShot.Loop"/>).</summary>
     public const string Beam = "beam";
@@ -98,7 +101,7 @@ public static class FightSounds
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
     public static readonly IReadOnlyList<string> Ids =
     [
-        Autocannon, Missile, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, Hit, ShieldHit, Kill, Strike,
+        Autocannon, Missile, Mine, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, Hit, ShieldHit, Kill, Strike,
         WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
         PortalOpen, PortalCharge, PortalJump,
     ];
@@ -148,7 +151,12 @@ public static class FightSounds
             return IsHeavy(shot.Damage, heavyRoundDamage) ? HeavyGun : HostileGun;
         }
 
-        return shot.Sound ?? (shot.Kind == WeaponKind.Missile ? Missile : Autocannon);
+        return shot.Sound ?? shot.Kind switch
+        {
+            WeaponKind.Missile => Missile,
+            WeaponKind.Mine => Mine,
+            _ => Autocannon,
+        };
     }
 
     /// <summary>The loops' starts and stops, the shield, the dash, the targets' signals and the portal's; nothing for a burst, whose rounds sound.</summary>

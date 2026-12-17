@@ -9,7 +9,8 @@ namespace DiscGalaxy.Game.Checks;
 /// arena's background: the player's tracers and the hostile ones at the weights the data gives them (the gunship's a
 /// fireball), muzzle flashes
 /// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, a wide beam burning on
-/// two targets in its strip and one stopped by cover, a pulse as it fades, and a missile with its exhaust trail.
+/// two targets in its strip and one stopped by cover, a pulse as it fades, a missile with its exhaust trail, and a mine
+/// arming, then armed through a blink.
 /// </summary>
 public partial class EffectsSheet : Node2D
 {
@@ -25,6 +26,16 @@ public partial class EffectsSheet : Node2D
 
     /// <summary>Weights of the rounds in the data: a pirate's, the autocannon's, the practice turret's, a gunship's.</summary>
     private static readonly float[] Weights = [ShotWeight.Of(4), ShotWeight.Of(5), ShotWeight.Of(15), ShotWeight.Of(25)];
+
+    /// <summary>A mine just laid, arming halfway, armed at the height of a blink, fading, and dark between blinks.</summary>
+    private static readonly MineLook[] Mines =
+    [
+        new(new Vector2(60, 670), 0, 0, 55),
+        new(new Vector2(140, 670), 0.5f, 0, 55),
+        new(new Vector2(250, 670), 1, 1, 55),
+        new(new Vector2(370, 670), 1, 0.4f, 55),
+        new(new Vector2(460, 670), 1, 0, 55),
+    ];
 
     /// <summary>The flashes' ages, as shares of their time.</summary>
     private static readonly float[] FlashAges = [0, 0.35f, 0.7f];
@@ -58,6 +69,11 @@ public partial class EffectsSheet : Node2D
             var y = 560 + (row * 45);
             painter.DrawBeam(this, new BeamView(new Vector2(500, y), new Vector2(1150, y), row == 0, 0, [], true, PulseStrengths[row]));
         }
+        foreach (var mine in Mines)
+        {
+            painter.DrawMine(this, mine);
+        }
+
         foreach (var puff in Puffs)
         {
             painter.DrawExhaust(this, puff);

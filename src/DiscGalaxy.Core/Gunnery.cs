@@ -4,7 +4,8 @@ namespace DiscGalaxy.Core;
 /// Firing: every slot reloads on its own clock; while the button is held, every active slot that is due (a loaded
 /// cannon, launcher or pulse beam, a held beam that is not out) shoots from its gun pod (<see cref="Hardpoint"/>): a turret toward the
 /// aim, a fixed mount along the nose; a cannon of several pellets and a launcher of several missiles fire them in a fan
-/// around that line, and each missile of a swarm locks a target of its own (<see cref="MissileLock.Spread"/>). The
+/// around that line, and each missile of a swarm locks a target of its own (<see cref="MissileLock.Spread"/>); a mine
+/// layer lays a mine at its pod unless its cap of mines is out (decision 0038). The
 /// shots of one step are paid together: the sum of their energy, times the combined-fire factor while more than one
 /// slot is active. When the bar cannot pay the sum, nothing fires (owner's answer, so a combined burst stays a
 /// decision), and a held beam among them goes out until the button is released.
@@ -14,12 +15,13 @@ public static class Gunnery
     /// <param name="ship">The ship after its own step, so shots leave from where it is now.</param>
     /// <param name="targets">The targets now, for a missile's lock.</param>
     /// <param name="combinedFireFactor">What combined fire multiplies the energy by now (<see cref="Ship.CombinedFireFactor"/>).</param>
-    public static Volley Fire(Ship ship, Armament armament, IReadOnlyList<ITarget> targets, WeaponInput input, double combinedFireFactor, double deltaSeconds)
+    /// <param name="mines">The ship's mines out now: a mine layer whose slot has its cap out is not due (decision 0038); null for none.</param>
+    public static Volley Fire(Ship ship, Armament armament, IReadOnlyList<ITarget> targets, WeaponInput input, double combinedFireFactor, double deltaSeconds, IReadOnlyList<Mine>? mines = null)
     {
         var slots = armament.Slots.Select(slot => slot.Reloaded(deltaSeconds, input.Fire)).ToList();
         // The returned armament holds this list, so the lockouts and reloads set below are in it.
         var reloaded = armament with { Slots = slots };
-        List<int> due = input.Fire ? [.. armament.Active.Slots(slots.Count).Where(index => slots[index].IsDue)] : [];
+        List<int> due = input.Fire ? [.. armament.Active.Slots(slots.Count).Where(index => slots[index].IsDue && !IsCapped(slots[index], index, mines ?? []))] : [];
         if (due.Count == 0)
         {
             return Volley.Quiet(ship, reloaded);
@@ -33,10 +35,15 @@ public static class Gunnery
             return Volley.Quiet(ship, reloaded);
         }
 
-        var firing = due.Select(index => slots[index]).ToList();
         due.ForEach(index => slots[index] = slots[index].Fired());
         var paid = ship with { Energy = ship.Energy.Spend(cost) };
-        return Shoot(paid, reloaded, firing, targets, input.Aim, deltaSeconds);
+        return Shoot(paid, reloaded, due, targets, input.Aim, deltaSeconds);
+    }
+
+    /// <summary>True when the slot lays mines and as many of its mines as its cap are out.</summary>
+    public static bool IsCapped(WeaponSlot slot, int index, IReadOnlyList<Mine> mines)
+    {
+        return slot.Weapon.Mine is { } layer && MineField.Out(mines, index) >= layer.Cap;
     }
 
     /// <summary>
@@ -54,17 +61,20 @@ public static class Gunnery
     }
 
     /// <summary>
-    /// The shots of the given slots, each from its pod along its own aim (<see cref="Hardpoint"/>); the energy is paid
-    /// and the reloads started already.
+    /// The shots of the given slots, each from its pod along its own aim (<see cref="Hardpoint"/>), and the mines laid at
+    /// their pods; the energy is paid and the reloads started already.
     /// </summary>
-    private static Volley Shoot(Ship ship, Armament armament, IReadOnlyList<WeaponSlot> firing, IReadOnlyList<ITarget> targets, Vec2 aimPoint, double deltaSeconds)
+    /// <param name="firing">The indexes of the slots that fire, in <see cref="Armament.Slots"/>.</param>
+    private static Volley Shoot(Ship ship, Armament armament, IReadOnlyList<int> firing, IReadOnlyList<ITarget> targets, Vec2 aimPoint, double deltaSeconds)
     {
         var rounds = new List<Round>();
         var beams = new List<BeamShot>();
         var missiles = new List<Missile>();
+        var mines = new List<Mine>();
         var fired = new List<FiredShot>();
-        foreach (var slot in firing)
+        foreach (var index in firing)
         {
+            var slot = armament.Slots[index];
             var weapon = slot.Weapon;
             var muzzle = slot.Hardpoint.Muzzle(ship.Motion, aimPoint);
             var from = muzzle.Position;
@@ -88,12 +98,16 @@ public static class Gunnery
                 case WeaponKind.Missile when weapon.Missile is { } missile:
                     var headings = missile.Directions(aim);
                     var locks = MissileLock.Spread(targets, from, aim, headings, aimPoint, missile.LockRadius);
-                    missiles.AddRange(headings.Select((heading, index) => new Missile(from, heading.Angle, missile.FlightSeconds, locks[index], missile)));
+                    missiles.AddRange(headings.Select((heading, missileIndex) => new Missile(from, heading.Angle, missile.FlightSeconds, locks[missileIndex], missile)));
                     fired.Add(new FiredShot(from, aim, WeaponKind.Missile, null, missile.Damage * missile.Count, missile.Count, weapon.Sound));
+                    break;
+                case WeaponKind.Mine when weapon.Mine is { } mine:
+                    mines.Add(new Mine(from, 0, index, mine));
+                    fired.Add(new FiredShot(from, aim, WeaponKind.Mine, null, mine.Damage, 1, weapon.Sound));
                     break;
             }
         }
 
-        return new Volley(ship, armament, rounds, beams, missiles, fired);
+        return new Volley(ship, armament, rounds, beams, missiles, fired) { Mines = mines };
     }
 }

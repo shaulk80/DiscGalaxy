@@ -25,6 +25,7 @@ public class FightSoundsTests
     [InlineData(WeaponKind.Cannon, null, 5, FightSounds.Autocannon)]
     [InlineData(WeaponKind.Cannon, null, 35, FightSounds.Autocannon)]
     [InlineData(WeaponKind.Missile, null, 20, FightSounds.Missile)]
+    [InlineData(WeaponKind.Mine, null, 25, FightSounds.Mine)]
     [InlineData(WeaponKind.Cannon, 2, 4, FightSounds.HostileGun)]
     [InlineData(WeaponKind.Cannon, 2, 19.9, FightSounds.HostileGun)]
     [InlineData(WeaponKind.Cannon, 2, 20, FightSounds.HeavyGun)]
