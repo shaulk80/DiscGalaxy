@@ -2,6 +2,8 @@
 
 Date: 2026-12-14. Proposed by Claude in M8 task 1; open for the owner's review in that task's pull request.
 
+Update 2026-12-17: the hull picker and a picked hull starting again with its starting weapons are replaced by hull cards and a pick kept per hull (decision 0039).
+
 - **One file, `game/data/hulls.json`, replaces `ship.json`:** a `hulls` list; each hull has an `id`, a `name` for the screens, and every value `ship.json` had (flight, energy, afterburner, shield, dash, hull outline, hull points, mounts). Parsed and checked by Core `HullCatalog` (decision 0004): at least one hull, unique ids, and an error names the hull, such as "Hull data: hulls[1]: 'maxSpeed' must be a positive number." The first hull is the one a session starts with; `ShipParameters` stays the record of one hull.
 - **Slots are objects:** each entry of `slots` (2 to 4, in the order of the keys 1 to 4) has a `mount` (`turret` or `fixed`), a `pod` (the gun pod's point inside the hull, moved here from `mounts.pods`) and a starting `weapon` id. `mounts` keeps the engine and the thrusters. The pod is still only drawn on the blockout; slots fire from the center until M8 task 2 (#18).
 - **Weapons say which mounts they fit:** each weapon in `weapons.json` has a `fits` list (at least one of `turret` and `fixed`). Arming a hull refuses a weapon that does not fit its slot's mount, an unknown id, or a weapon count that differs from the hull's slots. The loadout screen offers each slot only the weapons that fit it. The three weapons of stage 0 fit turrets only; the heavy hull's forward gun (task 3) will be the first that fits `fixed`.

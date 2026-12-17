@@ -1,0 +1,11 @@
+# 0039: Loadout screen: hull cards, slots by mount, each hull keeps its pick
+
+Date: 2026-12-17. M8 task 11, following the task text in `docs/plan.md` (M8: "Loadout screen: each hull with its sprite, hull points, speed, signature and slots (turret or fixed); each slot offers only the weapons that fit it; each hull keeps its own pick for the session"). Claude proposed the layout, open for the owner's review in this task's pull request. Replaces the hull picker of decision 0029.
+
+- **A card per hull, always:** under the fight list and its preview, one card per hull of `hulls.json`, in its order: the hull's sprite nose up with a gun at rest on each pod, its name, "Hull 100    Speed 600" (hull points and top speed without the afterburner), "F: Overcharge" (its signature system) and "Slots: 1 fixed, 2 turrets". The cards show even with one hull, since they now tell the hull's numbers, not only offer a choice. A card is a toggle button; the picked hull's card is darker with a bright blue edge.
+- **One scale for every icon:** the sprites are drawn at the same scale, fitted to the largest hull, so the heavy hull looks larger than the other two, as in the arena.
+- **Slots by mount:** under the cards, the picked hull's slots side by side, each named with its key and mount ("Slot 1 (key 1), fixed") above a list of only the weapons that fit it (`WeaponCatalog.Fitting`, as before).
+- **Each hull keeps its pick:** Core `Hangar` holds one loadout per hull and the hull picked. Picking a hull brings back the weapons last picked for it, its starting weapons until then; the hangar lives in the router for the session, so Refit and Start come back to it. Saving it between sessions is still #19.
+- **Fits a 1280 x 720 window:** the screen's text is one line now, and the slots lie in one row, so the cards fit between the fights and the Launch and Back buttons.
+- **Rejected:** a hull's slots listed on its card (three cards with up to four lists each would not fit, and only the picked hull's slots matter); the hull picker kept beside the cards (two ways to do one thing); each icon scaled to fill its card (the hulls' sizes would be lost); a picked hull starting again with its starting weapons (the task asks each hull to keep its pick).
+- **Revisit when:** a fourth hull or a fifth slot does not fit the row, or #19 saves the hangar between sessions.

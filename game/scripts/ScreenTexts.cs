@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
@@ -89,7 +90,7 @@ public static class ScreenTexts
                 null),
             Screen.Loadout => new MenuContent(
                 "Loadout",
-                "Pick a fight and fill the weapon slots; a weapon may fill more than one.\nIn the fight, the number keys select a slot and Alt with a number key combines them.",
+                "Pick a fight, a hull and a weapon for each slot. In the fight, the number keys select a slot, Alt with a number combines them.",
                 actions,
                 FlowAction.Back),
             _ => new MenuContent(
@@ -204,10 +205,40 @@ public static class ScreenTexts
         return $"Random fight, seed {seed}";
     }
 
-    /// <summary>How the session screen names a weapon slot, counted from 0.</summary>
-    public static string SlotName(int slot)
+    /// <summary>How the session screen names a weapon slot, counted from 0, and its mount: "Slot 1 (key 1), fixed".</summary>
+    public static string SlotName(int slot, MountKind mount)
     {
-        return $"Slot {slot + 1} (key {slot + 1})";
+        return $"Slot {slot + 1} (key {slot + 1}), {MountName(mount)}";
+    }
+
+    /// <summary>A hull card's numbers: "Hull 100    Speed 600".</summary>
+    public static string HullNumbers(ShipParameters hull)
+    {
+        return $"Hull {hull.HullPoints:0}    Speed {hull.MaxSpeed:0}";
+    }
+
+    /// <summary>A hull card's signature system on F, or that it has none.</summary>
+    public static string SignatureLine(ShipParameters hull)
+    {
+        return hull.Signature is { } signature ? $"F: {signature.Name}" : "No signature system";
+    }
+
+    /// <summary>A hull card's slots by mount, in the order the mounts first come: "Slots: 1 fixed, 2 turrets".</summary>
+    public static string MountsLine(ShipParameters hull)
+    {
+        var counts = hull.Slots.GroupBy(slot => slot.Mount).Select(group => MountCount(group.Key, group.Count()));
+        return $"Slots: {string.Join(", ", counts)}";
+    }
+
+    private static string MountCount(MountKind mount, int count)
+    {
+        var plural = count > 1 && mount == MountKind.Turret ? "s" : string.Empty;
+        return $"{count} {MountName(mount)}{plural}";
+    }
+
+    private static string MountName(MountKind mount)
+    {
+        return mount == MountKind.Fixed ? "fixed" : "turret";
     }
 
     private static string ResultLine(FightOutcome? outcome)

@@ -19,14 +19,11 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028).
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
 - M8 (hulls and weapons), 12 tasks in `docs/plan.md`; hand tests in `docs/manual/M8.md`.
-- M8 tasks 1 to 3 (0029 to 0031): `hulls.json`, slots; shots leave pods (#18); heavy hull, siege cannon.
-- M8 task 4 (0032): fast hull, fragile, cheap shield, scatter gun; no heavy weapons.
+- M8 tasks 1 to 4 (0029 to 0032): `hulls.json` with slots and pods (#18); heavy and fast hulls with their own guns.
 - M8 tasks 5 to 7 (0033 to 0035): signatures on F: Overcharge (Balanced), Ram (Heavy), Reflect (Fast).
-- M8 task 8 (0036): rapid, heavy autocannons; swarm missile, 4 in a fan, each its own lock; sound per weapon in data.
-- Lag at blasts fixed: one draw call each (`TriangleBatch`), #47 gone; `BurstLoadCheck` by hand in a window.
-- M8 task 9 (0037): wide beam, an 80 px strip that hits every target in it; pulse beam, a 900 px hitscan pulse every 1 s; a loop per held beam.
-- M8 task 10 (0038): mine layer, a fourth weapon kind; mines laid at the pod arm in 1 s, blow on a target within 55 px or after 12 s; 4 out per slot; never hurt the ship.
-- Next: M8 task 11, loadout screen.
+- M8 tasks 8 to 10 (0036 to 0038): autocannon, missile and beam variants; mines. Lag at blasts fixed (`TriangleBatch`, #47 gone).
+- M8 task 11 (0039): loadout screen with a card per hull (sprite, hull, speed, signature, slots by mount); each hull keeps its pick for the session (`Hangar`).
+- Next: M8 task 12, the owner's hand test of hulls and loadouts; closes M8.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19.
 

@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game.Checks;
+
+/// <summary>
+/// UI check of the loadout screen (M8 task 11, decision 0039), run headless by scripts/build.ps1: starts the real main
+/// scene and opens the session screen; checks a card per hull of hulls.json, in order, with its name, hull points,
+/// speed, signature and slots by mount, the first hull's card pressed; picks each hull in turn and checks that each of
+/// its slots offers exactly the weapons that fit it, set to its starting weapon; then picks weapons for two hulls and
+/// checks that each hull keeps its own, also after going back to the main menu and to the session screen again.
+/// Exits with code 0 when every step passed, 1 otherwise.
+/// Run in a window with "-- --shots=&lt;folder&gt;", it saves the screen with each hull picked as loadout-&lt;hull&gt;.png.
+/// Not exported (export_presets.cfg excludes checks/).
+/// </summary>
+public partial class LoadoutCheck : Node
+{
+    private const string MainScenePath = "res://scenes/Main.tscn";
+
+    /// <summary>The check's own settings file, so the player's is never read or written.</summary>
+    private const string SettingsPath = "user://checks/loadout-settings.json";
+
+    private const int FramesBetweenSteps = 3;
+
+    /// <summary>The game quits 0.1 s after its music stops (ScreenRouter); the check waits as long.</summary>
+    private const double QuitDelaySeconds = 0.1;
+
+    /// <summary>The picks of the session: a weapon for a slot of a hull, each kept when the other hull is flown.</summary>
+    private static readonly LoadoutCheckPick[] Picks =
+    [
+        new("heavy", 1, "beam"),
+        new("balanced", 0, "pulse-beam"),
+    ];
+
+    private ScreenRouter? _router;
+
+    private SubViewport? _screen;
+
+    private HullCatalog? _hulls;
+
+    private WeaponCatalog? _weapons;
+
+    /// <summary>The hull picked last, which the session screen shows when it comes back.</summary>
+    private string? _lastHull;
+
+    public override async void _Ready()
+    {
+        var passed = await RunSteps();
+        GD.Print(passed ? "Loadout check passed." : "Loadout check FAILED.");
+        _router?.Music?.StopAll();
+        await ToSignal(GetTree().CreateTimer(QuitDelaySeconds), SceneTreeTimer.SignalName.Timeout);
+        GetTree().Quit(passed ? 0 : 1);
+    }
+
+    private async Task<bool> RunSteps()
+    {
+        var hulls = DataFiles.LoadHulls();
+        var weapons = DataFiles.LoadWeapons();
+        _hulls = hulls.Value;
+        _weapons = weapons.Value;
+        _router = GD.Load<PackedScene>(MainScenePath)?.Instantiate() as ScreenRouter;
+        if (!CheckTools.Report(_hulls is not null && _weapons is not null && _router is not null, $"Data and {MainScenePath} load ({hulls.Error ?? weapons.Error ?? "ok"})."))
+        {
+            return false;
+        }
+
+        _router!.SettingsPath = SettingsPath;
+        var saved = SettingsFile.Save(SettingsPath, PlayerSettings.Defaults);
+        if (!CheckTools.Report(saved.IsSuccess, $"Settings: the check's file {SettingsPath} is written ({saved.Error ?? "ok"})."))
+        {
+            return false;
+        }
+
+        _screen = CheckTools.AddGameViewport(this);
+        _screen.AddChild(_router);
+        await CheckTools.WaitFrames(this, FramesBetweenSteps);
+        return await Press(Key.Enter, Screen.Loadout)
+            && ExpectTheCards()
+            && await ExpectEachHullsSlots()
+            && MakePicks()
+            && await ExpectPicksKept("on the same screen")
+            && await Press(Key.Escape, Screen.MainMenu)
+            && await Press(Key.Enter, Screen.Loadout)
+            && ExpectThePressedCard()
+            && await ExpectPicksKept("after leaving the screen");
+    }
+
+    private async Task<bool> Press(Key key, Screen expected)
+    {
+        CheckTools.PressAndRelease(_screen!, key);
+        await CheckTools.WaitFrames(this, FramesBetweenSteps);
+        var screen = _router!.State.Screen;
+        return CheckTools.Report(screen == expected, $"{key} leads to {screen}, expected {expected}.");
+    }
+
+    /// <summary>A card per hull in the data's order, each with its name and numbers; the picked hull's card is pressed.</summary>
+    private bool ExpectTheCards()
+    {
+        var cards = Panel()?.FindChild(HullCards.NodeName, true, false) is HullCards shown ? shown.Cards : [];
+        var hulls = _hulls!.Hulls;
+        var named = cards.Select(card => card.Hull?.Id).SequenceEqual(hulls.Select(hull => hull.Id));
+        var passed = CheckTools.Report(named, $"Cards: {cards.Count} for {hulls.Count} hulls ({string.Join(", ", cards.Select(card => card.Hull?.Id))}).");
+        for (var index = 0; passed && index < hulls.Count; index++)
+        {
+            passed = ExpectTheCard(cards[index], hulls[index]);
+        }
+
+        return passed && ExpectThePressedCard();
+    }
+
+    /// <summary>Only the card of the hull picked is pressed.</summary>
+    private bool ExpectThePressedCard()
+    {
+        var cards = Panel()?.FindChild(HullCards.NodeName, true, false) is HullCards shown ? shown.Cards : [];
+        var pressed = cards.Where(card => card.ButtonPressed).Select(card => card.Hull?.Id).ToList();
+        return CheckTools.Report(pressed.SequenceEqual([_router!.Loadout?.Hull]), $"Cards: pressed {string.Join(", ", pressed)}, the picked hull is {_router.Loadout?.Hull}.");
+    }
+
+    private static bool ExpectTheCard(HullCard card, ShipParameters hull)
+    {
+        var lines = card.Lines;
+        var mounts = hull.Slots.Select(slot => slot.Mount).Distinct().Select(mount => mount == MountKind.Fixed ? "fixed" : "turret");
+        var shows = lines.Length == 4
+            && lines[0] == hull.Name
+            && lines[1].Contains($"{hull.HullPoints:0}", StringComparison.Ordinal)
+            && lines[1].Contains($"{hull.MaxSpeed:0}", StringComparison.Ordinal)
+            && lines[2].Contains(hull.Signature?.Name ?? "No signature", StringComparison.Ordinal)
+            && mounts.All(mount => lines[3].Contains(mount, StringComparison.Ordinal));
+        return CheckTools.Report(shows, $"Card {hull.Id}: {string.Join(" | ", lines)}.");
+    }
+
+    /// <summary>Picks each hull: its slots show, each offering exactly the weapons that fit it and set to its starting weapon.</summary>
+    private async Task<bool> ExpectEachHullsSlots()
+    {
+        foreach (var hull in _hulls!.Hulls)
+        {
+            PickHull(hull.Id);
+            await CheckTools.WaitFrames(this, 1);
+            if (!ExpectThePressedCard() || !ExpectTheSlots(hull, hull.StartingWeapons))
+            {
+                return false;
+            }
+
+            CheckTools.SaveShot(_screen!, $"loadout-{hull.Id}");
+        }
+
+        return true;
+    }
+
+    private bool ExpectTheSlots(ShipParameters hull, IReadOnlyList<string> weaponIds)
+    {
+        var rows = Panel()?.FindChild(LoadoutPanel.SlotRowsName, true, false) as SlotRows;
+        var passed = CheckTools.Report(rows is not null && _router!.Loadout?.Hull == hull.Id, $"Slots: {hull.Id} picked, its slot rows shown: {rows is not null}.");
+        for (var slot = 0; passed && slot < hull.Slots.Count; slot++)
+        {
+            var fitting = _weapons!.Fitting(hull, slot).Select(weapon => weapon.Name).ToList();
+            var offered = rows!.Offered(slot);
+            var picked = _weapons.Weapons.FirstOrDefault(weapon => weapon.Id == weaponIds[slot])?.Name;
+            var shows = offered.SequenceEqual(fitting) && rows.Shown(slot) == picked && _router!.Loadout?.Slots[slot] == weaponIds[slot];
+            passed = CheckTools.Report(shows, $"Slots: {hull.Id} slot {slot + 1} ({hull.Slots[slot].Mount}) offers {string.Join(", ", offered)}; shows {rows.Shown(slot)}, expected {picked}.");
+        }
+
+        return passed && CheckTools.Report(rows!.Offered(hull.Slots.Count).Count == 0, $"Slots: {hull.Id} shows no slot past its {hull.Slots.Count}.");
+    }
+
+    /// <summary>Picks each weapon of <see cref="Picks"/> on its hull, one hull after the other.</summary>
+    private bool MakePicks()
+    {
+        foreach (var pick in Picks)
+        {
+            PickHull(pick.Hull);
+            Panel()?.Pick(pick.Slot, pick.Weapon);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The hull picked last is still picked; then each hull of <see cref="Picks"/>, flown again from the last to the
+    /// first, shows its own pick in its slot and its other slots at their starting weapons.
+    /// </summary>
+    private async Task<bool> ExpectPicksKept(string when)
+    {
+        var passed = CheckTools.Report(_router!.Loadout?.Hull == _lastHull, $"Picks {when}: the picked hull is {_router.Loadout?.Hull}, expected {_lastHull}.");
+        for (var index = Picks.Length - 1; passed && index >= 0; index--)
+        {
+            var pick = Picks[index];
+            PickHull(pick.Hull);
+            await CheckTools.WaitFrames(this, 1);
+            var hull = _hulls!.Find(pick.Hull)!;
+            passed = ExpectTheSlots(hull, Loadout.Starting(hull).Pick(pick.Slot, pick.Weapon).Slots);
+        }
+
+        return CheckTools.Report(passed, $"Picks {when}: each hull keeps its own weapons.");
+    }
+
+    private void PickHull(string hullId)
+    {
+        Panel()?.PickHull(hullId);
+        _lastHull = hullId;
+    }
+
+    private LoadoutPanel? Panel()
+    {
+        return _router!.FindChild(LoadoutPanel.NodeName, true, false) as LoadoutPanel;
+    }
+}
