@@ -7,8 +7,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
-/// It keeps the loadout and the picked fight for the session: the loadout starts as the first hull of hulls.json with
-/// its starting weapons, the fight as
+/// It keeps the hangar (the hull picked and each hull's weapons, <see cref="Hangar"/>) and the picked fight for the
+/// session: the hangar starts with the first hull of hulls.json and every hull at its starting weapons, the fight as
 /// the first the session screen lists; that screen changes them, every fight is set up with them, and Refit and Start
 /// come back to them. Each launch of a random fight draws a new seed, which the result screen shows with the report of
 /// the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
@@ -33,7 +33,7 @@ public partial class ScreenRouter : Node
 
     private WeaponCatalog? _catalog;
 
-    private Loadout? _loadout;
+    private Hangar? _hangar;
 
     private IReadOnlyList<FightGroupPreview> _fightGroups = [];
 
@@ -51,8 +51,11 @@ public partial class ScreenRouter : Node
     /// <summary>The current screen and last fight outcome; read by the shell flow check.</summary>
     public FlowState State => _state;
 
-    /// <summary>The weapons picked for the slots, or null when the data did not load; read by the shell flow check.</summary>
-    public Loadout? Loadout => _loadout;
+    /// <summary>The hull picked and its weapons, or null when the data did not load; read by the shell flow and loadout checks.</summary>
+    public Loadout? Loadout => _hangar?.Current;
+
+    /// <summary>Every hull's weapons and the hull picked, or null when the data did not load; read by the loadout check.</summary>
+    public Hangar? Hangar => _hangar;
 
     /// <summary>The id of the fight picked on the session screen, at first the first it lists; null when the fight data did not load. Read by the shell flow check.</summary>
     public string? FightId => _fightId;
@@ -105,7 +108,7 @@ public partial class ScreenRouter : Node
 
         _hulls = hulls.Value;
         _catalog = catalog.Value;
-        _loadout = Loadout.Starting(_hulls.First);
+        _hangar = Hangar.Starting(_hulls);
         var fights = DataFiles.LoadFightPreview();
         if (fights.Value is null)
         {
@@ -138,9 +141,10 @@ public partial class ScreenRouter : Node
         GD.Print($"DiscGalaxy: fight {fightId} picked.");
     }
 
-    private void OnLoadoutChanged(Loadout loadout)
+    private void OnHangarChanged(Hangar hangar)
     {
-        _loadout = loadout;
+        _hangar = hangar;
+        var loadout = hangar.Current;
         GD.Print($"DiscGalaxy: loadout {loadout.Hull} with {string.Join(", ", loadout.Slots)}.");
     }
 
@@ -242,14 +246,14 @@ public partial class ScreenRouter : Node
 
     private LoadoutPanel? CreateLoadoutPanel()
     {
-        if (_hulls is null || _catalog is null || _loadout is null)
+        if (_hulls is null || _catalog is null || _hangar is null)
         {
             return null;
         }
 
         var panel = new LoadoutPanel();
-        panel.Setup(_hulls, _catalog, _loadout, _fightGroups, _fightId);
-        panel.LoadoutChanged += OnLoadoutChanged;
+        panel.Setup(_hulls, _catalog, _hangar, _fightGroups, _fightId);
+        panel.HangarChanged += OnHangarChanged;
         panel.FightPicked += OnFightPicked;
         return panel;
     }
@@ -263,7 +267,7 @@ public partial class ScreenRouter : Node
         }
 
         _seed = IsRandom(_fightId) ? NewSeed() : null;
-        arena.Setup(_loadout, _fightId, _seed ?? 0);
+        arena.Setup(Loadout, _fightId, _seed ?? 0);
         _report = null;
         arena.FightEnded += report => _report = report;
 

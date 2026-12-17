@@ -70,7 +70,8 @@ public partial class FightListView : HBoxContainer
             return false;
         }
 
-        button.SetPressedNoSignal(true);
+        // Setting ButtonPressed lets go of the group's other button (SetPressedNoSignal would not); only a click emits Pressed.
+        button.ButtonPressed = true;
         FightPicked?.Invoke(Find(fightId));
         return true;
     }

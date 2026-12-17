@@ -8,17 +8,18 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The middle of the session screen: the fight list by group (<see cref="FightListView"/>) beside what the picked
-/// fight brings (<see cref="EnemyPreview"/>), a hull picker when there is more than one hull, then the hull's slots
-/// (<see cref="SlotRows"/>). Choosing a fight reports its id; choosing a hull or a weapon reports the new loadout (a
-/// new hull starts with its starting weapons). <see cref="Setup"/> comes before the panel enters the tree.
+/// fight brings (<see cref="EnemyPreview"/>), a card per hull (<see cref="HullCards"/>), then the picked hull's slots
+/// (<see cref="SlotRows"/>). Choosing a fight reports its id; choosing a hull or a weapon reports the new hangar, in
+/// which each hull keeps the weapons picked for it (<see cref="Hangar"/>). <see cref="Setup"/> comes before the panel
+/// enters the tree.
 /// </summary>
 public partial class LoadoutPanel : VBoxContainer
 {
     /// <summary>The node name, so the shell flow check can find the panel.</summary>
     public const string NodeName = "LoadoutPanel";
 
-    /// <summary>The hull picker's node name, so the shell flow check can find it.</summary>
-    public const string HullPickerName = "HullPicker";
+    /// <summary>The slot rows' node name, so the loadout check can find them.</summary>
+    public const string SlotRowsName = "SlotRows";
 
     private const int ColumnSeparation = 48;
 
@@ -26,32 +27,34 @@ public partial class LoadoutPanel : VBoxContainer
 
     private EnemyPreview? _preview;
 
+    private HullCards? _hullCards;
+
     private SlotRows? _slotRows;
 
     private HullCatalog? _hulls;
 
     private WeaponCatalog? _weapons;
 
-    private Loadout? _loadout;
+    private Hangar? _hangar;
 
     private IReadOnlyList<FightGroupPreview> _groups = [];
 
     private string? _fightId;
 
-    /// <summary>The loadout after a hull or a weapon was picked.</summary>
-    public event Action<Loadout>? LoadoutChanged;
+    /// <summary>The hangar after a hull or a weapon was picked.</summary>
+    public event Action<Hangar>? HangarChanged;
 
     /// <summary>The id of the fight picked.</summary>
     public event Action<string>? FightPicked;
 
-    /// <param name="loadout">The hull and weapons picked so far.</param>
+    /// <param name="hangar">The hull picked so far and the weapons picked for each hull.</param>
     /// <param name="groups">The fights to offer by group; empty when the fight data did not load, and then the list and preview are left out.</param>
     /// <param name="fightId">The fight picked so far.</param>
-    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Loadout loadout, IReadOnlyList<FightGroupPreview> groups, string? fightId)
+    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Hangar hangar, IReadOnlyList<FightGroupPreview> groups, string? fightId)
     {
         _hulls = hulls;
         _weapons = weapons;
-        _loadout = loadout;
+        _hangar = hangar;
         _groups = groups;
         _fightId = fightId;
     }
@@ -65,12 +68,24 @@ public partial class LoadoutPanel : VBoxContainer
             AddChild(CreateFightRow());
         }
 
-        if (_hulls is { Hulls.Count: > 1 })
+        if (_hulls is not null && _hangar is not null)
         {
-            AddChild(CreateHullPicker(_hulls));
+            _hullCards = new HullCards();
+            _hullCards.Setup(_hulls.Hulls, _hangar.Picked);
+            _hullCards.HullPicked += OnHullPicked;
+            AddChild(_hullCards);
         }
 
         ShowSlots();
+    }
+
+    /// <summary>Picks a hull as the player would; the loadout check uses it. An unknown id is logged and changes nothing.</summary>
+    public void PickHull(string hullId)
+    {
+        if (_hullCards is null || !_hullCards.Pick(hullId))
+        {
+            GD.PushError($"Loadout: no hull '{hullId}' to pick.");
+        }
     }
 
     /// <summary>Picks a weapon as the player would; the shell flow check uses it. An unknown slot, or a weapon that does not fit it, is logged and changes nothing.</summary>
@@ -112,50 +127,54 @@ public partial class LoadoutPanel : VBoxContainer
         FightPicked?.Invoke(preview.Fight.Id);
     }
 
-    private OptionButton CreateHullPicker(HullCatalog hulls)
+    private void OnHullPicked(string hullId)
     {
-        var picker = new OptionButton { Name = HullPickerName, CustomMinimumSize = new Vector2(200, 0) };
-        foreach (var hull in hulls.Hulls)
+        var picked = _hangar?.PickHull(hullId);
+        if (picked?.Value is null)
         {
-            picker.AddItem(hull.Name);
+            GD.PushError($"Loadout: {picked?.Error ?? "no hangar to pick a hull in"}.");
+            return;
         }
 
-        var picked = hulls.Hulls.Select(hull => hull.Id).ToList().IndexOf(_loadout?.Hull ?? string.Empty);
-        picker.Selected = Math.Max(0, picked);
-        picker.ItemSelected += index => OnHullPicked(hulls.Hulls[(int)index]);
-        return picker;
-    }
-
-    private void OnHullPicked(ShipParameters hull)
-    {
-        _loadout = Loadout.Starting(hull);
+        ChangeHangar(picked.Value);
         ShowSlots();
-        LoadoutChanged?.Invoke(_loadout);
     }
 
     private void OnWeaponPicked(int slot, string weaponId)
     {
-        _loadout = _loadout?.Pick(slot, weaponId);
-        if (_loadout is not null)
+        if (_hangar is not null)
         {
-            LoadoutChanged?.Invoke(_loadout);
+            ChangeHangar(_hangar.Pick(slot, weaponId));
         }
     }
 
-    /// <summary>Puts the slots of the loadout's hull at the bottom, in place of those shown before.</summary>
+    private void ChangeHangar(Hangar hangar)
+    {
+        _hangar = hangar;
+        HangarChanged?.Invoke(hangar);
+    }
+
+    /// <summary>Puts the slots of the picked hull at the bottom, in place of those shown before.</summary>
     private void ShowSlots()
     {
-        _slotRows?.QueueFree();
-        _slotRows = null;
-        var hull = _loadout is null ? null : _hulls?.Find(_loadout.Hull);
-        if (hull is null || _weapons is null || _loadout is null)
+        if (_slotRows is not null)
         {
-            GD.PushError($"Loadout: no hull '{_loadout?.Hull}' or no weapon data to show the slots.");
+            // Out of the tree at once, so the new rows take the name while the old ones wait to be freed.
+            RemoveChild(_slotRows);
+            _slotRows.QueueFree();
+            _slotRows = null;
+        }
+
+        var loadout = _hangar?.Current;
+        var hull = loadout is null ? null : _hulls?.Find(loadout.Hull);
+        if (hull is null || _weapons is null || loadout is null)
+        {
+            GD.PushError($"Loadout: no hull '{loadout?.Hull}' or no weapon data to show the slots.");
             return;
         }
 
-        _slotRows = new SlotRows();
-        _slotRows.Setup(hull, _weapons, _loadout);
+        _slotRows = new SlotRows { Name = SlotRowsName };
+        _slotRows.Setup(hull, _weapons, loadout);
         _slotRows.WeaponPicked += OnWeaponPicked;
         AddChild(_slotRows);
     }

@@ -7,9 +7,9 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The session screen's weapon slots of one hull: for each slot its key and a list of the weapons that can go in it
-/// (<see cref="WeaponCatalog.Fitting"/>), set to the loadout's pick. Choosing a weapon reports the slot and the
-/// weapon's id; <see cref="Setup"/> comes before the rows enter the tree.
+/// The session screen's weapon slots of one hull, side by side: for each slot its key and mount (turret or fixed) above
+/// a list of the weapons that can go in it (<see cref="WeaponCatalog.Fitting"/>), set to the loadout's pick. Choosing a
+/// weapon reports the slot and the weapon's id; <see cref="Setup"/> comes before the rows enter the tree.
 /// </summary>
 public partial class SlotRows : GridContainer
 {
@@ -37,21 +37,44 @@ public partial class SlotRows : GridContainer
 
     public override void _Ready()
     {
-        Columns = 2;
         AddThemeConstantOverride("h_separation", 16);
         if (_hull is null || _catalog is null || _loadout is null)
         {
             return;
         }
 
+        // The grid fills row by row: the slots' names first, then their lists below them.
+        Columns = _hull.Slots.Count;
         for (var slot = 0; slot < _hull.Slots.Count; slot++)
         {
-            AddChild(new Label { Text = ScreenTexts.SlotName(slot) });
+            AddChild(new Label { Text = ScreenTexts.SlotName(slot, _hull.Slots[slot].Mount) });
             _choices.Add(_catalog.Fitting(_hull, slot));
+        }
+
+        for (var slot = 0; slot < _hull.Slots.Count; slot++)
+        {
             var picker = CreatePicker(slot);
             _pickers.Add(picker);
             AddChild(picker);
         }
+    }
+
+    /// <summary>The names a slot's list offers, top to bottom; empty for a slot that is not there. Read by the loadout check.</summary>
+    public IReadOnlyList<string> Offered(int slot)
+    {
+        if (slot < 0 || slot >= _pickers.Count)
+        {
+            return [];
+        }
+
+        var picker = _pickers[slot];
+        return [.. Enumerable.Range(0, picker.ItemCount).Select(picker.GetItemText)];
+    }
+
+    /// <summary>The name a slot's list shows as picked; empty for a slot that is not there. Read by the loadout check.</summary>
+    public string Shown(int slot)
+    {
+        return slot >= 0 && slot < _pickers.Count ? _pickers[slot].Text : string.Empty;
     }
 
     /// <summary>Picks a weapon as the player would; false when the slot is not there or the weapon does not fit it.</summary>
