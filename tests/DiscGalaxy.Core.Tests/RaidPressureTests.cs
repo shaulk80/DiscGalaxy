@@ -22,11 +22,11 @@ public class RaidPressureTests
     /// a fleeing ship was never struck.
     /// </summary>
     [Theory]
-    [InlineData(RaidFlight.Still, 6)]
-    [InlineData(RaidFlight.Circle, 6)]
-    [InlineData(RaidFlight.Flee, 4)]
-    [InlineData(RaidFlight.FleeWithAfterburner, 3)]
-    public void It_strikes_a_ship_that_stays_circles_or_flees(RaidFlight flight, int fewestStrikes)
+    [InlineData(ShipFlight.Still, 6)]
+    [InlineData(ShipFlight.Circle, 6)]
+    [InlineData(ShipFlight.Flee, 4)]
+    [InlineData(ShipFlight.FleeWithAfterburner, 3)]
+    public void It_strikes_a_ship_that_stays_circles_or_flees(ShipFlight flight, int fewestStrikes)
     {
         var run = Fly(flight);
 
@@ -35,11 +35,11 @@ public class RaidPressureTests
 
     /// <summary>It retreats only after a strike: a rush that misses or runs out ends in a regroup and a new signal.</summary>
     [Theory]
-    [InlineData(RaidFlight.Still)]
-    [InlineData(RaidFlight.Circle)]
-    [InlineData(RaidFlight.Flee)]
-    [InlineData(RaidFlight.FleeWithAfterburner)]
-    public void It_retreats_only_after_a_strike(RaidFlight flight)
+    [InlineData(ShipFlight.Still)]
+    [InlineData(ShipFlight.Circle)]
+    [InlineData(ShipFlight.Flee)]
+    [InlineData(ShipFlight.FleeWithAfterburner)]
+    public void It_retreats_only_after_a_strike(ShipFlight flight)
     {
         var run = Fly(flight);
 
@@ -52,18 +52,18 @@ public class RaidPressureTests
     /// ship, so a ship fleeing straight away takes a few seconds to catch up with.
     /// </summary>
     [Theory]
-    [InlineData(RaidFlight.Still)]
-    [InlineData(RaidFlight.Circle)]
-    [InlineData(RaidFlight.Flee)]
-    [InlineData(RaidFlight.FleeWithAfterburner)]
-    public void Holding_it_keeps_within_the_rush_range(RaidFlight flight)
+    [InlineData(ShipFlight.Still)]
+    [InlineData(ShipFlight.Circle)]
+    [InlineData(ShipFlight.Flee)]
+    [InlineData(ShipFlight.FleeWithAfterburner)]
+    public void Holding_it_keeps_within_the_rush_range(ShipFlight flight)
     {
         var run = Fly(flight);
 
         Assert.True(run.LongestHoldOutOfRange <= LongestHoldOutOfRange, $"{run.LongestHoldOutOfRange:0.00} s beyond the rush range in a hold");
     }
 
-    private static RaidRun Fly(RaidFlight flight)
+    private static RaidRun Fly(ShipFlight flight)
     {
         var arena = GameDataFiles.Arena();
         var ship = GameDataFiles.Ship() with { HullPoints = 1e9 };
@@ -73,40 +73,12 @@ public class RaidPressureTests
         for (var step = 0; step < Steps; step++)
         {
             var before = (Enemy)fight.Targets[0];
-            var next = fight.Step(Input(flight, fight.Ship.Motion, before, arena), WeaponInput.None, ship, arena, Step);
+            var next = fight.Step(ShipFlights.Input(flight, fight.Ship.Motion, before.Position, arena), WeaponInput.None, ship, arena, Step);
             fight = next.Fight;
             run = run.After(before, (Enemy)fight.Targets[0], fight.Ship.Motion, next.Strikers.Count);
         }
 
         return run;
-    }
-
-    private static ShipInput Input(RaidFlight flight, ShipState ship, Enemy raider, ArenaLayout arena)
-    {
-        return flight switch
-        {
-            RaidFlight.Still => ShipInput.None,
-            RaidFlight.Circle => ShipInput.None with { Thrust = 1, Turn = 0.2 },
-            _ => Fleeing(ship, raider, arena) with { Afterburner = flight == RaidFlight.FleeWithAfterburner },
-        };
-    }
-
-    /// <summary>Full thrust away from the raider; past two thirds of the arena's radius, along the wall and a little inward.</summary>
-    private static ShipInput Fleeing(ShipState ship, Enemy raider, ArenaLayout arena)
-    {
-        var away = ship.Position - raider.Position;
-        var desired = away;
-        var fromCenter = ship.Position.Length;
-        if (fromCenter > arena.Radius * 2 / 3)
-        {
-            var along = new Vec2(-ship.Position.Y, ship.Position.X);
-            var wallward = along.Dot(away) >= 0 ? along : along * -1;
-            desired = wallward + (ship.Position * (-0.3 * wallward.Length / fromCenter));
-        }
-
-        var gap = Math.Atan2(desired.Y, desired.X) - ship.Heading;
-        var turn = Math.Atan2(Math.Sin(gap), Math.Cos(gap)) * 3;
-        return ShipInput.None with { Thrust = 1, Turn = Math.Clamp(turn, -1, 1) };
     }
 
     /// <summary>
