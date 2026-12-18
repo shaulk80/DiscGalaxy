@@ -18,12 +18,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028).
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
-- M8 tasks 1 to 4 (0029 to 0032): `hulls.json` with slots and pods (#18); heavy and fast hulls with their own guns.
-- M8 tasks 5 to 7 (0033 to 0035): signatures on F: Overcharge (Balanced), Ram (Heavy), Reflect (Fast).
-- M8 tasks 8 to 10 (0036 to 0038): autocannon, missile and beam variants; mines. Lag at blasts fixed (`TriangleBatch`, #47 gone).
-- M8 task 11 (0039): loadout screen with a card per hull (sprite, hull, speed, signature, slots by mount); each hull keeps its pick for the session (`Hangar`).
-- M8 task 12: siege cannon is a turret whose shell the pilot detonates (0040). M8 closed 2026-12-18, PRs #70 to #85.
-- M9 (behavior parts, difficulty hooks) planned 2026-12-18, 7 tasks in `docs/plan.md`. Next: task 1, phases and the gunship.
+- M8 (hulls and weapons) closed 2026-12-18, PRs #70 to #85: `hulls.json` with slots and pods, heavy and fast hulls (0029 to 0032); signatures on F (0033 to 0035); cannon, missile and beam variants, mines (0036 to 0038); loadout screen with hull cards, picks kept per session (0039); siege cannon shell the pilot detonates (0040).
+- M9 (behavior parts, difficulty hooks) planned 2026-12-18, 7 tasks in `docs/plan.md`.
+- M9 task 1 (0041): enemies as named phases with shared parts (`PhaseRunner`, `PhaseState`); the gunship is one stand-off phase, flies as before (`SameFlightTests`); hand test ok (`docs/manual/M9.md`). Next: task 2, pirates.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19, fixed mounts #84.
 
