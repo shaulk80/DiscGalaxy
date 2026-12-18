@@ -23,7 +23,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M8 tasks 8 to 10 (0036 to 0038): autocannon, missile and beam variants; mines. Lag at blasts fixed (`TriangleBatch`, #47 gone).
 - M8 task 11 (0039): loadout screen with a card per hull (sprite, hull, speed, signature, slots by mount); each hull keeps its pick for the session (`Hangar`).
 - M8 task 12: siege cannon is a turret whose shell the pilot detonates (0040). M8 closed 2026-12-18, PRs #70 to #85.
-- Next: M9, behavior parts and difficulty hooks; plan its tasks first (`docs/plan.md`).
+- M9 (behavior parts, difficulty hooks) planned 2026-12-18, 7 tasks in `docs/plan.md`. Next: task 1, phases and the gunship.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19, fixed mounts #84.
 
