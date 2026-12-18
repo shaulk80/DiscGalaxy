@@ -49,13 +49,15 @@ public static class PauseTexts
         return $"Targets left: {left} of {all}, {outOfView} out of view";
     }
 
-    /// <summary>A slot's first line: key, weapon, whether it fires, and its reload, or that all its mines are out.</summary>
+    /// <summary>A slot's first line: key, weapon, whether it fires, and its reload, or that all its mines are out or its shell is in flight.</summary>
     /// <param name="capped">The slot lays mines and its cap of them is out (<see cref="Gunnery.IsCapped"/>).</param>
-    public static string SlotLine(int index, WeaponSlot slot, bool active, bool capped = false)
+    /// <param name="shellOut">A shell the slot fired is in flight (<see cref="ShellFlight.IsOut"/>).</param>
+    public static string SlotLine(int index, WeaponSlot slot, bool active, bool capped = false, bool shellOut = false)
     {
         var fires = active ? "active" : "idle";
         var reload = slot.LockedOut ? "out of energy, release the button"
             : capped ? "all its mines are out"
+            : shellOut ? "shell in flight, click to detonate"
             : slot.IsReady ? "ready" : $"reloading {slot.ReloadLeft:0.0} s";
         return $"{index + 1}  {slot.Weapon.Name}  ({fires}, {reload})";
     }
@@ -75,6 +77,8 @@ public static class PauseTexts
                 $"{Times(missile.Count)}{missile.Damage:0} damage in {missile.BlastRadius:0} px, every {missile.Reload:0.##} s, {missile.EnergyPerShot:0.#} energy, {Locks(missile.Count)} near the mouse",
             WeaponKind.Mine when weapon.Mine is { } mine =>
                 $"{mine.Damage:0} damage in {mine.BlastRadius:0} px, every {mine.Reload:0.##} s, {mine.EnergyPerShot:0.#} energy; arms in {mine.ArmSeconds:0.#} s, blows when a target comes within {mine.TriggerRadius:0} px or after {mine.LifeSeconds:0} s; {mine.Cap} out at most",
+            WeaponKind.Shell when weapon.Shell is { } shell =>
+                $"click fires, the next click detonates; {shell.Damage:0} damage in {shell.BlastRadius:0} px, every {shell.Reload:0.##} s, {shell.EnergyPerShot:0.#} energy, reach {shell.Range:0} px",
             _ => string.Empty,
         };
     }

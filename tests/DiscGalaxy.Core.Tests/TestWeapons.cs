@@ -79,6 +79,17 @@ public static class TestWeapons
         Turret,
         Mine: new MineParameters(Reload: 0.5, EnergyPerShot: 10, Damage: 8, BlastRadius: 50, ArmSeconds: 0.5, TriggerRadius: 30, LifeSeconds: 2, Cap: 2));
 
+    /// <summary>
+    /// A shell a second, 10 energy, 8 damage in a blast of radius 50; flies 500 px/s for one second, a press detonates it
+    /// from 0.2 s on.
+    /// </summary>
+    public static readonly WeaponParameters ShellGun = new(
+        "shells",
+        "Shell gun",
+        WeaponKind.Shell,
+        Turret,
+        Shell: new ShellParameters(Reload: 1, EnergyPerShot: 10, Damage: 8, BlastRadius: 50, Speed: 500, Range: 500, ArmSeconds: 0.2));
+
     public static IReadOnlyList<WeaponSlot> Slots(params double[] reloadsLeft)
     {
         return [.. reloadsLeft.Select(left => new WeaponSlot(Cannon, left))];

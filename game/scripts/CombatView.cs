@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the ship's mines, the practice drones and turrets, the
-/// enemy ships, the rounds and missiles in flight with their locks and exhaust trails, the hostile rounds, the muzzle flashes, the
+/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds, the muzzle flashes, the
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
 /// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
 /// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
@@ -191,7 +191,7 @@ public partial class CombatView : Node2D
     }
 
     /// <summary>
-    /// The exhaust trails under the missiles, then the rounds as tracers, the beams from the turret's muzzle and the
+    /// The exhaust trails under the missiles, then the shells in their blast rings, the rounds as tracers, the beams from the turret's muzzle and the
     /// muzzle flashes, each at the muzzle of the ship or target that fired, where it is now.
     /// </summary>
     private void DrawShots(Fight fight)
@@ -204,6 +204,11 @@ public partial class CombatView : Node2D
         foreach (var missile in fight.Missiles)
         {
             _painter.DrawMissile(this, missile.Position.ToGodot(), missile.Velocity.ToGodot(), ShotWeight.Of(missile.Weapon.Damage));
+        }
+
+        foreach (var shell in fight.Shells)
+        {
+            _painter.DrawShell(this, shell);
         }
 
         foreach (var round in fight.Rounds)

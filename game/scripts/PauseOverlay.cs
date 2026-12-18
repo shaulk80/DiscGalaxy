@@ -212,7 +212,8 @@ public partial class PauseOverlay : Control
         {
             var isActive = active.Contains(index);
             var capped = Gunnery.IsCapped(slots[index], index, fight.Mines);
-            DrawString(font, new Vector2(top.X, y), PauseTexts.SlotLine(index, slots[index], isActive, capped), HorizontalAlignment.Left, -1, LineSize, isActive ? ActiveColor : IdleColor);
+            var shellOut = ShellFlight.IsOut(fight.Shells, index);
+            DrawString(font, new Vector2(top.X, y), PauseTexts.SlotLine(index, slots[index], isActive, capped, shellOut), HorizontalAlignment.Left, -1, LineSize, isActive ? ActiveColor : IdleColor);
             y += lineHeight;
             DrawString(font, new Vector2(top.X + DetailIndent, y), PauseTexts.SlotDetails(slots[index].Weapon), HorizontalAlignment.Left, -1, DetailSize, TextColor);
             y += lineHeight;

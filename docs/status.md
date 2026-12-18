@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-17. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-18. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -18,14 +18,14 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028).
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
-- M8 (hulls and weapons), 12 tasks in `docs/plan.md`; hand tests in `docs/manual/M8.md`.
 - M8 tasks 1 to 4 (0029 to 0032): `hulls.json` with slots and pods (#18); heavy and fast hulls with their own guns.
 - M8 tasks 5 to 7 (0033 to 0035): signatures on F: Overcharge (Balanced), Ram (Heavy), Reflect (Fast).
 - M8 tasks 8 to 10 (0036 to 0038): autocannon, missile and beam variants; mines. Lag at blasts fixed (`TriangleBatch`, #47 gone).
 - M8 task 11 (0039): loadout screen with a card per hull (sprite, hull, speed, signature, slots by mount); each hull keeps its pick for the session (`Hangar`).
-- Next: M8 task 12, the owner's hand test of hulls and loadouts; closes M8.
+- M8 task 12: siege cannon is a turret whose shell the pilot detonates (0040). M8 closed 2026-12-18, PRs #70 to #85.
+- Next: M9, behavior parts and difficulty hooks; plan its tasks first (`docs/plan.md`).
 - Bugs: check leaks at exit #51, flaky fled step #74.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open
 

@@ -355,6 +355,62 @@ public class GunneryTests
         Assert.Equal(expectedMines == 0, Gunnery.IsCapped(slots[0], 0, mines));
     }
 
+    /// <summary>A shell gun in slot 1 and, when combined, a cannon in slot 2; the ship flies east at 100 px/s.</summary>
+    private static Volley FireShellGun(bool fire, bool heldBefore, double reloadLeft = 0, int? shellOutOfSlot = null, int activeMask = 1, double energy = 100)
+    {
+        IReadOnlyList<WeaponSlot> slots = [new WeaponSlot(TestWeapons.ShellGun, reloadLeft), new WeaponSlot(TestWeapons.Cannon, 0)];
+        var armament = new Armament(slots, new ActiveSlots(activeMask)) { FireHeld = heldBefore };
+        IReadOnlyList<Shell> shells = shellOutOfSlot is { } slot ? [new Shell(new Vec2(0, 200), new Vec2(0, 500), 0.4, slot, TestWeapons.ShellGun.Shell!)] : [];
+        var ship = Moving with { Energy = new EnergyBar(energy, 100) };
+        return Gunnery.Fire(ship, armament, Drones, new WeaponInput(fire, new Vec2(0, 300)), CombinedFireFactor, Step, shells: shells);
+    }
+
+    [Fact]
+    public void A_press_fires_a_shell_straight_at_the_aim_without_the_ships_velocity()
+    {
+        var volley = FireShellGun(fire: true, heldBefore: false);
+
+        Assert.Equal(new Shell(Vec2.Zero, new Vec2(0, 500), 0, 0, TestWeapons.ShellGun.Shell!), Assert.Single(volley.Shells));
+        Assert.Equal(new FiredShot(Vec2.Zero, new Vec2(0, 1), WeaponKind.Shell, null, 8), Assert.Single(volley.Fired));
+        Assert.Equal(90, volley.Ship.Energy.Amount);
+        Assert.Equal(1, volley.Armament.Slots[0].ReloadLeft);
+        Assert.True(volley.Armament.FireHeld);
+        Assert.Empty(volley.Detonated);
+    }
+
+    [Theory]
+    [InlineData(true, false, 0.0, null, 100, 1, 0)]
+    [InlineData(true, true, 0.0, null, 100, 0, 0)]
+    [InlineData(false, false, 0.0, null, 100, 0, 0)]
+    [InlineData(true, false, 0.5, null, 100, 0, 0)]
+    [InlineData(true, false, 0.0, null, 9, 0, 0)]
+    [InlineData(true, false, 0.5, 0, 100, 0, 1)]
+    [InlineData(true, false, 0.0, 0, 100, 0, 1)]
+    [InlineData(true, false, 0.5, 0, 0, 0, 1)]
+    [InlineData(true, true, 0.0, 0, 100, 0, 0)]
+    [InlineData(false, true, 0.0, 0, 100, 0, 0)]
+    [InlineData(true, false, 0.0, 1, 100, 1, 0)]
+    public void A_shell_gun_acts_on_a_press_alone_and_detonates_instead_of_firing_while_its_shell_is_out(bool fire, bool heldBefore, double reloadLeft, int? shellOutOfSlot, double energy, int expectedShells, int expectedDetonated)
+    {
+        var volley = FireShellGun(fire, heldBefore, reloadLeft, shellOutOfSlot, energy: energy);
+
+        Assert.Equal(expectedShells, volley.Shells.Count);
+        Assert.Equal(expectedDetonated, volley.Detonated.Count);
+        Assert.Equal(energy - (10 * expectedShells), volley.Ship.Energy.Amount);
+    }
+
+    [Theory]
+    [InlineData(2, 0, 1)]
+    [InlineData(3, 1, 1)]
+    public void A_press_detonates_only_while_the_shells_slot_is_active_and_other_slots_fire_on(int activeMask, int expectedDetonated, int expectedRounds)
+    {
+        var volley = FireShellGun(fire: true, heldBefore: false, shellOutOfSlot: 0, activeMask: activeMask);
+
+        Assert.Equal(expectedDetonated, volley.Detonated.Count);
+        Assert.Equal(expectedRounds, volley.Rounds.Count);
+        Assert.Empty(volley.Shells);
+    }
+
     [Fact]
     public void Each_slot_fires_from_its_pod_a_turret_toward_the_aim_and_a_fixed_mount_along_the_nose()
     {

@@ -40,6 +40,7 @@ public class FightSoundsTests
     [Theory]
     [InlineData(WeaponKind.Cannon, null, "heavy-cannon", "heavy-cannon")]
     [InlineData(WeaponKind.Missile, null, "swarm-missile", "swarm-missile")]
+    [InlineData(WeaponKind.Shell, null, "heavy-cannon", "heavy-cannon")]
     [InlineData(WeaponKind.Cannon, 2, "heavy-cannon", FightSounds.HostileGun)]
     public void A_ship_shot_sounds_as_its_weapon_names_in_the_data_and_a_targets_does_not(WeaponKind kind, int? shooter, string sound, string expected)
     {

@@ -1,7 +1,7 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// A round fired, a missile launched, a beam's pulse fired or a mine laid in a step (<see cref="FightStep.Fired"/>), by the player's
+/// A round fired, a missile launched, a beam's pulse or a shell fired or a mine laid in a step (<see cref="FightStep.Fired"/>), by the player's
 /// ship or a target, for the game to show its muzzle flash and sound it. A held beam is not a shot: it burns while it
 /// fires (<see cref="FightStep.Beams"/>) and sounds as its loop.
 /// </summary>

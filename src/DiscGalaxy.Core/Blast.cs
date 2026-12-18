@@ -1,5 +1,5 @@
 namespace DiscGalaxy.Core;
 
-/// <summary>A blast missile or a mine that exploded in the last step, for the game to show.</summary>
+/// <summary>A blast missile, a shell or a mine that exploded in the last step, for the game to show.</summary>
 /// <param name="Radius">The weapon's blast radius.</param>
 public readonly record struct Blast(Vec2 Center, double Radius);

@@ -10,7 +10,7 @@ namespace DiscGalaxy.Game.Checks;
 /// fireball), muzzle flashes
 /// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, a wide beam burning on
 /// two targets in its strip and one stopped by cover, a pulse as it fades, a missile with its exhaust trail, and a mine
-/// arming, then armed through a blink.
+/// arming, then armed through a blink, and a shell in its blast ring, just fired and armed.
 /// </summary>
 public partial class EffectsSheet : Node2D
 {
@@ -36,6 +36,9 @@ public partial class EffectsSheet : Node2D
         new(new Vector2(370, 670), 1, 0.4f, 55),
         new(new Vector2(460, 670), 1, 0, 55),
     ];
+
+    /// <summary>The siege cannon's shell just fired, and armed.</summary>
+    private static readonly Shell[] Shells = [ShellAt(new Vec2(1150, 110), 0), ShellAt(new Vec2(930, 110), 1)];
 
     /// <summary>The flashes' ages, as shares of their time.</summary>
     private static readonly float[] FlashAges = [0, 0.35f, 0.7f];
@@ -74,6 +77,11 @@ public partial class EffectsSheet : Node2D
             painter.DrawMine(this, mine);
         }
 
+        foreach (var shell in Shells)
+        {
+            painter.DrawShell(this, shell);
+        }
+
         foreach (var puff in Puffs)
         {
             painter.DrawExhaust(this, puff);
@@ -83,6 +91,12 @@ public partial class EffectsSheet : Node2D
         {
             painter.DrawMissile(this, missile.Position.ToGodot(), missile.Velocity.ToGodot(), ShotWeight.Of(missile.Weapon.Damage));
         }
+    }
+
+    /// <summary>A shell with a blast of 90 px, smaller than in the weapon data so two fit the sheet, flying right.</summary>
+    private static Shell ShellAt(Vec2 position, double age)
+    {
+        return new Shell(position, new Vec2(550, 0), age, 0, new ShellParameters(2.5, 20, 50, 90, 550, 1300, 0.25));
     }
 
     /// <summary>Each flash at its ages, side by side.</summary>

@@ -1,6 +1,6 @@
 # 0031: The heavy hull, its siege cannon, and sprites named by hull id
 
-Date: 2026-12-14. Proposed by Claude in M8 task 3, following the task text in `docs/plan.md` (M8); open for the owner's review in that task's pull request. Values are starting points; balance is for M13 and M14.
+Date: 2026-12-14. Proposed by Claude in M8 task 3, following the task text in `docs/plan.md` (M8); open for the owner's review in that task's pull request. Values are starting points; balance is for M13 and M14. The fixed slot and the cannon were replaced by a shell the pilot detonates, from a turret (decision 0040, 2026-12-18).
 
 - **The heavy hull** (`heavy`, "Heavy") is slow, armored and larger: a broad, blunt outline about 104 by 84 px (the balanced hull is 68 by 60), reach 58 px, shield ring 72 px. Max speed 450 (balanced 600), acceleration 260 (400), turn rate 2.4 (3.5), afterburner to 650 (900), a dash of 700 px/s with a 1.3 s cooldown (900, 1.0 s). It takes more to break: 180 hull points (100), a bar of 130 energy (100) that refills at 14 per second (12), and a shield that costs 18 energy per second held (15).
 - **Three slots:** slot 1 is the fixed forward mount on the nose's centerline with the siege cannon, so a fight starts with it active; slots 2 and 3 are turrets on the side sponsons with the autocannon and the blast missile. A fixed mount fires along the nose (decision 0030), so the pilot aims the siege cannon by turning the hull.
