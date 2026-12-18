@@ -3,8 +3,9 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Holding off at a middle distance: the "standoff" object of an enemy's entry in game/data/enemies.json (the Brakk
-/// gunship). It keeps its nose on the lead point, closes in while the ship is farther than
+/// Holding off at a middle distance, as a whole behavior: the form the Brakk gunship had before it moved to
+/// <see cref="StandoffPart"/> (decision 0041). No enemy uses it; it stays for the side-by-side test of the two until
+/// the old behaviors are deleted (M9 task 3). It keeps its nose on the lead point, closes in while the ship is farther than
 /// <see cref="KeepDistance"/> and brakes nearer, steering around asteroids (<see cref="StandoffPilot"/>). Its gun
 /// winds up whenever the ship is within range and the lead point within the fire cone. Its turn rate (its flight
 /// values) decides how fast a ship circling it reaches its flanks.
@@ -25,7 +26,7 @@ public sealed record StandoffBehavior(
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        return StandoffPilot.Steer(enemy, this, around, deltaSeconds);
+        return StandoffPilot.Steer(enemy, KeepDistance, Clearance, around, deltaSeconds);
     }
 
     public bool MayFire(Enemy enemy, ShipState ship)

@@ -69,9 +69,17 @@ public class FightListTests
     [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].passes.fireCone' must be a positive number.")]
     [InlineData("\"phaseSeconds\": 4", "\"phaseSeconds\": 0", "'enemies[0].passes.phaseSeconds' must be a positive number.")]
     [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].passes.spacing' must be zero or a positive number.")]
-    [InlineData("\"passes\": {", "\"other\": {", "'enemies[0]' must have one behavior, 'passes', 'standoff' or 'raid'.")]
-    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }", "'enemies[0]' must have one behavior, 'passes', 'standoff' or 'raid'.")]
+    [InlineData("\"passes\": {", "\"other\": {", "'enemies[0]' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }", "'enemies[0]' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.")]
     [InlineData("\"passes\": {", "\"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 }, \"other\": {", "'enemies[0].standoff.keepDistance' must be a positive number.")]
+    [InlineData("\"passes\": {", "\"phases\": [], \"other\": {", "'enemies[0].phases' must be a list of at least one phase.")]
+    [InlineData("\"passes\": {", "\"phases\": [ null ], \"other\": {", "'enemies[0].phases[0]' must be an object.")]
+    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\" } ], \"other\": {", "'enemies[0].phases[0]' must have a part: 'standoff'.")]
+    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \" \", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": {", "'enemies[0].phases[0].name' must be a text.")]
+    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 } } ], \"other\": {", "'enemies[0].phases[0].standoff.keepDistance' must be a positive number.")]
+    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onSuccess\": \"b\" } ], \"other\": {", "'enemies[0].phases[0].onSuccess' names 'b', which is not a phase of this enemy.")]
+    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onMiss\": \"b\" }, null ], \"other\": {", "'enemies[0].phases[0].onMiss' names 'b', which is not a phase of this enemy.")]
+    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } }, { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": {", "'enemies[0].phases' has more than one phase named 'a'.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 0 }", "'enemies[0].frontShield.halfAngle' must be a positive number.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 3.2 }", "'enemies[0].frontShield.halfAngle' must be less than pi.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'enemies[0].mass' must be a positive number.")]
@@ -85,6 +93,27 @@ public class FightListTests
         var catalog = EnemyCatalog.Parse(Enemies(Fighter.Replace(good, bad)));
 
         Assert.Equal($"Enemy data: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_the_phases_in_order()
+    {
+        var phases = """
+            "phases": [
+              { "name": "far", "standoff": { "fireCone": 0.1, "keepDistance": 300, "clearance": 10 }, "onSuccess": "near", "onMiss": "far" },
+              { "name": "near", "standoff": { "fireCone": 0.2, "keepDistance": 100, "clearance": 20 } }
+            ],
+            "other": {
+            """;
+
+        var catalog = EnemyCatalog.Parse(Enemies(Fighter.Replace("\"passes\": {", phases)));
+
+        Assert.Equal(
+            [
+                new EnemyPhase("far", new StandoffPart(0.1, 300, 10), OnSuccess: "near", OnMiss: "far"),
+                new EnemyPhase("near", new StandoffPart(0.2, 100, 20)),
+            ],
+            catalog.Value?.Find("fighter")?.Phases);
     }
 
     [Fact]

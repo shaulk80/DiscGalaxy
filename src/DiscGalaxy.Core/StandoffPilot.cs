@@ -1,7 +1,7 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Flies an enemy that holds off at a middle distance (<see cref="StandoffBehavior"/>). It means to fly while the ship
+/// Flies an enemy that holds off at a middle distance (<see cref="StandoffPart"/>). It means to fly while the ship
 /// is farther than the keep distance plus what braking takes, or while an asteroid blocks its line to the ship
 /// (owner's hand test: it waited behind a rock the ship hid behind); then its nose turns onto the way to the lead
 /// point (<see cref="EnemyPilot.LeadPoint"/>), bent around asteroids, and the engine thrusts while that way is ahead.
@@ -13,14 +13,16 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public static class StandoffPilot
 {
-    public static ShipInput Steer(Enemy enemy, StandoffBehavior behavior, Surroundings around, double deltaSeconds)
+    /// <param name="keepDistance">Pixels from the ship it closes in to, and stops at.</param>
+    /// <param name="clearance">Pixels it keeps from asteroids.</param>
+    public static ShipInput Steer(Enemy enemy, double keepDistance, double clearance, Surroundings around, double deltaSeconds)
     {
         var toShip = around.Ship.Position - enemy.Position;
         var distance = toShip.Length;
         var closingSpeed = distance > 0 ? (enemy.Velocity - around.Ship.Velocity).Dot(toShip) / distance : 0;
         var toGoal = EnemyPilot.LeadPoint(enemy, around.Ship) - enemy.Position;
-        var way = EnemyPilot.Way(enemy, toGoal, EnemyPilot.Obstacles(enemy, around), behavior.Clearance, 0, around);
-        var room = distance - behavior.KeepDistance - EnemyPilot.StoppingDistance(enemy, closingSpeed);
+        var way = EnemyPilot.Way(enemy, toGoal, EnemyPilot.Obstacles(enemy, around), clearance, 0, around);
+        var room = distance - keepDistance - EnemyPilot.StoppingDistance(enemy, closingSpeed);
         var moving = room > 0 || Blocked(enemy.Position, around.Ship.Position, around.Arena);
         var flies = moving && Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
         var facing = enemy.Gun.Cooldown > 0 ? toShip : toGoal;

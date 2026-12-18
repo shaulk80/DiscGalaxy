@@ -1,0 +1,14 @@
+# 0041: Enemies are named phases with shared behavior parts
+
+Date: 2026-12-18. M9 task 1, following the ground rules in `docs/plan.md` (M9). Claude proposed the format, open for the owner's review in this task's pull request. Changes decision 0013 (one behavior object per enemy) for the gunship; the pirate and the raider follow in tasks 2 and 3.
+
+- **Phases in data:** an enemy has a list `phases` in `enemies.json`. Each entry has a `name`, one behavior part with its values, and the phases that follow it: `onSuccess` and `onMiss`. The first entry starts the fight. A phase that names none to follow starts again.
+- **Parts:** a part (Core `IPhasePart`) says how the enemy flies, when its gun may wind up, and how the phase stands: going, success or miss. It does not know which phase follows, so any enemy can use any part, in any order, with its own values. The part is an object named after it (`"standoff": { ... }`), as weapons and the old behaviors are written, so each part's values are checked by name at load.
+- **The runner:** Core `PhaseRunner` counts the phase's time, asks the part, moves on, then flies and fires by the phase it is then in. The old cycles did it in the same order.
+- **One state:** `Enemy.Phase` (`PhaseState`: which phase, and for how long) is meant for every part. It replaces the state of the pass and the raid cycle in tasks 2 and 3, which add the values their parts need (a bearing, a burst fired, time losing ground).
+- **Stand-off:** the gunship is one phase, `stand-off`, with the values it had. The part never ends by itself, so it needs no phase to follow.
+- **Checked at load:** at least one phase, each with a name of its own and a part, and `onSuccess` and `onMiss` name phases of the same enemy.
+- **Proof that nothing changed:** `SameFlightTests` flies the gunship fight twice side by side for 60 s, from phases and with the old behavior, against a still, a circling and a fleeing ship: movement, gun, rounds and damage are identical in every step. Both use the same flying code (`StandoffPilot`, whose calculation did not change). The test fails when the keep distance differs by 1 px.
+- **Still there until task 3:** `StandoffBehavior` and the old `standoff` object of an enemy, which no enemy uses, for that test.
+- **Rejected:** a part named by a text with its values beside it (`"part": "standoff", "keepDistance": ...`: values of different parts would mix in one object, and a missing one could not be told from one that does not belong); phases that follow by their place in the list (a success and a miss lead to different phases); a state of its own for each part (three states on every enemy already, and more with each new part).
+- **Revisit when:** a part needs more than two ways to end, or a reaction (M9 tasks 5 and 6) has to change the phase from outside.

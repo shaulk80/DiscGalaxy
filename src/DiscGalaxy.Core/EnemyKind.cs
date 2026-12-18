@@ -3,9 +3,9 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// One kind of enemy ship, an entry of the "enemies" list of game/data/enemies.json (decisions 0011, 0013, 0014): it
+/// One kind of enemy ship, an entry of the "enemies" list of game/data/enemies.json (decisions 0011, 0013, 0014, 0041): it
 /// flies with the player's flight model on its own values, has a hull outline and hull points, one behavior
-/// (<see cref="Passes"/>, <see cref="Standoff"/> or <see cref="Raid"/>), a fixed forward gun for the behaviors that
+/// (<see cref="Phases"/>, or the older <see cref="Passes"/>, <see cref="Standoff"/> or <see cref="Raid"/>), a fixed forward gun for the behaviors that
 /// shoot, and may have a shield over its nose and self-repair. Shots, blasts and bumps meet its hull outline.
 /// </summary>
 /// <param name="Id">How game/data/fights.json names it, such as "pirate".</param>
@@ -13,9 +13,10 @@ namespace DiscGalaxy.Core;
 /// <param name="Hull">The hull outline (x, y corners, nose along +X): drawn, hit, and its shape against the wall and asteroids.</param>
 /// <param name="HullPoints">Hull points; it breaks up when they are gone.</param>
 /// <param name="Flight">Its engines, speed limit, turn rate and flight assist; it has no afterburner.</param>
-/// <param name="Gun">Its gun, fixed along the nose; needed for <paramref name="Passes"/> and <paramref name="Standoff"/>, left out for a <paramref name="Raid"/>.</param>
+/// <param name="Gun">Its gun, fixed along the nose; left out for a <paramref name="Raid"/>, needed for every other behavior.</param>
+/// <param name="Phases">Named phases, each with one behavior part (<see cref="PhaseRunner"/>); the first starts the fight.</param>
 /// <param name="Passes">Attack passes in a swarm.</param>
-/// <param name="Standoff">Holding off at a middle distance and firing.</param>
+/// <param name="Standoff">The older form of a stand-off (<see cref="StandoffBehavior"/>); enemies use a phase instead.</param>
 /// <param name="Raid">Hit and run: rushing in to strike the ship at point-blank range, then retreating.</param>
 /// <param name="FrontShield">A shield on the front of its hull; left out, none.</param>
 /// <param name="Repair">Self-repair after some time without a hit; left out, none.</param>
@@ -28,6 +29,7 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
     [property: JsonPropertyName("flight"), JsonRequired] FlightParameters Flight,
     [property: JsonPropertyName("gun")] GunParameters? Gun = null,
+    [property: JsonPropertyName("phases")] IReadOnlyList<EnemyPhase>? Phases = null,
     [property: JsonPropertyName("passes")] PassBehavior? Passes = null,
     [property: JsonPropertyName("standoff")] StandoffBehavior? Standoff = null,
     [property: JsonPropertyName("raid")] RaidBehavior? Raid = null,
@@ -42,7 +44,7 @@ public sealed record EnemyKind(
 
     /// <summary>How it flies and when it may fire; null only for a kind the data checks would refuse, which then sits still.</summary>
     [JsonIgnore]
-    public IEnemyBehavior? Behavior => Standoff ?? Raid ?? (IEnemyBehavior?)Passes;
+    public IEnemyBehavior? Behavior => Phases is { Count: > 0 } phases ? new PhaseRunner(phases) : Standoff ?? Raid ?? (IEnemyBehavior?)Passes;
 
     /// <summary>The speed a lead point is worked out for (<see cref="EnemyPilot.LeadPoint"/>): its rounds', or without a gun its own top speed, for a rush.</summary>
     [JsonIgnore]
@@ -70,10 +72,10 @@ public sealed record EnemyKind(
 
     private string? BehaviorError(string name)
     {
-        object?[] behaviors = [Passes, Standoff, Raid];
+        object?[] behaviors = [Phases, Passes, Standoff, Raid];
         if (behaviors.Count(behavior => behavior is not null) != 1)
         {
-            return $"'{name}' must have one behavior, 'passes', 'standoff' or 'raid'.";
+            return $"'{name}' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.";
         }
 
         if ((Raid is null) == (Gun is null))
@@ -81,6 +83,28 @@ public sealed record EnemyKind(
             return Raid is null ? DataChecks.Missing($"{name}.gun") : $"'{name}.gun' must be left out: a 'raid' has no gun.";
         }
 
-        return Passes?.Error($"{name}.passes") ?? Standoff?.Error($"{name}.standoff") ?? Raid?.Error($"{name}.raid");
+        return PhasesError($"{name}.phases") ?? Passes?.Error($"{name}.passes") ?? Standoff?.Error($"{name}.standoff") ?? Raid?.Error($"{name}.raid");
+    }
+
+    private string? PhasesError(string name)
+    {
+        if (Phases is null)
+        {
+            return null;
+        }
+
+        if (Phases.Count == 0)
+        {
+            return $"'{name}' must be a list of at least one phase.";
+        }
+
+        var error = DataChecks.Entries(name, Phases, (phase, entry) => phase.Error(entry, Phases));
+        if (error is not null)
+        {
+            return error;
+        }
+
+        var repeated = Phases.GroupBy(phase => phase.Name).FirstOrDefault(group => group.Count() > 1);
+        return repeated is null ? null : $"'{name}' has more than one phase named '{repeated.Key}'.";
     }
 }

@@ -49,8 +49,8 @@ public static class TestEnemies
         Flight = Fighter.Flight with { Acceleration = 400, MaxSpeed = 300, TurnRate = 4, AssistMode = FlightAssistMode.SideGrip, AssistGrip = 4 },
     };
 
-    /// <summary>The gunship's standoff: within 0.1 rad of the lead point; closes in to 300 px; 20 px from asteroids.</summary>
-    public static readonly StandoffBehavior Standoff = new(FireCone: 0.1, KeepDistance: 300, Clearance: 20);
+    /// <summary>The gunship's only phase, a stand-off: within 0.1 rad of the lead point; closes in to 300 px; 20 px from asteroids.</summary>
+    public static readonly StandoffPart Standoff = new(FireCone: 0.1, KeepDistance: 300, Clearance: 20);
 
     /// <summary>
     /// A box 80 px long and 40 px wide (corners at x = +-40, y = +-20), 100 hull points, mass 4 (the ship takes 4/5 of a
@@ -73,7 +73,7 @@ public static class TestEnemies
             AssistGrip: 0,
             AssistSteerRate: 0),
         Gun: new GunParameters(Range: 500, WindUp: 0.5, Cooldown: 2, Damage: 5, RoundSpeed: 500),
-        Standoff: Standoff,
+        Phases: [new EnemyPhase("stand-off", Standoff)],
         FrontShield: new FrontShieldParameters(HalfAngle: 1),
         Mass: 4);
 

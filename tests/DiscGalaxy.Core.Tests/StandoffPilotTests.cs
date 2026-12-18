@@ -11,7 +11,7 @@ public class StandoffPilotTests
     private static ShipInput Steer(Enemy gunship, double shipX, double shipY)
     {
         var ship = new ShipState(new Vec2(shipX, shipY), Vec2.Zero, 0);
-        return StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, TestArenas.Open), 0.1);
+        return TestEnemies.Standoff.Steer(gunship, TestEnemies.Alone(gunship, ship, TestArenas.Open), 0.1);
     }
 
     /// <summary>Far ahead it closes in; within the keep distance it brakes; with the ship off to a side it brakes and turns there at its full rate.</summary>
@@ -55,7 +55,7 @@ public class StandoffPilotTests
         var ship = new ShipState(new Vec2(shipX, 0), Vec2.Zero, 0);
         var arena = gunshipX > 0 ? TestArenas.OneAsteroid : TestArenas.OneAsteroid with { Asteroids = [] };
 
-        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, arena), 0.1);
+        var input = TestEnemies.Standoff.Steer(gunship, TestEnemies.Alone(gunship, ship, arena), 0.1);
 
         Assert.Equal(thrust, input.Thrust);
     }
@@ -89,7 +89,7 @@ public class StandoffPilotTests
         var ship = new ShipState(new Vec2(500, -20), Vec2.Zero, 0);
         var gunship = TestEnemies.GunshipAtOrigin() with { Motion = new ShipState(position, Vec2.Zero, (ship.Position - position).Angle) };
 
-        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, TestArenas.OneAsteroid), 0.1);
+        var input = TestEnemies.Standoff.Steer(gunship, TestEnemies.Alone(gunship, ship, TestArenas.OneAsteroid), 0.1);
 
         Assert.Equal(0, input.Thrust);
         Assert.Equal(0, input.Turn, 9);
@@ -109,7 +109,7 @@ public class StandoffPilotTests
         var gunship = TestEnemies.GunshipAtOrigin() with { Gun = new GunState(windUp, cooldown) };
         var ship = new ShipState(new Vec2(200, 0), new Vec2(0, 200), 0);
 
-        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, TestEnemies.Alone(gunship, ship, TestArenas.Open), 0.1);
+        var input = TestEnemies.Standoff.Steer(gunship, TestEnemies.Alone(gunship, ship, TestArenas.Open), 0.1);
 
         Assert.Equal(0, input.Thrust);
         Assert.Equal(turn, input.Turn, 9);
@@ -142,7 +142,7 @@ public class StandoffPilotTests
         var ship = new ShipState(new Vec2(800, 0), Vec2.Zero, 0);
         IReadOnlyList<ITarget> targets = raiderY is { } y ? [gunship, TestEnemies.RaiderAt(new Vec2(60, y), 0)] : [gunship];
 
-        var input = StandoffPilot.Steer(gunship, TestEnemies.Standoff, new Surroundings(ship, targets, 0, TestArenas.Open, 0), 0.1);
+        var input = TestEnemies.Standoff.Steer(gunship, new Surroundings(ship, targets, 0, TestArenas.Open, 0), 0.1);
 
         Assert.Equal(0, input.Turn);
         Assert.Equal(1, input.Thrust);

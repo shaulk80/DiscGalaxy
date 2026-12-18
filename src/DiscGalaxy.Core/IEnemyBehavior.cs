@@ -1,9 +1,9 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// How an enemy kind flies and when its gun may wind up (<see cref="EnemyKind.Behavior"/>): attack passes in a swarm
-/// (<see cref="PassBehavior"/>) or holding off at a middle distance (<see cref="StandoffBehavior"/>). Each step the
-/// enemy first moves its behavior's state on, then flies with the input the behavior gives, the same
+/// How an enemy kind flies and when its gun may wind up (<see cref="EnemyKind.Behavior"/>): phases built from
+/// shared parts (<see cref="PhaseRunner"/>, decision 0041), or one of the older whole behaviors, attack passes in a
+/// swarm (<see cref="PassBehavior"/>) and raids (<see cref="RaidBehavior"/>). Each step the enemy first moves its behavior's state on, then flies with the input the behavior gives, the same
 /// <see cref="ShipInput"/> the keyboard gives the player.
 /// </summary>
 public interface IEnemyBehavior

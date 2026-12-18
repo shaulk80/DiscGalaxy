@@ -1,7 +1,7 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// An enemy ship during a fight (decisions 0011, 0013, 0014). Each step its behavior (<see cref="EnemyKind.Behavior"/>)
+/// An enemy ship during a fight (decisions 0011, 0013, 0014, 0041). Each step its behavior (<see cref="EnemyKind.Behavior"/>)
 /// moves its own state on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
@@ -14,7 +14,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Pass">Where it is in its pass cycle, for a kind that attacks in passes; a fight starts with a run-in.</param>
 /// <param name="Raid">Where it is in its raid cycle, for a raider; a fight starts with a hold.</param>
 /// <param name="Repair">Its time since the last hit and the damage repairs cannot restore, for a kind that repairs.</param>
-public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, PassState Pass = default, RaidState Raid = default, RepairState Repair = default) : ITarget
+/// <param name="Phase">Where it is in its phases, for a kind built from phases; a fight starts in the first.</param>
+public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, PassState Pass = default, RaidState Raid = default, RepairState Repair = default, PhaseState Phase = default) : ITarget
 {
     /// <summary>At rest at the position, nose toward the arena center, where the player's ship starts.</summary>
     public static Enemy Start(EnemyKind kind, Vec2 position)
