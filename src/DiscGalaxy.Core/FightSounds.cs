@@ -1,10 +1,10 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The sounds of a fight step, from what Core reports it did: every round and missile fired and every mine laid (the ship's by the sound
+/// The sounds of a fight step, from what Core reports it did: every round, missile and shell fired and every mine laid (the ship's by the sound
 /// its weapon names in the data, the targets' light and heavy guns by the weight of their rounds), each held beam's loop and the afterburner from their start to their stop, the shield
 /// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
-/// the missiles' blasts, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
+/// the blasts of missiles, shells and mines, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
 /// breaks off) and its jump. A held beam's hits sound through its loop, not one by one each step, a pulse beam's as a round's; a burst sounds through its rounds. The
@@ -12,7 +12,7 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public static class FightSounds
 {
-    /// <summary>A round of the ship's whose weapon names no sound of its own (<see cref="WeaponParameters.Sound"/>).</summary>
+    /// <summary>A round or shell of the ship's whose weapon names no sound of its own (<see cref="WeaponParameters.Sound"/>).</summary>
     public const string Autocannon = "autocannon";
 
     /// <summary>A launch of the ship's whose weapon names no sound of its own.</summary>

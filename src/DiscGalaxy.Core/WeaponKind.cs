@@ -17,4 +17,7 @@ public enum WeaponKind
 
     /// <summary>Lays a mine at the gun pod that arms after a delay and blows up when a target comes near or its time runs out (decision 0038).</summary>
     Mine,
+
+    /// <summary>Fires a slow shell with one press of the button and detonates it with the next (decision 0040).</summary>
+    Shell,
 }

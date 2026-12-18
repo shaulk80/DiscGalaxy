@@ -115,6 +115,23 @@ public class FightTests
     }
 
     [Fact]
+    public void A_shell_fired_by_one_press_flies_on_while_the_button_is_held_and_explodes_at_the_next()
+    {
+        var fight = Fight.Start(Parameters, [TestWeapons.ShellGun], TestArenas.Targets(Arena));
+        var fire = new WeaponInput(true, new Vec2(0, 400));
+
+        var held = Run(fight, fire, 0.5);
+        var released = held.Step(ShipInput.None, WeaponInput.None, Parameters, Arena, Step).Fight;
+        var detonated = released.Step(ShipInput.None, fire, Parameters, Arena, Step);
+
+        var shell = Assert.Single(released.Shells);
+        Assert.True(shell.IsArmed);
+        Assert.Equal(new Blast(shell.Position, 50), Assert.Single(detonated.Blasts));
+        Assert.Empty(detonated.Fight.Shells);
+        Assert.Empty(detonated.Fired);
+    }
+
+    [Fact]
     public void A_locked_missile_turns_after_a_patrolling_drone_it_was_not_aimed_straight_at()
     {
         var fight = Fight.Start(Parameters, [TestWeapons.Missile, TestWeapons.Cannon], TestArenas.Targets(Arena));

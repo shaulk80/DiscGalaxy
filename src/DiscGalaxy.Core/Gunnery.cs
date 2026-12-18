@@ -5,7 +5,8 @@ namespace DiscGalaxy.Core;
 /// cannon, launcher or pulse beam, a held beam that is not out) shoots from its gun pod (<see cref="Hardpoint"/>): a turret toward the
 /// aim, a fixed mount along the nose; a cannon of several pellets and a launcher of several missiles fire them in a fan
 /// around that line, and each missile of a swarm locks a target of its own (<see cref="MissileLock.Spread"/>); a mine
-/// layer lays a mine at its pod unless its cap of mines is out (decision 0038). The
+/// layer lays a mine at its pod unless its cap of mines is out (decision 0038). A shell gun acts only when the button is
+/// pressed, not while it is held: it fires a shell, or with one in flight detonates it, free of energy (decision 0040). The
 /// shots of one step are paid together: the sum of their energy, times the combined-fire factor while more than one
 /// slot is active. When the bar cannot pay the sum, nothing fires (owner's answer, so a combined burst stays a
 /// decision), and a held beam among them goes out until the button is released.
@@ -16,15 +17,20 @@ public static class Gunnery
     /// <param name="targets">The targets now, for a missile's lock.</param>
     /// <param name="combinedFireFactor">What combined fire multiplies the energy by now (<see cref="Ship.CombinedFireFactor"/>).</param>
     /// <param name="mines">The ship's mines out now: a mine layer whose slot has its cap out is not due (decision 0038); null for none.</param>
-    public static Volley Fire(Ship ship, Armament armament, IReadOnlyList<ITarget> targets, WeaponInput input, double combinedFireFactor, double deltaSeconds, IReadOnlyList<Mine>? mines = null)
+    /// <param name="shells">The ship's shells in flight now: a slot with one out fires no other, and a press detonates it; null for none.</param>
+    public static Volley Fire(Ship ship, Armament armament, IReadOnlyList<ITarget> targets, WeaponInput input, double combinedFireFactor, double deltaSeconds, IReadOnlyList<Mine>? mines = null, IReadOnlyList<Shell>? shells = null)
     {
         var slots = armament.Slots.Select(slot => slot.Reloaded(deltaSeconds, input.Fire)).ToList();
         // The returned armament holds this list, so the lockouts and reloads set below are in it.
-        var reloaded = armament with { Slots = slots };
-        List<int> due = input.Fire ? [.. armament.Active.Slots(slots.Count).Where(index => slots[index].IsDue && !IsCapped(slots[index], index, mines ?? []))] : [];
+        var reloaded = armament with { Slots = slots, FireHeld = input.Fire };
+        var pressed = input.Fire && !armament.FireHeld;
+        var active = armament.Active.Slots(slots.Count).ToList();
+        List<int> detonated = pressed ? [.. active.Where(index => ShellFlight.IsOut(shells ?? [], index))] : [];
+        var quiet = Volley.Quiet(ship, reloaded) with { Detonated = detonated };
+        List<int> due = input.Fire ? [.. active.Where(index => IsDue(slots[index], index, pressed, mines ?? [], shells ?? []))] : [];
         if (due.Count == 0)
         {
-            return Volley.Quiet(ship, reloaded);
+            return quiet;
         }
 
         var factor = armament.Active.IsCombined ? combinedFireFactor : 1;
@@ -32,12 +38,26 @@ public static class Gunnery
         if (ship.Energy.Amount < cost)
         {
             due.ForEach(index => slots[index] = slots[index].RanDry());
-            return Volley.Quiet(ship, reloaded);
+            return quiet;
         }
 
         due.ForEach(index => slots[index] = slots[index].Fired());
         var paid = ship with { Energy = ship.Energy.Spend(cost) };
-        return Shoot(paid, reloaded, due, targets, input.Aim, deltaSeconds);
+        return Shoot(paid, reloaded, due, targets, input.Aim, deltaSeconds) with { Detonated = detonated };
+    }
+
+    /// <summary>
+    /// The active slot fires in this step if the bar can pay: it is loaded, it is not a mine layer at its cap, and a
+    /// shell gun needs a press and no shell of its own in flight.
+    /// </summary>
+    private static bool IsDue(WeaponSlot slot, int index, bool pressed, IReadOnlyList<Mine> mines, IReadOnlyList<Shell> shells)
+    {
+        if (!slot.IsDue || IsCapped(slot, index, mines))
+        {
+            return false;
+        }
+
+        return slot.Weapon.Kind != WeaponKind.Shell || (pressed && !ShellFlight.IsOut(shells, index));
     }
 
     /// <summary>True when the slot lays mines and as many of its mines as its cap are out.</summary>
@@ -71,6 +91,7 @@ public static class Gunnery
         var beams = new List<BeamShot>();
         var missiles = new List<Missile>();
         var mines = new List<Mine>();
+        var shells = new List<Shell>();
         var fired = new List<FiredShot>();
         foreach (var index in firing)
         {
@@ -105,9 +126,13 @@ public static class Gunnery
                     mines.Add(new Mine(from, 0, index, mine));
                     fired.Add(new FiredShot(from, aim, WeaponKind.Mine, null, mine.Damage, 1, weapon.Sound));
                     break;
+                case WeaponKind.Shell when weapon.Shell is { } shell:
+                    shells.Add(new Shell(from, aim * shell.Speed, 0, index, shell));
+                    fired.Add(new FiredShot(from, aim, WeaponKind.Shell, null, shell.Damage, 1, weapon.Sound));
+                    break;
             }
         }
 
-        return new Volley(ship, armament, rounds, beams, missiles, fired) { Mines = mines };
+        return new Volley(ship, armament, rounds, beams, missiles, fired) { Mines = mines, Shells = shells };
     }
 }

@@ -12,6 +12,6 @@ public enum MountKind
     /// <summary>Turns to aim at the mouse point.</summary>
     Turret,
 
-    /// <summary>Fires along the nose; the pilot aims it by turning the ship.</summary>
+    /// <summary>Fires along the nose; the pilot aims it by turning the ship. No hull has one now (decision 0040).</summary>
     Fixed,
 }

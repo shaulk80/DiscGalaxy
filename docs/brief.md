@@ -77,7 +77,7 @@ This is a typical layout and may be tuned during development.
 
 - **Flight:** ships have inertia, and the hull sets how fast a ship turns.
 - **Dash:** a short sideways or forward burst paid from the energy bar at once, with a short cooldown, for dodging a signaled attack.
-- **Weapons:** 2–4 slots depending on the hull. Each weapon behaves differently: beam, cannon, homing missile, mines, area blast. Weapons aim with the mouse as turrets; some hulls also carry heavy fixed forward guns that reward good piloting.
+- **Weapons:** 2–4 slots depending on the hull. Each weapon behaves differently: beam, cannon, homing missile, mines, area blast. Weapons aim with the mouse as turrets; a hull may carry a gun of its own that rewards skill. Fixed forward mounts may come later as an option for more damage (decision 0040, #84).
 - **Switching and combining:** you select one installed weapon or combine several, in real time or in pause. The combination stays until you change it. Each weapon keeps its own reload. A very short switching delay may be added if quick switching proves too strong.
 - **Combined fire:** costs more energy than the sum of the weapons' own costs, so it is a burst for the right moment. The exact penalty comes from playtesting.
 - **Energy:** one shared energy bar recharges over time and feeds weapons, shields, afterburner and dash.
@@ -238,7 +238,7 @@ Three hulls, one for each playable race's fighting style. Here they are only hul
 | Hull | Feel | Slots |
 |---|---|---|
 | Balanced (human) | Middle speed and armor | Flexible turret slots |
-| Heavy (Brakk style) | Slow, armored | Turrets plus a heavy fixed forward gun that rewards piloting |
+| Heavy (Brakk style) | Slow, armored | Turrets plus a siege cannon whose shell the pilot detonates, which rewards aim and timing (decision 0040) |
 | Fast (Ysari style) | Fast, strong shield, fragile | Fewer turret slots |
 
 - Each hull has one signature system of its own that no loadout can copy.

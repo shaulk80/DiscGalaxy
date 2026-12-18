@@ -6,7 +6,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// What firing looks like for a moment: a muzzle flash for every round and missile a step fired
+/// What firing looks like for a moment: a muzzle flash for every round, shell and missile a step fired
 /// (<see cref="FightStep.Fired"/>), at the muzzle of the ship or the target that fired it, and the exhaust trail
 /// every missile in flight leaves behind, and each pulse of a pulse beam fading after its step. Sized from the shot's damage in the data (<see cref="ShotWeight"/>). Only
 /// drawing; the shots themselves are Core rules.

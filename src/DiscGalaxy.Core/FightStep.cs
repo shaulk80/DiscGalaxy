@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// missiles that exploded and the strikes and hostile rounds that hit the player's ship.
 /// </summary>
 /// <param name="Beams">Each beam from the ship to where it stopped or its range ended; empty when no beam fired.</param>
-/// <param name="Blasts">The missiles that exploded in the step, then the mines that blew up.</param>
+/// <param name="Blasts">The missiles and then the shells that exploded in the step, then the mines that blew up.</param>
 /// <param name="ShipHits">The strikes and the hostile rounds that hit the ship in the step.</param>
 public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOnlyList<BeamTrace> Beams, IReadOnlyList<Blast> Blasts, IReadOnlyList<ShipHit> ShipHits)
 {
@@ -18,7 +18,7 @@ public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOn
     /// <summary>The hostile rounds the ship's reflecting shield sent back in the step (<see cref="HostileFire"/>, decision 0035).</summary>
     public IReadOnlyList<RoundReflected> Reflections { get; init; } = [];
 
-    /// <summary>The rounds and missiles fired in the step, the player's first, then the targets'.</summary>
+    /// <summary>The rounds, missiles and shells fired in the step, the player's first, then the targets'.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
 
     /// <summary>The pickups the ship took in the step.</summary>

@@ -9,12 +9,13 @@ namespace DiscGalaxy.Core;
 /// </summary>
 /// <param name="Id">Unique key, such as "autocannon".</param>
 /// <param name="Name">Shown to the player, such as "Autocannon".</param>
-/// <param name="Kind">How it behaves: "cannon", "beam", "missile" or "mine".</param>
+/// <param name="Kind">How it behaves: "cannon", "beam", "missile", "mine" or "shell".</param>
 /// <param name="Fits">The mounts it can go on ("fits" list of "turret" and "fixed", at least one; decision 0029).</param>
 /// <param name="Cannon">The values of a cannon; required when the kind is "cannon".</param>
 /// <param name="Beam">The values of a beam; required when the kind is "beam".</param>
 /// <param name="Missile">The values of a blast missile; required when the kind is "missile".</param>
 /// <param name="Mine">The values of a mine layer; required when the kind is "mine" (decision 0038).</param>
+/// <param name="Shell">The values of a shell gun; required when the kind is "shell" (decision 0040).</param>
 /// <param name="BuiltIn">
 /// A hull's own weapon, such as the fast hull's scatter gun ("builtIn": true; left out, false; decision 0032): it goes
 /// only in a slot that starts with it, and such a slot holds nothing else.
@@ -40,9 +41,10 @@ public sealed record WeaponParameters(
     [property: JsonPropertyName("builtIn")] bool BuiltIn = false,
     [property: JsonPropertyName("heavy")] bool Heavy = false,
     [property: JsonPropertyName("sound")] string? Sound = null,
-    [property: JsonPropertyName("mine")] MineParameters? Mine = null)
+    [property: JsonPropertyName("mine")] MineParameters? Mine = null,
+    [property: JsonPropertyName("shell")] ShellParameters? Shell = null)
 {
-    /// <summary>Seconds between shots of a cannon, a launcher, a pulse beam or a mine layer; 0 for a held beam, which has no reload.</summary>
+    /// <summary>Seconds between shots of a cannon, a launcher, a pulse beam, a mine layer or a shell gun; 0 for a held beam, which has no reload.</summary>
     [JsonIgnore]
     public double Reload => Kind switch
     {
@@ -50,6 +52,7 @@ public sealed record WeaponParameters(
         WeaponKind.Beam => Beam?.Reload ?? 0,
         WeaponKind.Missile => Missile?.Reload ?? 0,
         WeaponKind.Mine => Mine?.Reload ?? 0,
+        WeaponKind.Shell => Shell?.Reload ?? 0,
         _ => 0,
     };
 
@@ -66,6 +69,7 @@ public sealed record WeaponParameters(
             WeaponKind.Beam => Beam?.EnergyCost(deltaSeconds) ?? 0,
             WeaponKind.Missile => Missile?.EnergyPerShot ?? 0,
             WeaponKind.Mine => Mine?.EnergyPerShot ?? 0,
+            WeaponKind.Shell => Shell?.EnergyPerShot ?? 0,
             _ => 0,
         };
     }
@@ -111,9 +115,10 @@ public sealed record WeaponParameters(
             WeaponKind.Beam => Beam is null ? DataChecks.Missing($"{name}.beam") : Beam.Error($"{name}.beam"),
             WeaponKind.Missile => Missile is null ? DataChecks.Missing($"{name}.missile") : Missile.Error($"{name}.missile"),
             WeaponKind.Mine => Mine is null ? DataChecks.Missing($"{name}.mine") : Mine.Error($"{name}.mine"),
+            WeaponKind.Shell => Shell is null ? DataChecks.Missing($"{name}.shell") : Shell.Error($"{name}.shell"),
 
             // The enum converter also accepts numbers, so a value outside the enum can arrive here.
-            _ => $"'{name}.kind' must be \"cannon\", \"beam\", \"missile\" or \"mine\".",
+            _ => $"'{name}.kind' must be \"cannon\", \"beam\", \"missile\", \"mine\" or \"shell\".",
         };
     }
 }

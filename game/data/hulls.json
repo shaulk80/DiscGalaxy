@@ -103,7 +103,7 @@
         { "x": 56, "y": 7 }
       ],
       "slots": [
-        { "mount": "fixed", "pod": { "x": 44, "y": 0 }, "weapon": "siege-cannon" },
+        { "mount": "turret", "pod": { "x": 44, "y": 0 }, "weapon": "siege-cannon" },
         { "mount": "turret", "pod": { "x": -10, "y": -28 }, "weapon": "autocannon" },
         { "mount": "turret", "pod": { "x": -10, "y": 28 }, "weapon": "missile" }
       ],

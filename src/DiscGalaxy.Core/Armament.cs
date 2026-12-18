@@ -3,6 +3,9 @@ namespace DiscGalaxy.Core;
 /// <summary>The ship's weapon slots during a fight, each with its own reload, and the set of slots that fire.</summary>
 public sealed record Armament(IReadOnlyList<WeaponSlot> Slots, ActiveSlots Active)
 {
+    /// <summary>The fire button was down in the last step, so a button down now is held, not pressed; a shell gun acts on a press (decision 0040).</summary>
+    public bool FireHeld { get; init; }
+
     /// <summary>Every slot loaded, the first one active.</summary>
     /// <param name="weapons">The weapons in the ship's slots, in slot order (<see cref="WeaponCatalog.Arm"/>).</param>
     /// <param name="hardpoints">The hull's slots in the same order (<see cref="HullSlot.Hardpoint"/>); a slot past their end fires from the center.</param>

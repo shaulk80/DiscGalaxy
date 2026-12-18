@@ -1,9 +1,9 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Moves blast missiles for one step: each turns toward its target (<see cref="Missile.Steered"/>), then its path
-/// is checked as a swept segment. It explodes where it first touches a target that is not yet broken, an asteroid or
-/// the wall (<see cref="ShotImpacts"/>), or where it is when its time runs out (<see cref="Blasting"/>).
+/// Moves blast missiles for one step: each turns toward its target (<see cref="Missile.Steered"/>), then flies on and
+/// explodes (<see cref="Blasting"/>) where it first touches something or where its time runs out
+/// (<see cref="WarheadFlight"/>).
 /// </summary>
 public static class MissileFlight
 {
@@ -16,27 +16,17 @@ public static class MissileFlight
         foreach (var launched in missiles)
         {
             var missile = launched.Steered(struck, deltaSeconds);
-            var path = new Segment(missile.Position, missile.Position + (missile.Velocity * Math.Min(deltaSeconds, missile.SecondsLeft)));
-            var left = missile.SecondsLeft - deltaSeconds;
-            if (ShotImpacts.First(path, struck, arena) is { } impact)
+            var move = WarheadFlight.Advance(missile.Position, missile.Velocity, missile.SecondsLeft, struck, arena, deltaSeconds);
+            if (move.Explodes)
             {
-                blasts.Add(Explode(struck, path.PointAt(impact.Fraction), missile.Weapon, hits));
-            }
-            else if (left > 0)
-            {
-                flying.Add(missile with { Position = path.To, SecondsLeft = left });
+                blasts.Add(Blasting.Explode(struck, move.Position, missile.Weapon.Damage, missile.Weapon.BlastRadius, WeaponKind.Missile, hits));
             }
             else
             {
-                blasts.Add(Explode(struck, path.To, missile.Weapon, hits));
+                flying.Add(missile with { Position = move.Position, SecondsLeft = missile.SecondsLeft - deltaSeconds });
             }
         }
 
         return new MissilesResolved(flying, struck, hits, blasts);
-    }
-
-    private static Blast Explode(ITarget[] targets, Vec2 center, MissileParameters weapon, List<ShotHit> hits)
-    {
-        return Blasting.Explode(targets, center, weapon.Damage, weapon.BlastRadius, WeaponKind.Missile, hits);
     }
 }

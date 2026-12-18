@@ -345,7 +345,7 @@ try {
     Invoke-Godot 'flight check' @('--headless', '--path', 'game', 'res://checks/FlightCheck.tscn')
     # Keeps the mouse on a practice drone, holds the left button and checks that the autocannon breaks it.
     Invoke-Godot 'gunnery check' @('--headless', '--path', 'game', 'res://checks/GunneryCheck.tscn')
-    # Flies the heavy hull with the mouse off to its side: its fixed forward gun fires along the nose from its pod.
+    # Flies the heavy hull: a click fires one siege shell from its pod at the mouse, the next click detonates it beside a practice drone; a held button does neither.
     Invoke-Godot 'heavy hull check' @('--headless', '--path', 'game', 'res://checks/HeavyHullCheck.tscn')
     # Flies the fast hull with the mouse off to its side: each shot of its front scatter turret is a fan of pellets from its pod, centered on the aim.
     Invoke-Godot 'fast hull check' @('--headless', '--path', 'game', 'res://checks/FastHullCheck.tscn')
