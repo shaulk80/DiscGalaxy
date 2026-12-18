@@ -32,8 +32,7 @@ public sealed record StandoffPart(
         return EnemyPilot.Aims(enemy, ship, FireCone);
     }
 
-    /// <param name="name">How error messages name this object, such as "enemies[1].phases[0].standoff".</param>
-    internal string? Error(string name)
+    public string? Error(string name)
     {
         return DataChecks.Positive($"{name}.fireCone", FireCone)
             ?? DataChecks.Positive($"{name}.keepDistance", KeepDistance)

@@ -3,7 +3,9 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Attack passes in a swarm: the "passes" object of an enemy's entry in game/data/enemies.json (the pirate fighter).
+/// Attack passes in a swarm, as a whole behavior: the form the pirate fighter had before it moved to phases
+/// (<see cref="RunInPart"/>, <see cref="BreakAwayPart"/>, <see cref="RegroupPart"/>, <see cref="FlankPart"/>, decision
+/// 0041). No enemy uses it; it stays for the side-by-side test of the two until the old behaviors are deleted (M9 task 3).
 /// It attacks in passes (<see cref="PassCycle"/>): run in at the player's ship with the nose on a lead point and fire
 /// one burst, break away past the ship, regroup behind the ship with the rest of its swarm (the enemies of its kind),
 /// swing out to its own bearing around the ship, run in again. On the way it steers around asteroids, flies through other
@@ -34,7 +36,13 @@ public sealed record PassBehavior(
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        return EnemyPilot.Steer(enemy, this, around, deltaSeconds);
+        var goal = PassCycle.Goal(enemy, this, around);
+        return enemy.Pass.Phase switch
+        {
+            PassPhase.RunIn => PassPilot.FlyTo(enemy, goal, EnemyPilot.Obstacles(enemy, around), Clearance, Spacing, around, deltaSeconds),
+            PassPhase.Regroup => PassPilot.GatherAt(enemy, goal, ArriveRadius, Clearance, Spacing, around, deltaSeconds),
+            _ => PassPilot.FlyTo(enemy, goal, PassPilot.ShipAndAsteroids(enemy, around), Clearance, Spacing, around, deltaSeconds),
+        };
     }
 
     /// <summary>Only in a run-in, with the ship in range and the lead point within the fire cone.</summary>

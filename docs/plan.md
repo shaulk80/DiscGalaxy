@@ -68,7 +68,7 @@ DoD: a planet arena (gravity, impact damage) and a star arena (gravity, heat dam
 
 Goal: Easy, Normal and Hard differ in how enemies fight.
 
-DoD: values for all enemies at three levels (aim lead, reaction, coordination, wind-up length); signals stay honest on every level; whether Hard enemies avoid mines or react to signature systems is decided (left out of M9); the owner plays each enemy at each level.
+DoD: values for all enemies at three levels (aim lead, reaction, coordination, wind-up length); signals stay honest on every level; whether Hard enemies avoid mines or react to signature systems is decided (left out of M9); how many pirates fire on the first pass at each level is decided (#88); the owner plays each enemy at each level.
 
 ### M14 Playtest and tuning
 

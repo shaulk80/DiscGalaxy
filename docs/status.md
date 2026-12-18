@@ -20,9 +20,10 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
 - M8 (hulls and weapons) closed 2026-12-18, PRs #70 to #85: `hulls.json` with slots and pods, heavy and fast hulls (0029 to 0032); signatures on F (0033 to 0035); cannon, missile and beam variants, mines (0036 to 0038); loadout screen with hull cards, picks kept per session (0039); siege cannon shell the pilot detonates (0040).
 - M9 (behavior parts, difficulty hooks) planned 2026-12-18, 7 tasks in `docs/plan.md`.
-- M9 task 1 (0041): enemies as named phases with shared parts (`PhaseRunner`, `PhaseState`); the gunship is one stand-off phase, flies as before (`SameFlightTests`); hand test ok (`docs/manual/M9.md`). Next: task 2, pirates.
+- M9 task 1 (0041): enemies as named phases with shared parts (`PhaseRunner`, `PhaseState`); the gunship is one stand-off phase, flies as before (`SameFlightTests`); hand test ok (`docs/manual/M9.md`).
+- M9 task 2: the pirate as four phases (run-in, break-away, regroup, flank), flies as before; hand test done (`docs/manual/M9.md`). Next: task 3, raider.
 - Bugs: check leaks at exit #51, flaky fled step #74.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60; later: blast cover #16, saved loadout #19, fixed mounts #84.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60, first pirate pass #88 (M13); later: blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open
 

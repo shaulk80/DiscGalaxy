@@ -2,7 +2,7 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Core.Tests;
 
-/// <summary>The <see cref="TestEnemies.Fighter"/> at the origin, nose east, steered by its pass phase.</summary>
+/// <summary>The <see cref="TestEnemies.Fighter"/> at the origin, nose east, steered by the part of its phase.</summary>
 public class EnemyPilotTests
 {
     private static ShipState ShipAt(double x, double y, double velocityY = 0)
@@ -12,7 +12,12 @@ public class EnemyPilotTests
 
     private static ShipInput Steer(Enemy enemy, ShipState ship)
     {
-        return EnemyPilot.Steer(enemy, TestEnemies.Passes, TestEnemies.Alone(enemy, ship, TestArenas.Open), 0.1);
+        return Steer(enemy, TestEnemies.Alone(enemy, ship, TestArenas.Open));
+    }
+
+    private static ShipInput Steer(Enemy enemy, Surroundings around)
+    {
+        return enemy.Kind.Behavior!.Steer(enemy, around, 0.1);
     }
 
     /// <summary>In a run-in: ahead it thrusts; behind it brakes and turns first; to the right (south) it turns clockwise.</summary>
@@ -48,7 +53,7 @@ public class EnemyPilotTests
     [InlineData(-500, 0, 1, 0)]
     public void At_the_gathering_point_it_holds_and_faces_where_the_ship_faces(double x, double velocityX, double thrust, double brake)
     {
-        var enemy = TestEnemies.At(new Vec2(x, 0), Math.PI / 4, new Vec2(velocityX, 0), PassState.Begin(PassPhase.Regroup, 0));
+        var enemy = TestEnemies.At(new Vec2(x, 0), Math.PI / 4, new Vec2(velocityX, 0), TestEnemies.InPhase("regroup"));
 
         var input = Steer(enemy, ShipAt(0, 0));
 
@@ -70,18 +75,18 @@ public class EnemyPilotTests
     }
 
     [Theory]
-    [InlineData(400, 0, PassPhase.RunIn, true)]
-    [InlineData(600, 0, PassPhase.RunIn, false)]
-    [InlineData(400, 100, PassPhase.RunIn, false)]
-    [InlineData(-400, 0, PassPhase.RunIn, false)]
-    [InlineData(400, 0, PassPhase.BreakAway, false)]
-    [InlineData(400, 0, PassPhase.Regroup, false)]
-    [InlineData(400, 0, PassPhase.SwingOut, false)]
-    public void The_gun_winds_up_only_in_a_run_in_with_the_ship_in_range_and_in_the_cone(double shipX, double shipY, PassPhase phase, bool expected)
+    [InlineData(400, 0, "run-in", true)]
+    [InlineData(600, 0, "run-in", false)]
+    [InlineData(400, 100, "run-in", false)]
+    [InlineData(-400, 0, "run-in", false)]
+    [InlineData(400, 0, "break-away", false)]
+    [InlineData(400, 0, "regroup", false)]
+    [InlineData(400, 0, "flank", false)]
+    public void The_gun_winds_up_only_in_a_run_in_with_the_ship_in_range_and_in_the_cone(double shipX, double shipY, string phase, bool expected)
     {
-        var enemy = TestEnemies.At(Vec2.Zero, 0, pass: PassState.Begin(phase, 0));
+        var enemy = TestEnemies.At(Vec2.Zero, 0, phase: TestEnemies.InPhase(phase));
 
-        Assert.Equal(expected, TestEnemies.Passes.MayFire(enemy, ShipAt(shipX, shipY)));
+        Assert.Equal(expected, enemy.Kind.Behavior!.MayFire(enemy, ShipAt(shipX, shipY)));
     }
 
     /// <summary>
@@ -98,7 +103,7 @@ public class EnemyPilotTests
         var position = new ShipState(new Vec2(30, 5), Vec2.Zero, 0);
         var ahead = other == "gunship" ? TestEnemies.GunshipAtOrigin() with { Motion = position } : TestEnemies.At(position.Position, 0);
 
-        var input = EnemyPilot.Steer(fighter, TestEnemies.Passes, new Surroundings(ShipAt(1000, 0), [fighter, ahead], 0, TestArenas.Open, 0), 0.1);
+        var input = Steer(fighter, new Surroundings(ShipAt(1000, 0), [fighter, ahead], 0, TestArenas.Open, 0));
 
         Assert.Equal(turnSign, Math.Sign(input.Turn));
         Assert.Equal(1, input.Thrust);
@@ -117,11 +122,11 @@ public class EnemyPilotTests
     [InlineData(0, 60, 0)]
     public void Holding_at_the_gathering_point_it_strafes_off_a_mate_too_near(double mateX, double mateY, int strafeSign)
     {
-        var holding = PassState.Begin(PassPhase.Regroup, 0);
-        var fighter = TestEnemies.At(new Vec2(-300, 0), 0, pass: holding);
-        var mate = TestEnemies.At(new Vec2(-300 + mateX, mateY), 0, pass: holding);
+        var holding = TestEnemies.InPhase("regroup");
+        var fighter = TestEnemies.At(new Vec2(-300, 0), 0, phase: holding);
+        var mate = TestEnemies.At(new Vec2(-300 + mateX, mateY), 0, phase: holding);
 
-        var input = EnemyPilot.Steer(fighter, TestEnemies.Passes, new Surroundings(ShipAt(0, 0), [fighter, mate], 0, TestArenas.Open, 0), 0.1);
+        var input = Steer(fighter, new Surroundings(ShipAt(0, 0), [fighter, mate], 0, TestArenas.Open, 0));
 
         Assert.Equal(strafeSign, Math.Sign(input.Strafe));
     }

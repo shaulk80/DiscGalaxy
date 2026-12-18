@@ -8,26 +8,53 @@ namespace DiscGalaxy.Core;
 /// </summary>
 /// <param name="Name">Its own name among the enemy's phases, such as "stand-off".</param>
 /// <param name="Standoff">The part that holds off at a middle distance and fires.</param>
+/// <param name="RunIn">The part that flies at the ship and fires one burst.</param>
+/// <param name="BreakAway">The part that flies on past the ship.</param>
+/// <param name="Regroup">The part that gathers with the swarm behind the ship.</param>
+/// <param name="Flank">The part that swings out to a side of the ship.</param>
 /// <param name="OnSuccess">The phase that follows when the part succeeds; left out, this phase starts again.</param>
 /// <param name="OnMiss">The phase that follows when the part ends without success; left out, this phase starts again.</param>
 public sealed record EnemyPhase(
     [property: JsonPropertyName("name"), JsonRequired] string Name,
     [property: JsonPropertyName("standoff")] StandoffPart? Standoff = null,
+    [property: JsonPropertyName("runIn")] RunInPart? RunIn = null,
+    [property: JsonPropertyName("breakAway")] BreakAwayPart? BreakAway = null,
+    [property: JsonPropertyName("regroup")] RegroupPart? Regroup = null,
+    [property: JsonPropertyName("flank")] FlankPart? Flank = null,
     [property: JsonPropertyName("onSuccess")] string? OnSuccess = null,
     [property: JsonPropertyName("onMiss")] string? OnMiss = null)
 {
     /// <summary>The part it uses; null only for a phase the data checks would refuse, which then flies without input.</summary>
     [JsonIgnore]
-    public IPhasePart? Part => Standoff;
+    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? (IPhasePart?)Flank;
 
     /// <param name="name">How error messages name this entry, such as "enemies[1].phases[0]".</param>
     /// <param name="phases">All phases of the enemy, which the following phases must be among.</param>
     internal string? Error(string name, IReadOnlyList<EnemyPhase> phases)
     {
         return DataChecks.Text($"{name}.name", Name)
-            ?? (Standoff is null ? $"'{name}' must have a part: 'standoff'." : Standoff.Error($"{name}.standoff"))
+            ?? PartError(name)
             ?? FollowingError($"{name}.onSuccess", OnSuccess, phases)
             ?? FollowingError($"{name}.onMiss", OnMiss, phases);
+    }
+
+    private string? PartError(string name)
+    {
+        NamedPart[] parts =
+        [
+            new("standoff", Standoff),
+            new("runIn", RunIn),
+            new("breakAway", BreakAway),
+            new("regroup", Regroup),
+            new("flank", Flank),
+        ];
+        var used = parts.Where(entry => entry.Part is not null).ToList();
+        if (used.Count != 1)
+        {
+            return $"'{name}' must have one part: {string.Join(", ", parts.Select(entry => $"'{entry.Key}'"))}.";
+        }
+
+        return used[0].Part!.Error($"{name}.{used[0].Key}");
     }
 
     private static string? FollowingError(string name, string? following, IReadOnlyList<EnemyPhase> phases)
@@ -40,4 +67,7 @@ public sealed record EnemyPhase(
 
         return $"'{name}' names '{following}', which is not a phase of this enemy.";
     }
+
+    /// <summary>A part with its name in the data, for the error messages.</summary>
+    private sealed record NamedPart(string Key, IPhasePart? Part);
 }

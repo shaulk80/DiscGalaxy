@@ -21,7 +21,7 @@ public static class PassCycle
         {
             PassPhase.RunIn => RunInDone(enemy, behavior, pass, ship, timeUp) ? PassState.Begin(PassPhase.BreakAway, (enemy.Position - ship).Angle) : pass,
             PassPhase.BreakAway => BreakDone(enemy, behavior, pass, ship) || timeUp ? PassState.Begin(PassPhase.Regroup, 0) : pass,
-            PassPhase.Regroup => SwarmLeaves(enemy, behavior, around) ? PassState.Begin(PassPhase.SwingOut, Bearing(enemy, around)) : pass,
+            PassPhase.Regroup => SwarmLeaves(enemy, behavior, around) ? PassState.Begin(PassPhase.SwingOut, Swarm.Bearing(enemy, around)) : pass,
             _ => timeUp || (Goal(enemy with { Pass = pass }, behavior, around) - enemy.Position).Length <= behavior.ArriveRadius ? PassState.Begin(PassPhase.RunIn, pass.Bearing) : pass,
         };
     }
@@ -51,17 +51,6 @@ public static class PassCycle
         return EnemyPilot.Clear(enemy, behavior.Clearance, ship.Position + behind, around);
     }
 
-    /// <summary>The unbroken enemies of its kind, itself among them, as they were at the start of the step.</summary>
-    public static IEnumerable<Enemy> Swarm(Enemy enemy, Surroundings around)
-    {
-        return around.Targets.OfType<Enemy>().Where(mate => IsMate(enemy, mate));
-    }
-
-    private static bool IsMate(Enemy enemy, Enemy other)
-    {
-        return !other.IsBroken && other.Kind.Id == enemy.Kind.Id;
-    }
-
     private static bool RunInDone(Enemy enemy, PassBehavior behavior, PassState pass, Vec2 ship, bool timeUp)
     {
         var gunIdle = !enemy.Gun.Firing && enemy.Gun.WindUp == 0;
@@ -78,7 +67,7 @@ public static class PassCycle
 
     private static bool SwarmLeaves(Enemy enemy, PassBehavior behavior, Surroundings around)
     {
-        var swarm = Swarm(enemy, around).ToList();
+        var swarm = Swarm.Members(enemy, around).ToList();
         if (swarm.Any(mate => mate.Pass.Phase != PassPhase.Regroup))
         {
             return false;
@@ -88,40 +77,5 @@ public static class PassCycle
         var gathered = swarm.All(mate => (mate.Position - point).Length <= behavior.ArriveRadius);
         var lastWaited = swarm.Min(mate => mate.Pass.Seconds);
         return gathered || lastWaited >= behavior.PhaseSeconds;
-    }
-
-    /// <summary>
-    /// Its bearing for the next run-in: the swarm's members are ranked by their angle around the ship, seen from
-    /// behind it (ties by their order in the fight), and the bearings are spread evenly around the ship, the middle
-    /// rank straight behind it.
-    /// </summary>
-    private static double Bearing(Enemy enemy, Surroundings around)
-    {
-        var ship = around.Ship.Position;
-        var behind = around.Ship.Heading + Math.PI;
-        var own = AngleFromBehind(enemy.Position - ship, behind);
-        var count = 0;
-        var rank = 0;
-        for (var index = 0; index < around.Targets.Count; index++)
-        {
-            if (around.Targets[index] is not Enemy mate || !IsMate(enemy, mate))
-            {
-                continue;
-            }
-
-            count++;
-            var angle = AngleFromBehind(mate.Position - ship, behind);
-            if (angle < own || (angle == own && index < around.Self))
-            {
-                rank++;
-            }
-        }
-
-        return behind + ((rank - ((count - 1) / 2.0)) * Math.Tau / Math.Max(count, 1));
-    }
-
-    private static double AngleFromBehind(Vec2 offset, double behind)
-    {
-        return Math.IEEERemainder(offset.Angle - behind, Math.Tau);
     }
 }

@@ -23,9 +23,11 @@ public class PhaseRunnerTests
     [InlineData(1, PhaseOutcome.Miss, 1, 0)]
     public void The_outcome_of_a_phase_decides_which_one_starts(int index, PhaseOutcome outcome, int expectedIndex, double expectedSeconds)
     {
-        var next = Runner.After(new PhaseState(index, 2), outcome);
+        var gunship = TestEnemies.GunshipAtOrigin() with { Phase = new PhaseState(index, 2) };
 
-        Assert.Equal(new PhaseState(expectedIndex, expectedSeconds), next);
+        var next = Runner.After(gunship, outcome, TestEnemies.Alone(gunship, ShipAt(400, 0), TestArenas.Open));
+
+        Assert.Equal(new PhaseState(expectedIndex, expectedSeconds), next.Phase);
     }
 
     [Fact]

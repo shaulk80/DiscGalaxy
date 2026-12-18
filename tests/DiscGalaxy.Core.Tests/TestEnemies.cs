@@ -5,25 +5,22 @@ namespace DiscGalaxy.Core.Tests;
 /// <summary>An enemy kind for the Core tests, with round values so expected results can be worked out by hand.</summary>
 public static class TestEnemies
 {
-    /// <summary>
-    /// The fighter's passes: within 0.2 rad of the lead point; passes start 400 px out and break off at 100 px; the
-    /// swarm gathers 300 px behind the ship, within 50 px; keeps 40 px from other enemies and 20 px from obstacles;
-    /// phases last at most 4 s.
-    /// </summary>
-    public static readonly PassBehavior Passes = new(
-        FireCone: 0.2,
-        PassDistance: 400,
-        BreakDistance: 100,
-        RegroupDistance: 300,
-        ArriveRadius: 50,
-        Spacing: 40,
-        Clearance: 20,
-        PhaseSeconds: 4);
+    /// <summary>The fighter's run-in: within 0.2 rad of the lead point; breaks off at 100 px. As in all its phases: 40 px from mates, 20 px from obstacles, 4 s at most.</summary>
+    public static readonly RunInPart RunIn = new(FireCone: 0.2, BreakDistance: 100, Spacing: 40, Clearance: 20, MaxSeconds: 4);
+
+    /// <summary>The fighter's break-away: ends 100 px past the ship.</summary>
+    public static readonly BreakAwayPart BreakAway = new(Distance: 100, Spacing: 40, Clearance: 20, MaxSeconds: 4);
+
+    /// <summary>The fighter's regroup: 300 px behind the ship, within 50 px.</summary>
+    public static readonly RegroupPart Regroup = new(Distance: 300, ArriveRadius: 50, Spacing: 40, Clearance: 20, WaitSeconds: 4);
+
+    /// <summary>The fighter's flank: to 400 px from the ship, within 50 px.</summary>
+    public static readonly FlankPart Flank = new(Distance: 400, ArriveRadius: 50, Spacing: 40, Clearance: 20, MaxSeconds: 4);
 
     /// <summary>
     /// The diamond hull (reach 10), 20 hull points, no drag; acceleration 100, top speed 200, turn rate 2; a gun of range
     /// 500 that winds up 0.5 s and fires 2 rounds of 5 damage 0.25 s apart at 500 px/s, then cools down 2 s; flies
-    /// the <see cref="Passes"/>.
+    /// its passes in four phases: run-in, break-away, regroup, flank, and again.
     /// </summary>
     public static readonly EnemyKind Fighter = new(
         Id: "fighter",
@@ -41,7 +38,13 @@ public static class TestEnemies
             AssistGrip: 0,
             AssistSteerRate: 0),
         Gun: new GunParameters(Range: 500, WindUp: 0.5, Cooldown: 2, Damage: 5, RoundSpeed: 500, Shots: 2, ShotInterval: 0.25),
-        Passes: Passes);
+        Phases:
+        [
+            new EnemyPhase("run-in", RunIn: RunIn, OnSuccess: "break-away", OnMiss: "break-away"),
+            new EnemyPhase("break-away", BreakAway: BreakAway, OnSuccess: "regroup", OnMiss: "regroup"),
+            new EnemyPhase("regroup", Regroup: Regroup, OnSuccess: "flank", OnMiss: "flank"),
+            new EnemyPhase("flank", Flank: Flank, OnSuccess: "run-in", OnMiss: "run-in"),
+        ]);
 
     /// <summary>The fighter with side grip, quicker engines and turns, so it can steer around things in a short test.</summary>
     public static readonly EnemyKind Agile = Fighter with
@@ -83,10 +86,17 @@ public static class TestEnemies
         return new Enemy(Gunship, new ShipState(Vec2.Zero, velocity, 0), Gunship.HullPoints);
     }
 
-    /// <summary>The fighter at the position, with its nose along the heading, in the pass phase (a run-in by default).</summary>
-    public static Enemy At(Vec2 position, double heading, Vec2 velocity = default, PassState pass = default)
+    /// <summary>The fighter at the position, with its nose along the heading, in the phase (the start of the run-in by default).</summary>
+    public static Enemy At(Vec2 position, double heading, Vec2 velocity = default, PhaseState phase = default)
     {
-        return new Enemy(Fighter, new ShipState(position, velocity, heading), Fighter.HullPoints, default, pass);
+        return new Enemy(Fighter, new ShipState(position, velocity, heading), Fighter.HullPoints, Phase: phase);
+    }
+
+    /// <summary>The state of a <see cref="Fighter"/> in the named one of its phases.</summary>
+    public static PhaseState InPhase(string name, double seconds = 0, double bearing = 0, bool fired = false)
+    {
+        var index = Fighter.Phases!.ToList().FindIndex(phase => phase.Name == name);
+        return new PhaseState(index, seconds, bearing, fired);
     }
 
     /// <summary>What the only target of a fight sees: the ship, itself, the arena, the fight's start.</summary>

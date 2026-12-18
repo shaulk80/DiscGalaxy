@@ -107,7 +107,7 @@ public partial class EnemyCheck : Node
             await CheckTools.AimAt(this, _screen!, () => NearestFighter(fight), 1);
             var state = fight.State!;
             roundSeen |= state.Rounds.Count > 0;
-            swungOut |= state.Targets.OfType<Enemy>().Any(enemy => !enemy.IsBroken && enemy.Pass.Phase == PassPhase.SwingOut);
+            swungOut |= state.Targets.OfType<Enemy>().Any(enemy => !enemy.IsBroken && enemy.CurrentPhase?.Flank is not null);
             frames++;
         }
 

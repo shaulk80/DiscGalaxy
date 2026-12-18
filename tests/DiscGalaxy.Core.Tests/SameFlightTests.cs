@@ -18,28 +18,59 @@ public class SameFlightTests
     /// <summary>The gunship's old "standoff" object, as it was in enemies.json before decision 0041.</summary>
     private static readonly StandoffBehavior OldStandoff = new(FireCone: 0.08, KeepDistance: 550, Clearance: 60);
 
-    /// <param name="fewestShots">So many shots at least, so the comparison covers the gun too.</param>
+    /// <summary>The pirate's old "passes" object, as it was in enemies.json before M9 task 2.</summary>
+    private static readonly PassBehavior OldPasses = new(
+        FireCone: 0.15,
+        PassDistance: 650,
+        BreakDistance: 300,
+        RegroupDistance: 450,
+        ArriveRadius: 150,
+        Spacing: 100,
+        Clearance: 60,
+        PhaseSeconds: 4);
+
+    /// <summary>
+    /// The gunship and the swarm alone, and the war party, where the pirates also keep their goals off the gunship and
+    /// the raider.
+    /// </summary>
+    /// <param name="fewestShots">So many shots at least, so the comparison covers the guns too.</param>
     [Theory]
-    [InlineData(ShipFlight.Still, 10)]
-    [InlineData(ShipFlight.Circle, 10)]
-    [InlineData(ShipFlight.Flee, 4)]
-    public void The_gunship_built_from_phases_flies_and_shoots_as_the_old_one(ShipFlight flight, int fewestShots)
+    [InlineData("brakk-gunship", ShipFlight.Still, 10)]
+    [InlineData("brakk-gunship", ShipFlight.Circle, 10)]
+    [InlineData("brakk-gunship", ShipFlight.Flee, 4)]
+    [InlineData("pirate-swarm", ShipFlight.Still, 50)]
+    [InlineData("pirate-swarm", ShipFlight.Circle, 20)]
+    [InlineData("pirate-swarm", ShipFlight.Flee, 10)]
+    [InlineData("war-party", ShipFlight.Still, 30)]
+    [InlineData("war-party", ShipFlight.Circle, 20)]
+    [InlineData("war-party", ShipFlight.Flee, 10)]
+    public void Enemies_built_from_phases_fly_and_shoot_as_the_old_ones(string fightId, ShipFlight flight, int fewestShots)
     {
-        var shots = FlySideBySide("brakk-gunship", flight, kind => kind with { Phases = null, Standoff = OldStandoff });
+        var shots = FlySideBySide(fightId, flight);
 
         Assert.True(shots >= fewestShots, $"{shots} shots in a minute");
     }
 
+    /// <summary>The enemy kind of game/data with its old behavior in place of its phases; the raider still has its own (M9 task 3).</summary>
+    private static EnemyKind Old(EnemyKind kind)
+    {
+        return kind.Id switch
+        {
+            "brakk-gunship" => kind with { Phases = null, Standoff = OldStandoff },
+            "pirate" => kind with { Phases = null, Passes = OldPasses },
+            _ => kind,
+        };
+    }
+
     /// <summary>Flies both fights and compares them after each step; the shots the enemies fired.</summary>
-    /// <param name="old">The enemy kind of game/data with its old behavior in place of its phases.</param>
-    private static int FlySideBySide(string fightId, ShipFlight flight, Func<EnemyKind, EnemyKind> old)
+    private static int FlySideBySide(string fightId, ShipFlight flight)
     {
         var arena = GameDataFiles.Arena();
         var ship = GameDataFiles.Ship() with { HullPoints = 1e9 };
         var enemies = GameDataFiles.Fights().Find(fightId).Targets(arena, GameDataFiles.Enemies()).Value!.Cast<Enemy>().ToList();
-        Assert.All(enemies, enemy => Assert.NotNull(enemy.Kind.Phases));
+        Assert.All(enemies.Where(enemy => enemy.Kind.Raid is null), enemy => Assert.NotNull(enemy.Kind.Phases));
         var newFight = Fight.Start(ship, [], [.. enemies]);
-        var oldFight = Fight.Start(ship, [], [.. enemies.Select(enemy => (ITarget)(enemy with { Kind = old(enemy.Kind) }))]);
+        var oldFight = Fight.Start(ship, [], [.. enemies.Select(enemy => (ITarget)(enemy with { Kind = Old(enemy.Kind) }))]);
         var shots = 0;
         for (var step = 0; step < Steps; step++)
         {

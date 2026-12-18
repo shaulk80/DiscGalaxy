@@ -11,7 +11,7 @@ namespace DiscGalaxy.Core;
 /// (<see cref="EnemyKind.Repair"/>).
 /// </summary>
 /// <param name="Hull">Hull points left.</param>
-/// <param name="Pass">Where it is in its pass cycle, for a kind that attacks in passes; a fight starts with a run-in.</param>
+/// <param name="Pass">Where it is in its pass cycle, for a kind with the older <see cref="PassBehavior"/>; a fight starts with a run-in.</param>
 /// <param name="Raid">Where it is in its raid cycle, for a raider; a fight starts with a hold.</param>
 /// <param name="Repair">Its time since the last hit and the damage repairs cannot restore, for a kind that repairs.</param>
 /// <param name="Phase">Where it is in its phases, for a kind built from phases; a fight starts in the first.</param>
@@ -39,6 +39,9 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     public double FullHull => Kind.HullPoints;
 
     public GunParameters? GunData => Kind.Gun;
+
+    /// <summary>The phase it is in (<see cref="Phase"/>); null for a kind with an older behavior.</summary>
+    public EnemyPhase? CurrentPhase => Kind.Phases is { Count: > 0 } phases ? phases[Phase.Index] : null;
 
     public bool IsBroken => Hull <= 0;
 
@@ -74,7 +77,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
     }
 
-    /// <summary>One step of the fixed gun; a round fired is noted in the pass state, which ends a run-in after the burst.</summary>
+    /// <summary>One step of the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {
         if (IsBroken || Kind.Gun is not { } gun)
@@ -84,8 +87,13 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
         var muzzle = new Muzzle(Motion.Position, Vec2.FromAngle(Motion.Heading), Motion.Velocity);
         var step = Gun.Step(gun, Kind.Behavior?.MayFire(this, ship) ?? false, muzzle, deltaSeconds);
-        var pass = step.Round is null ? Pass : Pass with { Fired = true };
-        return new TargetShot(this with { Gun = step.Gun, Pass = pass }, step.Round, muzzle.Direction, step.OpensBurst);
+        var aimed = this with { Gun = step.Gun };
+        if (step.Round is not null)
+        {
+            aimed = aimed with { Pass = Pass with { Fired = true }, Phase = Phase with { Fired = true } };
+        }
+
+        return new TargetShot(aimed, step.Round, muzzle.Direction, step.OpensBurst);
     }
 
     /// <summary>Takes the damage off the hull; for a kind that repairs, the calm starts again and part of the damage stays for good.</summary>

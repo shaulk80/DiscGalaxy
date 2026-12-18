@@ -10,9 +10,11 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases) : IEnemyBehav
 {
     public Enemy Advanced(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        var counted = enemy with { Phase = enemy.Phase with { Seconds = enemy.Phase.Seconds + deltaSeconds } };
+        // An enemy is made without surroundings, so the first phase of a fight begins here.
+        var begun = enemy.Phase == default ? Begun(enemy, 0, around) : enemy;
+        var counted = begun with { Phase = begun.Phase with { Seconds = begun.Phase.Seconds + deltaSeconds } };
         var outcome = Part(counted)?.Outcome(counted, around) ?? PhaseOutcome.Going;
-        return counted with { Phase = After(counted.Phase, outcome) };
+        return After(counted, outcome, around);
     }
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
@@ -25,30 +27,37 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases) : IEnemyBehav
         return Part(enemy)?.MayFire(enemy, ship) ?? false;
     }
 
-    /// <summary>The state after the outcome: the same while the phase goes on, else the start of the phase that follows.</summary>
-    public PhaseState After(PhaseState state, PhaseOutcome outcome)
+    /// <summary>The enemy after the outcome: the same while the phase goes on, else at the start of the phase that follows.</summary>
+    public Enemy After(Enemy enemy, PhaseOutcome outcome, Surroundings around)
     {
-        var phase = Phases[state.Index];
+        var current = enemy.Phase.Index;
+        var phase = Phases[current];
         return outcome switch
         {
-            PhaseOutcome.Success => Following(state, phase.OnSuccess),
-            PhaseOutcome.Miss => Following(state, phase.OnMiss),
-            _ => state,
+            PhaseOutcome.Success => Begun(enemy, Following(current, phase.OnSuccess), around),
+            PhaseOutcome.Miss => Begun(enemy, Following(current, phase.OnMiss), around),
+            _ => enemy,
         };
     }
 
-    /// <summary>The start of the named phase, or of the same phase again when none is named.</summary>
-    private PhaseState Following(PhaseState state, string? name)
+    /// <summary>The enemy at the start of the phase, with the bearing the phase's part gives it.</summary>
+    private Enemy Begun(Enemy enemy, int index, Surroundings around)
+    {
+        return enemy with { Phase = PhaseState.Begin(index, Phases[index].Part?.Bearing(enemy, around) ?? 0) };
+    }
+
+    /// <summary>The place of the named phase, or of the same phase again when none is named.</summary>
+    private int Following(int current, string? name)
     {
         for (var index = 0; index < Phases.Count; index++)
         {
             if (Phases[index].Name == name)
             {
-                return PhaseState.Begin(index);
+                return index;
             }
         }
 
-        return PhaseState.Begin(state.Index);
+        return current;
     }
 
     private IPhasePart? Part(Enemy enemy)
