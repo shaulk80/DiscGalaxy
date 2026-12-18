@@ -18,10 +18,12 @@ public class FightListTests
             "assistDrag": 0.3, "assistMode": "sideGrip", "assistGrip": 3, "assistSteerRate": 2
           },
           "gun": { "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 5, "roundSpeed": 500, "shots": 3, "shotInterval": 0.1 },
-          "passes": {
-            "fireCone": 0.2, "passDistance": 400, "breakDistance": 100, "regroupDistance": 300, "arriveRadius": 50,
-            "spacing": 40, "clearance": 20, "phaseSeconds": 4
-          }
+          "phases": [
+            { "name": "run-in", "runIn": { "fireCone": 0.2, "breakDistance": 100, "spacing": 40, "clearance": 20, "maxSeconds": 4 }, "onSuccess": "break-away", "onMiss": "regroup" },
+            { "name": "break-away", "breakAway": { "distance": 150, "spacing": 41, "clearance": 21, "maxSeconds": 5 }, "onSuccess": "regroup" },
+            { "name": "regroup", "regroup": { "distance": 300, "arriveRadius": 50, "spacing": 42, "clearance": 22, "waitSeconds": 6 }, "onSuccess": "flank" },
+            { "name": "flank", "flank": { "distance": 400, "arriveRadius": 60, "spacing": 43, "clearance": 23, "maxSeconds": 7 }, "onMiss": "run-in" }
+          ]
         }
         """;
 
@@ -58,34 +60,57 @@ public class FightListTests
         Assert.Equal(3, kind.Gun?.Shots);
         Assert.Equal(FlightAssistMode.SideGrip, kind.Flight.AssistMode);
         Assert.Null(kind.Flight.Afterburner);
-        Assert.Equal(400, kind.Passes?.PassDistance);
-        Assert.Equal(4, kind.Passes?.PhaseSeconds);
+        Assert.Equal(
+            [
+                new EnemyPhase("run-in", RunIn: new RunInPart(0.2, 100, 40, 20, 4), OnSuccess: "break-away", OnMiss: "regroup"),
+                new EnemyPhase("break-away", BreakAway: new BreakAwayPart(150, 41, 21, 5), OnSuccess: "regroup"),
+                new EnemyPhase("regroup", Regroup: new RegroupPart(300, 50, 42, 22, 6), OnSuccess: "flank"),
+                new EnemyPhase("flank", Flank: new FlankPart(400, 60, 43, 23, 7), OnMiss: "run-in"),
+            ],
+            kind.Phases);
     }
 
     [Theory]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 0", "'enemies[0].hullPoints' must be a positive number.")]
     [InlineData("\"shots\": 3, \"shotInterval\": 0.1", "\"shots\": 3", "'enemies[0].gun.shotInterval' must be a positive number.")]
     [InlineData("\"turnRate\": 2", "\"turnRate\": -2", "'enemies[0].flight.turnRate' must be a positive number.")]
-    [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].passes.fireCone' must be a positive number.")]
-    [InlineData("\"phaseSeconds\": 4", "\"phaseSeconds\": 0", "'enemies[0].passes.phaseSeconds' must be a positive number.")]
-    [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].passes.spacing' must be zero or a positive number.")]
-    [InlineData("\"passes\": {", "\"other\": {", "'enemies[0]' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.")]
+    [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].phases[0].runIn.fireCone' must be a positive number.")]
+    [InlineData("\"breakDistance\": 100", "\"breakDistance\": 0", "'enemies[0].phases[0].runIn.breakDistance' must be a positive number.")]
+    [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].phases[0].runIn.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'enemies[0].phases[0].runIn.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 4", "\"maxSeconds\": 0", "'enemies[0].phases[0].runIn.maxSeconds' must be a positive number.")]
+    [InlineData("\"distance\": 150", "\"distance\": 0", "'enemies[0].phases[1].breakAway.distance' must be a positive number.")]
+    [InlineData("\"spacing\": 41", "\"spacing\": -1", "'enemies[0].phases[1].breakAway.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 21", "\"clearance\": -1", "'enemies[0].phases[1].breakAway.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 5", "\"maxSeconds\": 0", "'enemies[0].phases[1].breakAway.maxSeconds' must be a positive number.")]
+    [InlineData("\"distance\": 300", "\"distance\": 0", "'enemies[0].phases[2].regroup.distance' must be a positive number.")]
+    [InlineData("\"arriveRadius\": 50", "\"arriveRadius\": 0", "'enemies[0].phases[2].regroup.arriveRadius' must be a positive number.")]
+    [InlineData("\"spacing\": 42", "\"spacing\": -1", "'enemies[0].phases[2].regroup.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 22", "\"clearance\": -1", "'enemies[0].phases[2].regroup.clearance' must be zero or a positive number.")]
+    [InlineData("\"waitSeconds\": 6", "\"waitSeconds\": 0", "'enemies[0].phases[2].regroup.waitSeconds' must be a positive number.")]
+    [InlineData("\"distance\": 400", "\"distance\": 0", "'enemies[0].phases[3].flank.distance' must be a positive number.")]
+    [InlineData("\"arriveRadius\": 60", "\"arriveRadius\": 0", "'enemies[0].phases[3].flank.arriveRadius' must be a positive number.")]
+    [InlineData("\"spacing\": 43", "\"spacing\": -1", "'enemies[0].phases[3].flank.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 23", "\"clearance\": -1", "'enemies[0].phases[3].flank.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 7", "\"maxSeconds\": 0", "'enemies[0].phases[3].flank.maxSeconds' must be a positive number.")]
+    [InlineData("\"phases\": [", "\"other\": [", "'enemies[0]' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }", "'enemies[0]' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.")]
-    [InlineData("\"passes\": {", "\"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 }, \"other\": {", "'enemies[0].standoff.keepDistance' must be a positive number.")]
-    [InlineData("\"passes\": {", "\"phases\": [], \"other\": {", "'enemies[0].phases' must be a list of at least one phase.")]
-    [InlineData("\"passes\": {", "\"phases\": [ null ], \"other\": {", "'enemies[0].phases[0]' must be an object.")]
-    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\" } ], \"other\": {", "'enemies[0].phases[0]' must have a part: 'standoff'.")]
-    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \" \", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": {", "'enemies[0].phases[0].name' must be a text.")]
-    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 } } ], \"other\": {", "'enemies[0].phases[0].standoff.keepDistance' must be a positive number.")]
-    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onSuccess\": \"b\" } ], \"other\": {", "'enemies[0].phases[0].onSuccess' names 'b', which is not a phase of this enemy.")]
-    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onMiss\": \"b\" }, null ], \"other\": {", "'enemies[0].phases[0].onMiss' names 'b', which is not a phase of this enemy.")]
-    [InlineData("\"passes\": {", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } }, { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": {", "'enemies[0].phases' has more than one phase named 'a'.")]
+    [InlineData("\"phases\": [", "\"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 }, \"other\": [", "'enemies[0].standoff.keepDistance' must be a positive number.")]
+    [InlineData("\"phases\": [", "\"phases\": [], \"other\": [", "'enemies[0].phases' must be a list of at least one phase.")]
+    [InlineData("\"phases\": [", "\"phases\": [ null ], \"other\": [", "'enemies[0].phases[0]' must be an object.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\" } ], \"other\": [", "'enemies[0].phases[0]' must have one part: 'standoff', 'runIn', 'breakAway', 'regroup', 'flank'.")]
+    [InlineData("\"name\": \"run-in\",", "\"name\": \"run-in\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 },", "'enemies[0].phases[0]' must have one part: 'standoff', 'runIn', 'breakAway', 'regroup', 'flank'.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \" \", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases[0].name' must be a text.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases[0].standoff.keepDistance' must be a positive number.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onSuccess\": \"b\" } ], \"other\": [", "'enemies[0].phases[0].onSuccess' names 'b', which is not a phase of this enemy.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onMiss\": \"b\" }, null ], \"other\": [", "'enemies[0].phases[0].onMiss' names 'b', which is not a phase of this enemy.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } }, { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases' has more than one phase named 'a'.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 0 }", "'enemies[0].frontShield.halfAngle' must be a positive number.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 3.2 }", "'enemies[0].frontShield.halfAngle' must be less than pi.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'enemies[0].mass' must be a positive number.")]
     [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'enemies[0].gun.aimLine' must be a positive number.")]
     [InlineData("\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500, \"shots\": 3, \"shotInterval\": 0.1 },", "", "'enemies[0].gun' must be an object.")]
-    [InlineData("\"passes\": {", "\"raid\": { \"holdDistance\": 300, \"holdSeconds\": 1, \"rushRange\": 400, \"signalSeconds\": 1, \"runSeconds\": 2, \"rushSeconds\": 4, \"loseSeconds\": 0.3, \"regroupSeconds\": 0.4, \"strikeRadius\": 30, \"strikeDamage\": 10, \"clearance\": 20 }, \"other\": {", "'enemies[0].gun' must be left out: a 'raid' has no gun.")]
+    [InlineData("\"phases\": [", "\"raid\": { \"holdDistance\": 300, \"holdSeconds\": 1, \"rushRange\": 400, \"signalSeconds\": 1, \"runSeconds\": 2, \"rushSeconds\": 4, \"loseSeconds\": 0.3, \"regroupSeconds\": 0.4, \"strikeRadius\": 30, \"strikeDamage\": 10, \"clearance\": 20 }, \"other\": [", "'enemies[0].gun' must be left out: a 'raid' has no gun.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"repair\": { \"delay\": 1, \"perSecond\": 1, \"share\": 2 }", "'enemies[0].repair.share' must be a number from 0 to 1.")]
     [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
     public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
@@ -103,10 +128,10 @@ public class FightListTests
               { "name": "far", "standoff": { "fireCone": 0.1, "keepDistance": 300, "clearance": 10 }, "onSuccess": "near", "onMiss": "far" },
               { "name": "near", "standoff": { "fireCone": 0.2, "keepDistance": 100, "clearance": 20 } }
             ],
-            "other": {
+            "other": [
             """;
 
-        var catalog = EnemyCatalog.Parse(Enemies(Fighter.Replace("\"passes\": {", phases)));
+        var catalog = EnemyCatalog.Parse(Enemies(Fighter.Replace("\"phases\": [", phases)));
 
         Assert.Equal(
             [

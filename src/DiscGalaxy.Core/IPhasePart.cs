@@ -7,6 +7,12 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public interface IPhasePart
 {
+    /// <summary>The direction from the player's ship the phase is about (<see cref="PhaseState.Bearing"/>), worked out once, as it begins; 0 for a part that needs none.</summary>
+    double Bearing(Enemy enemy, Surroundings around)
+    {
+        return 0;
+    }
+
     /// <summary>How the phase stands, with the step already counted in the enemy's <see cref="Enemy.Phase"/>.</summary>
     PhaseOutcome Outcome(Enemy enemy, Surroundings around);
 
@@ -15,4 +21,8 @@ public interface IPhasePart
 
     /// <summary>True when the enemy's gun may start a wind-up at the ship.</summary>
     bool MayFire(Enemy enemy, ShipState ship);
+
+    /// <summary>The range check of its values: an error message, or null when they are usable.</summary>
+    /// <param name="name">How error messages name this part, such as "enemies[1].phases[0].standoff".</param>
+    string? Error(string name);
 }

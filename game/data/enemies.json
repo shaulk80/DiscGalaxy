@@ -31,16 +31,55 @@
         "shots": 3,
         "shotInterval": 0.12
       },
-      "passes": {
-        "fireCone": 0.15,
-        "passDistance": 650,
-        "breakDistance": 300,
-        "regroupDistance": 450,
-        "arriveRadius": 150,
-        "spacing": 100,
-        "clearance": 60,
-        "phaseSeconds": 4
-      }
+      "phases": [
+        {
+          "name": "run-in",
+          "runIn": {
+            "fireCone": 0.15,
+            "breakDistance": 300,
+            "spacing": 100,
+            "clearance": 60,
+            "maxSeconds": 4
+          },
+          "onSuccess": "break-away",
+          "onMiss": "break-away"
+        },
+        {
+          "name": "break-away",
+          "breakAway": {
+            "distance": 300,
+            "spacing": 100,
+            "clearance": 60,
+            "maxSeconds": 4
+          },
+          "onSuccess": "regroup",
+          "onMiss": "regroup"
+        },
+        {
+          "name": "regroup",
+          "regroup": {
+            "distance": 450,
+            "arriveRadius": 150,
+            "spacing": 100,
+            "clearance": 60,
+            "waitSeconds": 4
+          },
+          "onSuccess": "flank",
+          "onMiss": "flank"
+        },
+        {
+          "name": "flank",
+          "flank": {
+            "distance": 650,
+            "arriveRadius": 150,
+            "spacing": 100,
+            "clearance": 60,
+            "maxSeconds": 4
+          },
+          "onSuccess": "run-in",
+          "onMiss": "run-in"
+        }
+      ]
     },
     {
       "id": "brakk-gunship",

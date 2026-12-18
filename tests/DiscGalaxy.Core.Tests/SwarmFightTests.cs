@@ -66,14 +66,14 @@ public class SwarmFightTests
         Assert.True(run.StackedSteps <= Steps / 100, $"{run.StackedSteps} of {Steps} steps with two mates stacked");
     }
 
-    /// <summary>The fights that hold an enemy that flies in passes, the random fight left out.</summary>
+    /// <summary>The fights that hold an enemy that flies in a swarm, the random fight left out.</summary>
     private static IEnumerable<string> SwarmFights()
     {
         var arena = GameDataFiles.Arena();
         var enemies = GameDataFiles.Enemies();
         return GameDataFiles.Fights().Fights
             .Where(fight => fight.Group != FightGroup.Random)
-            .Where(fight => fight.Targets(arena, enemies).Value!.OfType<Enemy>().Any(enemy => enemy.Kind.Passes is not null))
+            .Where(fight => fight.Targets(arena, enemies).Value!.OfType<Enemy>().Any(enemy => enemy.Kind.FliesInSwarm))
             .Select(fight => fight.Id);
     }
 
@@ -94,10 +94,10 @@ public class SwarmFightTests
         return run;
     }
 
-    /// <summary>The unbroken enemies that fly in passes; the game's fights have one swarm at most.</summary>
+    /// <summary>The unbroken enemies that fly in a swarm; the game's fights have one swarm at most.</summary>
     private static List<Enemy> Swarm(Fight fight)
     {
-        return [.. fight.Targets.OfType<Enemy>().Where(enemy => !enemy.IsBroken && enemy.Kind.Passes is not null)];
+        return [.. fight.Targets.OfType<Enemy>().Where(enemy => !enemy.IsBroken && enemy.Kind.FliesInSwarm)];
     }
 
     /// <summary>
@@ -111,8 +111,8 @@ public class SwarmFightTests
             var before = Swarm(beforeStep);
             var after = Swarm(afterStep);
             var left = before.Count == after.Count
-                && Enumerable.Range(0, after.Count).Any(index => before[index].Pass.Phase == PassPhase.Regroup && after[index].Pass.Phase == PassPhase.SwingOut);
-            var waitedOut = left && before.Min(enemy => enemy.Pass.Seconds) + deltaSeconds >= before[0].Kind.Passes!.PhaseSeconds;
+                && Enumerable.Range(0, after.Count).Any(index => before[index].CurrentPhase?.Regroup is not null && after[index].CurrentPhase?.Flank is not null);
+            var waitedOut = left && before.Min(enemy => enemy.Phase.Seconds) + deltaSeconds >= before[0].CurrentPhase!.Regroup!.WaitSeconds;
             var heldUp = waitedOut && HeldUpByMate(beforeStep, before, arena);
             return new SwarmRun(Regroups + (left ? 1 : 0), WaitedOut + (waitedOut ? 1 : 0), HeldUp + (heldUp ? 1 : 0), StackedSteps + (AnyStacked(after) ? 1 : 0));
         }
@@ -120,11 +120,11 @@ public class SwarmFightTests
         /// <summary>A pirate short of the gathering point (beyond the arrive radius) has a mate nearer than the spacing.</summary>
         private static bool HeldUpByMate(Fight fight, IReadOnlyList<Enemy> swarm, ArenaLayout arena)
         {
-            var behavior = swarm[0].Kind.Passes!;
-            var self = fight.Targets.ToList().FindIndex(target => target is Enemy { IsBroken: false, Kind.Passes: not null });
-            var point = PassCycle.GatheringPoint(swarm[0], behavior, new Surroundings(fight.Ship.Motion, fight.Targets, self, arena, fight.Seconds));
-            return Enumerable.Range(0, swarm.Count).Any(pirate => (swarm[pirate].Position - point).Length > behavior.ArriveRadius
-                && Enumerable.Range(0, swarm.Count).Any(mate => mate != pirate && (swarm[mate].Position - swarm[pirate].Position).Length < behavior.Spacing));
+            var regroup = swarm[0].CurrentPhase!.Regroup!;
+            var self = fight.Targets.ToList().FindIndex(target => target is Enemy { IsBroken: false, Kind.FliesInSwarm: true });
+            var point = regroup.GatheringPoint(swarm[0], new Surroundings(fight.Ship.Motion, fight.Targets, self, arena, fight.Seconds));
+            return Enumerable.Range(0, swarm.Count).Any(pirate => (swarm[pirate].Position - point).Length > regroup.ArriveRadius
+                && Enumerable.Range(0, swarm.Count).Any(mate => mate != pirate && (swarm[mate].Position - swarm[pirate].Position).Length < regroup.Spacing));
         }
 
         private static bool AnyStacked(IReadOnlyList<Enemy> swarm)

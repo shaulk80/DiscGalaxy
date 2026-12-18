@@ -1,14 +1,11 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Flies an enemy toward the goal of its pass phase (<see cref="PassCycle.Goal"/>): the nose turns onto the way to
-/// the goal, bent around asteroids (and around the player's ship, except in a run-in) and sideways off its swarm mates
-/// (<see cref="Steering"/>); other enemies are flown through (decision 0025); the engine thrusts while that way is ahead
-/// and brakes while it turns around, so the turn stays tight. Coming in to the gathering point of a regroup, it brakes once it could not stop short of it any
-/// more; there it stops thrusting, brakes while it still closes in, and points its nose where the ship's points. Its
-/// gun winds up only in a run-in, when the ship is in range and the lead point within the fire cone, so a turn or a
-/// dash during the glow spoils the aim. The way-finding, aim and turn are shared with the
-/// <see cref="StandoffPilot"/>.
+/// What the enemy pilots share (<see cref="PassPilot"/>, <see cref="StandoffPilot"/>, <see cref="RaidPilot"/>): the aim
+/// of a fixed gun at a moving ship, the way toward a goal, bent around asteroids and sideways off swarm mates
+/// (<see cref="Steering"/>), and the turn onto it. Other enemies are flown through (decision 0025); only goals are
+/// kept off them. A gun winds up only with the ship in range and the lead point within the fire cone, so a turn or a
+/// dash during the glow spoils the aim.
 /// </summary>
 public static class EnemyPilot
 {
@@ -17,32 +14,6 @@ public static class EnemyPilot
 
     /// <summary>It looks this many seconds of flight ahead for obstacles, plus its clearance.</summary>
     private const double LookaheadSeconds = 1;
-
-    /// <summary>At the gathering point it stops within this share of the arrive radius.</summary>
-    private const double HoldShare = 0.5;
-
-    /// <summary>The flight input of one step toward the goal of its pass phase.</summary>
-    public static ShipInput Steer(Enemy enemy, PassBehavior behavior, Surroundings around, double deltaSeconds)
-    {
-        var goal = PassCycle.Goal(enemy, behavior, around);
-        var toGoal = goal - enemy.Position;
-        var distance = toGoal.Length;
-        var gathering = enemy.Pass.Phase == PassPhase.Regroup;
-        var holdRadius = behavior.ArriveRadius * HoldShare;
-        var closingSpeed = distance > 0 ? (enemy.Velocity - around.Ship.Velocity).Dot(toGoal) / distance : 0;
-        if (gathering && distance <= holdRadius)
-        {
-            return Turned(enemy, Vec2.FromAngle(around.Ship.Heading), deltaSeconds) with
-            {
-                Brake = closingSpeed > 0 ? 1 : 0,
-                Strafe = SideStep(enemy, behavior.Spacing, around),
-            };
-        }
-
-        var way = Way(enemy, toGoal, PassObstacles(enemy, around), behavior.Clearance, behavior.Spacing, around);
-        var flies = Math.Abs(Gap(enemy, way)) < ThrustCone && !(gathering && StoppingDistance(enemy, closingSpeed) >= distance - holdRadius);
-        return Turned(enemy, way, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
-    }
 
     /// <summary>True when the ship is within the gun's range and the lead point within the fire cone of the nose.</summary>
     public static bool Aims(Enemy enemy, ShipState ship, double fireCone)
@@ -96,12 +67,12 @@ public static class EnemyPilot
 
     /// <summary>
     /// The hulls of the other unbroken enemies, as they were at the start of the step, each grown by the enemy's size,
-    /// so no goal lies on one. A kind that flies in passes leaves out its own kind: its mates gather at one point.
+    /// so no goal lies on one. A kind that flies in a swarm leaves out its own kind: its mates gather at one point.
     /// </summary>
     private static IEnumerable<Circle> Ships(Enemy enemy, Surroundings around)
     {
         var reach = enemy.Kind.HullShape.Reach;
-        var swarm = enemy.Kind.Passes is not null;
+        var swarm = enemy.Kind.FliesInSwarm;
         return OtherEnemies(around)
             .Where(other => !(swarm && other.Kind.Id == enemy.Kind.Id))
             .Select(other => new Circle(other.Position, other.Shape.Radius + reach));
@@ -150,26 +121,8 @@ public static class EnemyPilot
         return direction.Length > 0 ? Math.IEEERemainder(direction.Angle - enemy.Motion.Heading, Math.Tau) : 0;
     }
 
-    /// <summary>Asteroids, grown by the enemy's size, and in every phase but a run-in the player's ship as well.</summary>
-    private static IEnumerable<Circle> PassObstacles(Enemy enemy, Surroundings around)
-    {
-        var obstacles = Obstacles(enemy, around);
-        return enemy.Pass.Phase == PassPhase.RunIn ? obstacles : obstacles.Append(new Circle(around.Ship.Position, enemy.Kind.HullShape.Reach));
-    }
-
-    /// <summary>
-    /// Strafe input, -1 (left) to 1 (right), that slides a holding enemy sideways off its mates nearer than the
-    /// spacing (<see cref="Steering.Aside"/>, across the nose), so a gathered swarm does not stack into one sprite.
-    /// </summary>
-    private static double SideStep(Enemy enemy, double spacing, Surroundings around)
-    {
-        var nose = Vec2.FromAngle(enemy.Motion.Heading);
-        var aside = Steering.Aside(enemy.Position, nose, Mates(enemy, around), spacing);
-        return Math.Clamp(aside.Dot(nose.Rotated(Math.PI / 2)), -1, 1);
-    }
-
     /// <summary>The other unbroken enemies of its own kind, as they were at the start of the step.</summary>
-    private static IEnumerable<Vec2> Mates(Enemy enemy, Surroundings around)
+    internal static IEnumerable<Vec2> Mates(Enemy enemy, Surroundings around)
     {
         return OtherEnemies(around).Where(other => other.Kind.Id == enemy.Kind.Id).Select(other => other.Position);
     }

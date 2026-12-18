@@ -77,10 +77,10 @@ public partial class MixedFightCheck : Node
         return [.. fight.State!.Targets.OfType<Enemy>()];
     }
 
-    /// <summary>The unbroken enemies that fly in passes: the pirates.</summary>
+    /// <summary>The unbroken enemies that fly in a swarm: the pirates.</summary>
     private static List<Enemy> Swarm(FightNode fight)
     {
-        return [.. Enemies(fight).Where(enemy => !enemy.IsBroken && enemy.Kind.Passes is not null)];
+        return [.. Enemies(fight).Where(enemy => !enemy.IsBroken && enemy.Kind.FliesInSwarm)];
     }
 
     private async Task<Watched> Watch(FightNode fight)
@@ -135,8 +135,8 @@ public partial class MixedFightCheck : Node
         public Watched After(IReadOnlyList<Enemy> before, IReadOnlyList<Enemy> after)
         {
             var left = before.Count == after.Count
-                && Enumerable.Range(0, after.Count).Any(index => before[index].Pass.Phase == PassPhase.Regroup && after[index].Pass.Phase == PassPhase.SwingOut);
-            var waitedOut = left && before.Min(enemy => enemy.Pass.Seconds) >= before[0].Kind.Passes!.PhaseSeconds - WaitMargin;
+                && Enumerable.Range(0, after.Count).Any(index => before[index].CurrentPhase?.Regroup is not null && after[index].CurrentPhase?.Flank is not null);
+            var waitedOut = left && before.Min(enemy => enemy.Phase.Seconds) >= before[0].CurrentPhase!.Regroup!.WaitSeconds - WaitMargin;
             return new Watched(Frames + 1, Regroups + (left ? 1 : 0), WaitedOut + (waitedOut ? 1 : 0), Stacked + (AnyStacked(after) ? 1 : 0));
         }
     }

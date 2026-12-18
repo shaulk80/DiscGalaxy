@@ -15,7 +15,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Flight">Its engines, speed limit, turn rate and flight assist; it has no afterburner.</param>
 /// <param name="Gun">Its gun, fixed along the nose; left out for a <paramref name="Raid"/>, needed for every other behavior.</param>
 /// <param name="Phases">Named phases, each with one behavior part (<see cref="PhaseRunner"/>); the first starts the fight.</param>
-/// <param name="Passes">Attack passes in a swarm.</param>
+/// <param name="Passes">The older form of attack passes (<see cref="PassBehavior"/>); enemies use phases instead.</param>
 /// <param name="Standoff">The older form of a stand-off (<see cref="StandoffBehavior"/>); enemies use a phase instead.</param>
 /// <param name="Raid">Hit and run: rushing in to strike the ship at point-blank range, then retreating.</param>
 /// <param name="FrontShield">A shield on the front of its hull; left out, none.</param>
@@ -45,6 +45,10 @@ public sealed record EnemyKind(
     /// <summary>How it flies and when it may fire; null only for a kind the data checks would refuse, which then sits still.</summary>
     [JsonIgnore]
     public IEnemyBehavior? Behavior => Phases is { Count: > 0 } phases ? new PhaseRunner(phases) : Standoff ?? Raid ?? (IEnemyBehavior?)Passes;
+
+    /// <summary>True for a kind that gathers with its mates (<see cref="Swarm"/>), so its goals need not keep off them.</summary>
+    [JsonIgnore]
+    public bool FliesInSwarm => Passes is not null || (Phases?.Any(phase => phase.Regroup is not null) ?? false);
 
     /// <summary>The speed a lead point is worked out for (<see cref="EnemyPilot.LeadPoint"/>): its rounds', or without a gun its own top speed, for a rush.</summary>
     [JsonIgnore]

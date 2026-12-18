@@ -30,8 +30,13 @@ public class HullSizeDataTests
         var rows = GameDataFiles.Fights().Fights.SelectMany(fight => fight.Enemies ?? []).Where(placement => placement.Enemy == Pirate && placement.Count > 1).ToList();
         var touching = 2 * pirate.HullShape.Reach;
 
-        Assert.True(pirate.Passes!.Spacing > touching, $"spacing {pirate.Passes.Spacing}, two hulls {touching}");
+        Assert.All(pirate.Phases!, phase => Assert.True(Spacing(phase) > touching, $"{phase.Name}: spacing {Spacing(phase)}, two hulls {touching}"));
         Assert.NotEmpty(rows);
         Assert.All(rows, row => Assert.True(row.Spread > touching, $"spread {row.Spread}, two hulls {touching}"));
+    }
+
+    private static double? Spacing(EnemyPhase phase)
+    {
+        return phase.RunIn?.Spacing ?? phase.BreakAway?.Spacing ?? phase.Regroup?.Spacing ?? phase.Flank?.Spacing;
     }
 }
