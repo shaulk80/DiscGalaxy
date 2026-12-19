@@ -373,6 +373,8 @@ try {
     Invoke-Godot 'enemy check' @('--headless', '--path', 'game', 'res://checks/EnemyCheck.tscn')
     # Sets up the gunship fight: it comes in, winds up and fires; autocannon rounds into its front stop on its shield.
     Invoke-Godot 'gunship check' @('--headless', '--path', 'game', 'res://checks/GunshipCheck.tscn')
+    # At Hard, launches a blast missile at the gathering pirates, then at the gunship: the pirates dash apart, the gunship turns its shield to it and holds its gun.
+    Invoke-Godot 'missile reaction check' @('--headless', '--path', 'game', 'res://checks/MissileReactionCheck.tscn')
     # Sets up the raider fight: it signals, rushes and rams the still ship, then retreats; hit by the check, it repairs part of it.
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
     # Sets up the war party (gunship, raider, pirates): all fly and hurt the still ship; the pirates gather without waiting out a regroup and never stack.
