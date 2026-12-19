@@ -137,7 +137,8 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
         var seconds = Seconds + deltaSeconds;
         var flown = Ship.Step(flight, ship, arena, deltaSeconds, weapons.Aim);
-        var moved = Targets.Select((target, index) => target.Moved(new Surroundings(flown.Motion, Targets, index, arena, seconds), deltaSeconds)).ToList();
+        var around = new Surroundings(flown.Motion, Targets, 0, arena, seconds) { Missiles = Missiles };
+        var moved = Targets.Select((target, index) => target.Moved(around with { Self = index }, deltaSeconds)).ToList();
         var ram = Ramming.Resolve(flown, ship, moved);
         var bump = TargetCollisions.Bump(ram.Ship.Motion, ship.HullShape, ram.Targets, arena);
 
