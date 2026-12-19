@@ -1,0 +1,16 @@
+# 0044: Enemies wait for the shield to drop
+
+Date: 2026-12-19. M9 task 6, following the ground rules and the owner's answers of 2026-12-18 in `docs/plan.md` (M9). Claude proposed the rules and the first values, open for the owner's review in this task's pull request. The owner's hand test on 2026-12-19 passed (`docs/manual/M9.md`).
+
+- **What is noticed:** the ship's shield once it has been up without a break for the enemy's reaction time (Core `Ship.ShieldSeconds`). An attack due sooner starts as if the shield were down. Reflect is not the shield, and signature systems are not noticed in M9.
+- **The gunship** starts no wind-up, its nose on the lead point, ready to fire. **The raider** stays in its hold, or in the short regroup after a miss, and gives no signal.
+- **The shield drops:** the attack starts in that step, with its whole signal. That is the bait: drop the shield, raise it again on the glow. A signal, burst or rush that has begun never looks at the shield.
+- **For a limited time:** each attack is held back for `maxSeconds` at most, counted only while the attack is due (gun ready and on target, or the hold over and the ship near enough). Then it starts against the raised shield. The next attack has a whole wait again.
+- **With a missile on the way** the gunship guards (decision 0043), and that time does not count as waiting for the shield.
+- **In the parts, not new phases:** `standoff` and `hold` may have `shieldWait` (`shieldReaction`, `maxSeconds`); left out, there is no reaction. The pirates have none: they come from several sides and their signal is short.
+- **Levels:** Easy has none. Normal / Hard: noticed after 0.6 / 0.3 s; the gunship waits 1.0 s at most, the raider 1.5 s. First values, for M13 to tune.
+- **Measured in Core** (60 s against a still, balanced ship that fires while its shield is down; hull lost without → with the reaction, Normal, Hard): shield raised on the glow: no change (gunship 340, 439; raider 63, 78). Shield always up: gunship 389 → 373, 484 → 468; raider 132 → 120, 145 → 139. Shield raised before the attack is due and held until it is over: gunship 250 → 221, 360 → 314; raider 53 → 70, 91 → 63.
+- **What that means:** waiting costs the enemy attacks, and the shield's net drain is small (15 a second, 12 recharged), so the reaction mostly makes a pilot who raises the shield early safer. With a wait of 2 s a pilot who only shields lost half the hull to the Hard gunship (379 → 197), so the waits are short. It changes the rhythm of a fight and gives the bait; it is not what makes Hard harder.
+- **Unchanged:** Easy with a shield going up and down, and Normal and Hard with the shield down, are identical to `main` before this task in every step (32 scripted fights of 60 s).
+- **Rejected:** an enemy that waits until the shield drops, however long (a held shield would stop the fight); a reaction time on the drop too (the bait would work only sometimes, and the glow is the warning already); one wait per raised shield instead of per attack (a pilot who drops it after each attack gets the same, and a raider would carry the count through its phases).
+- **Revisit when:** the hand test finds the wait unnoticed or the early shield too strong. M13 could take the time waited off the next cooldown, so that waiting costs the enemy no attacks, or let the shield drain more while it is up.

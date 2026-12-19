@@ -17,3 +17,4 @@ Date: 2026-12-06. Proposed by Claude in M4 task 4, following the task text in `d
 - **Changed by 0027 (M7 task 8b):** holding, the gunship keeps its nose on the ship while its gun cools down and turns onto the lead point only to fire; turn rate 1.5 rad/s; a new hull, widest at the shield.
 - **Changed by 0041 (M9 task 1):** the gunship is built from phases; its `standoff` object is now the part of its only phase, with the same values.
 - **Changed by 0043 (M9 task 5):** on Normal and Hard the gunship turns its shield to a missile locked on it and starts no wind-up meanwhile.
+- **Changed by 0044 (M9 task 6):** on Normal and Hard the gunship holds its wind-up back for a short time while the ship's shield is up.
