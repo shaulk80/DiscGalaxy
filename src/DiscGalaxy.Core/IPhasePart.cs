@@ -22,6 +22,12 @@ public interface IPhasePart
     /// <summary>How the phase stands, with the step already counted in the enemy's <see cref="Enemy.Phase"/>.</summary>
     PhaseOutcome Outcome(Enemy enemy, Surroundings around);
 
+    /// <summary>The enemy's motion at the start of its flight, with the burst of a dash in it; the same for a part that does not dash.</summary>
+    ShipState Kicked(Enemy enemy, Surroundings around)
+    {
+        return enemy.Motion;
+    }
+
     /// <summary>The flight input of one step.</summary>
     ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds);
 

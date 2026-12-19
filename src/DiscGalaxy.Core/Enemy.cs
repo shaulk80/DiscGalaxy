@@ -73,7 +73,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         var behavior = Kind.Behavior;
         var advanced = behavior.Advanced(Mended(deltaSeconds), around, deltaSeconds);
         var input = behavior.Steer(advanced, around, deltaSeconds);
-        var flown = ShipMotion.Step(Motion, input, false, Kind.Flight, deltaSeconds);
+        var flown = ShipMotion.Step(behavior.Kicked(advanced, around), input, false, Kind.Flight, deltaSeconds);
         return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
     }
 

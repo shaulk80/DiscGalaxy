@@ -77,9 +77,19 @@ public class EnemyLevelsTests
     [InlineData("""{ "hard": { "phases": { "rush": {} } } }""", "'enemies[0].levels.hard.phases' names 'rush', which is not a phase of this enemy.")]
     [InlineData("""{ "hard": { "phases": { "run-in": { "runIn": { "cone": 1 } } } } }""", "'enemies[0].levels.hard.phases.run-in.runIn.cone' is not a value of an enemy.")]
     [InlineData("""{ "hard": { "phases": { "run-in": { "runIn": { "fireCone": 0 } } } } }""", "'enemies[0].levels.hard.phases[0].runIn.fireCone' must be a positive number.")]
+    [InlineData("""{ "hard": { "phases": { "regroup": { "regroup": { "scatter": { "missileReaction": -1, "speed": 100 } } } } } }""", "'enemies[0].levels.hard.phases[2].regroup.scatter.missileReaction' must be zero or a positive number.")]
+    [InlineData("""{ "hard": { "phases": { "regroup": { "regroup": { "scatter": { "missileReaction": 0.2, "speed": 0 } } } } } }""", "'enemies[0].levels.hard.phases[2].regroup.scatter.speed' must be a positive number.")]
     public void A_level_with_a_bad_change_is_refused_with_its_name(string levels, string message)
     {
         Assert.Equal($"Enemy data: {message}", Parse(TestEnemies.Fighter, levels).Error);
+    }
+
+    [Fact]
+    public void A_stand_off_with_a_negative_missile_reaction_is_refused()
+    {
+        var error = Parse(TestEnemies.Gunship, """{ "hard": { "phases": { "stand-off": { "standoff": { "missileReaction": -0.1 } } } } }""").Error;
+
+        Assert.Equal("Enemy data: 'enemies[0].levels.hard.phases[0].standoff.missileReaction' must be zero or a positive number.", error);
     }
 
     [Fact]

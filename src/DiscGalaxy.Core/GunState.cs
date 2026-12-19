@@ -14,6 +14,9 @@ public readonly record struct GunState(double WindUp, double Cooldown, int Shots
     /// <summary>True while a burst is being fired.</summary>
     public bool Firing => ShotsLeft > 0;
 
+    /// <summary>True from the start of a wind-up to the last round of its burst.</summary>
+    public bool Signaling => WindUp > 0 || Firing;
+
     /// <summary>One step of the gun; at most one round a step.</summary>
     /// <param name="inReach">The ship is where a wind-up may start: in range, and for a fixed gun in its cone.</param>
     /// <param name="muzzle">Where a round fired in this step leaves and where it flies.</param>
