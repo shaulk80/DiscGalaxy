@@ -148,6 +148,18 @@ public static class ScreenTexts
         };
     }
 
+    public const string DifficultyHeading = "Difficulty";
+
+    public static string DifficultyName(Difficulty difficulty)
+    {
+        return difficulty switch
+        {
+            Difficulty.Normal => "Normal",
+            Difficulty.Hard => "Hard",
+            _ => "Easy",
+        };
+    }
+
     public const string PreviewHeading = "In this fight";
 
     /// <summary>How the preview names a roster line: the enemy's name from enemies.json, or the practice target.</summary>

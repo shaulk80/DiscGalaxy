@@ -79,7 +79,21 @@
           "onSuccess": "run-in",
           "onMiss": "run-in"
         }
-      ]
+      ],
+      "levels": {
+        "normal": {
+          "gun": { "windUp": 0.4 },
+          "phases": {
+            "regroup": { "regroup": { "waitSeconds": 3 } }
+          }
+        },
+        "hard": {
+          "gun": { "windUp": 0.3 },
+          "phases": {
+            "regroup": { "regroup": { "waitSeconds": 2 } }
+          }
+        }
+      }
     },
     {
       "id": "brakk-gunship",
@@ -129,7 +143,15 @@
             "clearance": 60
           }
         }
-      ]
+      ],
+      "levels": {
+        "normal": {
+          "gun": { "windUp": 1.0, "cooldown": 2.1 }
+        },
+        "hard": {
+          "gun": { "windUp": 0.8, "cooldown": 1.7 }
+        }
+      }
     },
     {
       "id": "rustborn-raider",
@@ -214,6 +236,22 @@
         "delay": 3,
         "perSecond": 6,
         "share": 0.5
+      },
+      "levels": {
+        "normal": {
+          "phases": {
+            "hold": { "hold": { "waitSeconds": 2.0 } },
+            "signal": { "signal": { "seconds": 0.8 } },
+            "regroup": { "hold": { "waitSeconds": 0.6 } }
+          }
+        },
+        "hard": {
+          "phases": {
+            "hold": { "hold": { "waitSeconds": 1.5 } },
+            "signal": { "signal": { "seconds": 0.6 } },
+            "regroup": { "hold": { "waitSeconds": 0.4 } }
+          }
+        }
       }
     }
   ]

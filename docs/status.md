@@ -20,8 +20,8 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
 - M8 (hulls and weapons) closed 2026-12-18, PRs #70 to #85: `hulls.json` with slots and pods, heavy and fast hulls (0029 to 0032); signatures on F (0033 to 0035); cannon, missile and beam variants, mines (0036 to 0038); loadout screen with hull cards, picks kept per session (0039); siege cannon shell the pilot detonates (0040).
 - M9 (behavior parts, difficulty hooks) planned 2026-12-18, 7 tasks in `docs/plan.md`.
-- M9 tasks 1 and 2 (0041): enemies as named phases with shared parts (`PhaseRunner`); gunship and pirate fly as before; hand tests done (`docs/manual/M9.md`).
-- M9 task 3: the raider as five phases, old behavior classes deleted, all fights identical to before; hand test of all three enemies ok (2026-12-19). Next: task 4, difficulty levels.
+- M9 tasks 1 to 3 (0041): all three enemies as named phases with shared parts (`PhaseRunner`), flying as before; hand tests ok (2026-12-19, `docs/manual/M9.md`).
+- M9 task 4 (0042): Difficulty row on the loadout screen; `levels` overrides per enemy with first values for Normal and Hard; `aimLead`, not used yet. Hand test ok. Next: task 5, missile reaction.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60, first pirate pass #88 (M13); later: blast cover #16, saved loadout #19, fixed mounts #84.
 

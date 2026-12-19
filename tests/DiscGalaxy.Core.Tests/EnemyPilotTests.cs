@@ -62,16 +62,24 @@ public class EnemyPilotTests
         Assert.True(input.Turn < 0, $"{input.Turn}");
     }
 
-    /// <summary>At 400 px a round flies 0.8 s, in which the ship moves 80 px south.</summary>
-    [Fact]
-    public void The_lead_point_is_where_a_round_would_meet_the_moving_ship()
+    /// <summary>
+    /// At 400 px a round flies 0.8 s, in which the ship moves 80 px south and the round drifts with the enemy's own 50
+    /// px/s south by 40. An enemy that leads less counts a share of the ship's motion, but its own in full.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 0, 80)]
+    [InlineData(0.5, 0, 40)]
+    [InlineData(0, 0, 0)]
+    [InlineData(1, 50, 40)]
+    [InlineData(0, 50, -40)]
+    public void The_lead_point_is_where_a_round_would_meet_the_moving_ship_by_the_share_it_leads(double aimLead, double ownVelocityY, double expectedY)
     {
-        var enemy = TestEnemies.At(Vec2.Zero, 0);
+        var enemy = TestEnemies.At(Vec2.Zero, 0, new Vec2(0, ownVelocityY)) with { Kind = TestEnemies.Fighter with { AimLead = aimLead } };
 
         var lead = EnemyPilot.LeadPoint(enemy, ShipAt(400, 0, 100));
 
         Assert.Equal(400, lead.X, 9);
-        Assert.Equal(80, lead.Y, 9);
+        Assert.Equal(expectedY, lead.Y, 9);
     }
 
     [Theory]

@@ -33,12 +33,13 @@ public static class EnemyPilot
 
     /// <summary>
     /// Where something that flies from the enemy at the speed would meet the ship: the ship's position plus its velocity
-    /// relative to the enemy over the flight time to the ship's present distance.
+    /// relative to the enemy over the flight time to the ship's present distance. An enemy that leads less
+    /// (<see cref="EnemyKind.AimLead"/>) counts only that share of the ship's velocity, and its whole own.
     /// </summary>
     internal static Vec2 MeetingPoint(Enemy enemy, ShipState ship, double speed)
     {
         var flightSeconds = (ship.Position - enemy.Position).Length / speed;
-        return ship.Position + ((ship.Velocity - enemy.Velocity) * flightSeconds);
+        return ship.Position + (((ship.Velocity * enemy.Kind.AimLead) - enemy.Velocity) * flightSeconds);
     }
 
     /// <summary>

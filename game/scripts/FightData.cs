@@ -6,11 +6,12 @@ namespace DiscGalaxy.Game;
 /// <summary>The data a fight runs on: the ship, the arena, the weapons in the ship's slots, and the picked fight's targets at their start.</summary>
 public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnlyList<WeaponParameters> Weapons, IReadOnlyList<ITarget> Targets)
 {
-    /// <summary>Reads hulls.json, arena.json, weapons.json, enemies.json and fights.json, arms the slots and sets up the fight; the first error wins.</summary>
+    /// <summary>Reads hulls.json, arena.json, weapons.json, enemies.json and fights.json, arms the slots and sets up the fight with the enemies at the difficulty level; the first error wins.</summary>
     /// <param name="loadout">The hull and weapons picked on the loadout screen, or null for the first hull with its starting weapons.</param>
     /// <param name="fightId">The fight picked on the loadout screen, or null for the first in fights.json.</param>
     /// <param name="seed">Decides a random fight's enemies and starts; other fights leave it unused.</param>
-    public static Result<FightData> Load(Loadout? loadout = null, string? fightId = null, int seed = 0)
+    /// <param name="difficulty">The level picked on the loadout screen.</param>
+    public static Result<FightData> Load(Loadout? loadout = null, string? fightId = null, int seed = 0, Difficulty difficulty = Difficulty.Easy)
     {
         var hulls = DataFiles.LoadHulls();
         var arena = DataFiles.LoadArena();
@@ -40,7 +41,13 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
             return Result<FightData>.Fail(weapons.Error ?? "The ship's slots could not be armed.");
         }
 
-        var targets = fights.Value.Find(fightId).Targets(arena.Value, enemies.Value, seed);
+        var leveled = enemies.Value.At(difficulty);
+        if (leveled.Value is null)
+        {
+            return Result<FightData>.Fail(leveled.Error ?? "The enemies could not be set to the difficulty level.");
+        }
+
+        var targets = fights.Value.Find(fightId).Targets(arena.Value, leveled.Value, seed);
         if (targets.Value is null)
         {
             return Result<FightData>.Fail(targets.Error ?? "The fight's targets could not be set up.");

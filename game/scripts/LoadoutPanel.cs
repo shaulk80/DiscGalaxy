@@ -9,7 +9,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// The middle of the session screen: the fight list by group (<see cref="FightListView"/>) beside what the picked
 /// fight brings (<see cref="EnemyPreview"/>), a card per hull (<see cref="HullCards"/>), then the picked hull's slots
-/// (<see cref="SlotRows"/>). Choosing a fight reports its id; choosing a hull or a weapon reports the new hangar, in
+/// (<see cref="SlotRows"/>) beside the difficulty (<see cref="DifficultyRow"/>). Choosing a fight reports its id,
+/// choosing a difficulty its level; choosing a hull or a weapon reports the new hangar, in
 /// which each hull keeps the weapons picked for it (<see cref="Hangar"/>). <see cref="Setup"/> comes before the panel
 /// enters the tree.
 /// </summary>
@@ -31,6 +32,9 @@ public partial class LoadoutPanel : VBoxContainer
 
     private SlotRows? _slotRows;
 
+    /// <summary>The slots on the left, the difficulty on the right.</summary>
+    private HBoxContainer? _bottomRow;
+
     private HullCatalog? _hulls;
 
     private WeaponCatalog? _weapons;
@@ -41,22 +45,29 @@ public partial class LoadoutPanel : VBoxContainer
 
     private string? _fightId;
 
+    private Difficulty _difficulty;
+
     /// <summary>The hangar after a hull or a weapon was picked.</summary>
     public event Action<Hangar>? HangarChanged;
 
     /// <summary>The id of the fight picked.</summary>
     public event Action<string>? FightPicked;
 
+    /// <summary>The difficulty level picked.</summary>
+    public event Action<Difficulty>? DifficultyPicked;
+
     /// <param name="hangar">The hull picked so far and the weapons picked for each hull.</param>
     /// <param name="groups">The fights to offer by group; empty when the fight data did not load, and then the list and preview are left out.</param>
     /// <param name="fightId">The fight picked so far.</param>
-    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Hangar hangar, IReadOnlyList<FightGroupPreview> groups, string? fightId)
+    /// <param name="difficulty">The difficulty picked so far.</param>
+    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Hangar hangar, IReadOnlyList<FightGroupPreview> groups, string? fightId, Difficulty difficulty)
     {
         _hulls = hulls;
         _weapons = weapons;
         _hangar = hangar;
         _groups = groups;
         _fightId = fightId;
+        _difficulty = difficulty;
     }
 
     public override void _Ready()
@@ -76,6 +87,7 @@ public partial class LoadoutPanel : VBoxContainer
             AddChild(_hullCards);
         }
 
+        AddChild(CreateBottomRow());
         ShowSlots();
     }
 
@@ -121,6 +133,17 @@ public partial class LoadoutPanel : VBoxContainer
         return row;
     }
 
+    /// <summary>The row of the slots (<see cref="ShowSlots"/> adds them) and, at its right end, the difficulty.</summary>
+    private HBoxContainer CreateBottomRow()
+    {
+        _bottomRow = new HBoxContainer();
+        var difficulty = new DifficultyRow { SizeFlagsHorizontal = SizeFlags.ShrinkEnd | SizeFlags.Expand };
+        difficulty.Setup(_difficulty);
+        difficulty.DifficultyPicked += picked => DifficultyPicked?.Invoke(picked);
+        _bottomRow.AddChild(difficulty);
+        return _bottomRow;
+    }
+
     private void OnFightPicked(FightPreview preview)
     {
         _preview?.Show(preview);
@@ -154,13 +177,13 @@ public partial class LoadoutPanel : VBoxContainer
         HangarChanged?.Invoke(hangar);
     }
 
-    /// <summary>Puts the slots of the picked hull at the bottom, in place of those shown before.</summary>
+    /// <summary>Puts the slots of the picked hull at the left of the bottom row, in place of those shown before.</summary>
     private void ShowSlots()
     {
         if (_slotRows is not null)
         {
             // Out of the tree at once, so the new rows take the name while the old ones wait to be freed.
-            RemoveChild(_slotRows);
+            _bottomRow?.RemoveChild(_slotRows);
             _slotRows.QueueFree();
             _slotRows = null;
         }
@@ -176,6 +199,7 @@ public partial class LoadoutPanel : VBoxContainer
         _slotRows = new SlotRows { Name = SlotRowsName };
         _slotRows.Setup(hull, _weapons, loadout);
         _slotRows.WeaponPicked += OnWeaponPicked;
-        AddChild(_slotRows);
+        _bottomRow?.AddChild(_slotRows);
+        _bottomRow?.MoveChild(_slotRows, 0);
     }
 }
