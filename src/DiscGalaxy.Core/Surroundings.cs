@@ -8,4 +8,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Targets">The fight's targets at the start of the step (<see cref="Fight.Targets"/>).</param>
 /// <param name="Self">The moving target's own index in <see cref="Targets"/>.</param>
 /// <param name="Seconds">Time since the fight started, after this step.</param>
-public sealed record Surroundings(ShipState Ship, IReadOnlyList<ITarget> Targets, int Self, ArenaLayout Arena, double Seconds);
+public sealed record Surroundings(ShipState Ship, IReadOnlyList<ITarget> Targets, int Self, ArenaLayout Arena, double Seconds)
+{
+    /// <summary>The ship's missiles in flight at the start of the step (<see cref="Fight.Missiles"/>), which an enemy may react to (<see cref="MissileWatch"/>).</summary>
+    public IReadOnlyList<Missile> Missiles { get; init; } = [];
+}

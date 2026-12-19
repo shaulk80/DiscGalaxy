@@ -11,6 +11,9 @@ public readonly record struct Missile(Vec2 Position, double Heading, double Seco
 {
     public Vec2 Velocity => Vec2.FromAngle(Heading) * Weapon.Speed;
 
+    /// <summary>Time since its launch.</summary>
+    public double SecondsFlown => Weapon.FlightSeconds - SecondsLeft;
+
     /// <summary>
     /// Turned toward its target by at most the weapon's turn rate for the step. A missile whose target broke up
     /// loses its lock and flies straight on.

@@ -15,3 +15,4 @@ Date: 2026-12-06. Proposed by Claude in M4 task 3, following the task text in `d
 - **Changed by 0023 (M7 task 5):** the spacing push comes only from the swarm's own mates; other kinds of enemy are steered around by their hull, goals are kept off them, and enemies that still overlap bump apart.
 - **Changed by 0025 (M7 task 7):** the spacing push is only sideways to the way (`Steering.Aside`), and a pirate holding at the gathering point strafes off mates nearer than the spacing; enemies no longer bump apart.
 - **Changed by 0041 (M9 task 2):** the pirate is built from four phases (run-in, break-away, regroup, flank), each with its own part and values in place of the `passes` object; it flies as before.
+- **Changed by 0043 (M9 task 5):** on Normal and Hard the gathering swarm scatters from a missile locked on one of it.

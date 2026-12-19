@@ -22,7 +22,7 @@ public sealed record RunInPart(
 {
     public PhaseOutcome Outcome(Enemy enemy, Surroundings around)
     {
-        if (enemy.Gun.Firing || enemy.Gun.WindUp != 0)
+        if (enemy.Gun.Signaling)
         {
             return PhaseOutcome.Going;
         }

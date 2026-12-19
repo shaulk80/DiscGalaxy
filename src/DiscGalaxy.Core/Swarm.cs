@@ -42,7 +42,8 @@ public static class Swarm
         return behind + ((rank - ((count - 1) / 2.0)) * Math.Tau / Math.Max(count, 1));
     }
 
-    private static bool IsMate(Enemy enemy, Enemy other)
+    /// <summary>True when the other is an unbroken enemy of the enemy's kind, itself included.</summary>
+    public static bool IsMate(Enemy enemy, Enemy other)
     {
         return !other.IsBroken && other.Kind.Id == enemy.Kind.Id;
     }

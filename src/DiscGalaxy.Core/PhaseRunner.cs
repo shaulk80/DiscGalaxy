@@ -22,6 +22,12 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases)
         return After(counted, part.Outcome(counted, around), around);
     }
 
+    /// <summary>The enemy's motion before the step's flight, with the burst of a dash in it (<see cref="IPhasePart.Kicked"/>).</summary>
+    public ShipState Kicked(Enemy enemy, Surroundings around)
+    {
+        return Part(enemy)?.Kicked(enemy, around) ?? enemy.Motion;
+    }
+
     /// <summary>The flight input of one step, the same <see cref="ShipInput"/> the keyboard gives the player.</summary>
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {

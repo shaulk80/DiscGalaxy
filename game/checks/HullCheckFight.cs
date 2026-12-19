@@ -7,8 +7,8 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// The training fight flown with one hull of game/data/hulls.json and its starting weapons or others, for the checks
-/// of a hull or a weapon (HeavyHullCheck, FastHullCheck, SwarmMissileCheck): it loads the hull and the arena, starts
+/// The training fight, or another, flown with one hull of game/data/hulls.json and its starting weapons or others, for the checks
+/// of a hull or a weapon (HeavyHullCheck, FastHullCheck, SwarmMissileCheck, MissileReactionCheck): it loads the hull and the arena, starts
 /// the fight in the check's viewport, collects the sounds its steps ask for, and tells a round fired in the last step
 /// and where a slot fires from.
 /// </summary>
@@ -38,11 +38,13 @@ public sealed class HullCheckFight
     public bool SpriteLoads { get; }
 
     /// <summary>
-    /// Reports whether the hull's sprite loads, then starts the training fight with the hull and waits for it to
+    /// Reports whether the hull's sprite loads, then starts the fight with the hull and waits for it to
     /// settle; null, reported, when the hull or the arena scene is missing.
     /// </summary>
     /// <param name="weapons">One weapon id per slot; left out, the hull's starting weapons.</param>
-    public static async Task<HullCheckFight?> Start(Node host, SubViewport screen, string hullId, IReadOnlyList<string>? weapons = null)
+    /// <param name="fightId">The fight's id in game/data/fights.json; left out, the training fight.</param>
+    /// <param name="difficulty">The level of its enemies.</param>
+    public static async Task<HullCheckFight?> Start(Node host, SubViewport screen, string hullId, IReadOnlyList<string>? weapons = null, string fightId = TrainingFight, Difficulty difficulty = Difficulty.Easy)
     {
         var hull = DataFiles.LoadHulls().Value?.Find(hullId);
         var arena = GD.Load<PackedScene>(ArenaScenePath)?.Instantiate<ArenaScreen>();
@@ -55,7 +57,7 @@ public sealed class HullCheckFight
 
         var sprite = CheckTools.Report(ArtSprites.Sprite(hullId) is not null, $"The sprite {ArtSprites.Path(hullId)} loads.");
         var loadout = weapons is null ? Loadout.Starting(hull) : new Loadout(hull.Id, weapons);
-        arena.Setup(loadout, TrainingFight);
+        arena.Setup(loadout, fightId, difficulty: difficulty);
         var sounds = new SoundsAsked(fight);
         screen.AddChild(arena);
         await CheckTools.WaitPhysicsFrames(host, WarmupFrames);

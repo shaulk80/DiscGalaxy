@@ -84,13 +84,13 @@
         "normal": {
           "gun": { "windUp": 0.4 },
           "phases": {
-            "regroup": { "regroup": { "waitSeconds": 3 } }
+            "regroup": { "regroup": { "waitSeconds": 3, "scatter": { "missileReaction": 0.4, "speed": 400 } } }
           }
         },
         "hard": {
           "gun": { "windUp": 0.3 },
           "phases": {
-            "regroup": { "regroup": { "waitSeconds": 2 } }
+            "regroup": { "regroup": { "waitSeconds": 2, "scatter": { "missileReaction": 0.2, "speed": 400 } } }
           }
         }
       }
@@ -146,10 +146,16 @@
       ],
       "levels": {
         "normal": {
-          "gun": { "windUp": 1.0, "cooldown": 2.1 }
+          "gun": { "windUp": 1.0, "cooldown": 2.1 },
+          "phases": {
+            "stand-off": { "standoff": { "missileReaction": 0.6 } }
+          }
         },
         "hard": {
-          "gun": { "windUp": 0.8, "cooldown": 1.7 }
+          "gun": { "windUp": 0.8, "cooldown": 1.7 },
+          "phases": {
+            "stand-off": { "standoff": { "missileReaction": 0.3 } }
+          }
         }
       }
     },
