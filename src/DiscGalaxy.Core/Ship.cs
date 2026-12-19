@@ -12,6 +12,9 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
     /// <summary>The hull's signature system (decision 0033); ready at the start.</summary>
     public Signature Signature { get; init; }
 
+    /// <summary>How long the shield has been up without a break; 0 while it is down.</summary>
+    public double ShieldSeconds { get; init; }
+
     /// <summary>At the origin, at rest, nose along +X, with a full bar, a whole hull and the dash ready.</summary>
     public static Ship Start(ShipParameters parameters)
     {
@@ -34,7 +37,11 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
         var ramming = signature.Signature.Ramming(parameters.Signature) is not null;
         var flown = ShipMotion.Step(kicked, input, afterburner.System.On, parameters.Flight, deltaSeconds, dash.Dash.Active || ramming);
         var motion = ArenaCollisions.Resolve(flown, parameters.HullShape, arena);
-        return new Ship(motion, energy, afterburner.System, shield.System, Hull, dash.Dash) { Signature = signature.Signature };
+        return new Ship(motion, energy, afterburner.System, shield.System, Hull, dash.Dash)
+        {
+            Signature = signature.Signature,
+            ShieldSeconds = shield.System.On ? ShieldSeconds + deltaSeconds : 0,
+        };
     }
 
     /// <summary>True while Ram runs (<see cref="Signature.Ramming"/>): a target it meets now takes its damage (<see cref="Ramming"/>).</summary>

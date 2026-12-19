@@ -12,4 +12,7 @@ public sealed record Surroundings(ShipState Ship, IReadOnlyList<ITarget> Targets
 {
     /// <summary>The ship's missiles in flight at the start of the step (<see cref="Fight.Missiles"/>), which an enemy may react to (<see cref="MissileWatch"/>).</summary>
     public IReadOnlyList<Missile> Missiles { get; init; } = [];
+
+    /// <summary>How long the ship's shield has been up (<see cref="Ship.ShieldSeconds"/>), which an enemy may wait out (<see cref="ShieldWaitParameters"/>); 0 while it is down.</summary>
+    public double ShieldSeconds { get; init; }
 }
