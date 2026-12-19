@@ -48,7 +48,7 @@ public partial class MissileReactionCheck : Node
     {
         var screen = CheckTools.AddGameViewport(this);
         var check = await StartFight(screen, SwarmFight);
-        if (check is null || !await Until(check.Fight, () => Enemies(check.Fight).All(enemy => enemy.CurrentPhase.Regroup is not null)))
+        if (check is null || !await CheckTools.WaitUntil(this, check.Fight, MaxApproachFrames, () => Enemies(check.Fight).All(enemy => enemy.CurrentPhase.Regroup is not null)))
         {
             return CheckTools.Report(false, $"The fighters of {SwarmFight} did not all gather.");
         }
@@ -72,7 +72,7 @@ public partial class MissileReactionCheck : Node
         var fighters = check.Fight.State!.Targets.Count;
         var widest = bearings.Values.SelectMany(one => bearings.Values.Select(other => Apart(one, other))).DefaultIfEmpty(0).Max();
         var passed = bearings.Count == fighters && widest >= Math.PI / 2 && !early;
-        Close(screen);
+        CheckTools.CloseViewport(screen);
         return CheckTools.Report(passed, $"A missile at the gathering swarm: {bearings.Count} of {fighters} fighters dashed, up to {widest:0.0} rad apart, {(early ? "before" : "not before")} {scatter.MissileReaction} s.");
     }
 
@@ -80,7 +80,7 @@ public partial class MissileReactionCheck : Node
     {
         var screen = CheckTools.AddGameViewport(this);
         var check = await StartFight(screen, GunshipFight);
-        if (check is null || !await Until(check.Fight, () => Distance(check.Fight) < GunshipLaunchDistance))
+        if (check is null || !await CheckTools.WaitUntil(this, check.Fight, MaxApproachFrames, () => Distance(check.Fight) < GunshipLaunchDistance))
         {
             return CheckTools.Report(false, $"The gunship of {GunshipFight} did not come within {GunshipLaunchDistance} px.");
         }
@@ -102,7 +102,7 @@ public partial class MissileReactionCheck : Node
         });
         var hull = Enemies(check.Fight)[0].Hull;
         var passed = guarded > 0 && !signaled && gap <= NoseTolerance && hull == Enemies(check.Fight)[0].FullHull;
-        Close(screen);
+        CheckTools.CloseViewport(screen);
         return CheckTools.Report(passed, $"A missile at the gunship: it guarded for {guarded} frames, its nose {gap:0.00} rad off the missile at the end, {(signaled ? "a" : "no")} wind-up meanwhile, hull {hull:0} left.");
     }
 
@@ -133,21 +133,6 @@ public partial class MissileReactionCheck : Node
         }
 
         CheckTools.SetMouseHeld(MouseButton.Left, false);
-    }
-
-    private async Task<bool> Until(FightNode fight, Func<bool> reached)
-    {
-        for (var frame = 0; frame < MaxApproachFrames && fight.State?.Outcome is null; frame++)
-        {
-            if (reached())
-            {
-                return true;
-            }
-
-            await CheckTools.WaitPhysicsFrames(this, 1);
-        }
-
-        return false;
     }
 
     private static List<Enemy> Enemies(FightNode fight)
@@ -192,11 +177,5 @@ public partial class MissileReactionCheck : Node
     private static double Apart(double one, double other)
     {
         return Math.Abs(Math.IEEERemainder(one - other, Math.Tau));
-    }
-
-    /// <summary>Takes the fight off the screen, so it does not run on beside the next one.</summary>
-    private static void Close(SubViewport screen)
-    {
-        screen.GetParent().QueueFree();
     }
 }

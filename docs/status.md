@@ -19,9 +19,9 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028).
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
 - M8 (hulls and weapons) closed 2026-12-18, PRs #70 to #85: `hulls.json` with slots and pods, heavy and fast hulls (0029 to 0032); signatures on F (0033 to 0035); cannon, missile and beam variants, mines (0036 to 0038); loadout screen with hull cards, picks kept per session (0039); siege cannon shell the pilot detonates (0040).
-- M9 (behavior parts, difficulty hooks) planned 2026-12-18, 7 tasks in `docs/plan.md`.
-- M9 tasks 1 to 4 done, hand tests ok (`docs/manual/M9.md`): enemies as named phases with shared parts (0041); Difficulty row and `levels` overrides per enemy (0042).
-- M9 task 5 (0043): on Normal and Hard a gathering swarm dashes apart from a missile and the gunship turns its shield to it. Hand test ok. Next: task 6, shield reaction.
+- M9 (behavior parts, difficulty hooks), 7 tasks in `docs/plan.md`: tasks 1 to 4 done, hand tests ok (`docs/manual/M9.md`): enemies as named phases with shared parts (0041); Difficulty row and `levels` overrides per enemy (0042).
+- M9 task 5 (0043): pirates and gunship react to a missile. Hand test ok.
+- M9 task 6 (0044): on Normal and Hard the gunship and the raider briefly hold an attack back while the shield is up. Hand test ok. Next: task 7.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60, first pirate pass #88 (M13); later: blast cover #16, saved loadout #19, fixed mounts #84.
 

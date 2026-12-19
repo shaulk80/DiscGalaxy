@@ -14,3 +14,4 @@ Date: 2026-12-06. Proposed by Claude in M4 task 5, following the task text in `d
 - **Changed by 0025 (M7 task 7):** the raider flies through other enemies in every phase; its hold point is still kept off them.
 - **Changed by 0028 (M7 task 9):** a rush ends in a retreat only after a strike; a miss, a rush that loses ground or one that reaches `rushSeconds` ends in a short regroup and a new signal. `runSeconds` caps only the retreat. In a signal and at the hold point it keeps pace with the ship instead of braking.
 - **Changed by 0041 (M9 task 3):** the raider is built from five phases (hold, signal, rush, retreat, regroup), each with its own part and values in place of the `raid` object; it flies and strikes as before.
+- **Changed by 0044 (M9 task 6):** on Normal and Hard the raider holds its signal back for a short time while the ship's shield is up.

@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// The training fight, or another, flown with one hull of game/data/hulls.json and its starting weapons or others, for the checks
-/// of a hull or a weapon (HeavyHullCheck, FastHullCheck, SwarmMissileCheck, MissileReactionCheck): it loads the hull and the arena, starts
+/// of a hull or a weapon (HeavyHullCheck, FastHullCheck, SwarmMissileCheck, MissileReactionCheck, ShieldReactionCheck): it loads the hull and the arena, starts
 /// the fight in the check's viewport, collects the sounds its steps ask for, and tells a round fired in the last step
 /// and where a slot fires from.
 /// </summary>
