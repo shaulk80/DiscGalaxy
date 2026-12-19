@@ -74,6 +74,28 @@ public static class CheckTools
         }
     }
 
+    /// <summary>Waits until the fight shows what is asked for; false when it ends, or the frames run out, before that.</summary>
+    public static async Task<bool> WaitUntil(Node host, FightNode fight, int maxFrames, Func<bool> reached)
+    {
+        for (var frame = 0; frame < maxFrames && fight.State?.Outcome is null; frame++)
+        {
+            if (reached())
+            {
+                return true;
+            }
+
+            await WaitPhysicsFrames(host, 1);
+        }
+
+        return false;
+    }
+
+    /// <summary>Takes a viewport of <see cref="AddGameViewport"/> away, so its fight does not run on beside the next one.</summary>
+    public static void CloseViewport(SubViewport screen)
+    {
+        screen.GetParent().QueueFree();
+    }
+
     /// <summary>
     /// Keeps the mouse on a world point for some physics frames, asking for the point every frame (the camera leads
     /// toward the mouse and the target may move, so its spot on the screen moves).

@@ -375,6 +375,8 @@ try {
     Invoke-Godot 'gunship check' @('--headless', '--path', 'game', 'res://checks/GunshipCheck.tscn')
     # At Hard, launches a blast missile at the gathering pirates, then at the gunship: the pirates dash apart, the gunship turns its shield to it and holds its gun.
     Invoke-Godot 'missile reaction check' @('--headless', '--path', 'game', 'res://checks/MissileReactionCheck.tscn')
+    # At Hard, holds the shield up until the gunship's, then the raider's attack is due: it waits; the shield dropped, its nose glows at once; raised again on the glow, the shield takes the attack.
+    Invoke-Godot 'shield reaction check' @('--headless', '--path', 'game', 'res://checks/ShieldReactionCheck.tscn')
     # Sets up the raider fight: it signals, rushes and rams the still ship, then retreats; hit by the check, it repairs part of it.
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
     # Sets up the war party (gunship, raider, pirates): all fly and hurt the still ship; the pirates gather without waiting out a regroup and never stack.
