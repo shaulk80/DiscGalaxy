@@ -12,7 +12,8 @@ namespace DiscGalaxy.Game.Checks;
 /// scene and opens the session screen; checks a card per hull of hulls.json, in order, with its name, hull points,
 /// speed, signature and slots by mount, the first hull's card pressed; picks each hull in turn and checks that each of
 /// its slots offers exactly the weapons that fit it, set to its starting weapon; then picks weapons for two hulls and
-/// checks that each hull keeps its own, also after going back to the main menu and to the session screen again.
+/// checks that each hull keeps its own, also after going back to the main menu and to the session screen again. The difficulty starts as Easy; the check picks
+/// Hard, finds it kept on the second visit, and launches an enemy fight, whose enemies must have their values at Hard.
 /// Exits with code 0 when every step passed, 1 otherwise.
 /// Run in a window with "-- --shots=&lt;folder&gt;", it saves the screen with each hull picked as loadout-&lt;hull&gt;.png.
 /// Not exported (export_presets.cfg excludes checks/).
@@ -23,6 +24,9 @@ public partial class LoadoutCheck : Node
 
     /// <summary>The check's own settings file, so the player's is never read or written.</summary>
     private const string SettingsPath = "user://checks/loadout-settings.json";
+
+    /// <summary>The fight launched at the picked difficulty (fights.json): it brings every kind of enemy.</summary>
+    private const string EnemyFight = "war-party";
 
     private const int FramesBetweenSteps = 3;
 
@@ -80,13 +84,60 @@ public partial class LoadoutCheck : Node
         await CheckTools.WaitFrames(this, FramesBetweenSteps);
         return await Press(Key.Enter, Screen.Loadout)
             && ExpectTheCards()
+            && ExpectTheDifficulty(Difficulty.Easy)
+            && PickTheDifficulty(Difficulty.Hard)
             && await ExpectEachHullsSlots()
             && MakePicks()
             && await ExpectPicksKept("on the same screen")
             && await Press(Key.Escape, Screen.MainMenu)
             && await Press(Key.Enter, Screen.Loadout)
             && ExpectThePressedCard()
-            && await ExpectPicksKept("after leaving the screen");
+            && ExpectTheDifficulty(Difficulty.Hard)
+            && await ExpectPicksKept("after leaving the screen")
+            && await ExpectTheFightAt(Difficulty.Hard);
+    }
+
+    /// <summary>A button per level, in order; only the picked one is pressed, and the router holds it.</summary>
+    private bool ExpectTheDifficulty(Difficulty expected)
+    {
+        var buttons = DifficultyButtons()?.Buttons;
+        var texts = buttons?.Values.Select(button => button.Text) ?? [];
+        var pressed = buttons?.Where(entry => entry.Value.ButtonPressed).Select(entry => entry.Key) ?? [];
+        var shows = texts.SequenceEqual(["Easy", "Normal", "Hard"]) && pressed.SequenceEqual([expected]) && _router!.Difficulty == expected;
+        return CheckTools.Report(shows, $"Difficulty: offers {string.Join(", ", texts)}; pressed {string.Join(", ", pressed)}, the router holds {_router!.Difficulty}, expected {expected}.");
+    }
+
+    private bool PickTheDifficulty(Difficulty difficulty)
+    {
+        DifficultyButtons()?.Pick(difficulty);
+        return ExpectTheDifficulty(difficulty);
+    }
+
+    /// <summary>Launches the enemy fight; its enemies have the values enemies.json gives them at the level, not the ones at Easy.</summary>
+    private async Task<bool> ExpectTheFightAt(Difficulty difficulty)
+    {
+        Panel()?.PickFight(EnemyFight);
+        if (!await Press(Key.Enter, Screen.Arena))
+        {
+            return false;
+        }
+
+        var catalog = DataFiles.LoadEnemies().Value;
+        var fight = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.GetNodeOrNull<FightNode>("Fight");
+        var kinds = fight?.State?.Targets.OfType<Enemy>().Select(enemy => enemy.Kind).Distinct().ToList() ?? [];
+        var leveled = kinds.Count > 0 && kinds.All(kind => Warning(kind) == Warning(catalog?.At(difficulty).Value?.Find(kind.Id)) && Warning(kind) < Warning(catalog?.Find(kind.Id)));
+        return CheckTools.Report(leveled, $"Fight {EnemyFight} at {difficulty}: {string.Join(", ", kinds.Select(kind => $"{kind.Id} warns {Warning(kind)} s"))}.");
+    }
+
+    /// <summary>Seconds an enemy warns before it attacks: its gun's wind-up, or its signal.</summary>
+    private static double? Warning(EnemyKind? kind)
+    {
+        return kind?.Gun?.WindUp ?? kind?.Phases.FirstOrDefault(phase => phase.Signal is not null)?.Signal?.Seconds;
+    }
+
+    private DifficultyRow? DifficultyButtons()
+    {
+        return Panel()?.FindChild(DifficultyRow.NodeName, true, false) as DifficultyRow;
     }
 
     private async Task<bool> Press(Key key, Screen expected)

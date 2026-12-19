@@ -337,7 +337,7 @@ try {
     # fire or take hits end with "ObjectDB instances were leaked" and "resources still in use". A windowed run has none.
     # Presses keys through every shell screen and path in the real main scene; exit code 1 on a wrong screen.
     Invoke-Godot 'shell flow check' @('--headless', '--path', 'game', 'res://checks/ShellFlowCheck.tscn')
-    # Checks the loadout screen's hull cards, that each slot offers only the weapons that fit it, and that each hull keeps its picks.
+    # Checks the loadout screen's hull cards, that each slot offers only the weapons that fit it, that each hull keeps its picks, and that a fight gets the picked difficulty.
     Invoke-Godot 'loadout check' @('--headless', '--path', 'game', 'res://checks/LoadoutCheck.tscn')
     # Moves the mouse and checks that the arena camera leads toward it, also after the old view keys F2 to F5.
     Invoke-Godot 'arena view check' @('--headless', '--path', 'game', 'res://checks/ArenaViewCheck.tscn')

@@ -7,9 +7,9 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
-/// It keeps the hangar (the hull picked and each hull's weapons, <see cref="Hangar"/>) and the picked fight for the
-/// session: the hangar starts with the first hull of hulls.json and every hull at its starting weapons, the fight as
-/// the first the session screen lists; that screen changes them, every fight is set up with them, and Refit and Start
+/// It keeps the hangar (the hull picked and each hull's weapons, <see cref="Hangar"/>), the picked fight and the
+/// difficulty for the session: the hangar starts with the first hull of hulls.json and every hull at its starting
+/// weapons, the fight as the first the session screen lists, the difficulty as Easy; that screen changes them, every fight is set up with them, and Refit and Start
 /// come back to them. Each launch of a random fight draws a new seed, which the result screen shows with the report of
 /// the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
 /// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
@@ -39,6 +39,8 @@ public partial class ScreenRouter : Node
 
     private string? _fightId;
 
+    private Difficulty _difficulty = Difficulty.Easy;
+
     /// <summary>The last fight's numbers for the result screen; null until a fight that began has ended.</summary>
     private FightReport? _report;
 
@@ -59,6 +61,9 @@ public partial class ScreenRouter : Node
 
     /// <summary>The id of the fight picked on the session screen, at first the first it lists; null when the fight data did not load. Read by the shell flow check.</summary>
     public string? FightId => _fightId;
+
+    /// <summary>The difficulty picked on the session screen; read by the loadout check.</summary>
+    public Difficulty Difficulty => _difficulty;
 
     /// <summary>The seed of the last random fight launched; null when the last fight launched was not random. Read by the shell flow check.</summary>
     public int? Seed => _seed;
@@ -139,6 +144,12 @@ public partial class ScreenRouter : Node
     {
         _fightId = fightId;
         GD.Print($"DiscGalaxy: fight {fightId} picked.");
+    }
+
+    private void OnDifficultyPicked(Difficulty difficulty)
+    {
+        _difficulty = difficulty;
+        GD.Print($"DiscGalaxy: difficulty {difficulty} picked.");
     }
 
     private void OnHangarChanged(Hangar hangar)
@@ -252,9 +263,10 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new LoadoutPanel();
-        panel.Setup(_hulls, _catalog, _hangar, _fightGroups, _fightId);
+        panel.Setup(_hulls, _catalog, _hangar, _fightGroups, _fightId, _difficulty);
         panel.HangarChanged += OnHangarChanged;
         panel.FightPicked += OnFightPicked;
+        panel.DifficultyPicked += OnDifficultyPicked;
         return panel;
     }
 
@@ -267,7 +279,7 @@ public partial class ScreenRouter : Node
         }
 
         _seed = IsRandom(_fightId) ? NewSeed() : null;
-        arena.Setup(Loadout, _fightId, _seed ?? 0);
+        arena.Setup(Loadout, _fightId, _seed ?? 0, _difficulty);
         _report = null;
         arena.FightEnded += report => _report = report;
 

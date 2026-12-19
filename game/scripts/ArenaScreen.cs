@@ -32,22 +32,26 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
     private int _seed;
 
+    private Difficulty _difficulty;
+
     public event Action<FlowAction>? ActionRequested;
 
     /// <summary>Raised just before the fight ends (<see cref="ActionRequested"/>), with its numbers for the result screen; not raised when the fight never began.</summary>
     public event Action<FightReport>? FightEnded;
 
     /// <summary>
-    /// The hull, weapons and fight picked on the loadout screen; call it before the arena enters the tree. Without it
+    /// The hull, weapons, fight and difficulty picked on the loadout screen; call it before the arena enters the tree. Without it
     /// the first hull of hulls.json carries its starting weapons into the first fight of fights.json.
     /// </summary>
     /// <param name="fightId">The id of the fight in fights.json, or null for the first.</param>
     /// <param name="seed">Decides a random fight's enemies and starts; other fights leave it unused.</param>
-    public void Setup(Loadout? loadout, string? fightId, int seed = 0)
+    /// <param name="difficulty">How hard the enemies fight.</param>
+    public void Setup(Loadout? loadout, string? fightId, int seed = 0, Difficulty difficulty = Difficulty.Easy)
     {
         _loadout = loadout;
         _fightId = fightId;
         _seed = seed;
+        _difficulty = difficulty;
     }
 
     public override void _Ready()
@@ -67,7 +71,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             AddChild(new GlowEnvironment());
         }
 
-        LoadFight(_nodes, _loadout, _fightId, _seed);
+        LoadFight(_nodes, FightData.Load(_loadout, _fightId, _seed, _difficulty));
         AddSounds(_nodes.Fight);
         _nodes.GiveUp.Confirmed += GiveUp;
         _nodes.GiveUp.Cancelled += () => _nodes.Fight.Hold(false);
@@ -229,9 +233,8 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     }
 
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>
-    private static void LoadFight(ArenaNodes nodes, Loadout? loadout, string? fightId, int seed)
+    private static void LoadFight(ArenaNodes nodes, Result<FightData> data)
     {
-        var data = FightData.Load(loadout, fightId, seed);
         if (!data.IsSuccess || data.Value is null)
         {
             GD.PushError(data.Error);
