@@ -17,7 +17,7 @@ public class EnemyPilotTests
 
     private static ShipInput Steer(Enemy enemy, Surroundings around)
     {
-        return enemy.Kind.Behavior!.Steer(enemy, around, 0.1);
+        return enemy.Kind.Behavior.Steer(enemy, around, 0.1);
     }
 
     /// <summary>In a run-in: ahead it thrusts; behind it brakes and turns first; to the right (south) it turns clockwise.</summary>
@@ -86,7 +86,7 @@ public class EnemyPilotTests
     {
         var enemy = TestEnemies.At(Vec2.Zero, 0, phase: TestEnemies.InPhase(phase));
 
-        Assert.Equal(expected, enemy.Kind.Behavior!.MayFire(enemy, ShipAt(shipX, shipY)));
+        Assert.Equal(expected, enemy.Kind.Behavior.MayFire(enemy, ShipAt(shipX, shipY)));
     }
 
     /// <summary>

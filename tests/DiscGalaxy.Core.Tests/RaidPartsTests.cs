@@ -18,7 +18,7 @@ public class RaidPartsTests
     private static Enemy Next(PhaseState phase, Vec2 velocity, ShipState ship)
     {
         var raider = TestEnemies.RaiderAt(Vec2.Zero, 0, velocity, phase);
-        return raider.Kind.Behavior!.Advanced(raider, TestEnemies.Alone(raider, ship, TestArenas.Open), 0.1);
+        return raider.Kind.Behavior.Advanced(raider, TestEnemies.Alone(raider, ship, TestArenas.Open), 0.1);
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public class RaidPartsTests
     {
         var next = Next(phase, seconds, shipX);
 
-        Assert.Equal(expected, next.CurrentPhase?.Name);
+        Assert.Equal(expected, next.CurrentPhase.Name);
         Assert.Equal(expected == phase ? seconds + 0.1 : 0, next.Phase.Seconds, 9);
     }
 
@@ -58,7 +58,7 @@ public class RaidPartsTests
 
         var next = Next(TestEnemies.InRaidPhase("rush", seconds), new Vec2(300, 0), ship);
 
-        Assert.Equal(expected, next.CurrentPhase?.Name);
+        Assert.Equal(expected, next.CurrentPhase.Name);
     }
 
     /// <summary>
@@ -76,7 +76,7 @@ public class RaidPartsTests
 
         var next = Next(TestEnemies.InRaidPhase("rush", 1, losingSeconds), new Vec2(300, 0), ship);
 
-        Assert.Equal(expected, next.CurrentPhase?.Name);
+        Assert.Equal(expected, next.CurrentPhase.Name);
         Assert.Equal(losingAfter, next.Phase.LosingSeconds, 9);
     }
 
@@ -87,7 +87,7 @@ public class RaidPartsTests
     [InlineData(1.95, 100, "hold")]
     public void A_retreat_ends_back_at_the_hold_distance(double seconds, double shipX, string expected)
     {
-        Assert.Equal(expected, Next("retreat", seconds, shipX).CurrentPhase?.Name);
+        Assert.Equal(expected, Next("retreat", seconds, shipX).CurrentPhase.Name);
     }
 
     /// <summary>Back at its distance a retreat succeeds, even in its last step; short of it, it misses when its time is up.</summary>
@@ -101,7 +101,7 @@ public class RaidPartsTests
         var raider = TestEnemies.RaiderAt(Vec2.Zero, 0, phase: TestEnemies.InRaidPhase("retreat", seconds));
         var around = TestEnemies.Alone(raider, new ShipState(new Vec2(shipX, 0), Vec2.Zero, 0), TestArenas.Open);
 
-        Assert.Equal(expected, raider.CurrentPhase?.Part?.Outcome(raider, around));
+        Assert.Equal(expected, raider.CurrentPhase.Part?.Outcome(raider, around));
     }
 
     /// <summary>The nose glows through the signal and stays full through the rush; it is dark in a hold, a retreat and a regroup.</summary>

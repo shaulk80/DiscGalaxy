@@ -2,20 +2,18 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// An enemy ship during a fight (decisions 0011, 0013, 0014, 0041). Each step its behavior (<see cref="EnemyKind.Behavior"/>)
-/// moves its own state on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
+/// moves its phase on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
 /// Shots, blasts and bumps meet its hull outline; a shield on the front of its hull (<see cref="EnemyKind.FrontShield"/>)
-/// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. A raider has no gun:
-/// in a rush it strikes the ship at point-blank range with a discharge (<see cref="Strike"/>), and may repair itself
+/// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. In a rush it strikes
+/// the ship at point-blank range with a discharge (<see cref="Strike"/>), and it may repair itself
 /// (<see cref="EnemyKind.Repair"/>).
 /// </summary>
 /// <param name="Hull">Hull points left.</param>
-/// <param name="Pass">Where it is in its pass cycle, for a kind with the older <see cref="PassBehavior"/>; a fight starts with a run-in.</param>
-/// <param name="Raid">Where it is in its raid cycle, for a raider; a fight starts with a hold.</param>
 /// <param name="Repair">Its time since the last hit and the damage repairs cannot restore, for a kind that repairs.</param>
-/// <param name="Phase">Where it is in its phases, for a kind built from phases; a fight starts in the first.</param>
-public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, PassState Pass = default, RaidState Raid = default, RepairState Repair = default, PhaseState Phase = default) : ITarget
+/// <param name="Phase">Where it is in its phases; a fight starts in the first.</param>
+public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, RepairState Repair = default, PhaseState Phase = default) : ITarget
 {
     /// <summary>At rest at the position, nose toward the arena center, where the player's ship starts.</summary>
     public static Enemy Start(EnemyKind kind, Vec2 position)
@@ -40,19 +38,19 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public GunParameters? GunData => Kind.Gun;
 
-    /// <summary>The phase it is in (<see cref="Phase"/>); null for a kind with an older behavior.</summary>
-    public EnemyPhase? CurrentPhase => Kind.Phases is { Count: > 0 } phases ? phases[Phase.Index] : null;
+    /// <summary>The phase it is in (<see cref="Phase"/>).</summary>
+    public EnemyPhase CurrentPhase => Kind.Phases[Phase.Index];
 
     public bool IsBroken => Hull <= 0;
 
     public double Condition => Math.Max(0, Hull) / Kind.HullPoints;
 
-    /// <summary>The nose's glow: the wind-up so far, and full while the burst is fired; for a raider, its signal, and full through the rush.</summary>
+    /// <summary>The nose's glow: the gun's wind-up so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
     public double WindUpFraction
     {
         get
         {
-            var signal = Kind.Raid?.SignalFraction(Raid) ?? CurrentPhase?.Part?.Glow(Phase) ?? 0;
+            var signal = CurrentPhase.Part?.Glow(Phase) ?? 0;
             if (Kind.Gun is not { } gun)
             {
                 return signal;
@@ -67,11 +65,12 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public ITarget Moved(Surroundings around, double deltaSeconds)
     {
-        if (IsBroken || Kind.Behavior is not { } behavior)
+        if (IsBroken)
         {
             return this;
         }
 
+        var behavior = Kind.Behavior;
         var advanced = behavior.Advanced(Mended(deltaSeconds), around, deltaSeconds);
         var input = behavior.Steer(advanced, around, deltaSeconds);
         var flown = ShipMotion.Step(Motion, input, false, Kind.Flight, deltaSeconds);
@@ -87,11 +86,11 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         }
 
         var muzzle = new Muzzle(Motion.Position, Vec2.FromAngle(Motion.Heading), Motion.Velocity);
-        var step = Gun.Step(gun, Kind.Behavior?.MayFire(this, ship) ?? false, muzzle, deltaSeconds);
+        var step = Gun.Step(gun, Kind.Behavior.MayFire(this, ship), muzzle, deltaSeconds);
         var aimed = this with { Gun = step.Gun };
         if (step.Round is not null)
         {
-            aimed = aimed with { Pass = Pass with { Fired = true }, Phase = Phase with { Fired = true } };
+            aimed = aimed with { Phase = Phase with { Fired = true } };
         }
 
         return new TargetShot(aimed, step.Round, muzzle.Direction, step.OpensBurst);
@@ -111,36 +110,26 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     }
 
     /// <summary>
-    /// A rushing raider discharges once the ship's hull comes within its strike radius
-    /// (<see cref="RaidBehavior.StrikeRadius"/>, from its center): the strike hits the hull point nearest it, and the
-    /// rush ends in a retreat. Any other enemy, or a raider in another phase, does not strike.
+    /// A rushing enemy discharges once the ship's hull comes within its strike radius
+    /// (<see cref="RushPart.StrikeRadius"/>, from its center): the strike hits the hull point nearest it, and the rush
+    /// ends at once, a success. An enemy in any other phase does not strike.
     /// </summary>
     public TargetStrike Strike(Surroundings around, Polygon hull)
     {
-        if (IsBroken)
+        if (IsBroken || CurrentPhase.Rush is not { } rush)
         {
             return new TargetStrike(this, null);
         }
 
-        if (CurrentPhase?.Rush is { } rush && Discharge(around.Ship, hull, rush.StrikeRadius, rush.StrikeDamage) is { } strike)
-        {
-            return new TargetStrike(new PhaseRunner(Kind.Phases!).After(this, PhaseOutcome.Success, around), strike);
-        }
-
-        if (Raid.Phase == RaidPhase.Rush && Kind.Raid is { } raid && Discharge(around.Ship, hull, raid.StrikeRadius, raid.StrikeDamage) is { } oldStrike)
-        {
-            return new TargetStrike(this with { Raid = RaidState.Begin(RaidPhase.Retreat) }, oldStrike);
-        }
-
-        return new TargetStrike(this, null);
-    }
-
-    /// <summary>The strike at the hull point nearest the enemy's center; null while that point is beyond the radius.</summary>
-    private StrikeHit? Discharge(ShipState ship, Polygon hull, double radius, double damage)
-    {
-        var placed = hull.Placed(ship.Position, ship.Heading);
+        var placed = hull.Placed(around.Ship.Position, around.Ship.Heading);
         var nearest = placed.Contains(Position) ? Position : placed.NearestPoint(Position);
-        return (nearest - Position).Length > radius ? null : new StrikeHit(Position, nearest, damage);
+        if ((nearest - Position).Length > rush.StrikeRadius)
+        {
+            return new TargetStrike(this, null);
+        }
+
+        var struck = Kind.Behavior.After(this, PhaseOutcome.Success, around);
+        return new TargetStrike(struck, new StrikeHit(Position, nearest, rush.StrikeDamage));
     }
 
     public ITarget Knocked(Vec2 shift, Vec2 velocityChange)

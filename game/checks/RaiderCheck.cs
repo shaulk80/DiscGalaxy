@@ -93,14 +93,14 @@ public partial class RaiderCheck : Node
     private async Task<bool> ItRetreats(FightNode fight)
     {
         var frames = 0;
-        while (frames < MaxRetreatFrames && Raider(fight).CurrentPhase?.Retreat is null)
+        while (frames < MaxRetreatFrames && Raider(fight).CurrentPhase.Retreat is null)
         {
             await CheckTools.WaitPhysicsFrames(this, 1);
             frames++;
         }
 
         var phase = Raider(fight).CurrentPhase;
-        return CheckTools.Report(phase?.Retreat is not null, $"{frames} frames after the strike it is in its {phase?.Name} phase; it must retreat.");
+        return CheckTools.Report(phase.Retreat is not null, $"{frames} frames after the strike it is in its {phase.Name} phase; it must retreat.");
     }
 
     private async Task<bool> ItRepairsPartOfTheDamage(FightNode fight)

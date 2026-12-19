@@ -27,7 +27,7 @@ public class RaiderDataTests
     {
         var cannon = GameDataFiles.Read("weapons.json", WeaponCatalog.Parse).Weapons.Single(weapon => weapon.Id == "autocannon").Cannon;
 
-        var holds = Raider().Phases!.Select(phase => phase.Hold).OfType<HoldPart>().ToList();
+        var holds = Raider().Phases.Select(phase => phase.Hold).OfType<HoldPart>().ToList();
 
         Assert.NotEmpty(holds);
         Assert.All(holds, hold => Assert.True(hold.Distance + RaidPilot.HoldRadius(hold.Distance) < cannon?.Range, $"hold {hold.Distance}, cannon {cannon?.Range}"));

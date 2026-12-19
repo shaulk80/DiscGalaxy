@@ -44,7 +44,7 @@ public class StrikeTests
 
         Assert.Equal(strikes, resolved.Hits.Count);
         Assert.Equal(strikes, resolved.Strikers.Count);
-        Assert.Equal(after, ((Enemy)resolved.Targets[0]).CurrentPhase?.Name);
+        Assert.Equal(after, ((Enemy)resolved.Targets[0]).CurrentPhase.Name);
     }
 
     /// <summary>A broken raider and an enemy without a rush never strike.</summary>
@@ -98,8 +98,8 @@ public class StrikeTests
             var next = fight.Step(ShipInput.None, WeaponInput.None, Ship, TestArenas.Open, Step);
             fight = next.Fight;
             var raider = (Enemy)fight.Targets[0];
-            signaled += raider.CurrentPhase?.Signal is not null && raider.Phase.Seconds == 0 ? 1 : 0;
-            retreated |= strikes.Count > 0 && raider.CurrentPhase?.Retreat is not null;
+            signaled += raider.CurrentPhase.Signal is not null && raider.Phase.Seconds == 0 ? 1 : 0;
+            retreated |= strikes.Count > 0 && raider.CurrentPhase.Retreat is not null;
             strikes.AddRange(next.ShipHits);
             Assert.Equal(next.ShipHits.Count, next.Strikers.Count);
             Assert.True(signaled >= strikes.Count, $"A strike at step {step} came without a signal: {signaled} signals, {strikes.Count} strikes, {raider.Phase}, at {raider.Position}.");

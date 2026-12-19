@@ -106,7 +106,7 @@ public static class TestEnemies
 
     private static int IndexOf(EnemyKind kind, string phaseName)
     {
-        return kind.Phases!.ToList().FindIndex(phase => phase.Name == phaseName);
+        return kind.Phases.ToList().FindIndex(phase => phase.Name == phaseName);
     }
 
     /// <summary>What the only target of a fight sees: the ship, itself, the arena, the fight's start.</summary>

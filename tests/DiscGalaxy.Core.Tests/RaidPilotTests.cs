@@ -11,7 +11,7 @@ public class RaidPilotTests
     private static ShipInput Steer(string phase, Vec2 velocity, ShipState ship, double heading = 0)
     {
         var raider = TestEnemies.RaiderAt(Vec2.Zero, heading, velocity, TestEnemies.InRaidPhase(phase));
-        return raider.Kind.Behavior!.Steer(raider, TestEnemies.Alone(raider, ship, TestArenas.Open), 0.1);
+        return raider.Kind.Behavior.Steer(raider, TestEnemies.Alone(raider, ship, TestArenas.Open), 0.1);
     }
 
     private static ShipState ShipAt(double x, double y, double velocityY = 0, double velocityX = 0)
