@@ -22,7 +22,7 @@ public class PassPartsTests
     private static Enemy Next(IReadOnlyList<ITarget> targets, int self)
     {
         var enemy = (Enemy)targets[self];
-        return enemy.Kind.Behavior!.Advanced(enemy, new Surroundings(Ship, targets, self, TestArenas.Open, 0), Step);
+        return enemy.Kind.Behavior.Advanced(enemy, new Surroundings(Ship, targets, self, TestArenas.Open, 0), Step);
     }
 
     /// <summary>
@@ -52,7 +52,7 @@ public class PassPartsTests
 
         var next = Next([enemy], 0);
 
-        Assert.Equal(expected, next.CurrentPhase?.Name);
+        Assert.Equal(expected, next.CurrentPhase.Name);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class PassPartsTests
 
         var left = Enumerable.Range(0, swarm.Length).Select(index => Next(swarm, index)).ToList();
 
-        Assert.All(left, enemy => Assert.Equal("flank", enemy.CurrentPhase?.Name));
+        Assert.All(left, enemy => Assert.Equal("flank", enemy.CurrentPhase.Name));
         for (var index = 0; index < ys.Length; index++)
         {
             var expected = Math.PI - (ys[index] / 20 * Math.Tau / 5);
@@ -104,7 +104,7 @@ public class PassPartsTests
 
         var next = Next([enemy], 0);
 
-        Assert.NotNull(next.CurrentPhase?.Flank);
+        Assert.NotNull(next.CurrentPhase.Flank);
         Assert.Equal(Math.PI, next.Phase.Bearing, 9);
     }
 
@@ -127,7 +127,7 @@ public class PassPartsTests
     {
         var enemy = TestEnemies.At(new Vec2(x, 0), 0, phase: TestEnemies.InPhase(phase, seconds, Math.PI, fired));
 
-        var outcome = enemy.CurrentPhase!.Part!.Outcome(enemy, TestEnemies.Alone(enemy, Ship, TestArenas.Open));
+        var outcome = enemy.CurrentPhase.Part!.Outcome(enemy, TestEnemies.Alone(enemy, Ship, TestArenas.Open));
 
         Assert.Equal(expected, outcome);
     }
@@ -153,7 +153,7 @@ public class PassPartsTests
 
         var next = Next(targets, 0);
 
-        Assert.Equal(leaves ? "flank" : "regroup", next.CurrentPhase?.Name);
+        Assert.Equal(leaves ? "flank" : "regroup", next.CurrentPhase.Name);
     }
 
     /// <summary>
@@ -200,13 +200,13 @@ public class PassPartsTests
         var nearest = double.PositiveInfinity;
         var step = 0;
 
-        for (; step < 240 && enemy.CurrentPhase?.Name == "flank"; step++)
+        for (; step < 240 && enemy.CurrentPhase.Name == "flank"; step++)
         {
             enemy = (Enemy)enemy.Moved(TestEnemies.Alone(enemy, shipState, TestArenas.OneAsteroid), Step);
             nearest = Math.Min(nearest, (enemy.Position - new Vec2(300, 0)).Length);
         }
 
-        Assert.Equal("run-in", enemy.CurrentPhase?.Name);
+        Assert.Equal("run-in", enemy.CurrentPhase.Name);
         Assert.True(step < 240 && nearest > 50 + 10 + 5, $"Nearest {nearest:0.0} px, {step} steps, at {enemy.Position}.");
     }
 

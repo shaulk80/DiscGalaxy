@@ -22,3 +22,13 @@ Date: 2026-12-18. M9 task 1, following the ground rules in `docs/plan.md` (M9). 
 - **Swarm:** a kind with a regroup phase flies in a swarm (`EnemyKind.FliesInSwarm`): its goals are not kept off its own kind.
 - **Proof:** `SameFlightTests` also flies the pirate swarm and the war party, old and new side by side, and fails when the spacing differs by 1 px. Both share the flying code (`PassPilot`), so once, before and after the change, the four fights with pirates were also flown for 60 s against four ship flights: all 16 were identical to the last bit.
 - **Still there until task 3:** `PassBehavior`, `PassCycle` and the old `passes` object, for that test.
+
+## Added by M9 task 3: the raider
+
+- **Five phases, four parts:** the raid is now `hold` (`hold`), `signal` (`signal`), `rush` (`rush`), `retreat` (`retreat`) and `regroup`, which is a second `hold` with a shorter wait. Each has the values it uses from the old `raid` object. `rushRange` was two things, so it is now the holds' `shipRange` (how near the ship must be for the hold to end) and the signal's `aimLine` (the length of its line); `runSeconds` is the retreat's `maxSeconds`.
+- **Success and miss:** a rush succeeds with its strike (then `retreat`) and misses when the ship falls behind its nose, when it loses ground, or when its time is up (then `regroup`). A hold and a signal only succeed; a retreat succeeds back near its distance and misses when its time is up, and goes to the hold either way.
+- **The strike ends the rush at once:** the next phase begins in the same step, after the bumps, as before, not one step later. `ITarget.Strike` therefore gets the `Surroundings` a phase needs to begin.
+- **State:** `PhaseState` has one more value, the time a rush has lost ground. A part may count more than the phase's time (`IPhasePart.Counted`).
+- **Glow and gun:** a part says how bright the nose glows for an attack that is not the gun's (`IPhasePart.Glow`). A gun is needed when a phase fires it (`standoff`, `runIn`) and refused when none does. A rush leads the ship by the enemy's own top speed, so an enemy with a gun can rush too.
+- **Deleted:** the three old behaviors with their cycles and states, the objects `passes`, `standoff` and `raid` of an enemy, `IEnemyBehavior`, and `SameFlightTests`, which needed them. `phases` is now required.
+- **Proof:** before that, `SameFlightTests` also flew the raider alone and in the war party, old and new side by side, strikes included; all passed, and failed when the hold distance differed by 1 px. After the deletion, the seven fights with enemies were flown for 60 s against four ship flights, each also with hits and knocks on the enemies: all 56 were identical to `main` before this task, to the last bit.

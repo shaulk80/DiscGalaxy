@@ -8,7 +8,9 @@ namespace DiscGalaxy.Core;
 public static class Striking
 {
     /// <param name="hull">The ship's hull outline in ship coordinates (<see cref="ShipParameters.HullShape"/>).</param>
-    public static StrikesResolved Resolve(Ship ship, Polygon hull, IReadOnlyList<ITarget> targets, ShieldParameters shield)
+    /// <param name="targets">The targets after the bumps.</param>
+    /// <param name="seconds">Time since the fight started, after this step.</param>
+    public static StrikesResolved Resolve(Ship ship, Polygon hull, IReadOnlyList<ITarget> targets, ShieldParameters shield, ArenaLayout arena, double seconds)
     {
         var struck = ship;
         var after = targets.ToArray();
@@ -16,7 +18,7 @@ public static class Striking
         var strikers = new List<int>();
         for (var index = 0; index < after.Length; index++)
         {
-            var strike = after[index].Strike(struck.Motion, hull);
+            var strike = after[index].Strike(new Surroundings(struck.Motion, targets, index, arena, seconds), hull);
             after[index] = strike.Target;
             if (strike.Hit is not { } hit)
             {

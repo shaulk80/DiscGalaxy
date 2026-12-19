@@ -13,6 +13,12 @@ public interface IPhasePart
         return 0;
     }
 
+    /// <summary>The enemy's phase state with the step counted in it, before the part is asked how the phase stands.</summary>
+    PhaseState Counted(Enemy enemy, Surroundings around, double deltaSeconds)
+    {
+        return enemy.Phase with { Seconds = enemy.Phase.Seconds + deltaSeconds };
+    }
+
     /// <summary>How the phase stands, with the step already counted in the enemy's <see cref="Enemy.Phase"/>.</summary>
     PhaseOutcome Outcome(Enemy enemy, Surroundings around);
 
@@ -21,6 +27,12 @@ public interface IPhasePart
 
     /// <summary>True when the enemy's gun may start a wind-up at the ship.</summary>
     bool MayFire(Enemy enemy, ShipState ship);
+
+    /// <summary>How bright the nose glows to warn of an attack other than the gun's, 0 to 1; 0 for a part without one.</summary>
+    double Glow(PhaseState phase)
+    {
+        return 0;
+    }
 
     /// <summary>The range check of its values: an error message, or null when they are usable.</summary>
     /// <param name="name">How error messages name this part, such as "enemies[1].phases[0].standoff".</param>

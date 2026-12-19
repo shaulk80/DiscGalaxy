@@ -158,19 +158,58 @@
         "assistGrip": 3.0,
         "assistSteerRate": 2.5
       },
-      "raid": {
-        "holdDistance": 850,
-        "holdSeconds": 2.5,
-        "rushRange": 1100,
-        "signalSeconds": 1.0,
-        "runSeconds": 3,
-        "rushSeconds": 8,
-        "loseSeconds": 0.5,
-        "regroupSeconds": 0.8,
-        "strikeRadius": 85,
-        "strikeDamage": 20,
-        "clearance": 60
-      },
+      "phases": [
+        {
+          "name": "hold",
+          "hold": {
+            "distance": 850,
+            "waitSeconds": 2.5,
+            "shipRange": 1100,
+            "clearance": 60
+          },
+          "onSuccess": "signal"
+        },
+        {
+          "name": "signal",
+          "signal": {
+            "seconds": 1.0,
+            "aimLine": 1100
+          },
+          "onSuccess": "rush"
+        },
+        {
+          "name": "rush",
+          "rush": {
+            "maxSeconds": 8,
+            "loseSeconds": 0.5,
+            "strikeRadius": 85,
+            "strikeDamage": 20,
+            "clearance": 60
+          },
+          "onSuccess": "retreat",
+          "onMiss": "regroup"
+        },
+        {
+          "name": "retreat",
+          "retreat": {
+            "distance": 850,
+            "clearance": 60,
+            "maxSeconds": 3
+          },
+          "onSuccess": "hold",
+          "onMiss": "hold"
+        },
+        {
+          "name": "regroup",
+          "hold": {
+            "distance": 850,
+            "waitSeconds": 0.8,
+            "shipRange": 1100,
+            "clearance": 60
+          },
+          "onSuccess": "signal"
+        }
+      ],
       "repair": {
         "delay": 3,
         "perSecond": 6,

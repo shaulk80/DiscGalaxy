@@ -57,8 +57,9 @@ public interface ITarget
     /// Its strike at the ship, if it strikes now (a rushing raider's discharge, <see cref="Striking"/>): itself after
     /// the strike and the hit. A target that does not strike stays as it is, with no hit.
     /// </summary>
+    /// <param name="around">The ship and the targets after the bumps, the arena and the time.</param>
     /// <param name="hull">The ship's hull outline in ship coordinates (<see cref="ShipParameters.HullShape"/>).</param>
-    TargetStrike Strike(ShipState ship, Polygon hull)
+    TargetStrike Strike(Surroundings around, Polygon hull)
     {
         return new TargetStrike(this, null);
     }

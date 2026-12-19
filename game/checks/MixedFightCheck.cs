@@ -135,8 +135,8 @@ public partial class MixedFightCheck : Node
         public Watched After(IReadOnlyList<Enemy> before, IReadOnlyList<Enemy> after)
         {
             var left = before.Count == after.Count
-                && Enumerable.Range(0, after.Count).Any(index => before[index].CurrentPhase?.Regroup is not null && after[index].CurrentPhase?.Flank is not null);
-            var waitedOut = left && before.Min(enemy => enemy.Phase.Seconds) >= before[0].CurrentPhase!.Regroup!.WaitSeconds - WaitMargin;
+                && Enumerable.Range(0, after.Count).Any(index => before[index].CurrentPhase.Regroup is not null && after[index].CurrentPhase.Flank is not null);
+            var waitedOut = left && before.Min(enemy => enemy.Phase.Seconds) >= before[0].CurrentPhase.Regroup!.WaitSeconds - WaitMargin;
             return new Watched(Frames + 1, Regroups + (left ? 1 : 0), WaitedOut + (waitedOut ? 1 : 0), Stacked + (AnyStacked(after) ? 1 : 0));
         }
     }

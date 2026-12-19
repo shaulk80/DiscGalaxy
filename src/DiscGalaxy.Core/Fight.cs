@@ -144,7 +144,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         // A bump may press the ship into an asteroid or the wall; they win, as they do in the ship's own step.
         var bumped = ram.Ship with { Motion = ArenaCollisions.Resolve(bump.Ship, ship.HullShape, arena) };
         var collected = PickupField.Collect(bumped, ship, Pickups, arena.Pickups, deltaSeconds);
-        var strikes = Striking.Resolve(collected.Ship, ship.HullShape, bump.Targets, ship.Shield);
+        var strikes = Striking.Resolve(collected.Ship, ship.HullShape, bump.Targets, ship.Shield, arena, seconds);
         var volley = Gunnery.Fire(strikes.Ship, Armament, strikes.Targets, weapons, strikes.Ship.CombinedFireFactor(ship), deltaSeconds, Mines, Shells);
         var burned = BeamStrike.Resolve(volley.Beams, strikes.Targets, arena);
         var shots = RoundFlight.Step([.. Rounds, .. volley.Rounds], burned.Targets, arena, deltaSeconds);

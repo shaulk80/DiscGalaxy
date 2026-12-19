@@ -95,8 +95,18 @@ public static class TestEnemies
     /// <summary>The state of a <see cref="Fighter"/> in the named one of its phases.</summary>
     public static PhaseState InPhase(string name, double seconds = 0, double bearing = 0, bool fired = false)
     {
-        var index = Fighter.Phases!.ToList().FindIndex(phase => phase.Name == name);
-        return new PhaseState(index, seconds, bearing, fired);
+        return new PhaseState(IndexOf(Fighter, name), seconds, bearing, fired);
+    }
+
+    /// <summary>The state of a <see cref="Raider"/> in the named one of its phases.</summary>
+    public static PhaseState InRaidPhase(string name, double seconds = 0, double losingSeconds = 0)
+    {
+        return new PhaseState(IndexOf(Raider, name), seconds, LosingSeconds: losingSeconds);
+    }
+
+    private static int IndexOf(EnemyKind kind, string phaseName)
+    {
+        return kind.Phases.ToList().FindIndex(phase => phase.Name == phaseName);
     }
 
     /// <summary>What the only target of a fight sees: the ship, itself, the arena, the fight's start.</summary>
@@ -105,27 +115,17 @@ public static class TestEnemies
         return new Surroundings(ship, [enemy], 0, arena, 0);
     }
 
-    /// <summary>
-    /// The raid: holds 300 px off for 1 s, signals 0.5 s when the ship is within 400 px, rushes or retreats at most
-    /// 2 s, strikes for 10 damage once the ship's hull is within 30 px of its center, keeps 20 px from obstacles.
-    /// </summary>
-    public static readonly RaidBehavior Raid = new(
-        HoldDistance: 300,
-        HoldSeconds: 1,
-        RushRange: 400,
-        SignalSeconds: 0.5,
-        RunSeconds: 2,
-        RushSeconds: 4,
-        LoseSeconds: 0.3,
-        RegroupSeconds: 0.4,
-        StrikeRadius: 30,
-        StrikeDamage: 10,
-        Clearance: 20);
+    /// <summary>The raider's hold: 300 px off for 1 s, then until the ship is within 400 px. As in all its phases: 20 px from obstacles.</summary>
+    public static readonly HoldPart Hold = new(Distance: 300, WaitSeconds: 1, ShipRange: 400, Clearance: 20);
+
+    /// <summary>The raider's rush: 4 s at most, 0.3 s of losing ground; strikes for 10 damage once the ship's hull is within 30 px of its center.</summary>
+    public static readonly RushPart Rush = new(MaxSeconds: 4, LoseSeconds: 0.3, StrikeRadius: 30, StrikeDamage: 10, Clearance: 20);
 
     /// <summary>
     /// The diamond hull (reach 10), 40 hull points, no drag; acceleration and braking 400, top speed 300 (the test ship's
-    /// 200, its afterburner's 400), turn rate 3; no gun; flies the <see cref="Raid"/>; repairs 5 points a second after
-    /// 2 s without a hit, half of each hit's damage at most.
+    /// 200, its afterburner's 400), turn rate 3; no gun; raids in five phases: hold, signal (0.5 s), rush, and after a
+    /// strike retreat (2 s at most), after a miss regroup (a hold of 0.4 s); repairs 5 points a second after 2 s without
+    /// a hit, half of each hit's damage at most.
     /// </summary>
     public static readonly EnemyKind Raider = new(
         Id: "raider",
@@ -142,13 +142,20 @@ public static class TestEnemies
             AssistMode: FlightAssistMode.Drag,
             AssistGrip: 0,
             AssistSteerRate: 0),
-        Raid: Raid,
+        Phases:
+        [
+            new EnemyPhase("hold", Hold: Hold, OnSuccess: "signal"),
+            new EnemyPhase("signal", Signal: new SignalPart(Seconds: 0.5, AimLine: 400), OnSuccess: "rush"),
+            new EnemyPhase("rush", Rush: Rush, OnSuccess: "retreat", OnMiss: "regroup"),
+            new EnemyPhase("retreat", Retreat: new RetreatPart(Distance: 300, Clearance: 20, MaxSeconds: 2), OnSuccess: "hold", OnMiss: "hold"),
+            new EnemyPhase("regroup", Hold: Hold with { WaitSeconds = 0.4 }, OnSuccess: "signal"),
+        ],
         Repair: new RepairParameters(Delay: 2, PerSecond: 5, Share: 0.5));
 
-    /// <summary>The raider at the position, nose along the heading, in the raid state (the start of a hold by default).</summary>
-    public static Enemy RaiderAt(Vec2 position, double heading, Vec2 velocity = default, RaidState raid = default)
+    /// <summary>The raider at the position, nose along the heading, in the phase (the start of the hold by default).</summary>
+    public static Enemy RaiderAt(Vec2 position, double heading, Vec2 velocity = default, PhaseState phase = default)
     {
-        return new Enemy(Raider, new ShipState(position, velocity, heading), Raider.HullPoints, Raid: raid);
+        return new Enemy(Raider, new ShipState(position, velocity, heading), Raider.HullPoints, Phase: phase);
     }
 
     public static readonly EnemyCatalog Catalog = new([Fighter]);

@@ -16,15 +16,15 @@ public class StrikeTests
     private static readonly Polygon Hull = TestHulls.Shape(TestHulls.Diamond);
 
     /// <summary>The raider on the X axis east of the ship at the origin, nose on it, in the phase.</summary>
-    private static Enemy RaiderEast(double x, RaidPhase phase)
+    private static Enemy RaiderEast(double x, string phase)
     {
-        return TestEnemies.RaiderAt(new Vec2(x, 0), Math.PI, new Vec2(-300, 0), new RaidState(phase, 0.2));
+        return TestEnemies.RaiderAt(new Vec2(x, 0), Math.PI, new Vec2(-300, 0), TestEnemies.InRaidPhase(phase, 0.2));
     }
 
     private static StrikesResolved Resolve(Enemy raider, bool shieldUp = false)
     {
         var ship = Core.Ship.Start(Ship) with { Shield = new HeldSystem(shieldUp, false) };
-        return Striking.Resolve(ship, Hull, [raider], Ship.Shield);
+        return Striking.Resolve(ship, Hull, [raider], Ship.Shield, TestArenas.Open, 0);
     }
 
     /// <summary>
@@ -32,30 +32,30 @@ public class StrikeTests
     /// into a retreat; farther off, or holding or retreating, nothing happens.
     /// </summary>
     [Theory]
-    [InlineData(RaidPhase.Rush, 35, 1, RaidPhase.Retreat)]
-    [InlineData(RaidPhase.Rush, 40, 1, RaidPhase.Retreat)]
-    [InlineData(RaidPhase.Rush, 45, 0, RaidPhase.Rush)]
-    [InlineData(RaidPhase.Hold, 35, 0, RaidPhase.Hold)]
-    [InlineData(RaidPhase.Signal, 35, 0, RaidPhase.Signal)]
-    [InlineData(RaidPhase.Retreat, 35, 0, RaidPhase.Retreat)]
-    public void Only_a_rushing_raider_within_its_strike_radius_strikes_and_then_retreats(RaidPhase phase, double x, int strikes, RaidPhase after)
+    [InlineData("rush", 35, 1, "retreat")]
+    [InlineData("rush", 40, 1, "retreat")]
+    [InlineData("rush", 45, 0, "rush")]
+    [InlineData("hold", 35, 0, "hold")]
+    [InlineData("signal", 35, 0, "signal")]
+    [InlineData("retreat", 35, 0, "retreat")]
+    public void Only_a_rushing_raider_within_its_strike_radius_strikes_and_then_retreats(string phase, double x, int strikes, string after)
     {
         var resolved = Resolve(RaiderEast(x, phase));
 
         Assert.Equal(strikes, resolved.Hits.Count);
         Assert.Equal(strikes, resolved.Strikers.Count);
-        Assert.Equal(after, ((Enemy)resolved.Targets[0]).Raid.Phase);
+        Assert.Equal(after, ((Enemy)resolved.Targets[0]).CurrentPhase.Name);
     }
 
-    /// <summary>A broken raider and an enemy without a raid never strike.</summary>
+    /// <summary>A broken raider and an enemy without a rush never strike.</summary>
     [Fact]
     public void A_broken_raider_or_a_fighter_does_not_strike()
     {
-        var broken = RaiderEast(35, RaidPhase.Rush) with { Hull = 0 };
+        var broken = RaiderEast(35, "rush") with { Hull = 0 };
         var fighter = TestEnemies.At(new Vec2(-35, 0), 0);
         var ship = Core.Ship.Start(Ship);
 
-        var resolved = Striking.Resolve(ship, Hull, [broken, fighter], Ship.Shield);
+        var resolved = Striking.Resolve(ship, Hull, [broken, fighter], Ship.Shield, TestArenas.Open, 0);
 
         Assert.Empty(resolved.Hits);
         Assert.Equal(ship.Hull, resolved.Ship.Hull);
@@ -70,7 +70,7 @@ public class StrikeTests
     [InlineData(true, 100, 80, 15)]
     public void A_strike_hits_the_ship_like_a_round(bool shieldUp, double hull, double energy, double hitX)
     {
-        var resolved = Resolve(RaiderEast(35, RaidPhase.Rush), shieldUp);
+        var resolved = Resolve(RaiderEast(35, "rush"), shieldUp);
 
         Assert.Equal(hull, resolved.Ship.Hull, 9);
         Assert.Equal(energy, resolved.Ship.Energy.Amount, 9);
@@ -98,11 +98,11 @@ public class StrikeTests
             var next = fight.Step(ShipInput.None, WeaponInput.None, Ship, TestArenas.Open, Step);
             fight = next.Fight;
             var raider = (Enemy)fight.Targets[0];
-            signaled += raider.Raid is { Phase: RaidPhase.Signal, Seconds: 0 } ? 1 : 0;
-            retreated |= strikes.Count > 0 && raider.Raid.Phase == RaidPhase.Retreat;
+            signaled += raider.CurrentPhase.Signal is not null && raider.Phase.Seconds == 0 ? 1 : 0;
+            retreated |= strikes.Count > 0 && raider.CurrentPhase.Retreat is not null;
             strikes.AddRange(next.ShipHits);
             Assert.Equal(next.ShipHits.Count, next.Strikers.Count);
-            Assert.True(signaled >= strikes.Count, $"A strike at step {step} came without a signal: {signaled} signals, {strikes.Count} strikes, {raider.Raid}, at {raider.Position}.");
+            Assert.True(signaled >= strikes.Count, $"A strike at step {step} came without a signal: {signaled} signals, {strikes.Count} strikes, {raider.Phase}, at {raider.Position}.");
             Assert.True(next.ShipHits.Count == 0 || raider.Contact(fight.Ship.Motion, Ship.HullShape) is null, $"The strike at step {step} came only on contact.");
         }
 

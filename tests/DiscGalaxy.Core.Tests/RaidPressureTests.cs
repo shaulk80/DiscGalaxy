@@ -89,10 +89,10 @@ public class RaidPressureTests
     {
         public RaidRun After(Enemy before, Enemy after, ShipState ship, int strikes)
         {
-            var raid = after.Kind.Raid!;
-            var retreated = after.Raid.Phase == RaidPhase.Retreat && before.Raid.Phase != RaidPhase.Retreat;
-            var signaled = Signaled || after.Raid.Phase == RaidPhase.Signal;
-            var outOfRange = signaled && after.Raid.Phase == RaidPhase.Hold && (ship.Position - after.Position).Length > raid.RushRange;
+            var phase = after.CurrentPhase;
+            var retreated = phase.Retreat is not null && before.CurrentPhase.Retreat is null;
+            var signaled = Signaled || phase.Signal is not null;
+            var outOfRange = signaled && phase.Name == "hold" && (ship.Position - after.Position).Length > phase.Hold!.ShipRange;
             var holdOutOfRange = outOfRange ? HoldOutOfRange + Step : 0;
             return new RaidRun(
                 Strikes + strikes,

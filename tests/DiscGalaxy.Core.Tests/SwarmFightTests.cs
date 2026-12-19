@@ -111,8 +111,8 @@ public class SwarmFightTests
             var before = Swarm(beforeStep);
             var after = Swarm(afterStep);
             var left = before.Count == after.Count
-                && Enumerable.Range(0, after.Count).Any(index => before[index].CurrentPhase?.Regroup is not null && after[index].CurrentPhase?.Flank is not null);
-            var waitedOut = left && before.Min(enemy => enemy.Phase.Seconds) + deltaSeconds >= before[0].CurrentPhase!.Regroup!.WaitSeconds;
+                && Enumerable.Range(0, after.Count).Any(index => before[index].CurrentPhase.Regroup is not null && after[index].CurrentPhase.Flank is not null);
+            var waitedOut = left && before.Min(enemy => enemy.Phase.Seconds) + deltaSeconds >= before[0].CurrentPhase.Regroup!.WaitSeconds;
             var heldUp = waitedOut && HeldUpByMate(beforeStep, before, arena);
             return new SwarmRun(Regroups + (left ? 1 : 0), WaitedOut + (waitedOut ? 1 : 0), HeldUp + (heldUp ? 1 : 0), StackedSteps + (AnyStacked(after) ? 1 : 0));
         }
@@ -120,7 +120,7 @@ public class SwarmFightTests
         /// <summary>A pirate short of the gathering point (beyond the arrive radius) has a mate nearer than the spacing.</summary>
         private static bool HeldUpByMate(Fight fight, IReadOnlyList<Enemy> swarm, ArenaLayout arena)
         {
-            var regroup = swarm[0].CurrentPhase!.Regroup!;
+            var regroup = swarm[0].CurrentPhase.Regroup!;
             var self = fight.Targets.ToList().FindIndex(target => target is Enemy { IsBroken: false, Kind.FliesInSwarm: true });
             var point = regroup.GatheringPoint(swarm[0], new Surroundings(fight.Ship.Motion, fight.Targets, self, arena, fight.Seconds));
             return Enumerable.Range(0, swarm.Count).Any(pirate => (swarm[pirate].Position - point).Length > regroup.ArriveRadius

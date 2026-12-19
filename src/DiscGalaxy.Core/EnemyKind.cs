@@ -4,20 +4,17 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// One kind of enemy ship, an entry of the "enemies" list of game/data/enemies.json (decisions 0011, 0013, 0014, 0041): it
-/// flies with the player's flight model on its own values, has a hull outline and hull points, one behavior
-/// (<see cref="Phases"/>, or the older <see cref="Passes"/>, <see cref="Standoff"/> or <see cref="Raid"/>), a fixed forward gun for the behaviors that
-/// shoot, and may have a shield over its nose and self-repair. Shots, blasts and bumps meet its hull outline.
+/// flies with the player's flight model on its own values through its phases, has a hull outline and hull points, a
+/// fixed forward gun when a phase shoots, and may have a shield over its nose and self-repair. Shots, blasts and bumps
+/// meet its hull outline.
 /// </summary>
 /// <param name="Id">How game/data/fights.json names it, such as "pirate".</param>
 /// <param name="Name">How the pause marks name it.</param>
 /// <param name="Hull">The hull outline (x, y corners, nose along +X): drawn, hit, and its shape against the wall and asteroids.</param>
 /// <param name="HullPoints">Hull points; it breaks up when they are gone.</param>
 /// <param name="Flight">Its engines, speed limit, turn rate and flight assist; it has no afterburner.</param>
-/// <param name="Gun">Its gun, fixed along the nose; left out for a <paramref name="Raid"/>, needed for every other behavior.</param>
-/// <param name="Phases">Named phases, each with one behavior part (<see cref="PhaseRunner"/>); the first starts the fight.</param>
-/// <param name="Passes">The older form of attack passes (<see cref="PassBehavior"/>); enemies use phases instead.</param>
-/// <param name="Standoff">The older form of a stand-off (<see cref="StandoffBehavior"/>); enemies use a phase instead.</param>
-/// <param name="Raid">Hit and run: rushing in to strike the ship at point-blank range, then retreating.</param>
+/// <param name="Phases">Named phases, at least one, each with one behavior part (<see cref="PhaseRunner"/>); the first starts the fight.</param>
+/// <param name="Gun">Its gun, fixed along the nose; needed when a phase fires it (<see cref="EnemyPhase.UsesGun"/>), else left out.</param>
 /// <param name="FrontShield">A shield on the front of its hull; left out, none.</param>
 /// <param name="Repair">Self-repair after some time without a hit; left out, none.</param>
 /// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (arena.json's droneKnock.mass).</param>
@@ -28,11 +25,8 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("hull"), JsonRequired] IReadOnlyList<HullPoint> Hull,
     [property: JsonPropertyName("hullPoints"), JsonRequired] double HullPoints,
     [property: JsonPropertyName("flight"), JsonRequired] FlightParameters Flight,
+    [property: JsonPropertyName("phases"), JsonRequired] IReadOnlyList<EnemyPhase> Phases,
     [property: JsonPropertyName("gun")] GunParameters? Gun = null,
-    [property: JsonPropertyName("phases")] IReadOnlyList<EnemyPhase>? Phases = null,
-    [property: JsonPropertyName("passes")] PassBehavior? Passes = null,
-    [property: JsonPropertyName("standoff")] StandoffBehavior? Standoff = null,
-    [property: JsonPropertyName("raid")] RaidBehavior? Raid = null,
     [property: JsonPropertyName("frontShield")] FrontShieldParameters? FrontShield = null,
     [property: JsonPropertyName("repair")] RepairParameters? Repair = null,
     [property: JsonPropertyName("mass")] double? Mass = null,
@@ -42,21 +36,25 @@ public sealed record EnemyKind(
     [JsonIgnore]
     public Polygon HullShape => HullPoint.Outline(Hull);
 
-    /// <summary>How it flies and when it may fire; null only for a kind the data checks would refuse, which then sits still.</summary>
+    /// <summary>How it flies and when it may fire: its phases, run in order.</summary>
     [JsonIgnore]
-    public IEnemyBehavior? Behavior => Phases is { Count: > 0 } phases ? new PhaseRunner(phases) : Standoff ?? Raid ?? (IEnemyBehavior?)Passes;
+    public PhaseRunner Behavior => new(Phases);
 
     /// <summary>True for a kind that gathers with its mates (<see cref="Swarm"/>), so its goals need not keep off them.</summary>
     [JsonIgnore]
-    public bool FliesInSwarm => Passes is not null || (Phases?.Any(phase => phase.Regroup is not null) ?? false);
+    public bool FliesInSwarm => Phases.Any(phase => phase.Regroup is not null);
 
-    /// <summary>The speed a lead point is worked out for (<see cref="EnemyPilot.LeadPoint"/>): its rounds', or without a gun its own top speed, for a rush.</summary>
+    /// <summary>The speed a lead point is worked out for (<see cref="EnemyPilot.LeadPoint"/>): its rounds', or without a gun its own top speed.</summary>
     [JsonIgnore]
     public double LeadSpeed => Gun?.RoundSpeed ?? Flight.MaxSpeed;
 
-    /// <summary>Pixels of the dashed line along its nose while it signals: its gun's aim line, or a raid's rush range; null for the short one.</summary>
+    /// <summary>Pixels of the dashed line along its nose while it warns of an attack: its gun's, or its first signal's (<see cref="SignalPart.AimLine"/>); null for the short one.</summary>
     [JsonIgnore]
-    public double? AimLine => Gun is null ? Raid?.RushRange : Gun.AimLine;
+    public double? AimLine => Gun?.AimLine ?? Phases.Select(phase => phase.Signal?.AimLine).FirstOrDefault(line => line is not null);
+
+    /// <summary>Pixels of the ring its strike flashes (<see cref="RushPart.StrikeRadius"/> of its first rush); null for a kind that does not strike.</summary>
+    [JsonIgnore]
+    public double? StrikeRadius => Phases.Select(phase => phase.Rush?.StrikeRadius).FirstOrDefault(radius => radius is not null);
 
     /// <param name="name">How error messages name this entry, such as "enemies[0]".</param>
     internal string? Error(string name)
@@ -67,37 +65,18 @@ public sealed record EnemyKind(
             ?? DataChecks.Positive($"{name}.hullPoints", HullPoints)
             ?? (Flight is null ? DataChecks.Missing($"{name}.flight") : Flight.Error($"{name}.flight"))
             ?? Gun?.Error($"{name}.gun")
-            ?? BehaviorError(name)
+            ?? PhasesError($"{name}.phases")
+            ?? GunError($"{name}.gun")
             ?? FrontShield?.Error($"{name}.frontShield")
             ?? Repair?.Error($"{name}.repair")
             ?? (Mass is { } mass ? DataChecks.Positive($"{name}.mass", mass) : null)
             ?? (Cost is { } cost ? DataChecks.Positive($"{name}.cost", cost) : null);
     }
 
-    private string? BehaviorError(string name)
-    {
-        object?[] behaviors = [Phases, Passes, Standoff, Raid];
-        if (behaviors.Count(behavior => behavior is not null) != 1)
-        {
-            return $"'{name}' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.";
-        }
-
-        if ((Raid is null) == (Gun is null))
-        {
-            return Raid is null ? DataChecks.Missing($"{name}.gun") : $"'{name}.gun' must be left out: a 'raid' has no gun.";
-        }
-
-        return PhasesError($"{name}.phases") ?? Passes?.Error($"{name}.passes") ?? Standoff?.Error($"{name}.standoff") ?? Raid?.Error($"{name}.raid");
-    }
-
     private string? PhasesError(string name)
     {
-        if (Phases is null)
-        {
-            return null;
-        }
-
-        if (Phases.Count == 0)
+        // "phases": null passes JsonRequired, so it can be null here despite its type.
+        if (Phases is null || Phases.Count == 0)
         {
             return $"'{name}' must be a list of at least one phase.";
         }
@@ -110,5 +89,17 @@ public sealed record EnemyKind(
 
         var repeated = Phases.GroupBy(phase => phase.Name).FirstOrDefault(group => group.Count() > 1);
         return repeated is null ? null : $"'{name}' has more than one phase named '{repeated.Key}'.";
+    }
+
+    /// <summary>A gun is needed when a phase fires it, and would only mislead when none does.</summary>
+    private string? GunError(string name)
+    {
+        var usesGun = Phases.Any(phase => phase.UsesGun);
+        if (usesGun == Gun is not null)
+        {
+            return null;
+        }
+
+        return usesGun ? DataChecks.Missing(name) : $"'{name}' must be left out: no phase fires it.";
     }
 }

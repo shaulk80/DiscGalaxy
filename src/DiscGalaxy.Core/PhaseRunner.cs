@@ -6,22 +6,29 @@ namespace DiscGalaxy.Core;
 /// by the part of the phase it is then in.
 /// </summary>
 /// <param name="Phases">The enemy's phases, at least one; a fight starts in the first.</param>
-public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases) : IEnemyBehavior
+public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases)
 {
+    /// <summary>The enemy with its phase moved on by one step, before it flies.</summary>
     public Enemy Advanced(Enemy enemy, Surroundings around, double deltaSeconds)
     {
         // An enemy is made without surroundings, so the first phase of a fight begins here.
         var begun = enemy.Phase == default ? Begun(enemy, 0, around) : enemy;
-        var counted = begun with { Phase = begun.Phase with { Seconds = begun.Phase.Seconds + deltaSeconds } };
-        var outcome = Part(counted)?.Outcome(counted, around) ?? PhaseOutcome.Going;
-        return After(counted, outcome, around);
+        if (Part(begun) is not { } part)
+        {
+            return begun;
+        }
+
+        var counted = begun with { Phase = part.Counted(begun, around, deltaSeconds) };
+        return After(counted, part.Outcome(counted, around), around);
     }
 
+    /// <summary>The flight input of one step, the same <see cref="ShipInput"/> the keyboard gives the player.</summary>
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
         return Part(enemy)?.Steer(enemy, around, deltaSeconds) ?? ShipInput.None;
     }
 
+    /// <summary>True when the enemy's gun may start a wind-up at the ship.</summary>
     public bool MayFire(Enemy enemy, ShipState ship)
     {
         return Part(enemy)?.MayFire(enemy, ship) ?? false;

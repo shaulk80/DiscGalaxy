@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the Rustborn raider fight, run headless by scripts/build.ps1: the arena is set up with that fight of
 /// fights.json, as the loadout screen's fight list does, and the ship waits at its start. The fight must hold one
-/// enemy on a raid; it must signal (its nose glows), rush in and strike the ship at point-blank range, which loses hull, then retreat;
+/// enemy that rushes in to strike; it must signal (its nose glows), rush in and strike the ship at point-blank range, which loses hull, then retreat;
 /// the signal, the strike and the hit on the ship's hull must ask for their sounds. Then the
 /// check takes hull off it, and left alone it must repair part of that, but not all. Exit code 0 on success. Not
 /// exported (export_presets.cfg excludes checks/).
@@ -56,8 +56,8 @@ public partial class RaiderCheck : Node
         _screen!.AddChild(arena);
         await CheckTools.WaitPhysicsFrames(this, WarmupFrames);
         var targets = fight.State?.Targets ?? [];
-        var raiding = targets.Count == 1 && targets[0] is Enemy { Kind.Raid: not null };
-        if (!CheckTools.Report(raiding, $"The {RaiderFight} fight holds {targets.Count} target(s); it must be one enemy on a raid."))
+        var raiding = targets.Count == 1 && targets[0] is Enemy { Kind.StrikeRadius: not null };
+        if (!CheckTools.Report(raiding, $"The {RaiderFight} fight holds {targets.Count} target(s); it must be one enemy that rushes in to strike."))
         {
             return false;
         }
@@ -93,14 +93,14 @@ public partial class RaiderCheck : Node
     private async Task<bool> ItRetreats(FightNode fight)
     {
         var frames = 0;
-        while (frames < MaxRetreatFrames && Raider(fight).Raid.Phase != RaidPhase.Retreat)
+        while (frames < MaxRetreatFrames && Raider(fight).CurrentPhase.Retreat is null)
         {
             await CheckTools.WaitPhysicsFrames(this, 1);
             frames++;
         }
 
-        var phase = Raider(fight).Raid.Phase;
-        return CheckTools.Report(phase == RaidPhase.Retreat, $"{frames} frames after the strike it is in its {phase} phase; it must retreat.");
+        var phase = Raider(fight).CurrentPhase;
+        return CheckTools.Report(phase.Retreat is not null, $"{frames} frames after the strike it is in its {phase.Name} phase; it must retreat.");
     }
 
     private async Task<bool> ItRepairsPartOfTheDamage(FightNode fight)
