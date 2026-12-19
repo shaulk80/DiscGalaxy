@@ -12,9 +12,13 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases) : IEnemyBehav
     {
         // An enemy is made without surroundings, so the first phase of a fight begins here.
         var begun = enemy.Phase == default ? Begun(enemy, 0, around) : enemy;
-        var counted = begun with { Phase = begun.Phase with { Seconds = begun.Phase.Seconds + deltaSeconds } };
-        var outcome = Part(counted)?.Outcome(counted, around) ?? PhaseOutcome.Going;
-        return After(counted, outcome, around);
+        if (Part(begun) is not { } part)
+        {
+            return begun;
+        }
+
+        var counted = begun with { Phase = part.Counted(begun, around, deltaSeconds) };
+        return After(counted, part.Outcome(counted, around), around);
     }
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)

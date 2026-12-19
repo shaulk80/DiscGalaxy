@@ -27,6 +27,25 @@ public class FightListTests
         }
         """;
 
+    private const string FighterGun = """
+        "gun": { "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 5, "roundSpeed": 500, "shots": 3, "shotInterval": 0.1 },
+        """;
+
+    /// <summary>The phases of a raid, in place of the fighter's, which then must have no gun.</summary>
+    private const string RaidPhases = """
+        "phases": [
+          { "name": "hold", "hold": { "distance": 300, "waitSeconds": 1, "shipRange": 400, "clearance": 20 }, "onSuccess": "signal" },
+          { "name": "signal", "signal": { "seconds": 0.5, "aimLine": 450 }, "onSuccess": "rush" },
+          { "name": "rush", "rush": { "maxSeconds": 4, "loseSeconds": 0.3, "strikeRadius": 30, "strikeDamage": 10, "clearance": 21 }, "onSuccess": "retreat", "onMiss": "hold" },
+          { "name": "retreat", "retreat": { "distance": 310, "clearance": 22, "maxSeconds": 2 }, "onSuccess": "hold" }
+        ],
+        "other": [
+        """;
+
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat'.";
+
+    private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
+
     private static readonly ArenaLayout Arena = TestArenas.OneAsteroid with { Drones = [new DronePlacement(0, 300, 10, 20)] };
 
     private static string Enemies(string entries)
@@ -98,8 +117,8 @@ public class FightListTests
     [InlineData("\"phases\": [", "\"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 }, \"other\": [", "'enemies[0].standoff.keepDistance' must be a positive number.")]
     [InlineData("\"phases\": [", "\"phases\": [], \"other\": [", "'enemies[0].phases' must be a list of at least one phase.")]
     [InlineData("\"phases\": [", "\"phases\": [ null ], \"other\": [", "'enemies[0].phases[0]' must be an object.")]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\" } ], \"other\": [", "'enemies[0].phases[0]' must have one part: 'standoff', 'runIn', 'breakAway', 'regroup', 'flank'.")]
-    [InlineData("\"name\": \"run-in\",", "\"name\": \"run-in\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 },", "'enemies[0].phases[0]' must have one part: 'standoff', 'runIn', 'breakAway', 'regroup', 'flank'.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\" } ], \"other\": [", "'enemies[0].phases[0]' must have one part: " + PartNames)]
+    [InlineData("\"name\": \"run-in\",", "\"name\": \"run-in\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 },", "'enemies[0].phases[0]' must have one part: " + PartNames)]
     [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \" \", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases[0].name' must be a text.")]
     [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases[0].standoff.keepDistance' must be a positive number.")]
     [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onSuccess\": \"b\" } ], \"other\": [", "'enemies[0].phases[0].onSuccess' names 'b', which is not a phase of this enemy.")]
@@ -110,7 +129,7 @@ public class FightListTests
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'enemies[0].mass' must be a positive number.")]
     [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'enemies[0].gun.aimLine' must be a positive number.")]
     [InlineData("\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500, \"shots\": 3, \"shotInterval\": 0.1 },", "", "'enemies[0].gun' must be an object.")]
-    [InlineData("\"phases\": [", "\"raid\": { \"holdDistance\": 300, \"holdSeconds\": 1, \"rushRange\": 400, \"signalSeconds\": 1, \"runSeconds\": 2, \"rushSeconds\": 4, \"loseSeconds\": 0.3, \"regroupSeconds\": 0.4, \"strikeRadius\": 30, \"strikeDamage\": 10, \"clearance\": 20 }, \"other\": [", "'enemies[0].gun' must be left out: a 'raid' has no gun.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"signal\": { \"seconds\": 1, \"aimLine\": 400 } } ], \"other\": [", "'enemies[0].gun' must be left out: no phase fires it.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"repair\": { \"delay\": 1, \"perSecond\": 1, \"share\": 2 }", "'enemies[0].repair.share' must be a number from 0 to 1.")]
     [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
     public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
@@ -118,6 +137,47 @@ public class FightListTests
         var catalog = EnemyCatalog.Parse(Enemies(Fighter.Replace(good, bad)));
 
         Assert.Equal($"Enemy data: {message}", catalog.Error);
+    }
+
+    [Theory]
+    [InlineData("\"distance\": 300", "\"distance\": 0", "'enemies[0].phases[0].hold.distance' must be a positive number.")]
+    [InlineData("\"waitSeconds\": 1", "\"waitSeconds\": -1", "'enemies[0].phases[0].hold.waitSeconds' must be zero or a positive number.")]
+    [InlineData("\"shipRange\": 400", "\"shipRange\": 300", "'enemies[0].phases[0].hold.shipRange' must be above 'distance'.")]
+    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'enemies[0].phases[0].hold.clearance' must be zero or a positive number.")]
+    [InlineData("\"seconds\": 0.5", "\"seconds\": 0", "'enemies[0].phases[1].signal.seconds' must be a positive number.")]
+    [InlineData("\"aimLine\": 450", "\"aimLine\": 0", "'enemies[0].phases[1].signal.aimLine' must be a positive number.")]
+    [InlineData("\"maxSeconds\": 4", "\"maxSeconds\": 0", "'enemies[0].phases[2].rush.maxSeconds' must be a positive number.")]
+    [InlineData("\"loseSeconds\": 0.3", "\"loseSeconds\": 0", "'enemies[0].phases[2].rush.loseSeconds' must be a positive number.")]
+    [InlineData("\"strikeRadius\": 30", "\"strikeRadius\": 0", "'enemies[0].phases[2].rush.strikeRadius' must be a positive number.")]
+    [InlineData("\"strikeDamage\": 10", "\"strikeDamage\": 0", "'enemies[0].phases[2].rush.strikeDamage' must be a positive number.")]
+    [InlineData("\"clearance\": 21", "\"clearance\": -1", "'enemies[0].phases[2].rush.clearance' must be zero or a positive number.")]
+    [InlineData("\"distance\": 310", "\"distance\": 0", "'enemies[0].phases[3].retreat.distance' must be a positive number.")]
+    [InlineData("\"clearance\": 22", "\"clearance\": -1", "'enemies[0].phases[3].retreat.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 2", "\"maxSeconds\": 0", "'enemies[0].phases[3].retreat.maxSeconds' must be a positive number.")]
+    public void Raid_phases_with_a_bad_value_are_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Raider.Replace(good, bad)));
+
+        Assert.Equal($"Enemy data: {message}", catalog.Error);
+    }
+
+    /// <summary>An enemy without a gun shows its signal's line, and the ring of its rush's strike.</summary>
+    [Fact]
+    public void The_enemy_data_reads_the_phases_of_a_raid()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Raider));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(
+            [
+                new EnemyPhase("hold", Hold: new HoldPart(300, 1, 400, 20), OnSuccess: "signal"),
+                new EnemyPhase("signal", Signal: new SignalPart(0.5, 450), OnSuccess: "rush"),
+                new EnemyPhase("rush", Rush: new RushPart(4, 0.3, 30, 10, 21), OnSuccess: "retreat", OnMiss: "hold"),
+                new EnemyPhase("retreat", Retreat: new RetreatPart(310, 22, 2), OnSuccess: "hold"),
+            ],
+            kind.Phases);
+        Assert.Equal(450, kind.AimLine);
+        Assert.Equal(30, kind.StrikeRadius);
     }
 
     [Fact]

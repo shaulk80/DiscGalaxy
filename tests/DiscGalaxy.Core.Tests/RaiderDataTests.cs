@@ -7,9 +7,7 @@ public class RaiderDataTests
 {
     private static EnemyKind Raider()
     {
-        var kind = GameDataFiles.Enemy("rustborn-raider");
-        Assert.NotNull(kind.Raid);
-        return kind;
+        return GameDataFiles.Enemy("rustborn-raider");
     }
 
     /// <summary>Slightly faster than the ship, so it gets away, but slower than the afterburner, which catches it.</summary>
@@ -28,9 +26,11 @@ public class RaiderDataTests
     public void The_raider_holds_off_within_autocannon_range()
     {
         var cannon = GameDataFiles.Read("weapons.json", WeaponCatalog.Parse).Weapons.Single(weapon => weapon.Id == "autocannon").Cannon;
-        var raid = Raider().Raid!;
 
-        Assert.True(raid.HoldDistance + RaidPilot.HoldRadius(raid) < cannon?.Range, $"hold {raid.HoldDistance}, cannon {cannon?.Range}");
+        var holds = Raider().Phases!.Select(phase => phase.Hold).OfType<HoldPart>().ToList();
+
+        Assert.NotEmpty(holds);
+        Assert.All(holds, hold => Assert.True(hold.Distance + RaidPilot.HoldRadius(hold.Distance) < cannon?.Range, $"hold {hold.Distance}, cannon {cannon?.Range}"));
     }
 
     /// <summary>
@@ -43,9 +43,10 @@ public class RaiderDataTests
         var ship = GameDataFiles.Ship();
         var raider = Raider();
 
-        var radius = raider.Raid!.StrikeRadius;
+        var radius = raider.StrikeRadius;
 
-        Assert.InRange(radius, raider.HullShape.Reach + 1, ship.Dash.Speed * ship.Dash.Seconds / 2);
+        Assert.NotNull(radius);
+        Assert.InRange(radius.Value, raider.HullShape.Reach + 1, ship.Dash.Speed * ship.Dash.Seconds / 2);
     }
 
     /// <summary>It repairs, but only part of the damage, after a pause without hits.</summary>

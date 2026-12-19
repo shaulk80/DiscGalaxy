@@ -29,11 +29,24 @@ public class SameFlightTests
         Clearance: 60,
         PhaseSeconds: 4);
 
+    /// <summary>The raider's old "raid" object, as it was in enemies.json before M9 task 3.</summary>
+    private static readonly RaidBehavior OldRaid = new(
+        HoldDistance: 850,
+        HoldSeconds: 2.5,
+        RushRange: 1100,
+        SignalSeconds: 1,
+        RunSeconds: 3,
+        RushSeconds: 8,
+        LoseSeconds: 0.5,
+        RegroupSeconds: 0.8,
+        StrikeRadius: 85,
+        StrikeDamage: 20,
+        Clearance: 60);
+
     /// <summary>
-    /// The gunship and the swarm alone, and the war party, where the pirates also keep their goals off the gunship and
-    /// the raider.
+    /// Each enemy alone, and the war party, where they also keep their goals off each other.
     /// </summary>
-    /// <param name="fewestShots">So many shots at least, so the comparison covers the guns too.</param>
+    /// <param name="fewestShots">So many shots and strikes at least, so the comparison covers the attacks too.</param>
     [Theory]
     [InlineData("brakk-gunship", ShipFlight.Still, 10)]
     [InlineData("brakk-gunship", ShipFlight.Circle, 10)]
@@ -41,6 +54,10 @@ public class SameFlightTests
     [InlineData("pirate-swarm", ShipFlight.Still, 50)]
     [InlineData("pirate-swarm", ShipFlight.Circle, 20)]
     [InlineData("pirate-swarm", ShipFlight.Flee, 10)]
+    [InlineData("rustborn-raider", ShipFlight.Still, 6)]
+    [InlineData("rustborn-raider", ShipFlight.Circle, 6)]
+    [InlineData("rustborn-raider", ShipFlight.Flee, 4)]
+    [InlineData("rustborn-raider", ShipFlight.FleeWithAfterburner, 3)]
     [InlineData("war-party", ShipFlight.Still, 30)]
     [InlineData("war-party", ShipFlight.Circle, 20)]
     [InlineData("war-party", ShipFlight.Flee, 10)]
@@ -51,13 +68,14 @@ public class SameFlightTests
         Assert.True(shots >= fewestShots, $"{shots} shots in a minute");
     }
 
-    /// <summary>The enemy kind of game/data with its old behavior in place of its phases; the raider still has its own (M9 task 3).</summary>
+    /// <summary>The enemy kind of game/data with its old behavior in place of its phases.</summary>
     private static EnemyKind Old(EnemyKind kind)
     {
         return kind.Id switch
         {
             "brakk-gunship" => kind with { Phases = null, Standoff = OldStandoff },
             "pirate" => kind with { Phases = null, Passes = OldPasses },
+            "rustborn-raider" => kind with { Phases = null, Raid = OldRaid },
             _ => kind,
         };
     }
@@ -68,7 +86,8 @@ public class SameFlightTests
         var arena = GameDataFiles.Arena();
         var ship = GameDataFiles.Ship() with { HullPoints = 1e9 };
         var enemies = GameDataFiles.Fights().Find(fightId).Targets(arena, GameDataFiles.Enemies()).Value!.Cast<Enemy>().ToList();
-        Assert.All(enemies.Where(enemy => enemy.Kind.Raid is null), enemy => Assert.NotNull(enemy.Kind.Phases));
+        Assert.All(enemies, enemy => Assert.NotNull(enemy.Kind.Phases));
+        Assert.All(enemies, enemy => Assert.Null(Old(enemy.Kind).Phases));
         var newFight = Fight.Start(ship, [], [.. enemies]);
         var oldFight = Fight.Start(ship, [], [.. enemies.Select(enemy => (ITarget)(enemy with { Kind = Old(enemy.Kind) }))]);
         var shots = 0;
@@ -78,8 +97,9 @@ public class SameFlightTests
             var oldStep = Flown(oldFight, flight, ship, arena);
             newFight = newStep.Fight;
             oldFight = oldStep.Fight;
-            shots += newStep.Fired.Count;
+            shots += newStep.Fired.Count + newStep.Strikers.Count;
 
+            Assert.Equal(oldStep.Strikers, newStep.Strikers);
             Assert.Equal(oldFight.Targets.Select(Seen), newFight.Targets.Select(Seen));
             Assert.Equal(oldFight.HostileRounds.Select(Unsigned), newFight.HostileRounds.Select(Unsigned));
             Assert.Equal(oldFight.Ship.Motion, newFight.Ship.Motion);

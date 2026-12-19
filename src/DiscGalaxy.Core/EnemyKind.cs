@@ -56,7 +56,11 @@ public sealed record EnemyKind(
 
     /// <summary>Pixels of the dashed line along its nose while it signals: its gun's aim line, or a raid's rush range; null for the short one.</summary>
     [JsonIgnore]
-    public double? AimLine => Gun is null ? Raid?.RushRange : Gun.AimLine;
+    public double? AimLine => Gun?.AimLine ?? Raid?.RushRange ?? Phases?.Select(phase => phase.Signal?.AimLine).FirstOrDefault(line => line is not null);
+
+    /// <summary>Pixels of the ring its strike flashes (<see cref="RushPart.StrikeRadius"/> of its first rush); null for a kind that does not strike.</summary>
+    [JsonIgnore]
+    public double? StrikeRadius => Raid?.StrikeRadius ?? Phases?.Select(phase => phase.Rush?.StrikeRadius).FirstOrDefault(radius => radius is not null);
 
     /// <param name="name">How error messages name this entry, such as "enemies[0]".</param>
     internal string? Error(string name)
@@ -82,12 +86,19 @@ public sealed record EnemyKind(
             return $"'{name}' must have one behavior, 'phases', 'passes', 'standoff' or 'raid'.";
         }
 
-        if ((Raid is null) == (Gun is null))
+        return PhasesError($"{name}.phases") ?? GunError($"{name}.gun") ?? Passes?.Error($"{name}.passes") ?? Standoff?.Error($"{name}.standoff") ?? Raid?.Error($"{name}.raid");
+    }
+
+    /// <summary>A gun is needed when a phase fires it, and would only mislead when none does.</summary>
+    private string? GunError(string name)
+    {
+        var usesGun = Phases?.Any(phase => phase.UsesGun) ?? Raid is null;
+        if (usesGun == Gun is not null)
         {
-            return Raid is null ? DataChecks.Missing($"{name}.gun") : $"'{name}.gun' must be left out: a 'raid' has no gun.";
+            return null;
         }
 
-        return PhasesError($"{name}.phases") ?? Passes?.Error($"{name}.passes") ?? Standoff?.Error($"{name}.standoff") ?? Raid?.Error($"{name}.raid");
+        return usesGun ? DataChecks.Missing(name) : $"'{name}' must be left out: no phase fires it.";
     }
 
     private string? PhasesError(string name)

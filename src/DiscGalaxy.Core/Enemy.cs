@@ -52,12 +52,13 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     {
         get
         {
+            var signal = Kind.Raid?.SignalFraction(Raid) ?? CurrentPhase?.Part?.Glow(Phase) ?? 0;
             if (Kind.Gun is not { } gun)
             {
-                return Kind.Raid?.SignalFraction(Raid) ?? 0;
+                return signal;
             }
 
-            return Gun.Firing ? 1 : Math.Clamp(Gun.WindUp / gun.WindUp, 0, 1);
+            return Gun.Firing ? 1 : Math.Max(signal, Math.Clamp(Gun.WindUp / gun.WindUp, 0, 1));
         }
     }
 
@@ -114,22 +115,32 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// (<see cref="RaidBehavior.StrikeRadius"/>, from its center): the strike hits the hull point nearest it, and the
     /// rush ends in a retreat. Any other enemy, or a raider in another phase, does not strike.
     /// </summary>
-    public TargetStrike Strike(ShipState ship, Polygon hull)
+    public TargetStrike Strike(Surroundings around, Polygon hull)
     {
-        if (IsBroken || Raid.Phase != RaidPhase.Rush || Kind.Raid is not { } raid)
+        if (IsBroken)
         {
             return new TargetStrike(this, null);
         }
 
+        if (CurrentPhase?.Rush is { } rush && Discharge(around.Ship, hull, rush.StrikeRadius, rush.StrikeDamage) is { } strike)
+        {
+            return new TargetStrike(new PhaseRunner(Kind.Phases!).After(this, PhaseOutcome.Success, around), strike);
+        }
+
+        if (Raid.Phase == RaidPhase.Rush && Kind.Raid is { } raid && Discharge(around.Ship, hull, raid.StrikeRadius, raid.StrikeDamage) is { } oldStrike)
+        {
+            return new TargetStrike(this with { Raid = RaidState.Begin(RaidPhase.Retreat) }, oldStrike);
+        }
+
+        return new TargetStrike(this, null);
+    }
+
+    /// <summary>The strike at the hull point nearest the enemy's center; null while that point is beyond the radius.</summary>
+    private StrikeHit? Discharge(ShipState ship, Polygon hull, double radius, double damage)
+    {
         var placed = hull.Placed(ship.Position, ship.Heading);
         var nearest = placed.Contains(Position) ? Position : placed.NearestPoint(Position);
-        if ((nearest - Position).Length > raid.StrikeRadius)
-        {
-            return new TargetStrike(this, null);
-        }
-
-        var retreating = this with { Raid = RaidState.Begin(RaidPhase.Retreat) };
-        return new TargetStrike(retreating, new StrikeHit(Position, nearest, raid.StrikeDamage));
+        return (nearest - Position).Length > radius ? null : new StrikeHit(Position, nearest, damage);
     }
 
     public ITarget Knocked(Vec2 shift, Vec2 velocityChange)

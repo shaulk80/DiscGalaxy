@@ -41,7 +41,12 @@ public sealed record RaidBehavior(
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        return RaidPilot.Steer(enemy, this, around, deltaSeconds);
+        return enemy.Raid.Phase switch
+        {
+            RaidPhase.Signal => RaidPilot.Signal(enemy, around, deltaSeconds),
+            RaidPhase.Rush => RaidPilot.Rush(enemy, Clearance, around, deltaSeconds),
+            _ => RaidPilot.HoldAt(enemy, HoldDistance, Clearance, around, deltaSeconds),
+        };
     }
 
     /// <summary>A raider has no gun.</summary>

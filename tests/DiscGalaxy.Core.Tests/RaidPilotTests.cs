@@ -3,15 +3,15 @@ using DiscGalaxy.Core;
 namespace DiscGalaxy.Core.Tests;
 
 /// <summary>
-/// The <see cref="TestEnemies.Raider"/> at the origin, nose east, steered by its raid (hold distance 300 px, the hold
+/// The <see cref="TestEnemies.Raider"/> at the origin, nose east, steered by the part of its phase (hold distance 300 px, the hold
 /// point counts as reached within 30 px) against a ship, in steps of 0.1 s.
 /// </summary>
 public class RaidPilotTests
 {
-    private static ShipInput Steer(RaidPhase phase, Vec2 velocity, ShipState ship, double heading = 0)
+    private static ShipInput Steer(string phase, Vec2 velocity, ShipState ship, double heading = 0)
     {
-        var raider = TestEnemies.RaiderAt(Vec2.Zero, heading, velocity, new RaidState(phase, 0));
-        return RaidPilot.Steer(raider, TestEnemies.Raid, TestEnemies.Alone(raider, ship, TestArenas.Open), 0.1);
+        var raider = TestEnemies.RaiderAt(Vec2.Zero, heading, velocity, TestEnemies.InRaidPhase(phase));
+        return raider.Kind.Behavior!.Steer(raider, TestEnemies.Alone(raider, ship, TestArenas.Open), 0.1);
     }
 
     private static ShipState ShipAt(double x, double y, double velocityY = 0, double velocityX = 0)
@@ -25,12 +25,12 @@ public class RaidPilotTests
     /// around.
     /// </summary>
     [Theory]
-    [InlineData(RaidPhase.Hold, 600, 0, 1, 0)]
-    [InlineData(RaidPhase.Regroup, 600, 0, 1, 0)]
-    [InlineData(RaidPhase.Hold, 300, 0, 0, 0)]
-    [InlineData(RaidPhase.Hold, 310, 50, 0, 1)]
-    [InlineData(RaidPhase.Retreat, 100, 0, 0, 1)]
-    public void Holding_or_retreating_it_flies_to_the_hold_distance(RaidPhase phase, double shipX, double speed, double thrust, double brake)
+    [InlineData("hold", 600, 0, 1, 0)]
+    [InlineData("regroup", 600, 0, 1, 0)]
+    [InlineData("hold", 300, 0, 0, 0)]
+    [InlineData("hold", 310, 50, 0, 1)]
+    [InlineData("retreat", 100, 0, 0, 1)]
+    public void Holding_or_retreating_it_flies_to_the_hold_distance(string phase, double shipX, double speed, double thrust, double brake)
     {
         var input = Steer(phase, new Vec2(speed, 0), ShipAt(shipX, 0));
 
@@ -44,17 +44,17 @@ public class RaidPilotTests
     [InlineData(-300, -1)]
     public void At_the_hold_point_it_turns_its_nose_onto_the_ship(double shipY, double turn)
     {
-        var input = Steer(RaidPhase.Hold, Vec2.Zero, ShipAt(0, shipY));
+        var input = Steer("hold", Vec2.Zero, ShipAt(0, shipY));
 
         Assert.Equal(turn, input.Turn);
     }
 
     /// <summary>Signaling, it turns onto the ship; rushing, it thrusts at full and turns onto where it meets a ship moving south.</summary>
     [Theory]
-    [InlineData(RaidPhase.Signal, 0, 300, 0, 1)]
-    [InlineData(RaidPhase.Rush, 0, 0, 1, 0)]
-    [InlineData(RaidPhase.Rush, 200, 0, 1, 1)]
-    public void It_signals_then_rushes_at_the_lead_point(RaidPhase phase, double shipVelocityY, double shipY, double thrust, double turn)
+    [InlineData("signal", 0, 300, 0, 1)]
+    [InlineData("rush", 0, 0, 1, 0)]
+    [InlineData("rush", 200, 0, 1, 1)]
+    public void It_signals_then_rushes_at_the_lead_point(string phase, double shipVelocityY, double shipY, double thrust, double turn)
     {
         var input = Steer(phase, Vec2.Zero, ShipAt(300, shipY, shipVelocityY));
 
@@ -68,13 +68,13 @@ public class RaidPilotTests
     /// neither with no speed between them. With its nose away from the ship (west) it brakes instead of thrusting.
     /// </summary>
     [Theory]
-    [InlineData(RaidPhase.Signal, 0, 100, 0, 1, 0)]
-    [InlineData(RaidPhase.Signal, 100, 0, 0, 0, 1)]
-    [InlineData(RaidPhase.Signal, 0, 0, 0, 0, 0)]
-    [InlineData(RaidPhase.Hold, 0, 100, 0, 1, 0)]
-    [InlineData(RaidPhase.Hold, 100, 0, 0, 0, 1)]
-    [InlineData(RaidPhase.Hold, 0, 100, Math.PI, 0, 1)]
-    public void Signaling_or_holding_it_keeps_pace_with_the_ship(RaidPhase phase, double speed, double shipSpeed, double heading, double thrust, double brake)
+    [InlineData("signal", 0, 100, 0, 1, 0)]
+    [InlineData("signal", 100, 0, 0, 0, 1)]
+    [InlineData("signal", 0, 0, 0, 0, 0)]
+    [InlineData("hold", 0, 100, 0, 1, 0)]
+    [InlineData("hold", 100, 0, 0, 0, 1)]
+    [InlineData("hold", 0, 100, Math.PI, 0, 1)]
+    public void Signaling_or_holding_it_keeps_pace_with_the_ship(string phase, double speed, double shipSpeed, double heading, double thrust, double brake)
     {
         var input = Steer(phase, new Vec2(speed, 0), ShipAt(300, 0, velocityX: shipSpeed), heading);
 
@@ -91,7 +91,7 @@ public class RaidPilotTests
     [InlineData(100, 1, 0, false)]
     public void Coming_in_to_the_hold_point_it_turns_onto_the_ship_while_it_brakes(double speed, double thrust, double brake, bool turns)
     {
-        var input = Steer(RaidPhase.Retreat, new Vec2(speed, 0), ShipAt(-200, 0));
+        var input = Steer("retreat", new Vec2(speed, 0), ShipAt(-200, 0));
 
         Assert.Equal(thrust, input.Thrust);
         Assert.Equal(brake, input.Brake);
@@ -105,7 +105,7 @@ public class RaidPilotTests
         var raider = TestEnemies.RaiderAt(new Vec2(900, 0), 0);
         var around = TestEnemies.Alone(raider, ShipAt(800, 0), TestArenas.OneAsteroid with { Asteroids = [] });
 
-        var point = RaidPilot.HoldPoint(raider, TestEnemies.Raid, around);
+        var point = RaidPilot.HoldPoint(raider, TestEnemies.Hold.Distance, TestEnemies.Hold.Clearance, around);
 
         Assert.Equal(970, point.X, 9);
         Assert.Equal(0, point.Y, 9);
@@ -122,7 +122,7 @@ public class RaidPilotTests
         var gunship = TestEnemies.GunshipAtOrigin() with { Motion = new ShipState(new Vec2(-300, 0), Vec2.Zero, 0) };
         var around = new Surroundings(ShipAt(0, 0), [raider, gunship], 0, TestArenas.Open, 0);
 
-        var point = RaidPilot.HoldPoint(raider, TestEnemies.Raid, around);
+        var point = RaidPilot.HoldPoint(raider, TestEnemies.Hold.Distance, TestEnemies.Hold.Clearance, around);
 
         Assert.Equal(-300 - (Math.Sqrt(2000) + 30), point.X, 9);
         Assert.Equal(0, point.Y, 9);

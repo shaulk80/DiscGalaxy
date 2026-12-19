@@ -23,13 +23,21 @@ public static class EnemyPilot
     }
 
     /// <summary>
-    /// Where a round fired now would meet the ship: the ship's position plus its velocity relative to the enemy (a
-    /// round carries the enemy's velocity) over the round's flight time to the ship's present distance. For a kind
-    /// without a gun, where it would meet the ship flying at its top speed (<see cref="EnemyKind.LeadSpeed"/>).
+    /// Where a round fired now would meet the ship (<see cref="MeetingPoint"/>; a round carries the enemy's velocity).
+    /// For a kind without a gun, where the enemy itself would meet it at its top speed (<see cref="EnemyKind.LeadSpeed"/>).
     /// </summary>
     public static Vec2 LeadPoint(Enemy enemy, ShipState ship)
     {
-        var flightSeconds = (ship.Position - enemy.Position).Length / enemy.Kind.LeadSpeed;
+        return MeetingPoint(enemy, ship, enemy.Kind.LeadSpeed);
+    }
+
+    /// <summary>
+    /// Where something that flies from the enemy at the speed would meet the ship: the ship's position plus its velocity
+    /// relative to the enemy over the flight time to the ship's present distance.
+    /// </summary>
+    internal static Vec2 MeetingPoint(Enemy enemy, ShipState ship, double speed)
+    {
+        var flightSeconds = (ship.Position - enemy.Position).Length / speed;
         return ship.Position + ((ship.Velocity - enemy.Velocity) * flightSeconds);
     }
 

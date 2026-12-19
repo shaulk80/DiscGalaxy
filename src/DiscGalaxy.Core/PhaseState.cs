@@ -11,7 +11,8 @@ namespace DiscGalaxy.Core;
 /// in a flank, the side to fly to; in a break-away, the side it came from. 0 in a phase that needs none.
 /// </param>
 /// <param name="Fired">True once its gun fired in this phase.</param>
-public readonly record struct PhaseState(int Index, double Seconds, double Bearing = 0, bool Fired = false)
+/// <param name="LosingSeconds">In a rush, how long it has lost ground on the ship without a break (<see cref="RushPart"/>); 0 in other phases.</param>
+public readonly record struct PhaseState(int Index, double Seconds, double Bearing = 0, bool Fired = false, double LosingSeconds = 0)
 {
     /// <summary>The start of a phase.</summary>
     public static PhaseState Begin(int index, double bearing = 0)

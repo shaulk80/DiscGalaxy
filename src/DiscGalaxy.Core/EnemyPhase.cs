@@ -12,6 +12,10 @@ namespace DiscGalaxy.Core;
 /// <param name="BreakAway">The part that flies on past the ship.</param>
 /// <param name="Regroup">The part that gathers with the swarm behind the ship.</param>
 /// <param name="Flank">The part that swings out to a side of the ship.</param>
+/// <param name="Hold">The part that waits off the ship between attacks.</param>
+/// <param name="Signal">The part that warns of a rush.</param>
+/// <param name="Rush">The part that flies at the ship to strike it at point-blank range.</param>
+/// <param name="Retreat">The part that flies back out after an attack.</param>
 /// <param name="OnSuccess">The phase that follows when the part succeeds; left out, this phase starts again.</param>
 /// <param name="OnMiss">The phase that follows when the part ends without success; left out, this phase starts again.</param>
 public sealed record EnemyPhase(
@@ -21,12 +25,20 @@ public sealed record EnemyPhase(
     [property: JsonPropertyName("breakAway")] BreakAwayPart? BreakAway = null,
     [property: JsonPropertyName("regroup")] RegroupPart? Regroup = null,
     [property: JsonPropertyName("flank")] FlankPart? Flank = null,
+    [property: JsonPropertyName("hold")] HoldPart? Hold = null,
+    [property: JsonPropertyName("signal")] SignalPart? Signal = null,
+    [property: JsonPropertyName("rush")] RushPart? Rush = null,
+    [property: JsonPropertyName("retreat")] RetreatPart? Retreat = null,
     [property: JsonPropertyName("onSuccess")] string? OnSuccess = null,
     [property: JsonPropertyName("onMiss")] string? OnMiss = null)
 {
     /// <summary>The part it uses; null only for a phase the data checks would refuse, which then flies without input.</summary>
     [JsonIgnore]
-    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? (IPhasePart?)Flank;
+    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? (IPhasePart?)Retreat;
+
+    /// <summary>True for a part that may fire the gun, so the enemy needs one.</summary>
+    [JsonIgnore]
+    public bool UsesGun => Standoff is not null || RunIn is not null;
 
     /// <param name="name">How error messages name this entry, such as "enemies[1].phases[0]".</param>
     /// <param name="phases">All phases of the enemy, which the following phases must be among.</param>
@@ -47,6 +59,10 @@ public sealed record EnemyPhase(
             new("breakAway", BreakAway),
             new("regroup", Regroup),
             new("flank", Flank),
+            new("hold", Hold),
+            new("signal", Signal),
+            new("rush", Rush),
+            new("retreat", Retreat),
         ];
         var used = parts.Where(entry => entry.Part is not null).ToList();
         if (used.Count != 1)

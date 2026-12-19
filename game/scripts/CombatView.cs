@@ -317,9 +317,9 @@ public partial class CombatView : Node2D
             _painter.DrawNoseGlow(this, center + (forward * radius), forward, radius, (float)enemy.WindUpFraction, aimLine);
         }
 
-        if (_effects.DischargeProgress(index) is { } progress && enemy.Kind.Raid is { } raid)
+        if (_effects.DischargeProgress(index) is { } progress && enemy.Kind.StrikeRadius is { } strikeRadius)
         {
-            _painter.DrawDischarge(this, center, (float)raid.StrikeRadius, progress);
+            _painter.DrawDischarge(this, center, (float)strikeRadius, progress);
         }
     }
 }

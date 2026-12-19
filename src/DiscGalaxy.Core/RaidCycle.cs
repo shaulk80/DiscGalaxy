@@ -23,7 +23,7 @@ public static class RaidCycle
             RaidPhase.Hold => Held(raid, behavior.HoldSeconds, behavior, distance),
             RaidPhase.Regroup => Held(raid, behavior.RegroupSeconds, behavior, distance),
             RaidPhase.Signal => raid.Seconds >= behavior.SignalSeconds ? RaidPhase.Rush : RaidPhase.Signal,
-            _ => raid.Seconds >= behavior.RunSeconds || distance >= behavior.HoldDistance - RaidPilot.HoldRadius(behavior) ? RaidPhase.Hold : RaidPhase.Retreat,
+            _ => raid.Seconds >= behavior.RunSeconds || distance >= behavior.HoldDistance - RaidPilot.HoldRadius(behavior.HoldDistance) ? RaidPhase.Hold : RaidPhase.Retreat,
         };
 
         return next == raid.Phase ? raid : RaidState.Begin(next);
