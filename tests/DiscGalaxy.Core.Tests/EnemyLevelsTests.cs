@@ -84,12 +84,23 @@ public class EnemyLevelsTests
         Assert.Equal($"Enemy data: {message}", Parse(TestEnemies.Fighter, levels).Error);
     }
 
-    [Fact]
-    public void A_stand_off_with_a_negative_missile_reaction_is_refused()
+    [Theory]
+    [InlineData("""{ "missileReaction": -0.1 }""", "missileReaction' must be zero or a positive number.")]
+    [InlineData("""{ "shieldWait": { "shieldReaction": -0.1, "maxSeconds": 1 } }""", "shieldWait.shieldReaction' must be zero or a positive number.")]
+    [InlineData("""{ "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 0 } }""", "shieldWait.maxSeconds' must be a positive number.")]
+    public void A_stand_off_with_a_bad_reaction_is_refused(string standoff, string message)
     {
-        var error = Parse(TestEnemies.Gunship, """{ "hard": { "phases": { "stand-off": { "standoff": { "missileReaction": -0.1 } } } } }""").Error;
+        var error = Parse(TestEnemies.Gunship, $$"""{ "hard": { "phases": { "stand-off": { "standoff": {{standoff}} } } } }""").Error;
 
-        Assert.Equal("Enemy data: 'enemies[0].levels.hard.phases[0].standoff.missileReaction' must be zero or a positive number.", error);
+        Assert.Equal($"Enemy data: 'enemies[0].levels.hard.phases[0].standoff.{message}", error);
+    }
+
+    [Fact]
+    public void A_hold_with_a_bad_shield_wait_is_refused()
+    {
+        var error = Parse(TestEnemies.Raider, """{ "hard": { "phases": { "hold": { "hold": { "shieldWait": { "shieldReaction": 0.3, "maxSeconds": -1 } } } } } }""").Error;
+
+        Assert.Equal("Enemy data: 'enemies[0].levels.hard.phases[0].hold.shieldWait.maxSeconds' must be a positive number.", error);
     }
 
     [Fact]

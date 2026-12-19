@@ -148,13 +148,13 @@
         "normal": {
           "gun": { "windUp": 1.0, "cooldown": 2.1 },
           "phases": {
-            "stand-off": { "standoff": { "missileReaction": 0.6 } }
+            "stand-off": { "standoff": { "missileReaction": 0.6, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.0 } } }
           }
         },
         "hard": {
           "gun": { "windUp": 0.8, "cooldown": 1.7 },
           "phases": {
-            "stand-off": { "standoff": { "missileReaction": 0.3 } }
+            "stand-off": { "standoff": { "missileReaction": 0.3, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.0 } } }
           }
         }
       }
@@ -246,16 +246,16 @@
       "levels": {
         "normal": {
           "phases": {
-            "hold": { "hold": { "waitSeconds": 2.0 } },
+            "hold": { "hold": { "waitSeconds": 2.0, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.5 } } },
             "signal": { "signal": { "seconds": 0.8 } },
-            "regroup": { "hold": { "waitSeconds": 0.6 } }
+            "regroup": { "hold": { "waitSeconds": 0.6, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.5 } } }
           }
         },
         "hard": {
           "phases": {
-            "hold": { "hold": { "waitSeconds": 1.5 } },
+            "hold": { "hold": { "waitSeconds": 1.5, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.5 } } },
             "signal": { "signal": { "seconds": 0.6 } },
-            "regroup": { "hold": { "waitSeconds": 0.4 } }
+            "regroup": { "hold": { "waitSeconds": 0.4, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.5 } } }
           }
         }
       }

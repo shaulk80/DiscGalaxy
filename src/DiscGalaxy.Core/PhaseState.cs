@@ -14,7 +14,9 @@ namespace DiscGalaxy.Core;
 /// <param name="LosingSeconds">In a rush, how long it has lost ground on the ship without a break (<see cref="RushPart"/>); 0 in other phases.</param>
 /// <param name="Guarding">In a stand-off, true while it turns its front to a missile instead of fighting (<see cref="StandoffPart.MissileReaction"/>); false in other phases.</param>
 /// <param name="Scatter">In a regroup, radians, the direction it dashes in while it scatters from a missile (<see cref="RegroupPart.Scatter"/>), kept until the missile is gone; else null.</param>
-public readonly record struct PhaseState(int Index, double Seconds, double Bearing = 0, bool Fired = false, double LosingSeconds = 0, bool Guarding = false, double? Scatter = null)
+/// <param name="HoldsBack">True while it starts no attack because the player's shield is up (<see cref="ShieldWaitParameters"/>).</param>
+/// <param name="HeldBackSeconds">How long the attack that is due has been held back so far; it starts over with the next attack.</param>
+public readonly record struct PhaseState(int Index, double Seconds, double Bearing = 0, bool Fired = false, double LosingSeconds = 0, bool Guarding = false, double? Scatter = null, bool HoldsBack = false, double HeldBackSeconds = 0)
 {
     /// <summary>The start of a phase.</summary>
     public static PhaseState Begin(int index, double bearing = 0)
