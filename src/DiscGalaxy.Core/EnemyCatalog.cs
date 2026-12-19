@@ -4,7 +4,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Every kind of enemy the game knows, loaded from game/data/enemies.json (decision 0011). The fights name them by
-/// id (<see cref="EnemyPlacement.Enemy"/>).
+/// id (<see cref="EnemyPlacement.Enemy"/>). As read, each kind has its values at Easy; <see cref="At"/> gives a fight its
+/// difficulty level.
 /// </summary>
 /// <param name="Enemies">The kinds, at least one, each with its own id.</param>
 public sealed record EnemyCatalog(
@@ -19,6 +20,16 @@ public sealed record EnemyCatalog(
     public EnemyKind? Find(string id)
     {
         return Enemies.FirstOrDefault(kind => kind.Id == id);
+    }
+
+    /// <summary>The same kinds in the same order with their values at the difficulty level (<see cref="EnemyLevels"/>); parsing checked every level.</summary>
+    public Result<EnemyCatalog> At(Difficulty difficulty)
+    {
+        var kinds = Enemies.Select((kind, index) => EnemyLevels.At(kind, difficulty, $"enemies[{index}]")).ToList();
+        var failed = kinds.FirstOrDefault(kind => !kind.IsSuccess);
+        return failed is null
+            ? Result<EnemyCatalog>.Ok(new EnemyCatalog([.. kinds.Select(kind => kind.Value!)]))
+            : Result<EnemyCatalog>.Fail($"Enemy data: {failed.Error}");
     }
 
     private string? Error()
