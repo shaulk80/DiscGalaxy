@@ -11,20 +11,6 @@ namespace DiscGalaxy.Game;
 /// </summary>
 public partial class SignatureHudView : Control
 {
-    private const float BarHeight = 4;
-
-    private const float TextInset = 6;
-
-    private const int FontSize = 14;
-
-    private static readonly Color BrightColor = new(1f, 0.85f, 0.3f);
-
-    private static readonly Color IdleColor = new(0.35f, 0.4f, 0.5f);
-
-    private static readonly Color TextColor = new(0.85f, 0.9f, 1f);
-
-    private static readonly Color ReadyColor = new(0.3f, 0.75f, 1f);
-
     private SignatureParameters? _parameters;
 
     private Signature _signature;
@@ -55,17 +41,7 @@ public partial class SignatureHudView : Control
 
         var phase = _signature.Phase;
         var bright = phase is SignaturePhase.Ready or SignaturePhase.Running;
-        var box = new Rect2(Vector2.Zero, Size);
-        DrawRect(box, bright ? BrightColor : IdleColor, false, bright ? 2 : 1);
-
-        var font = ThemeDB.FallbackFont;
-        var width = Size.X - (2 * TextInset);
-        var baseline = new Vector2(TextInset, ((Size.Y - BarHeight + font.GetAscent(FontSize)) / 2) - 1);
-        DrawString(font, baseline, $"F  {parameters.Name}", HorizontalAlignment.Left, width, FontSize, bright ? TextColor : IdleColor);
-        DrawString(font, baseline, Status(phase), HorizontalAlignment.Right, width, FontSize, TextColor);
-
-        var bar = new Rect2(0, Size.Y - BarHeight, Size.X * (float)BarFraction(parameters, phase), BarHeight);
-        DrawRect(bar, BarColor(parameters.Kind, phase));
+        new HudBox($"F  {parameters.Name}", Status(phase), bright, BarFraction(parameters, phase), BarColor(parameters.Kind, phase)).Draw(this);
     }
 
     private string Status(SignaturePhase phase)
@@ -97,7 +73,7 @@ public partial class SignatureHudView : Control
         {
             SignaturePhase.Running => SignatureColors.Running(kind),
             SignaturePhase.Afterward => SignatureColors.Stalled,
-            _ => ReadyColor,
+            _ => HudBox.ReadyColor,
         };
     }
 }
