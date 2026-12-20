@@ -45,25 +45,24 @@ public class ShipTests
         Assert.Equal(expectedEnergy, next.Energy.Amount, precision: 6);
     }
 
+    /// <summary>The shield draws 20 a second and the bar recharges 10, but not while the shield is up (decision 0045).</summary>
     [Theory]
-    [InlineData(100.0, false, true, true, false, 90.0)]
-    [InlineData(15.0, false, true, true, true, 10.0)]
-    [InlineData(10.0, true, true, false, true, 20.0)]
-    [InlineData(10.0, true, false, false, false, 20.0)]
-    [InlineData(50.0, false, false, false, false, 60.0)]
-    public void Shield_pays_from_the_bar_and_locks_out_when_it_runs_empty_until_the_button_is_released(
-        double energyBefore, bool lockedBefore, bool held, bool expectedRaised, bool expectedLocked, double expectedEnergy)
+    [InlineData(50.0, false, true, true, 30.0)]
+    [InlineData(15.0, false, true, true, 0.0)]
+    [InlineData(10.0, true, true, false, 20.0)]
+    [InlineData(50.0, false, false, false, 60.0)]
+    public void The_bar_pays_for_the_shield_and_recharges_only_while_it_is_down(
+        double energyBefore, bool lockedBefore, bool held, bool expectedRaised, double expectedEnergy)
     {
-        // The shield draws 20 a second, the bar recharges 10.
         var ship = Ship.Start(Parameters) with
         {
             Energy = new EnergyBar(energyBefore, 100),
-            Shield = new HeldSystem(false, lockedBefore),
+            Shield = new Shield(false, lockedBefore),
         };
 
         var next = ship.Step(ShipInput.None with { Shield = held }, Parameters, TestArenas.Open, 1);
 
-        Assert.Equal(new HeldSystem(expectedRaised, expectedLocked), next.Shield);
+        Assert.Equal(expectedRaised, next.Shield.On);
         Assert.Equal(expectedEnergy, next.Energy.Amount, precision: 6);
     }
 
@@ -75,7 +74,7 @@ public class ShipTests
         var next = ship.Step(ShipInput.None with { Shield = true, Afterburner = true }, Parameters, TestArenas.Open, 1);
 
         Assert.True(next.Shield.On && next.Afterburner.On);
-        Assert.Equal(60, next.Energy.Amount, precision: 6);
+        Assert.Equal(50, next.Energy.Amount, precision: 6);
     }
 
     [Theory]
@@ -88,7 +87,7 @@ public class ShipTests
         bool raised, double energy, double damage, double expectedHull, double expectedEnergy, double expectedAbsorbed)
     {
         // The shield costs 2 energy per point of damage it absorbs; the hull has 100 points.
-        var ship = Ship.Start(Parameters) with { Energy = new EnergyBar(energy, 100), Shield = new HeldSystem(raised, false) };
+        var ship = Ship.Start(Parameters) with { Energy = new EnergyBar(energy, 100), Shield = new Shield(raised) };
 
         var struck = ship.Struck(damage, new Vec2(5, 0), Parameters.Shield, null);
 
@@ -101,7 +100,7 @@ public class ShipTests
     public void A_shield_that_absorbs_for_free_takes_the_whole_hit_and_no_energy()
     {
         var free = Parameters.Shield with { EnergyPerDamage = 0 };
-        var ship = Ship.Start(Parameters) with { Shield = new HeldSystem(true, false) };
+        var ship = Ship.Start(Parameters) with { Shield = new Shield(true) };
 
         var struck = ship.Struck(50, Vec2.Zero, free, null);
 

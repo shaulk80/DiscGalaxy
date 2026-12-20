@@ -20,7 +20,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
 - M8 (hulls and weapons) closed 2026-12-18, PRs #70 to #85: `hulls.json` with slots and pods, heavy and fast hulls (0029 to 0032); signatures on F (0033 to 0035); cannon, missile and beam variants, mines (0036 to 0038); loadout screen with hull cards, picks kept per session (0039); siege cannon shell the pilot detonates (0040).
 - M9 (behavior parts, difficulty) closed 2026-12-20, PRs #86 to #93: enemies as named phases (0041), Easy, Normal and Hard (0042), reactions to missiles and the shield (0043, 0044). Hand test: the levels feel different.
-- Next: fix the player's shield, too strong today; then M10, second ships (`docs/plan.md`).
+- Shield fix (0045): up 1.5 s at most, then 2.5 s cooldown, no recharge while up. Hand test ok. Next: plan the tasks of M10, second ships (`docs/plan.md`).
 - Balance for M14: the heavy hull's siege cannon is too strong.
 - Bugs: check leaks at exit #51, flaky fled step #74.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60, first pirate pass #88 (M13); later: blast cover #16, saved loadout #19, fixed mounts #84.

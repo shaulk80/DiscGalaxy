@@ -81,7 +81,7 @@ This is a typical layout and may be tuned during development.
 - **Switching and combining:** you select one installed weapon or combine several, in real time or in pause. The combination stays until you change it. Each weapon keeps its own reload. A very short switching delay may be added if quick switching proves too strong.
 - **Combined fire:** costs more energy than the sum of the weapons' own costs, so it is a burst for the right moment. The exact penalty comes from playtesting.
 - **Energy:** one shared energy bar recharges over time and feeds weapons, shields, afterburner and dash.
-- **Shields:** protect only while raised, draining energy while held and more when hit. You can fire while shielded if you have the energy.
+- **Shields:** protect only while raised, for a moment at a time, then need a few seconds to recover (decision 0045). They drain energy while held and more when hit, and the bar does not recharge meanwhile. You can fire while shielded if you have the energy.
 - **Counters come from behavior** more than from damage percentages. A frontal shield makes you flank, a swarm calls for area damage, and a rammer punishes standing still.
 - **Preparation:** scanners reveal enemies before contact, so you can refit at a station, pick another route or run.
 - **Refitting:** loadouts change only while docked. This may be revisited later.
@@ -244,7 +244,7 @@ Three hulls, one for each playable race's fighting style. Here they are only hul
 - Each hull has one signature system of its own that no loadout can copy.
 - The hull defines its slots: how many, turret or fixed mount, and the signature slot.
 - The shared energy bar recharges over time and feeds weapons, shields, afterburner, dash and the signature system.
-- Shields protect only while raised. Hull damage lasts until the fight ends, unless a repair pickup restores it.
+- Shields protect only while raised, for a moment, then have to recover (decision 0045). Hull damage lasts until the fight ends, unless a repair pickup restores it.
 
 ### Weapons
 

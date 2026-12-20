@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The shield, raised while the right button is held (brief: it protects only while raised, drains energy while
-/// held and more when hit). The "shield" object of a hull in game/data/hulls.json.
+/// The shield, raised while the right button is held, for a limited time, then down for a cooldown (decision 0045). It
+/// drains energy while held and more when hit, and the bar does not recharge while it is up. The "shield" object of a hull in game/data/hulls.json.
 /// </summary>
 /// <param name="EnergyPerSecond">Energy drawn from the bar per second while the shield is up.</param>
 /// <param name="EnergyPerDamage">
@@ -15,17 +15,23 @@ namespace DiscGalaxy.Core;
 /// Pixels from the ship's center to the shield's ring, beyond the hull's farthest corner. While the shield is up,
 /// hostile rounds stop where they reach the ring.
 /// </param>
+/// <param name="MaxSeconds">The longest the shield stays up at a time.</param>
+/// <param name="Cooldown">Seconds from the moment it drops, however long it was up, until it can be raised again.</param>
 public sealed record ShieldParameters(
     [property: JsonPropertyName("energyPerSecond"), JsonRequired] double EnergyPerSecond,
     [property: JsonPropertyName("energyPerDamage"), JsonRequired] double EnergyPerDamage,
-    [property: JsonPropertyName("radius"), JsonRequired] double Radius)
+    [property: JsonPropertyName("radius"), JsonRequired] double Radius,
+    [property: JsonPropertyName("maxSeconds"), JsonRequired] double MaxSeconds,
+    [property: JsonPropertyName("cooldown"), JsonRequired] double Cooldown)
 {
     /// <param name="hullReach">Pixels from the ship's center to the hull's farthest corner (<see cref="Polygon.Reach"/>).</param>
     internal string? Error(double hullReach)
     {
         return DataChecks.Positive("shield.energyPerSecond", EnergyPerSecond)
             ?? DataChecks.NonNegative("shield.energyPerDamage", EnergyPerDamage)
-            ?? RadiusError(hullReach);
+            ?? RadiusError(hullReach)
+            ?? DataChecks.Positive("shield.maxSeconds", MaxSeconds)
+            ?? DataChecks.Positive("shield.cooldown", Cooldown);
     }
 
     private string? RadiusError(double hullReach)

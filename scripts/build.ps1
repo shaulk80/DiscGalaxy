@@ -361,7 +361,7 @@ try {
     Invoke-Godot 'ram check' @('--headless', '--path', 'game', 'res://checks/RamCheck.tscn')
     # Puts the fast hull in the practice turret's range and presses F as its round comes: the round flies back and hurts the turret; the ship takes nothing.
     Invoke-Godot 'reflect check' @('--headless', '--path', 'game', 'res://checks/ReflectCheck.tscn')
-    # Puts the ship in the practice turret's range: a hit takes hull points, then with the right button held the shield takes the next one.
+    # Puts the ship in the practice turret's range: a hit takes hull points, the shield raised as the next round comes takes that one, then drops by itself and has to cool down.
     Invoke-Godot 'shield check' @('--headless', '--path', 'game', 'res://checks/ShieldCheck.tscn')
     # Puts the ship with a low hull and bar on a repair pickup, then an energy pickup: each is taken, fills its bar and comes back.
     Invoke-Godot 'pickup check' @('--headless', '--path', 'game', 'res://checks/PickupCheck.tscn')
@@ -375,7 +375,7 @@ try {
     Invoke-Godot 'gunship check' @('--headless', '--path', 'game', 'res://checks/GunshipCheck.tscn')
     # At Hard, launches a blast missile at the gathering pirates, then at the gunship: the pirates dash apart, the gunship turns its shield to it and holds its gun.
     Invoke-Godot 'missile reaction check' @('--headless', '--path', 'game', 'res://checks/MissileReactionCheck.tscn')
-    # At Hard, holds the shield up until the gunship's, then the raider's attack is due: it waits; the shield dropped, its nose glows at once; raised again on the glow, the shield takes the attack.
+    # At Hard, raises the shield just before the gunship's, then the raider's attack is due: it waits; the shield dropped, its nose glows at once, and the shield is still cooling down.
     Invoke-Godot 'shield reaction check' @('--headless', '--path', 'game', 'res://checks/ShieldReactionCheck.tscn')
     # Sets up the raider fight: it signals, rushes and rams the still ship, then retreats; hit by the check, it repairs part of it.
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')

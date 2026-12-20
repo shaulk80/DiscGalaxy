@@ -28,7 +28,7 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 
 ### Shield fix, before M10
 
-Goal: the player's shield rewards timing instead of negating all damage (owner, 2026-12-20: before M10, so that the new enemies' counters are tested against the final shield). Today energy is its only limit, and holding it drains only 3 to 4 energy a second net (`docs/manual/M9.md`, task 7). The solution is open.
+Goal: the player's shield rewards timing instead of negating all damage (owner, 2026-12-20: before M10, so that the new enemies' counters are tested against the final shield). Solution (decision 0045): up for 1.5 s at most, then a fixed cooldown of 2.5 s, and no recharge while it is up. Done 2026-12-20, hand test ok (`docs/manual/M9.md`).
 
 ### M10 Second ships for pirates, Brakk and Rustborn
 

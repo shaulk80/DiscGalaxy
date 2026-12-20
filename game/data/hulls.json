@@ -35,7 +35,9 @@
       "shield": {
         "energyPerSecond": 15,
         "energyPerDamage": 1,
-        "radius": 56
+        "radius": 56,
+        "maxSeconds": 1.5,
+        "cooldown": 2.5
       },
       "energy": {
         "capacity": 100,
@@ -111,7 +113,9 @@
       "shield": {
         "energyPerSecond": 18,
         "energyPerDamage": 1,
-        "radius": 72
+        "radius": 72,
+        "maxSeconds": 1.5,
+        "cooldown": 2.5
       },
       "energy": {
         "capacity": 130,
@@ -184,7 +188,9 @@
       "shield": {
         "energyPerSecond": 15,
         "energyPerDamage": 0.5,
-        "radius": 52
+        "radius": 52,
+        "maxSeconds": 1.5,
+        "cooldown": 2.5
       },
       "energy": {
         "capacity": 100,

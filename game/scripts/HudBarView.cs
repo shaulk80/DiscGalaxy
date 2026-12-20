@@ -4,9 +4,9 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// A bar on the HUD, used for the shared energy bar and the hull: the caption with the amount as text, an outline
-/// and a fill for the share left. The fill turns red on an alert: the afterburner or the shield is locked out (the
-/// bar ran empty under it and its key is still held), or the hull is low; otherwise a tint may color it (the energy
-/// bar while Overcharge runs or stalls the recharge). The bar flashes white for a moment when a hit takes its points
+/// and a fill for the share left. The fill turns red on an alert: the afterburner is locked out (the bar ran empty
+/// under it and its key is still held), or the hull is low; otherwise a tint may color it (the energy bar while
+/// Overcharge runs, or while its aftermath or the raised shield stops the recharge). The bar flashes white for a moment when a hit takes its points
 /// (<see cref="Flash"/>).
 /// </summary>
 public partial class HudBarView : Control

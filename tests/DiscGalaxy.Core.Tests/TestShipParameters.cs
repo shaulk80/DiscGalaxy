@@ -22,7 +22,7 @@ public static class TestShipParameters
         Hull: TestHulls.Diamond,
         Slots: [new(MountKind.Turret, new(0, -4), "cannon"), new(MountKind.Turret, new(0, 4), "cannon")],
         HullPoints: 100,
-        Shield: new ShieldParameters(EnergyPerSecond: 20, EnergyPerDamage: 2, Radius: 15),
+        Shield: new ShieldParameters(EnergyPerSecond: 20, EnergyPerDamage: 2, Radius: 15, MaxSeconds: 3, Cooldown: 2),
         Dash: new DashParameters(EnergyPerDash: 25, Speed: 300, Seconds: 0.2, Cooldown: 1, DoubleTapSeconds: 0.3),
         Mounts: new ShipMounts(Engine: new(-5, 0), Thrusters: [new(2, -3), new(2, 3)]));
 

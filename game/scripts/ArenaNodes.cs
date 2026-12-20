@@ -19,6 +19,7 @@ public sealed record ArenaNodes(
     HudBarView Hull,
     WeaponsHudView Weapons,
     SignatureHudView Signature,
+    ShieldHudView Shield,
     PauseOverlay Pause,
     GiveUpPrompt GiveUp,
     PortalPointer Portal)
@@ -40,6 +41,7 @@ public sealed record ArenaNodes(
             Get<HudBarView>(root, "Hud/Hull", missing),
             Get<WeaponsHudView>(root, "Hud/Weapons", missing),
             Get<SignatureHudView>(root, "Hud/Signature", missing),
+            Get<ShieldHudView>(root, "Hud/Shield", missing),
             Get<PauseOverlay>(root, "Hud/Pause", missing),
             Get<GiveUpPrompt>(root, "Hud/GiveUp", missing),
             Get<PortalPointer>(root, "Hud/Portal", missing));
