@@ -41,7 +41,7 @@ public class HostileFireTests
     public void A_raised_shield_stops_the_round_at_its_ring_and_takes_the_hit_from_the_bar()
     {
         // The ring is 15 px from the center; the round would reach the hull at 10 px.
-        var shielded = AtOrigin with { Shield = new HeldSystem(true, false) };
+        var shielded = AtOrigin with { Shield = new Shield(true) };
 
         var resolved = Fly(shielded, Vec2.Zero, TestArenas.Open, Westward(30, 0));
 
@@ -56,7 +56,7 @@ public class HostileFireTests
     [Fact]
     public void A_round_that_stops_short_of_the_ring_flies_on()
     {
-        var shielded = AtOrigin with { Shield = new HeldSystem(true, false) };
+        var shielded = AtOrigin with { Shield = new Shield(true) };
 
         var resolved = Fly(shielded, Vec2.Zero, TestArenas.Open, Westward(66, 0));
 

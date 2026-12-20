@@ -1,8 +1,8 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// A ship system that draws energy while its key or button is held: the afterburner (Shift) and the shield (right
-/// button). <see cref="On"/> says whether it worked in the last step. Once the bar runs empty under it, it is locked
+/// A ship system that draws energy while its key is held: the afterburner (Shift); the shield has rules of its own
+/// (<see cref="Shield"/>). <see cref="On"/> says whether it worked in the last step. Once the bar runs empty under it, it is locked
 /// out and stays off until the key is released, so it does not sputter on the trickle of recharge.
 /// </summary>
 public readonly record struct HeldSystem(bool On, bool LockedOut)

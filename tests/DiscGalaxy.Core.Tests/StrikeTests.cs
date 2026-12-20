@@ -23,7 +23,7 @@ public class StrikeTests
 
     private static StrikesResolved Resolve(Enemy raider, bool shieldUp = false)
     {
-        var ship = Core.Ship.Start(Ship) with { Shield = new HeldSystem(shieldUp, false) };
+        var ship = Core.Ship.Start(Ship) with { Shield = new Shield(shieldUp) };
         return Striking.Resolve(ship, Hull, [raider], Ship.Shield, TestArenas.Open, 0);
     }
 

@@ -9,7 +9,7 @@ public static class SignatureColors
     /// <summary>Overcharge running: an electric gold.</summary>
     public static readonly Color Overcharge = new(1f, 0.8f, 0.25f);
 
-    /// <summary>Overcharge's aftermath, when the bar does not recharge: a dull grey.</summary>
+    /// <summary>The energy bar does not recharge, in Overcharge's aftermath or while the shield is up: a dull grey.</summary>
     public static readonly Color Stalled = new(0.45f, 0.47f, 0.52f);
 
     /// <summary>Ram running: the hot orange of glowing armor.</summary>

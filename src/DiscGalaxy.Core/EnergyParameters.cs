@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// a hull in game/data/hulls.json.
 /// </summary>
 /// <param name="Capacity">Energy of a full bar; every fight starts full.</param>
-/// <param name="RechargePerSecond">Energy gained per second, always, also while something draws from the bar.</param>
+/// <param name="RechargePerSecond">Energy gained per second, also while something draws from the bar, but not while the shield is up (decision 0045).</param>
 /// <param name="CombinedFireFactor">
 /// While more than one weapon slot is active, every shot costs its weapon's energy times this factor, at least 1
 /// (brief: combined fire costs more than the sum of the weapons' own costs).

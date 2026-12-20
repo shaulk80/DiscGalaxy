@@ -50,7 +50,7 @@ public class FightCuesTests
     {
         var start = Core.Ship.Start(TestShipParameters.Default);
 
-        var cues = FightCues.Ship(start with { Shield = new HeldSystem(before, false) }, start with { Shield = new HeldSystem(after, false) }, decided);
+        var cues = FightCues.Ship(start with { Shield = new Shield(before) }, start with { Shield = new Shield(after) }, decided);
 
         IReadOnlyList<FightCue> wanted = expected ? [new FightCue(CueKind.ShieldUp, start.Motion.Position, null)] : [];
         Assert.Equal(wanted, cues);

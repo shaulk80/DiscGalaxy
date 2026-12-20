@@ -57,6 +57,9 @@ public partial class FightNode : Node
     /// <summary>The hull's signature system from the ship data, or null for a hull without one or before the fight began; for the HUD.</summary>
     public SignatureParameters? Signature => _data?.Ship.Signature;
 
+    /// <summary>The hull's shield from the ship data, or null before the fight began; for the HUD.</summary>
+    public ShieldParameters? Shield => _data?.Ship.Shield;
+
     /// <summary>The ship's hull points at the start, from the ship data, or null before the fight began; for the HUD.</summary>
     public double? HullPoints => _data?.Ship.HullPoints;
 

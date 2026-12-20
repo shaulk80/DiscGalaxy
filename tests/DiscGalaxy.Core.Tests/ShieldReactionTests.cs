@@ -177,9 +177,9 @@ public class ShieldReactionTests
             Assert.False(((Enemy)fight.Targets[0]).Gun.Signaling);
         }
 
-        Assert.Equal(2, fight.Ship.ShieldSeconds, 9);
+        Assert.Equal(2, fight.Ship.Shield.UpSeconds, 9);
         var dropped = fight.Step(ShipInput.None, WeaponInput.None, ship, TestArenas.Open, Step).Fight;
-        Assert.Equal(0, dropped.Ship.ShieldSeconds);
+        Assert.Equal(0, dropped.Ship.Shield.UpSeconds);
         Assert.True(((Enemy)dropped.Targets[0]).Gun.Signaling);
     }
 

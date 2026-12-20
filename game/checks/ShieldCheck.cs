@@ -9,8 +9,9 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the hull and the shield, run headless by scripts/build.ps1: in a fresh arena the ship is put halfway
 /// between the first turret (a drone with a gun in arena.json) and the arena center, at rest. Without the shield
 /// the turret winds up, fires, and its round takes hull points, as the HUD's hull bar shows, and the hull bar flashes.
-/// Then, with the right button held, the shield goes up and the next round takes energy instead of hull, and the
-/// energy bar flashes. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
+/// Then, with the right button pressed as the next round comes, the shield goes up, the round takes energy instead of
+/// hull, and the energy bar flashes. Held on, the shield drops when its time is over, the HUD shows its cooldown, and a
+/// new press does not raise it before that is over (decision 0045). Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class ShieldCheck : Node
 {
@@ -20,6 +21,12 @@ public partial class ShieldCheck : Node
 
     /// <summary>Upper limit for one turret cycle to land a round: 8 s.</summary>
     private const int MaxCycleFrames = 480;
+
+    /// <summary>Upper limit for the held shield to drop: 3 s, twice its time in the data.</summary>
+    private const int MaxUpFrames = 180;
+
+    /// <summary>How long a press during the cooldown is held: 0.25 s.</summary>
+    private const int PressFrames = 15;
 
     private SubViewport? _screen;
 
@@ -38,9 +45,10 @@ public partial class ShieldCheck : Node
         var fight = arena?.GetNodeOrNull<FightNode>("Fight");
         var hullBar = arena?.GetNodeOrNull<HudBarView>("Hud/Hull");
         var energyBar = arena?.GetNodeOrNull<HudBarView>("Hud/Energy");
-        if (arena is null || fight is null || hullBar is null || energyBar is null)
+        var shieldBox = arena?.GetNodeOrNull<ShieldHudView>("Hud/Shield");
+        if (arena is null || fight is null || hullBar is null || energyBar is null || shieldBox is null)
         {
-            GD.PushError($"{ArenaScenePath} did not load with a Fight node, a hull bar and an energy bar.");
+            GD.PushError($"{ArenaScenePath} did not load with a Fight node, a hull bar, an energy bar and a shield box.");
             return false;
         }
 
@@ -51,7 +59,8 @@ public partial class ShieldCheck : Node
             return false;
         }
 
-        return await UnshieldedHitTakesHull(fight, hullBar, energyBar) && await ShieldTakesTheNextHit(fight, hullBar, energyBar);
+        return await UnshieldedHitTakesHull(fight, hullBar, energyBar) && await ShieldTakesTheNextHit(fight, hullBar, energyBar)
+            && await ShieldRunsOutAndCoolsDown(fight, shieldBox);
     }
 
     /// <summary>Puts the ship at rest halfway from the first turret toward the arena center.</summary>
@@ -103,27 +112,39 @@ public partial class ShieldCheck : Node
 
     private async Task<bool> ShieldTakesTheNextHit(FightNode fight, HudBarView hullBar, HudBarView energyBar)
     {
+        // The shield lasts a moment only, so it goes up once the round is on its way.
+        await WaitUntil(fight, () => fight.State!.HostileRounds.Count > 0);
+        var fired = fight.State!.HostileRounds.Count > 0;
         CheckTools.SetMouseHeld(MouseButton.Right, true);
         await CheckTools.WaitPhysicsFrames(this, 2);
         var hull = fight.Current.Hull;
         var raised = fight.Current.Shield.On;
-
-        // A round fired with the shield up has landed once the turret cooled down and no round is in flight.
-        var fired = false;
-        var frames = await WaitUntil(fight, () =>
-        {
-            var state = fight.State!;
-            fired |= state.HostileRounds.Count > 0;
-            return fired && state.HostileRounds.Count == 0;
-        });
-
-        CheckTools.SetMouseHeld(MouseButton.Right, false);
+        var frames = await WaitUntil(fight, () => fight.State!.HostileRounds.Count == 0);
         var ship = fight.Current;
         var passed = raised && fired && ship.Shield.On && ship.Hull == hull;
-        Report(passed, $"Right button held: shield {(raised ? "raised" : "down")}, a round {(fired ? "landed" : "never came")} after {frames} frames, hull {hull:0} to {ship.Hull:0}, energy {ship.Energy.Amount:0}.");
+        Report(passed, $"Right button held as a round comes: shield {(raised ? "raised" : "down")}, a round {(fired ? "landed" : "never came")} after {frames} frames, hull {hull:0} to {ship.Hull:0}, energy {ship.Energy.Amount:0}.");
         var flashed = energyBar.Flashing && !hullBar.Flashing;
         Report(flashed, $"Shield up: the energy bar {(energyBar.Flashing ? "flashes" : "does not flash")}, the hull bar {(hullBar.Flashing ? "flashes" : "does not flash")}.");
         return passed && flashed;
+    }
+
+    /// <summary>The button stays held from the step before: the shield drops by itself, and a new press has to wait for the cooldown.</summary>
+    private async Task<bool> ShieldRunsOutAndCoolsDown(FightNode fight, ShieldHudView box)
+    {
+        CheckTools.SaveShot(_screen!, "shield-up");
+        var dropped = await CheckTools.WaitUntil(this, fight, MaxUpFrames, () => !fight.Current.Shield.On);
+        await CheckTools.WaitFrames(this, 2);
+        var shown = !box.Shown.On && box.Shown is { LockedOut: true, Cooldown: > 0 };
+        Report(dropped && shown, $"Right button still held: the shield {(dropped ? "dropped by itself" : "stayed up")}, the HUD shows '{ScreenTexts.ShieldStatus(box.Shown, fight.Shield!)}'.");
+
+        CheckTools.SetMouseHeld(MouseButton.Right, false);
+        await CheckTools.WaitPhysicsFrames(this, 2);
+        CheckTools.SetMouseHeld(MouseButton.Right, true);
+        var raised = await CheckTools.WaitUntil(this, fight, PressFrames, () => fight.Current.Shield.On);
+        CheckTools.SaveShot(_screen!, "shield-cooldown");
+        CheckTools.SetMouseHeld(MouseButton.Right, false);
+        Report(!raised, $"Pressed again during the cooldown: the shield {(raised ? "went up" : "stayed down")} ({fight.Current.Shield.Cooldown:0.0} s left).");
+        return dropped && shown && !raised;
     }
 
     /// <summary>Waits physics frames until the condition holds or the limit is up; tells how many it waited.</summary>

@@ -75,7 +75,7 @@ public class ReflectTests
     [Fact]
     public void Reflect_takes_nothing_from_the_bar_even_with_the_shield_raised()
     {
-        var shielded = Reflecting with { Shield = new HeldSystem(true, false) };
+        var shielded = Reflecting with { Shield = new Shield(true) };
 
         var resolved = Fly(shielded, [EastDrone], FromEast());
 

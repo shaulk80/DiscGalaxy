@@ -20,7 +20,7 @@ public class HullCatalogTests
               "hull": [ { "x": 20, "y": 0 }, { "x": -14, "y": -12 }, { "x": -8, "y": 0 }, { "x": -14, "y": 12 } ],
               "slots": [ { "mount": "turret", "pod": { "x": -6, "y": -5 }, "weapon": "autocannon" }, { "mount": "fixed", "pod": { "x": -6, "y": 5 }, "weapon": "beam" } ],
               "hullPoints": 80,
-              "shield": { "energyPerSecond": 12, "energyPerDamage": 1.5, "radius": 28 },
+              "shield": { "energyPerSecond": 12, "energyPerDamage": 1.5, "radius": 28, "maxSeconds": 1.2, "cooldown": 2 },
               "energy": {
                 "capacity": 120,
                 "rechargePerSecond": 15,
@@ -107,7 +107,7 @@ public class HullCatalogTests
         Assert.True(result.IsSuccess, result.Error);
         var hull = Assert.Single(result.Value!.Hulls);
         var expected = new ShipParameters(
-            "dart", "Dart", 300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots, 80, new ShieldParameters(12, 1.5, 28), new DashParameters(20, 700, 0.2, 0.8, 0.25), Mounts);
+            "dart", "Dart", 300, 450, 200, 500, 3.5, 0.2, FlightAssistMode.SideGrip, 3, 2.5, new EnergyParameters(120, 15, 1.5), new AfterburnerParameters(900, 800, 25, 250), TestHulls.Dart, Slots, 80, new ShieldParameters(12, 1.5, 28, 1.2, 2), new DashParameters(20, 700, 0.2, 0.8, 0.25), Mounts);
         Assert.Equal(TestHulls.Dart, hull.Hull);
         Assert.Equal(Slots, hull.Slots);
         Assert.Equal(["autocannon", "beam"], hull.StartingWeapons);
@@ -264,6 +264,10 @@ public class HullCatalogTests
     [InlineData("\"energyPerDamage\": 1.5", "\"energyPerDamage\": -1")]
     [InlineData("\"radius\": 28", "\"radius\": 20")]
     [InlineData(", \"radius\": 28", "")]
+    [InlineData("\"maxSeconds\": 1.2", "\"maxSeconds\": 0")]
+    [InlineData("\"maxSeconds\": 1.2, ", "")]
+    [InlineData("\"cooldown\": 2 ", "\"cooldown\": 0 ")]
+    [InlineData(", \"cooldown\": 2 ", " ")]
     [InlineData("\"dash\": {", "\"unused\": {")]
     [InlineData("\"dash\": {", "\"dash\": null, \"unused\": {")]
     [InlineData("\"energyPerDash\": 20", "\"energyPerDash\": 0")]

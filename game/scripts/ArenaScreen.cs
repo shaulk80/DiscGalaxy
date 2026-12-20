@@ -93,10 +93,11 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         var fight = _nodes.Fight;
         _nodes.Status.Text = ScreenTexts.ArenaStatus(fight);
         var ship = fight.Current;
-        _nodes.Energy.SetLevel(ship.Energy.Amount, ship.Energy.Fraction, ship.Afterburner.LockedOut || ship.Shield.LockedOut, EnergyTint(fight.Signature, ship.Signature));
+        _nodes.Energy.SetLevel(ship.Energy.Amount, ship.Energy.Fraction, ship.Afterburner.LockedOut, EnergyTint(fight.Signature, ship));
         var hull = fight.HullPoints is > 0 ? ship.Hull / fight.HullPoints.Value : 0;
         _nodes.Hull.SetLevel(ship.Hull, hull, hull < LowHull);
         _nodes.Signature.SetSignature(fight.Signature, ship.Signature);
+        _nodes.Shield.SetShield(fight.Shield, ship.Shield);
         if (fight.State is { } state)
         {
             var combinedFireFactor = fight.CombinedFireFactor ?? 1;
@@ -175,15 +176,20 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         ActionRequested?.Invoke(action);
     }
 
-    /// <summary>The energy bar's color while Overcharge runs (gold) or stalls the recharge (grey); null for its own.</summary>
-    private static Color? EnergyTint(SignatureParameters? parameters, Signature signature)
+    /// <summary>The energy bar's color: grey while it does not recharge (the shield is up, or Overcharge's aftermath), gold while Overcharge runs, null for its own.</summary>
+    private static Color? EnergyTint(SignatureParameters? parameters, Ship ship)
     {
+        if (ship.Shield.On)
+        {
+            return SignatureColors.Stalled;
+        }
+
         if (parameters?.Kind != SignatureKind.Overcharge)
         {
             return null;
         }
 
-        return signature.Phase switch
+        return ship.Signature.Phase switch
         {
             SignaturePhase.Running => SignatureColors.Overcharge,
             SignaturePhase.Afterward => SignatureColors.Stalled,

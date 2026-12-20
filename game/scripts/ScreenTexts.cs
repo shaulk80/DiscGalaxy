@@ -11,7 +11,7 @@ public static class ScreenTexts
         "Arena: a red wall rings it, asteroids stop ships and shots, drones are targets (the grey one shoots back); cyan orbs give energy, green ones repair.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
-        "Hold the right button for the shield when a nose glows red; F: signature system. Space: pause. Esc: give up. Break every target to win, or leave by the violet portal once open.";
+        "Hold the right button for the shield as a shot comes; it is short. F: signature. Space: pause. Esc: give up. Break every target, or leave by the portal.";
 
     public const string GiveUpTitle = "Give up the fight?";
 
@@ -25,7 +25,7 @@ public static class ScreenTexts
         var assist = fight.Drifting ? "off, drifting" : "on";
         var ship = fight.Current;
         var afterburner = HeldSystemName(ship.Afterburner, "burning", "Shift");
-        var shield = HeldSystemName(ship.Shield, "raised", "the right button");
+        var shield = fight.Shield is { } parameters ? ShieldStatus(ship.Shield, parameters) : "ready";
         var status = $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {afterburner}    Shield: {shield}    Dash: {DashName(ship.Dash)}";
         return fight.State?.Portal is { } portal ? $"{status}\n{PortalStatus(portal)}" : status;
     }
@@ -64,6 +64,22 @@ public static class ScreenTexts
         }
 
         return dash.Cooldown > 0 ? $"in {dash.Cooldown:0.0} s" : "ready";
+    }
+
+    /// <summary>Where the shield stands: the seconds it can stay up, its cooldown, the button to release first, or ready.</summary>
+    public static string ShieldStatus(Shield shield, ShieldParameters parameters)
+    {
+        if (shield.On)
+        {
+            return $"up {Math.Max(0, parameters.MaxSeconds - shield.UpSeconds):0.0} s";
+        }
+
+        if (shield.Cooldown > 0)
+        {
+            return $"in {shield.Cooldown:0.0} s";
+        }
+
+        return shield.LockedOut ? "release the button" : "ready";
     }
 
     /// <param name="on">What the system is doing while it works, such as "burning".</param>
