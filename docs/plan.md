@@ -24,27 +24,11 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 - M6 Feel and sound: weapon effects, explosions and hit feedback, model-made sounds for every weapon, hit and signal (decision 0019), music per screen, saved volumes (0020); no screen shake, no hit-stop (0018). Done 2026-12-12, PRs #41 to #55.
 - M7 Session loop: fights by group with a preview, result screen with damage by source, pickups, exit portal, mixed and random fights (decisions 0021 to 0024); enemy behaviors from the owner's playtest (0025 to 0028). Done 2026-12-13, PRs #57 to #68.
 - M8 Hulls and weapons: three hulls in data with a signature system each, slots that fire from their pods, weapon variants, mines, a siege cannon whose shell the pilot detonates, loadout screen with hull cards (decisions 0029 to 0040). Done 2026-12-18, PRs #70 to #73, #75 to #83, #85.
+- M9 Behavior parts and difficulty hooks: enemies as named phases with shared parts in data (decision 0041), Easy, Normal and Hard as overrides per enemy with a Difficulty row on the loadout screen (0042), enemies that react to a missile and to a raised shield (0043, 0044). Done 2026-12-20, PRs #86, #87, #89 to #93.
 
-### M9 Behavior parts and difficulty hooks
+### Shield fix, before M10
 
-Goal: enemies are built from shared behavior parts in data, with values that each difficulty level can override.
-
-DoD: stand off, passes, rush, flank, retreat and repair as parts; the three stage-0 enemies rebuilt from them with no change in feel (hand test); a difficulty level overrides behavior values in data; enemies react to the player's tactics (a missile launch, a dropped shield).
-
-Ground rules: an enemy is named phases in `enemies.json`; each phase uses one part, its values, and the phase that follows after a success or a miss. Repair stays the separate part it is. A level holds only the values that differ from the enemy's own, is checked at load, and may not change hull points or the hull outline. A reaction may delay or redirect an attack, but never cancels a signal that has started.
-
-Tasks (one pull request each):
-1. Phases and the gunship: the phase runner, one shared behavior state, the stand-off part; the gunship moves to it. Decision 0041.
-2. Pirates: run-in, break-away, regroup and flank (today's swing-out, also usable by a lone ship).
-3. Raider: hold, signal, rush with strike, retreat; the three old behavior classes are deleted. Hand test: the owner flies all three enemies and nothing feels different.
-4. Difficulty levels: `levels` overrides per enemy, a Difficulty row on the loadout screen (the pick holds for the session), and an aim-lead value (today's lead is perfect).
-5. Missile reaction: after a reaction time, a gathering swarm scatters and the gunship turns its shield to the missile. Counter: launch late, or fire from one side and attack from the other.
-6. Shield reaction: the raider delays its signal and the gunship its wind-up while the player's shield is up, for a limited time. Counter: drop the shield as bait, then raise it on the signal.
-7. Hand test: the owner flies single and mixed fights at each level; results in `docs/manual/M9.md`; closes M9.
-
-Proof of "no change in feel" (tasks 1 to 3): a test flies the old and the new version of each enemy side by side for 60 s against a still, a circling and a fleeing ship and requires identical movement and shots; the old code is deleted only after that passes. The existing enemy tests and in-game checks move to the new types.
-
-Owner answers (2026-12-18): today's play is Easy, the starting pick, with no reactions; Normal reacts slowly and Hard quickly, with first values that M13 tunes. Enemies do not avoid mines or react to signature systems in M9; M13 looks at both again.
+Goal: the player's shield rewards timing instead of negating all damage (owner, 2026-12-20: before M10, so that the new enemies' counters are tested against the final shield). Today energy is its only limit, and holding it drains only 3 to 4 energy a second net (`docs/manual/M9.md`, task 7). The solution is open.
 
 ### M10 Second ships for pirates, Brakk and Rustborn
 
@@ -68,10 +52,12 @@ DoD: a planet arena (gravity, impact damage) and a star arena (gravity, heat dam
 
 Goal: Easy, Normal and Hard differ in how enemies fight.
 
-DoD: values for all enemies at three levels (aim lead, reaction, coordination, wind-up length); signals stay honest on every level; whether Hard enemies avoid mines or react to signature systems is decided (left out of M9); how many pirates fire on the first pass at each level is decided (#88); the owner plays each enemy at each level.
+DoD: values for all enemies at three levels (aim lead, reaction, coordination, wind-up length); signals stay honest on every level; whether Hard enemies avoid mines or react to signature systems is decided (left out of M9); how many pirates fire on the first pass at each level is decided (#88); the owner plays each enemy at each level, not always from Easy up to Hard, because knowing the fight by then hides the difference (M9 hand test).
 
 ### M14 Playtest and tuning
 
 Goal: meet the brief's stage 1 "Done when" list.
 
 DoD: the criteria in `docs/brief.md` answered by the owner after about 30 fights; tuning changes recorded; `v0.1.0` released as a draft the owner publishes.
+
+Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beats every fight standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. Look at it again after the shield fix.
