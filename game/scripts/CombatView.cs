@@ -340,7 +340,7 @@ public partial class CombatView : Node2D
 
         if (enemy.WindUpFraction > 0 && enemy.Kind.Gun is null && enemy.Kind.FiringCycle is not null)
         {
-            _painter.DrawHullGlow(this, center, radius, (float)enemy.WindUpFraction);
+            _painter.DrawHullGlow(this, enemy.MuzzlePoint.ToGodot(), radius, (float)enemy.WindUpFraction);
         }
         else if (enemy.WindUpFraction > 0)
         {

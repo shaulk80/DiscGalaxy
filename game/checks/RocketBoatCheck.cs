@@ -63,7 +63,7 @@ public partial class RocketBoatCheck : Node
         }
 
         return await APairHitsTheStillShip(check.Fight, launcher)
-            && check.Sounds.Report("its wind-up, launch and bursts", FightSounds.WindUp, FightSounds.Missile, FightSounds.Blast, FightSounds.ShipHullHit)
+            && check.Sounds.Report("its wind-up, launch and bursts", launcher.WindUpSound!, launcher.Sound!, FightSounds.Blast, FightSounds.ShipHullHit)
             && await AMissileOutOfViewHasADart(check.Fight, launcher, pointers)
             && await AnAsteroidStopsAMissile(check.Fight, launcher)
             && await ARoundShootsAMissileDown(check.Fight, launcher);

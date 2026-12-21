@@ -189,7 +189,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
             ShotDown = screened.ShotDown,
             Fired = [.. volley.Fired, .. hostile.Fired],
             Taken = collected.Taken,
-            Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts, .. portal?.Cues ?? []],
+            Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts, .. FightCues.MendLinks(Targets, fight.Targets), .. portal?.Cues ?? []],
         };
     }
 

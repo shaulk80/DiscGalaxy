@@ -70,6 +70,9 @@ What was learned so far:
 - A plain grey disc as blockout is enough for a round drone; the prompt says what goes in the middle (a sensor eye, a turret ring).
 - Qwen-Image-Edit keeps a blockout's outline closely in one 4-step render; it adds exhaust plumes and barrels past the outline, which the cut removes.
 - Black panel lines and rivets are fine; the fit check counts only patches of black background inside the hull as unpainted (more than 1% fails).
+- Look at every sprite: the fit check does not see parts left in the blockout's grey, nor a ship painted askew. Loose parts in a prompt (robot arms, an upright mortar tube) bring that on; "armor plates cover the whole silhouette to its edges" keeps it away (decision 0051).
+- Nothing on a hull may glow where the ship warns before it attacks: a bright spot in the middle hid the mortar's wind-up (decision 0051).
+- With the models partly out of memory a render takes about a minute on the RTX 3060; try one seed per outline before the rest.
 - Render a few seeds of each candidate: one seed can leave part of the hull unpainted (the cut fails) or paint exhaust flames at the nose. For the gunship's prow hull (decision 0027) four seeds of two outlines gave the owner enough to pick from.
 - Z-Image Turbo runs at cfg 1, so there is no negative prompt: naming what to avoid draws it in. Describe only what should be there. The backdrop tended to a Milky Way band; the kept render is drawn at 45% brightness so it stays behind ships and HUD.
 

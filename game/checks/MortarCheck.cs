@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the Brakk mortar fight, run headless by scripts/build.ps1: the arena is set up with that fight of
 /// fights.json, as the loadout screen's fight list does, and the ship waits at its start. The fight must hold one enemy
-/// with a mortar; it must wind up and mark several spots, and its bursts must take hull from the still ship. Its
+/// with a mortar, its muzzle in the middle of the mouth its sprite shows; it must wind up and mark several spots, and its bursts must take hull from the still ship. Its
 /// wind-up, its shells, their bursts and the hits must ask for their sounds. Then the ship is put beside it, where
 /// it goes on shelling the ship and hurts only the ship. Exit code 0 on success. Not exported (export_presets.cfg
 /// excludes checks/).
@@ -20,6 +20,9 @@ public partial class MortarCheck : Node
     private const string MortarFight = "brakk-mortar";
 
     private const int WarmupFrames = 10;
+
+    /// <summary>Pixels the muzzle in the data may lie off the middle of the mouth in the sprite.</summary>
+    private const float MuzzleTolerance = 0.6f;
 
     /// <summary>Upper limit for the mortar to come in, wind up and hit the ship: 20 s.</summary>
     private const int MaxSalvoFrames = 1200;
@@ -67,14 +70,24 @@ public partial class MortarCheck : Node
         }
 
         var sounds = new SoundsAsked(fight);
-        return await ItMarksSpotsAndHitsTheShip(fight)
-            && sounds.Report("its wind-up, shells and bursts", FightSounds.HeavyWindUp, FightSounds.HeavyGun, FightSounds.Blast, FightSounds.ShipHullHit)
+        return ItsMuzzleIsInTheMouthOfItsSprite(Mortar(fight).Kind)
+            && await ItMarksSpotsAndHitsTheShip(fight)
+            && sounds.Report("its wind-up, shells and bursts", Mortar(fight).Kind.Mortar!.WindUpSound!, Mortar(fight).Kind.Mortar!.Sound!, FightSounds.Blast, FightSounds.ShipHullHit)
             && await AShipBesideItIsShelledToo(fight);
     }
 
     private static Enemy Mortar(FightNode fight)
     {
         return (Enemy)fight.State!.Targets[0];
+    }
+
+    /// <summary>The wind-up glows at the muzzle, so it fills the mouth only when the two lie at the same place.</summary>
+    private static bool ItsMuzzleIsInTheMouthOfItsSprite(EnemyKind kind)
+    {
+        var muzzle = (kind.Mortar!.Muzzle?.Point ?? Vec2.Zero).ToGodot();
+        var mouth = SpriteMouth.Center(kind.Id, kind.HullShape);
+        var passed = mouth is { } center && center.DistanceTo(muzzle) <= MuzzleTolerance;
+        return CheckTools.Report(passed, $"The muzzle in the data lies at {muzzle}, the middle of the sprite's mouth at {mouth?.ToString() ?? "no dark spot"}.");
     }
 
     private async Task<bool> ItMarksSpotsAndHitsTheShip(FightNode fight)
@@ -107,9 +120,9 @@ public partial class MortarCheck : Node
         for (var frame = 0; frame < CloseFrames; frame++)
         {
             KeepBeside(fight);
-            if (frame == CloseFrames / 2)
+            if (frame % ShotEvery == 0)
             {
-                CheckTools.SaveShot(_screen!, "mortar-beside");
+                CheckTools.SaveShot(_screen!, $"mortar-beside-{frame}-glow-{Mortar(fight).WindUpFraction * 100:0}");
             }
 
             await CheckTools.WaitPhysicsFrames(this, 1);

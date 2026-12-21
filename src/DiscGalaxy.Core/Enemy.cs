@@ -31,6 +31,9 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>The circle through its farthest hull corner.</summary>
     public Circle Shape => new(Motion.Position, Kind.HullShape.Reach);
 
+    /// <summary>Where its salvo leaves and its hull glows through the wind-up: its mortar's muzzle (<see cref="MortarParameters.Muzzle"/>) as the hull lies now, or its center.</summary>
+    public Vec2 MuzzlePoint => Kind.Mortar?.Muzzle is { } muzzle ? Position + muzzle.Point.Rotated(Motion.Heading) : Position;
+
     /// <summary>The hull outline where it is now.</summary>
     public Polygon Outline => Kind.HullShape.Placed(Motion.Position, Motion.Heading);
 
@@ -39,6 +42,8 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     public double FullHull => Kind.HullPoints;
 
     public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage ?? Kind.Launcher?.Damage;
+
+    public string? WindUpSound => Kind.FiringCycle?.WindUpSound;
 
     /// <summary>The phase it is in (<see cref="Phase"/>).</summary>
     public EnemyPhase CurrentPhase => Kind.Phases[Phase.Index];
@@ -199,7 +204,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         var spot = mortar.Target(shot, ship, Kind.AimLead);
         return new TargetShot(aimed with { Phase = Phase with { Fired = true } }, null, Toward(spot), step.OpensBurst)
         {
-            Shell = new MortarShell(Position, spot, 0, mortar, Source(ShipAttack.Mortar)),
+            Shell = new MortarShell(MuzzlePoint, spot, 0, mortar, Source(ShipAttack.Mortar)),
         };
     }
 

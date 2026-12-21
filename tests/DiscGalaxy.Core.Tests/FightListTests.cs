@@ -203,6 +203,8 @@ public class FightListTests
 
     [Theory]
     [InlineData("\"range\": 500", "\"range\": 0", "'mortar.range' must be a positive number.")]
+    [InlineData("\"range\": 500", "\"range\": 500, \"sound\": \"\"", "'mortar.sound' must be a text.")]
+    [InlineData("\"range\": 500", "\"range\": 500, \"windUpSound\": \"\"", "'mortar.windUpSound' must be a text.")]
     [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'mortar.windUp' must be a positive number.")]
     [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'mortar.cooldown' must be zero or a positive number.")]
     [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'mortar.shotInterval' must be a positive number.")]

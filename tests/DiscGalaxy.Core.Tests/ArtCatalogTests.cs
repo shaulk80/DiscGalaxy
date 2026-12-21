@@ -8,7 +8,8 @@ public class ArtCatalogTests
         {
           "playerShot": { "glow": [1, 0.5, 0.2], "core": [2.5, 2, 1] },
           "hostileShot": { "glow": [1, 0, 0], "core": [3, 1, 1] },
-          "missileShot": { "glow": [1, 0, 1], "core": [2, 1, 2] }
+          "missileShot": { "glow": [1, 0, 1], "core": [2, 1, 2] },
+          "repair": [0.5, 1, 0.4]
         }
         """;
 
@@ -22,10 +23,18 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string MendLink = """
+        {
+          "line": { "glowWidth": 12, "glowStrength": 0.2, "coreWidth": 3, "coreStrength": 0.9 },
+          "beads": { "gap": 50, "speed": 200, "radius": 4, "glowReach": 2.5, "glowStrength": 0.6 },
+          "source": { "radius": 6, "glowRadius": 20, "glowStrength": 0.7, "ringRadius": 11, "ringWidth": 2 }
+        }
+        """;
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("mortar.json", Mortar), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -34,6 +43,10 @@ public class ArtCatalogTests
         Assert.Equal(new MortarMarkLook(0.1, 0.5, 1, 1, 2, 0.3, 0.8, 2), parsed.Value.Mortar.Mark);
         Assert.Equal(6, parsed.Value.Mortar.Shell.Radius);
         Assert.Equal([0.2, 0.1, 0.1], parsed.Value.Mortar.Shell.Body);
+        Assert.Equal([0.5, 1, 0.4], parsed.Value.Colors.Repair);
+        Assert.Equal(new MendLineLook(12, 0.2, 3, 0.9), parsed.Value.MendLink.Line);
+        Assert.Equal(new MendBeadsLook(50, 200, 4, 2.5, 0.6), parsed.Value.MendLink.Beads);
+        Assert.Equal(new MendSourceLook(6, 20, 0.7, 11, 2), parsed.Value.MendLink.Source);
     }
 
     [Fact]
@@ -67,22 +80,44 @@ public class ArtCatalogTests
     [InlineData(Mortar, "null", "is empty")]
     public void A_bad_value_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
-        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Changed(Mortar, good, bad))], "mortar.json", expected);
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Changed(Mortar, good, bad)), new DataFile("mend-link.json", MendLink)], "mortar.json", expected);
+    }
+
+    [Theory]
+    [InlineData("\"glowWidth\": 12", "\"glowWidth\": 0", "'line.glowWidth' must be a positive number")]
+    [InlineData("\"glowStrength\": 0.2", "\"glowStrength\": 2", "'line.glowStrength' must be a number from 0 to 1")]
+    [InlineData("\"coreWidth\": 3", "\"coreWidth\": -3", "'line.coreWidth' must be a positive number")]
+    [InlineData("\"coreStrength\": 0.9", "\"coreStrength\": 9", "'line.coreStrength' must be a number from 0 to 1")]
+    [InlineData("\"gap\": 50", "\"gap\": 0.001", "'beads.gap' must be a number of at least 5")]
+    [InlineData("\"speed\": 200", "\"speed\": -200", "'beads.speed' must be zero or a positive number")]
+    [InlineData("\"radius\": 4", "\"radius\": 0", "'beads.radius' must be a positive number")]
+    [InlineData("\"glowReach\": 2.5", "\"glowReach\": 0", "'beads.glowReach' must be a positive number")]
+    [InlineData("\"glowStrength\": 0.6", "\"glowStrength\": 6", "'beads.glowStrength' must be a number from 0 to 1")]
+    [InlineData("\"radius\": 6", "\"radius\": 0", "'source.radius' must be a positive number")]
+    [InlineData("\"glowRadius\": 20", "\"glowRadius\": 0", "'source.glowRadius' must be a positive number")]
+    [InlineData("\"glowStrength\": 0.7", "\"glowStrength\": 7", "'source.glowStrength' must be a number from 0 to 1")]
+    [InlineData("\"ringRadius\": 11", "\"ringRadius\": 0", "'source.ringRadius' must be a positive number")]
+    [InlineData("\"ringWidth\": 2", "\"ringWidth\": 0", "'source.ringWidth' must be a positive number")]
+    [InlineData(MendLink, "{ \"line\": null, \"beads\": null, \"source\": null }", "'line' must be an object")]
+    public void A_bad_value_of_the_menders_link_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", Changed(MendLink, good, bad))], "mend-link.json", expected);
     }
 
     [Theory]
     [InlineData("[1, 0.5, 0.2]", "[1, 0.5, 0.2, 1]", "'playerShot.glow' must be a color")]
     [InlineData("[3, 1, 1]", "[]", "'hostileShot.core' must be a color")]
     [InlineData("{ \"glow\": [1, 0, 1], \"core\": [2, 1, 2] }", "null", "'missileShot' must be an object")]
+    [InlineData("[0.5, 1, 0.4]", "[0.5, 1]", "'repair' must be a color")]
     public void A_bad_shared_color_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
-        AssertRefused([new DataFile("colors.json", Changed(Colors, good, bad)), new DataFile("mortar.json", Mortar)], "colors.json", expected);
+        AssertRefused([new DataFile("colors.json", Changed(Colors, good, bad)), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink)], "colors.json", expected);
     }
 
     [Fact]
     public void A_missing_file_is_refused_by_name()
     {
-        AssertRefused([new DataFile("colors.json", Colors)], "mortar.json", "is missing");
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mend-link.json", MendLink)], "mortar.json", "is missing");
     }
 
     [Fact]

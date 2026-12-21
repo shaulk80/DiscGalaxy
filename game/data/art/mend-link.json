@@ -1,0 +1,22 @@
+{
+  "line": {
+    "glowWidth": 12,
+    "glowStrength": 0.22,
+    "coreWidth": 2.6,
+    "coreStrength": 0.85
+  },
+  "beads": {
+    "gap": 48,
+    "speed": 190,
+    "radius": 4,
+    "glowReach": 2.5,
+    "glowStrength": 0.6
+  },
+  "source": {
+    "radius": 6,
+    "glowRadius": 20,
+    "glowStrength": 0.7,
+    "ringRadius": 11,
+    "ringWidth": 2
+  }
+}

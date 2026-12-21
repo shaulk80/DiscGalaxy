@@ -2,8 +2,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The sounds of a fight step, from what Core reports it did: every round, missile and shell fired and every mine laid (the ship's by the sound
-/// its weapon names in the data, the targets' light and heavy guns and mortars by the weight of their shots), each held beam's loop and the afterburner from their start to their stop, the shield
-/// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
+/// its weapon names in the data, the targets' too where theirs names one, else by the weight of their shots), each held beam's loop and the afterburner from their start to their stop, the shield
+/// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a wind-up by the sound its weapon names, else light or heavy, and a raider's signal before its rush), a mender's link coming on,
 /// the blasts of missiles (the targets' too, and those shot down), shells (a hostile mortar's too) and mines, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
@@ -15,7 +15,7 @@ public static class FightSounds
     /// <summary>A round or shell of the ship's whose weapon names no sound of its own (<see cref="WeaponParameters.Sound"/>).</summary>
     public const string Autocannon = "autocannon";
 
-    /// <summary>A launch of the ship's whose weapon names no sound of its own, and every launch of a target's.</summary>
+    /// <summary>A launch of the ship's or a target's whose weapon names no sound of its own.</summary>
     public const string Missile = "missile";
 
     /// <summary>A mine laid by a mine layer that names no sound of its own (decision 0038).</summary>
@@ -74,6 +74,9 @@ public static class FightSounds
     /// <summary>A raider's signal before its rush, the wind-up of a target without a gun.</summary>
     public const string RaiderSignal = "raider-signal";
 
+    /// <summary>A mender's link to its patient coming on (decision 0048), heard from the mender.</summary>
+    public const string MendLink = "mend-link";
+
     /// <summary>A hostile round or a strike that took hull points from the ship.</summary>
     public const string ShipHullHit = "ship-hull-hit";
 
@@ -102,7 +105,7 @@ public static class FightSounds
     public static readonly IReadOnlyList<string> Ids =
     [
         Autocannon, Missile, Mine, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, Hit, ShieldHit, Kill, Strike,
-        WindUp, HeavyWindUp, RaiderSignal, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
+        WindUp, HeavyWindUp, RaiderSignal, MendLink, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
         PortalOpen, PortalCharge, PortalJump,
     ];
 
@@ -144,28 +147,24 @@ public static class FightSounds
         return cues;
     }
 
-    /// <summary>The ship's shot by the sound its weapon names, or else by its kind; a target's missile as a missile, its round by its weight.</summary>
+    /// <summary>The sound the shot's weapon names; or else the ship's shot by its kind, a target's missile as a missile, its round or shell by its weight.</summary>
     private static string ShotSound(FiredShot shot, double heavyRoundDamage)
     {
-        if (shot.IsHostile && shot.Kind == WeaponKind.Missile)
+        if (shot.Sound is { } named)
         {
-            return Missile;
+            return named;
         }
 
-        if (shot.IsHostile)
-        {
-            return IsHeavy(shot.Damage, heavyRoundDamage) ? HeavyGun : HostileGun;
-        }
-
-        return shot.Sound ?? shot.Kind switch
+        return shot.Kind switch
         {
             WeaponKind.Missile => Missile,
             WeaponKind.Mine => Mine,
-            _ => Autocannon,
+            _ when !shot.IsHostile => Autocannon,
+            _ => IsHeavy(shot.Damage, heavyRoundDamage) ? HeavyGun : HostileGun,
         };
     }
 
-    /// <summary>The loops' starts and stops, the shield, the dash, the targets' signals and the portal's; nothing for a burst, whose rounds sound.</summary>
+    /// <summary>The loops' starts and stops, the shield, the dash, the targets' signals, the menders' links and the portal's; nothing for a burst, whose rounds sound.</summary>
     private static SoundCue? CueSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
     {
         return cue.Kind switch
@@ -185,11 +184,12 @@ public static class FightSounds
             CueKind.PortalChargeStop => new SoundCue(PortalCharge, cue.Position, Stops: true),
             CueKind.PortalJump => new SoundCue(PortalJump, cue.Position),
             CueKind.WindUp => SignalSound(cue, targets, heavyRoundDamage),
+            CueKind.MendStart => new SoundCue(MendLink, cue.Position),
             _ => null,
         };
     }
 
-    /// <summary>The wind-up of a gun, mortar or launcher by the weight of its shots, or a raider's signal for a target without any; nothing when the cue names no target.</summary>
+    /// <summary>The wind-up of a gun, mortar or launcher by the sound it names, or else by the weight of its shots, or a raider's signal for a target without any; nothing when the cue names no target.</summary>
     private static SoundCue? SignalSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
     {
         if (cue.Source is not { } index || index < 0 || index >= targets.Count)
@@ -197,7 +197,7 @@ public static class FightSounds
             return null;
         }
 
-        var sound = targets[index].ShotDamage switch
+        var sound = targets[index].WindUpSound ?? targets[index].ShotDamage switch
         {
             null => RaiderSignal,
             { } damage when IsHeavy(damage, heavyRoundDamage) => HeavyWindUp,

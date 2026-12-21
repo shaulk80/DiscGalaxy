@@ -50,6 +50,16 @@ public class SoundCatalogTests
             $"'{weapon.Sound}' must be in the sound data and {(weapon.IsHeldBeam ? "loop" : "not loop")}."));
     }
 
+    [Fact]
+    public void The_game_data_file_has_every_sound_an_enemys_weapon_names_heard_from_where_it_is()
+    {
+        var catalog = GameDataFiles.Read("sounds.json", SoundCatalog.Parse);
+        var named = GameDataFiles.Enemies().Enemies.SelectMany(kind => new[] { kind.FiringCycle?.Sound, kind.FiringCycle?.WindUpSound }).OfType<string>().ToList();
+
+        Assert.NotEmpty(named);
+        Assert.All(named, id => Assert.True(catalog.Find(id) is { Loop: false, Positional: true }, $"'{id}' must be in the sound data, positional and not loop."));
+    }
+
     [Theory]
     [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [] }""", "'sounds' must be a list")]
     [InlineData("""{ "heavyRoundDamage": 20, "hearingDistance": 2000, "sounds": [{ "id": "", "volumeDb": 0, "pitchSpread": 0, "voices": 1 }] }""", "'sounds[0].id' must be a text")]

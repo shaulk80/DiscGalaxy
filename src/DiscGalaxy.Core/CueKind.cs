@@ -15,6 +15,9 @@ public enum CueKind
     /// <summary>A target's gun fired the first round of its burst.</summary>
     Burst,
 
+    /// <summary>A mender's link to its patient came on (<see cref="Mending"/>).</summary>
+    MendStart,
+
     /// <summary>The ship's afterburner began to burn in this step.</summary>
     AfterburnerStart,
 

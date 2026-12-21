@@ -33,6 +33,9 @@ public interface ITarget
     /// <summary>Damage of one shot of its gun, mortar or launcher, or null when it has none (a plain drone, a raider), so its signal is not a wind-up.</summary>
     double? ShotDamage { get; }
 
+    /// <summary>The id of the sound its signal makes, when its weapon names one (<see cref="IFiringCycle.WindUpSound"/>); null for the sound of its weight.</summary>
+    string? WindUpSound => null;
+
     /// <summary>Hull left, 0 to 1.</summary>
     double Condition { get; }
 

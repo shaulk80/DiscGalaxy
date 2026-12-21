@@ -42,7 +42,7 @@ The cut, for a one-shot: silence trimmed at the start (5 ms kept before the firs
 
 ## A new sound
 
-1. Give it an id in `game/data/sounds.json` and a place where Core reports it (`FightSounds`); a weapon's shot sound, a mine layer's, or a held beam's loop, needs no code: the weapon names it in `game/data/weapons.json` (`"sound"`, decisions 0036 to 0038).
+1. Give it an id in `game/data/sounds.json` and a place where Core reports it (`FightSounds`); a weapon's shot sound, a mine layer's, or a held beam's loop, needs no code: the weapon names it in `game/data/weapons.json` (`"sound"`, decisions 0036 to 0038). Nor does the shot or the wind-up of an enemy's mortar or launcher: its file in `game/data/enemies/` names them (`"sound"`, `"windUpSound"`, decision 0051); these must be `positional`.
 2. Add it to `subjects.json`: models, prompt, render length, `keep` or `loop`. Start with Stable Audio 3 alone (`"models": ["stable-audio-3"]`), two prompts and four seeds (`"seeds": [1, 2, 3, 4]`): it renders in about a second, while LTX-2.5 can take minutes per candidate when the GPU is short of memory.
 3. `render -Only <id>`, `listen -Only <id>`, open `game/sounds/source/candidates/index.html`, pick. Only for a sound the owner calls "none good enough", add `ltx-2.5` to its models (or a new prompt), render and listen again for that sound alone.
 4. Set `pick`, then `keep -Only <id>` and `cut -Only <id>`; run the game once (or `godot --headless --path game --import`) so Godot writes the `.import` file.
@@ -59,6 +59,7 @@ A track is cut as a loop that starts after the render's intro and ends before it
 What was learned so far:
 
 - One sound event per prompt, described by its parts in order ("a deep mechanical thump with a sharp metallic crack and a short tail"), ending in "Realistic cinematic sound design."; "arcade" style is what the owner does not want.
+- Name in the prompt only what should be heard: a wind-up described as a rocket launcher being primed sounded like the launch itself; "a loading mechanism in a small turret" gave the quiet warning that was wanted (decision 0051).
 - Both workflows run at cfg 1, so the negative prompt has no effect; it is kept for a later workflow with guidance.
 - A loop prompt asks for "constant intensity"; Stable Audio 3 still tends to fade out toward the end of a render, so a loop is taken from its first seconds.
 - In the owner's blind test (`docs/manual/M6.md`), Stable Audio 3 made the better hit and missile launch, LTX-2.5 the better autocannon, blast and afterburner; neither made a convincing shield.

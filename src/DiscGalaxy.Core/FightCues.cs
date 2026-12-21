@@ -2,8 +2,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Finds the cues of a fight step (<see cref="FightCue"/>) that come from comparing the fight before and after it:
-/// a beam or an afterburner that began or stopped burning, a shield that came up, a dash that started, and a target
-/// whose signal began. The bursts come from the guns themselves (<see cref="HostileFireResolved.Bursts"/>).
+/// a beam or an afterburner that began or stopped burning, a shield that came up, a dash that started, a target
+/// whose signal began, and a mender whose link came on. The bursts come from the guns themselves (<see cref="HostileFireResolved.Bursts"/>).
 /// </summary>
 public static class FightCues
 {
@@ -99,6 +99,15 @@ public static class FightCues
         }
 
         return cues;
+    }
+
+    /// <summary>One cue, at the mender, for each link (<see cref="Mending.Links"/>) that is on after the step and was off before it.</summary>
+    /// <param name="before">The targets at the start of the step.</param>
+    /// <param name="after">The same targets, in the same order, at its end.</param>
+    public static IReadOnlyList<FightCue> MendLinks(IReadOnlyList<ITarget> before, IReadOnlyList<ITarget> after)
+    {
+        var started = Mending.Links(after).Except(Mending.Links(before));
+        return [.. started.Select(link => new FightCue(CueKind.MendStart, after[link.Mender].Position, link.Mender))];
     }
 
     /// <summary>A start cue for something of the ship that is on now and was off before, a stop cue for the other way round.</summary>

@@ -37,12 +37,12 @@ public static class HostileFire
             else if (shot.Shell is { } shell)
             {
                 lobbed.Add(shell with { Spot = Inside(shell.Spot, arena) });
-                fired.Add(new FiredShot(shell.From, shot.Direction, WeaponKind.Shell, index, shell.Weapon.Damage));
+                fired.Add(new FiredShot(shell.From, shot.Direction, WeaponKind.Shell, index, shell.Weapon.Damage, Sound: shell.Weapon.Sound));
             }
             else if (shot.Missile is { } missile)
             {
                 launched.Add(missile with { Shooter = index });
-                fired.Add(new FiredShot(missile.Position, shot.Direction, WeaponKind.Missile, index, missile.Launcher.Damage));
+                fired.Add(new FiredShot(missile.Position, shot.Direction, WeaponKind.Missile, index, missile.Launcher.Damage, Sound: missile.Launcher.Sound));
             }
 
             if (shot.OpensBurst)

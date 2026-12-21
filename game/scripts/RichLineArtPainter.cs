@@ -47,7 +47,8 @@ public abstract class RichLineArtPainter : LineArtPainter
 
     protected static readonly Color EnemyRing = new(1f, 0.4f, 0.55f);
 
-    protected static readonly Color RepairRing = new(0.55f, 1f, 0.4f);
+    /// <summary>The hull ring of an enemy that is repaired, in the color of repairs (game/data/art/colors.json).</summary>
+    protected static Color RepairRing => ArtStore.Current.Repair;
 
     public override Color Background => new(0.01f, 0.012f, 0.03f);
 
@@ -115,7 +116,7 @@ public abstract class RichLineArtPainter : LineArtPainter
 
     public override void DrawMendLink(CanvasItem canvas, Vector2 mender, Vector2 patient, float seconds)
     {
-        MendArt.Draw(canvas, mender, patient, RepairRing, seconds);
+        MendArt.Draw(canvas, mender, patient, seconds);
     }
 
     public override void DrawMine(CanvasItem canvas, MineLook mine)
