@@ -10,7 +10,7 @@ namespace DiscGalaxy.Core;
 /// (decision 0035): then the round meets the shield's ring, raised or not, and flies back at its shooter as the ship's
 /// own (<see cref="ReflectParameters.Bounced"/>), and the ship takes nothing from it.
 /// The shells the targets' mortars lob are only handed on (<see cref="HostileFireResolved.Lobbed"/>); <see cref="MortarFire"/>
-/// flies them.
+/// flies them. So are the missiles their launchers launch (<see cref="HostileFireResolved.Launched"/>), for <see cref="HostileMissileFlight"/>.
 /// </summary>
 public static class HostileFire
 {
@@ -22,6 +22,7 @@ public static class HostileFire
         var flying = new List<Round>(rounds);
         var fired = new List<FiredShot>();
         var lobbed = new List<MortarShell>();
+        var launched = new List<HostileMissile>();
         var bursts = new List<FightCue>();
         for (var index = 0; index < targets.Count; index++)
         {
@@ -38,6 +39,11 @@ public static class HostileFire
                 lobbed.Add(shell with { Spot = Inside(shell.Spot, arena) });
                 fired.Add(new FiredShot(shell.From, shot.Direction, WeaponKind.Shell, index, shell.Weapon.Damage));
             }
+            else if (shot.Missile is { } missile)
+            {
+                launched.Add(missile with { Shooter = index });
+                fired.Add(new FiredShot(missile.Position, shot.Direction, WeaponKind.Missile, index, missile.Launcher.Damage));
+            }
 
             if (shot.OpensBurst)
             {
@@ -45,7 +51,7 @@ public static class HostileFire
             }
         }
 
-        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired, Lobbed = lobbed, Bursts = bursts };
+        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired, Lobbed = lobbed, Launched = launched, Bursts = bursts };
     }
 
     /// <summary>The spot pulled in to the wall, where a ship that flies at the wall stops.</summary>
@@ -70,12 +76,12 @@ public static class HostileFire
             var cover = ShotImpacts.First(path, [], arena);
             // Seen from the ship where it ends the step: the round started where it was, plus the ship's move.
             var relative = path with { From = path.From + shipMove };
-            if (MeetsShip(struck, relative, hull, parameters.Shield, reflect is not null) is { } fraction && (cover is null || fraction <= cover.Value.Fraction))
+            if (ShipReach.Meets(struck, relative, hull, parameters.Shield, reflect is not null) is { } fraction && (cover is null || fraction <= cover.Value.Fraction))
             {
                 var point = relative.PointAt(fraction);
                 if (reflect is not null)
                 {
-                    var back = reflect.Bounced(round, point, ShooterOf(round, targets));
+                    var back = reflect.Bounced(round, point, ShooterOf(round.Shooter, targets));
                     reflected.Add(back);
                     reflections.Add(new RoundReflected(point, round.Shooter, back.Damage));
                     continue;
@@ -98,25 +104,9 @@ public static class HostileFire
         return new HostileFireResolved(struck, targets, left, shipHits, hits) { Reflected = reflected, Reflections = reflections };
     }
 
-    /// <summary>
-    /// Where the path meets the shield's ring, while the shield is raised or Reflect runs, or else the hull; null when
-    /// it misses or the ship is destroyed.
-    /// </summary>
-    /// <param name="hull">The hull outline where the ship is now.</param>
-    /// <param name="reflecting">True while Reflect runs.</param>
-    private static double? MeetsShip(Ship ship, Segment path, Polygon hull, ShieldParameters shield, bool reflecting)
+    /// <summary>The target that fired a round or a missile, as it is now; null when the shot names none the fight has.</summary>
+    internal static ITarget? ShooterOf(int? shooter, IReadOnlyList<ITarget> targets)
     {
-        if (ship.IsDestroyed)
-        {
-            return null;
-        }
-
-        return ship.Shield.On || reflecting ? path.EntersAt(new Circle(ship.Motion.Position, shield.Radius)) : path.EntersAt(hull);
-    }
-
-    /// <summary>The target that fired the round, as it is now; null when the round names none the fight has.</summary>
-    private static ITarget? ShooterOf(Round round, IReadOnlyList<ITarget> targets)
-    {
-        return round.Shooter is { } index && index >= 0 && index < targets.Count ? targets[index] : null;
+        return shooter is { } index && index >= 0 && index < targets.Count ? targets[index] : null;
     }
 }

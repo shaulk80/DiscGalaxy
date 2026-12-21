@@ -25,14 +25,6 @@ public readonly record struct Missile(Vec2 Position, double Heading, double Seco
             return this with { Target = null };
         }
 
-        var offset = targets[index].Position - Position;
-        if (offset.Length == 0)
-        {
-            return this;
-        }
-
-        var turn = Math.IEEERemainder(offset.Angle - Heading, Math.Tau);
-        var limit = Weapon.TurnRate * deltaSeconds;
-        return this with { Heading = Math.IEEERemainder(Heading + Math.Clamp(turn, -limit, limit), Math.Tau) };
+        return this with { Heading = Homing.Turned(Position, Heading, targets[index].Position, Weapon.TurnRate, deltaSeconds) };
     }
 }

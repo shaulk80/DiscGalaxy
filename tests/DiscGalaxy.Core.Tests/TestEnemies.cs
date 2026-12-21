@@ -190,5 +190,47 @@ public static class TestEnemies
         return new Enemy(Mortar, new ShipState(Vec2.Zero, Vec2.Zero, heading), Mortar.HullPoints, gun);
     }
 
+    /// <summary>
+    /// The boat's salvo: range 500 px, a wind-up of 0.5 s, then two missiles 0.25 s apart, half a radian to each side of
+    /// the line to the ship, that fly 100 px/s, turn 1 rad/s and last 3 s, and burst for 10 damage within 40 px; 5 hull
+    /// points within 8 px shoot one down; a cooldown of 2 s.
+    /// </summary>
+    public static readonly LauncherParameters Rockets = new(
+        Range: 500,
+        WindUp: 0.5,
+        Cooldown: 2,
+        Damage: 10,
+        BlastRadius: 40,
+        Speed: 100,
+        TurnRate: 1,
+        FlightSeconds: 3,
+        MissileHull: 5,
+        MissileRadius: 8,
+        Shots: 2,
+        ShotInterval: 0.25,
+        Spread: 1);
+
+    /// <summary>The agile fighter's hull and engines with a launcher in place of its gun: it circles the ship 300 px off, half a radian ahead of itself, and leaves 0.4 s after a mate's salvo.</summary>
+    public static readonly EnemyKind Boat = Agile with
+    {
+        Id = "boat",
+        Name = "Test boat",
+        Gun = null,
+        Launcher = Rockets,
+        Phases = [new EnemyPhase("skirmish", Skirmish: new SkirmishPart(Distance: 300, Lead: 0.5, Clearance: 20, TurnSeconds: 0.4))],
+    };
+
+    /// <summary>The boat at the position, nose along the heading.</summary>
+    public static Enemy BoatAt(Vec2 position, double heading = 0, Vec2 velocity = default, GunState gun = default)
+    {
+        return new Enemy(Boat, new ShipState(position, velocity, heading), Boat.HullPoints, gun);
+    }
+
+    /// <summary>A missile of the <see cref="Rockets"/> at the position, launched by target 0.</summary>
+    public static HostileMissile MissileAt(Vec2 position, double heading, double secondsLeft = 3)
+    {
+        return new HostileMissile(position, heading, secondsLeft, Rockets.MissileHull, Rockets, new DamageSource(RosterShip.Enemy, Boat, ShipAttack.Missile), 0);
+    }
+
     public static readonly EnemyCatalog Catalog = new([Fighter]);
 }

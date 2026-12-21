@@ -8,11 +8,14 @@ namespace DiscGalaxy.Core;
 /// <param name="Hits">The rounds that hit an asteroid or the wall.</param>
 public sealed record HostileFireResolved(Ship Ship, IReadOnlyList<ITarget> Targets, IReadOnlyList<Round> Rounds, IReadOnlyList<ShipHit> ShipHits, IReadOnlyList<ShotHit> Hits)
 {
-    /// <summary>The rounds the targets' guns fired and the shells their mortars lobbed in the step, for their muzzle flashes.</summary>
+    /// <summary>The rounds the targets' guns fired, the shells their mortars lobbed and the missiles they launched in the step, for their muzzle flashes.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
 
     /// <summary>The shells the targets' mortars lobbed in the step, for <see cref="MortarFire"/> to fly from this step on.</summary>
     public IReadOnlyList<MortarShell> Lobbed { get; init; } = [];
+
+    /// <summary>The missiles the targets' launchers launched in the step, for <see cref="HostileMissileFlight"/> to fly from this step on.</summary>
+    public IReadOnlyList<HostileMissile> Launched { get; init; } = [];
 
     /// <summary>The rounds Reflect sent back in the step (decision 0035), now the ship's own, to fly from the next step.</summary>
     public IReadOnlyList<Round> Reflected { get; init; } = [];
