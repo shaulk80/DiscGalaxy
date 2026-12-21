@@ -254,7 +254,9 @@ function Test-Checksums([string]$sumsPath) {
 }
 
 function Invoke-SmokeTest([string]$zipPath, [string]$exeName) {
-    # Extract the package into a new empty folder and start it headless for a few frames.
+    # Extract the package into a new empty folder and start it headless for a few frames. The game reads the hulls,
+    # weapons, enemies, fights and music as it starts and logs an error for data it cannot read, such as a file
+    # missing from the package, but still exits with 0: so the log must have no error either.
     $smokeRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('discgalaxy-smoke-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $smokeRoot | Out-Null
     try {
@@ -268,14 +270,16 @@ function Invoke-SmokeTest([string]$zipPath, [string]$exeName) {
                 $process.Kill()
             }
             $logOk = (Test-Path $logFile) -and ((Get-Item $logFile).Length -gt 0)
-            if ($exited -and $process.ExitCode -eq 0 -and $logOk) {
+            $logErrors = @(if ($logOk) { Get-Content $logFile | Where-Object { $_ -match '^\s*(SCRIPT )?ERROR:' } })
+            if ($exited -and $process.ExitCode -eq 0 -and $logOk -and $logErrors.Count -eq 0) {
                 if ($attempt -eq 2) {
                     Write-Warning 'Smoke test needed a retry; open an issue (a check that needs a retry is flaky).'
                 }
                 Write-Host 'Smoke test passed.'
                 return
             }
-            Write-Warning "Smoke test attempt $attempt failed (exited=$exited, log written=$logOk)."
+            Write-Warning "Smoke test attempt $attempt failed (exited=$exited, log written=$logOk, errors in the log=$($logErrors.Count))."
+            $logErrors | Write-Host
         }
         throw 'Smoke test failed.'
     }
