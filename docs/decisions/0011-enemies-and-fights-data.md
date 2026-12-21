@@ -14,3 +14,4 @@ Date: 2026-12-06. Proposed by Claude in M4 task 2, following the ground rules th
 - **Revisit when:** task 3 needs a `count` per enemy entry or spread starts; task 4 needs polygon hits and a heavier bump; the owner's hand test finds the fighter too easy or too hard to read.
 - **Changed by 0012 (task 3):** the chase and `keepDistance` gave way to attack passes; fights.json entries took `count` and `spread`; targets move with their surroundings (`Surroundings`) instead of the ship alone.
 - **Changed by 0013 (task 4):** enemies are hit by their hull outline, not the circle; an enemy kind may give its own `mass`.
+- **Changed by 0050 (issue #98):** `enemies.json` is split into `game/data/enemies/`, one file per enemy, named by its id.
