@@ -6,14 +6,31 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// What the picked fight brings, on the session screen: one row per line of its roster, with the ship's icon, its name
-/// and how many. It shows who comes, not how to beat them.
+/// and how many. It shows who comes, not how to beat them. It is as wide for every fight, so the screen does not shift
+/// when another one is picked, and its rows are smaller when there are many, so it is never taller than the fight list.
 /// </summary>
 public partial class EnemyPreview : VBoxContainer
 {
     /// <summary>The node name, so the shell flow check can find the preview.</summary>
     public const string NodeName = "EnemyPreview";
 
-    private const int RowSeparation = 12;
+    /// <summary>The most rows shown at full size; a random fight has more.</summary>
+    private const int MaxLargeRows = 3;
+
+    private const float LargeIcon = 64;
+
+    private const float SmallIcon = 40;
+
+    private const int LargeRowSeparation = 12;
+
+    private const int SmallRowSeparation = 4;
+
+    /// <summary>Pixels between a row's icon, name and count.</summary>
+    private const int CellSeparation = 12;
+
+    private const float Width = 310;
+
+    private const float NameWidth = 160;
 
     private readonly VBoxContainer _rows = new();
 
@@ -25,8 +42,8 @@ public partial class EnemyPreview : VBoxContainer
     public override void _Ready()
     {
         Name = NodeName;
+        CustomMinimumSize = new Vector2(Width, 0);
         AddChild(new Label { Text = ScreenTexts.PreviewHeading });
-        _rows.AddThemeConstantOverride("separation", RowSeparation);
         AddChild(_rows);
         Fill();
     }
@@ -48,20 +65,22 @@ public partial class EnemyPreview : VBoxContainer
             row.QueueFree();
         }
 
+        var large = _shown.Count <= MaxLargeRows;
+        _rows.AddThemeConstantOverride("separation", large ? LargeRowSeparation : SmallRowSeparation);
         foreach (var line in _shown)
         {
-            _rows.AddChild(CreateRow(line));
+            _rows.AddChild(CreateRow(line, large ? LargeIcon : SmallIcon));
         }
     }
 
-    private static HBoxContainer CreateRow(RosterLine line)
+    private static HBoxContainer CreateRow(RosterLine line, float iconSize)
     {
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", RowSeparation);
+        row.AddThemeConstantOverride("separation", CellSeparation);
         var icon = new RosterIcon();
-        icon.Setup(line);
+        icon.Setup(line, iconSize);
         row.AddChild(icon);
-        row.AddChild(new Label { Text = ScreenTexts.RosterName(line), VerticalAlignment = VerticalAlignment.Center, CustomMinimumSize = new Vector2(220, 0) });
+        row.AddChild(new Label { Text = ScreenTexts.RosterName(line), VerticalAlignment = VerticalAlignment.Center, CustomMinimumSize = new Vector2(NameWidth, 0) });
         row.AddChild(new Label { Text = ScreenTexts.RosterCount(line), VerticalAlignment = VerticalAlignment.Center });
         return row;
     }

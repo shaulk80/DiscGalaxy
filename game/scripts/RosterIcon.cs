@@ -10,8 +10,6 @@ namespace DiscGalaxy.Game;
 /// </summary>
 public partial class RosterIcon : Control
 {
-    private const float IconSize = 64;
-
     /// <summary>Share of the half size the hull's farthest corner reaches, so the sprite keeps a margin.</summary>
     private const float Fill = 0.9f;
 
@@ -21,10 +19,11 @@ public partial class RosterIcon : Control
     private RosterLine? _line;
 
     /// <summary>Sets the ship to draw; call it before the icon enters the tree.</summary>
-    public void Setup(RosterLine line)
+    /// <param name="size">The icon's width and height, in pixels.</param>
+    public void Setup(RosterLine line, float size)
     {
         _line = line;
-        CustomMinimumSize = new Vector2(IconSize, IconSize);
+        CustomMinimumSize = new Vector2(size, size);
     }
 
     public override void _Draw()
