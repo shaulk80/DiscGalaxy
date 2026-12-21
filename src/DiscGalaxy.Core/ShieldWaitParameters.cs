@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// How an enemy holds its attack back while the player's shield is up (decision 0044): the "shieldWait" object of a
-/// "standoff" or a "hold" part in game/data/enemies.json. An attack that is due waits for the shield to drop, then
+/// "standoff" or a "hold" part in game/data/enemies. An attack that is due waits for the shield to drop, then
 /// starts at once; when its patience runs out first, it starts against the raised shield. Only the start of an attack
 /// waits, never a signal that has begun.
 /// </summary>
@@ -24,7 +24,7 @@ public sealed record ShieldWaitParameters(
         return phase with { HoldsBack = holdsBack, HeldBackSeconds = phase.HeldBackSeconds + waited };
     }
 
-    /// <param name="name">How error messages name this object, such as "enemies[1].phases[0].standoff.shieldWait".</param>
+    /// <param name="name">How error messages name this object, such as "phases[0].standoff.shieldWait".</param>
     internal string? Error(string name)
     {
         return DataChecks.NonNegative($"{name}.shieldReaction", ShieldReaction)

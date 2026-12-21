@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Flying back out after an attack: the "retreat" part of a phase in game/data/enemies.json (the Rustborn raider). The
+/// Flying back out after an attack: the "retreat" part of a phase in game/data/enemies (the Rustborn raider). The
 /// enemy flies to the point <see cref="Distance"/> from the ship on its own side, around the ship, its gun silent
 /// (<see cref="RaidPilot.HoldAt"/>). It succeeds once it is back near that distance, and misses when its time is up.
 /// </summary>

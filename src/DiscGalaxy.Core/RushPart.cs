@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Rushing in to strike: the "rush" part of a phase in game/data/enemies.json (the Rustborn raider). The enemy flies at
+/// Rushing in to strike: the "rush" part of a phase in game/data/enemies (the Rustborn raider). The enemy flies at
 /// the ship at full thrust (<see cref="RaidPilot.Rush"/>), its nose glowing and its gun silent, and discharges once the
 /// ship's hull is near enough (<see cref="Enemy.Strike"/>). The strike is the rush's success and ends it at once. It
 /// misses when the ship falls behind its nose, when it has lost ground on the ship for a while, or when its time is up.

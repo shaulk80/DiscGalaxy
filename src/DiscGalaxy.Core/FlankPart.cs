@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Swinging out to a side of the ship: the "flank" part of a phase in game/data/enemies.json (the pirate fighter). The
+/// Swinging out to a side of the ship: the "flank" part of a phase in game/data/enemies (the pirate fighter). The
 /// enemy flies around the ship, its gun silent, to a point on its own bearing: a swarm spreads its bearings evenly
 /// around the ship, an enemy alone takes the one straight behind it (<see cref="Swarm.Bearing"/>). It succeeds within
 /// <see cref="ArriveRadius"/> of the point, and misses when its time is up.

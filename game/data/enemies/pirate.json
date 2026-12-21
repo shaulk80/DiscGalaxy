@@ -1,0 +1,95 @@
+{
+  "id": "pirate",
+  "name": "Pirate fighter",
+  "hull": [
+    { "x": 30, "y": 0 },
+    { "x": -18, "y": -22 },
+    { "x": -10, "y": 0 },
+    { "x": -18, "y": 22 }
+  ],
+  "hullPoints": 24,
+  "cost": 2,
+  "flight": {
+    "acceleration": 450,
+    "brakeDeceleration": 500,
+    "strafeAcceleration": 400,
+    "maxSpeed": 520,
+    "turnRate": 3.0,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "gun": {
+    "range": 700,
+    "windUp": 0.5,
+    "cooldown": 2.0,
+    "damage": 4,
+    "roundSpeed": 900,
+    "shots": 3,
+    "shotInterval": 0.12
+  },
+  "phases": [
+    {
+      "name": "run-in",
+      "runIn": {
+        "fireCone": 0.15,
+        "breakDistance": 300,
+        "spacing": 100,
+        "clearance": 60,
+        "maxSeconds": 4
+      },
+      "onSuccess": "break-away",
+      "onMiss": "break-away"
+    },
+    {
+      "name": "break-away",
+      "breakAway": {
+        "distance": 300,
+        "spacing": 100,
+        "clearance": 60,
+        "maxSeconds": 4
+      },
+      "onSuccess": "regroup",
+      "onMiss": "regroup"
+    },
+    {
+      "name": "regroup",
+      "regroup": {
+        "distance": 450,
+        "arriveRadius": 150,
+        "spacing": 100,
+        "clearance": 60,
+        "waitSeconds": 4
+      },
+      "onSuccess": "flank",
+      "onMiss": "flank"
+    },
+    {
+      "name": "flank",
+      "flank": {
+        "distance": 650,
+        "arriveRadius": 150,
+        "spacing": 100,
+        "clearance": 60,
+        "maxSeconds": 4
+      },
+      "onSuccess": "run-in",
+      "onMiss": "run-in"
+    }
+  ],
+  "levels": {
+    "normal": {
+      "gun": { "windUp": 0.4 },
+      "phases": {
+        "regroup": { "regroup": { "waitSeconds": 3, "scatter": { "missileReaction": 0.4, "speed": 400 } } }
+      }
+    },
+    "hard": {
+      "gun": { "windUp": 0.3 },
+      "phases": {
+        "regroup": { "regroup": { "waitSeconds": 2, "scatter": { "missileReaction": 0.2, "speed": 400 } } }
+      }
+    }
+  }
+}

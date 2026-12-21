@@ -93,7 +93,7 @@ public abstract class StylePainter
     /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows the hull
     /// it has left around its center (<paramref name="condition"/>, 0 to 1), in another color while it is repaired;
     /// a flashing one was just hit. Its nose points along <paramref name="heading"/> (radians). The kind's id
-    /// (enemies.json) lets a style draw each kind its own way.
+    /// (data/enemies) lets a style draw each kind its own way.
     /// </summary>
     public abstract void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing);
 

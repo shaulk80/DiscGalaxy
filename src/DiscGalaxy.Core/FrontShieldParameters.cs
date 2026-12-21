@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// A shield on the front of an enemy's hull, the "frontShield" object of its entry in game/data/enemies.json (the
+/// A shield on the front of an enemy's hull, the "frontShield" object of its file in game/data/enemies (the
 /// Brakk gunship, decision 0026): the part of the hull outline within <see cref="HalfAngle"/> of the nose, seen from
 /// the enemy's center. A round, beam or missile that meets the hull there does no damage, and neither does a blast
 /// whose nearest hull point lies there (<see cref="Covers"/>). The flanks and the back are open.
@@ -26,7 +26,7 @@ public sealed record FrontShieldParameters(
         return OutlineArc.Between(hull, -HalfAngle, HalfAngle);
     }
 
-    /// <param name="name">How error messages name this object, such as "enemies[1].frontShield".</param>
+    /// <param name="name">How error messages name this object, such as "frontShield".</param>
     internal string? Error(string name)
     {
         var key = $"{name}.halfAngle";

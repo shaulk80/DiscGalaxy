@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// A point in ship coordinates: one corner of a hull outline, an entry of the "hull" list of a hull in
-/// game/data/hulls.json or of an enemy in game/data/enemies.json, a gun pod (<see cref="HullSlot.Pod"/>) or another
+/// game/data/hulls.json or of an enemy in game/data/enemies, a gun pod (<see cref="HullSlot.Pod"/>) or another
 /// mount of the ship (<see cref="ShipMounts"/>). Ship coordinates: pixels from the ship's center, nose along +X, +Y to the ship's right.
 /// </summary>
 public sealed record HullPoint(

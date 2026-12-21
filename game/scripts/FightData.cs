@@ -6,7 +6,7 @@ namespace DiscGalaxy.Game;
 /// <summary>The data a fight runs on: the ship, the arena, the weapons in the ship's slots, and the picked fight's targets at their start.</summary>
 public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnlyList<WeaponParameters> Weapons, IReadOnlyList<ITarget> Targets)
 {
-    /// <summary>Reads hulls.json, arena.json, weapons.json, enemies.json and fights.json, arms the slots and sets up the fight with the enemies at the difficulty level; the first error wins.</summary>
+    /// <summary>Reads hulls.json, arena.json, weapons.json, the enemy files and fights.json, arms the slots and sets up the fight with the enemies at the difficulty level; the first error wins.</summary>
     /// <param name="loadout">The hull and weapons picked on the loadout screen, or null for the first hull with its starting weapons.</param>
     /// <param name="fightId">The fight picked on the loadout screen, or null for the first in fights.json.</param>
     /// <param name="seed">Decides a random fight's enemies and starts; other fights leave it unused.</param>

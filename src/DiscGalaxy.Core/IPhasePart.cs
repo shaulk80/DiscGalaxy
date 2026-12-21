@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// A behavior part (decision 0041): how an enemy flies during one phase (<see cref="EnemyPhase"/>), when its gun may
-/// wind up, and when the phase is over. Any enemy can use any part, with its own values from game/data/enemies.json;
+/// wind up, and when the phase is over. Any enemy can use any part, with its own values from game/data/enemies;
 /// what follows the phase is the phase's matter, not the part's.
 /// </summary>
 public interface IPhasePart
@@ -41,6 +41,6 @@ public interface IPhasePart
     }
 
     /// <summary>The range check of its values: an error message, or null when they are usable.</summary>
-    /// <param name="name">How error messages name this part, such as "enemies[1].phases[0].standoff".</param>
+    /// <param name="name">How error messages name this part, such as "phases[0].standoff".</param>
     string? Error(string name);
 }

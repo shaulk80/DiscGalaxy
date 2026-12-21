@@ -17,7 +17,8 @@ public static class DataFiles
 
     private const string WeaponsPath = "res://data/weapons.json";
 
-    private const string EnemiesPath = "res://data/enemies.json";
+    /// <summary>The enemies, one file per kind, named by its id (decision 0050).</summary>
+    private const string EnemiesFolder = "res://data/enemies";
 
     private const string FightsPath = "res://data/fights.json";
 
@@ -54,7 +55,7 @@ public static class DataFiles
 
     public static Result<EnemyCatalog> LoadEnemies()
     {
-        return Load(EnemiesPath, EnemyCatalog.Parse);
+        return LoadFolder(EnemiesFolder, EnemyCatalog.Parse);
     }
 
     public static Result<SoundCatalog> LoadSounds()

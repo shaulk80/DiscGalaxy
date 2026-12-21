@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// One kind of enemy ship, an entry of the "enemies" list of game/data/enemies.json (decisions 0011, 0013, 0014, 0041): it
+/// One kind of enemy ship, a file of game/data/enemies (decisions 0011, 0013, 0014, 0041, 0050): it
 /// flies with the player's flight model on its own values through its phases, has a hull outline and hull points, a
 /// fixed forward gun when a phase shoots, a mortar when one shells the ship or a launcher when one sends missiles, and may have a shield over its nose and self-repair. Shots, blasts and bumps
 /// meet its hull outline.
@@ -69,28 +69,28 @@ public sealed record EnemyKind(
     [JsonIgnore]
     public double? StrikeRadius => Phases.Select(phase => phase.Rush?.StrikeRadius).FirstOrDefault(radius => radius is not null);
 
-    /// <param name="name">How error messages name this entry, such as "enemies[0]".</param>
-    internal string? Error(string name)
+    /// <param name="prefix">How error messages name this object, such as "levels.hard", or empty for the enemy's own file.</param>
+    internal string? Error(string prefix)
     {
-        return DataChecks.Text($"{name}.id", Id)
-            ?? DataChecks.Text($"{name}.name", Name)
-            ?? HullPoint.OutlineError($"{name}.hull", Hull)
-            ?? DataChecks.Positive($"{name}.hullPoints", HullPoints)
-            ?? (Flight is null ? DataChecks.Missing($"{name}.flight") : Flight.Error($"{name}.flight"))
-            ?? Gun?.Error($"{name}.gun")
-            ?? PhasesError($"{name}.phases")
-            ?? WeaponError($"{name}.gun", Gun is not null, phase => phase.UsesGun)
-            ?? Mortar?.Error($"{name}.mortar")
-            ?? WeaponError($"{name}.mortar", Mortar is not null, phase => phase.UsesMortar)
-            ?? Launcher?.Error($"{name}.launcher")
-            ?? WeaponError($"{name}.launcher", Launcher is not null, phase => phase.UsesLauncher)
-            ?? OneWeaponError(name)
-            ?? FrontShield?.Error($"{name}.frontShield")
-            ?? RepairError($"{name}.repair")
-            ?? (Mass is { } mass ? DataChecks.Positive($"{name}.mass", mass) : null)
-            ?? (Cost is { } cost ? DataChecks.Positive($"{name}.cost", cost) : null)
-            ?? DataChecks.Fraction($"{name}.aimLead", AimLead)
-            ?? EnemyLevels.Error(this, name);
+        return DataChecks.Text(DataChecks.Name(prefix, "id"), Id)
+            ?? DataChecks.Text(DataChecks.Name(prefix, "name"), Name)
+            ?? HullPoint.OutlineError(DataChecks.Name(prefix, "hull"), Hull)
+            ?? DataChecks.Positive(DataChecks.Name(prefix, "hullPoints"), HullPoints)
+            ?? (Flight is null ? DataChecks.Missing(DataChecks.Name(prefix, "flight")) : Flight.Error(DataChecks.Name(prefix, "flight")))
+            ?? Gun?.Error(DataChecks.Name(prefix, "gun"))
+            ?? PhasesError(DataChecks.Name(prefix, "phases"))
+            ?? WeaponError(DataChecks.Name(prefix, "gun"), Gun is not null, phase => phase.UsesGun)
+            ?? Mortar?.Error(DataChecks.Name(prefix, "mortar"))
+            ?? WeaponError(DataChecks.Name(prefix, "mortar"), Mortar is not null, phase => phase.UsesMortar)
+            ?? Launcher?.Error(DataChecks.Name(prefix, "launcher"))
+            ?? WeaponError(DataChecks.Name(prefix, "launcher"), Launcher is not null, phase => phase.UsesLauncher)
+            ?? OneWeaponError(prefix)
+            ?? FrontShield?.Error(DataChecks.Name(prefix, "frontShield"))
+            ?? RepairError(DataChecks.Name(prefix, "repair"))
+            ?? (Mass is { } mass ? DataChecks.Positive(DataChecks.Name(prefix, "mass"), mass) : null)
+            ?? (Cost is { } cost ? DataChecks.Positive(DataChecks.Name(prefix, "cost"), cost) : null)
+            ?? DataChecks.Fraction(DataChecks.Name(prefix, "aimLead"), AimLead)
+            ?? EnemyLevels.Error(this);
     }
 
     private string? PhasesError(string name)
@@ -116,10 +116,13 @@ public sealed record EnemyKind(
         return Repair is null && Phases.Any(phase => phase.Mend is not null) ? DataChecks.Missing(name) : Repair?.Error(name);
     }
 
-    private string? OneWeaponError(string name)
+    private string? OneWeaponError(string prefix)
     {
         IFiringCycle?[] weapons = [Gun, Mortar, Launcher];
-        return weapons.Count(weapon => weapon is not null) > 1 ? $"'{name}' must have only one of 'gun', 'mortar' and 'launcher'." : null;
+        string[] keys = ["gun", "mortar", "launcher"];
+        return weapons.Count(weapon => weapon is not null) > 1
+            ? $"only one of {string.Join(", ", keys.Select(key => $"'{DataChecks.Name(prefix, key)}'"))} may be given."
+            : null;
     }
 
     /// <summary>A gun, a mortar or a launcher is needed when a phase fires it, and would only mislead when none does.</summary>

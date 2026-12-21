@@ -178,7 +178,7 @@ public static class ScreenTexts
 
     public const string PreviewHeading = "In this fight";
 
-    /// <summary>How the preview names a roster line: the enemy's name from enemies.json, or the practice target.</summary>
+    /// <summary>How the preview names a roster line: the enemy's name from its file in data/enemies, or the practice target.</summary>
     public static string RosterName(RosterLine line)
     {
         return TargetName(line.Ship, line.Kind);

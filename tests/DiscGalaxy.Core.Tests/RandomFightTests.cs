@@ -145,9 +145,9 @@ public class RandomFightTests
     [Fact]
     public void A_negative_cost_is_refused()
     {
-        var json = $$"""{ "enemies": [ {{System.Text.Json.JsonSerializer.Serialize(TestEnemies.Fighter with { Cost = -1 })}} ] }""";
+        var file = new DataFile("fighter.json", System.Text.Json.JsonSerializer.Serialize(TestEnemies.Fighter with { Cost = -1 }));
 
-        Assert.Equal("Enemy data: 'enemies[0].cost' must be a positive number.", EnemyCatalog.Parse(json).Error);
+        Assert.Equal("Enemy file fighter.json: 'cost' must be a positive number.", EnemyCatalog.Parse([file]).Error);
     }
 
     /// <summary>The kinds and counts of a drawn fight, such as "fighter x1, gunship x1".</summary>

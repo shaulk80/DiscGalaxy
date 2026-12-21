@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// A hostile gun: the "gun" object of a practice turret in game/data/arena.json or of an enemy in
-/// game/data/enemies.json. When the ship comes within reach, the gun winds up for a visible moment (brief: a
+/// game/data/enemies. When the ship comes within reach, the gun winds up for a visible moment (brief: a
 /// signaled attack, a moment to time the shield), then fires a burst of <see cref="Shots"/> rounds, then cools down
 /// (<see cref="GunState"/>). A turret aims each round at where the ship is; an enemy's fixed gun fires along its
 /// nose. The rounds fly straight, stop at asteroids and the wall, pass through targets, and hurt only the player's

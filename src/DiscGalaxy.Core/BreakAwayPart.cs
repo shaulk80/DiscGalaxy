@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Flying on past the ship after an attack: the "breakAway" part of a phase in game/data/enemies.json (the pirate
+/// Flying on past the ship after an attack: the "breakAway" part of a phase in game/data/enemies (the pirate
 /// fighter). The enemy leaves on the side of the ship opposite to the one it came from, around the ship, its gun
 /// silent. It succeeds once it is past the ship and <see cref="Distance"/> from it, and misses when its time is up.
 /// </summary>

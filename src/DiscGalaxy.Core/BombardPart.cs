@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Shelling the ship from afar: the "bombard" part of a phase in game/data/enemies.json (the Brakk mortar, decision
+/// Shelling the ship from afar: the "bombard" part of a phase in game/data/enemies (the Brakk mortar, decision
 /// 0046). The enemy keeps <see cref="Distance"/> from the ship, on its own side, and backs away from a ship that comes
 /// nearer (<see cref="RaidPilot.HoldAt"/>). Its mortar (<see cref="EnemyKind.Mortar"/>) winds up whenever the ship is
 /// within its range, however near, wherever the nose points and whatever lies between. The part never ends by itself.

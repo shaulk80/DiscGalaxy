@@ -6,7 +6,7 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public enum Difficulty
 {
-    /// <summary>The enemies' own values in game/data/enemies.json; a session starts with it.</summary>
+    /// <summary>The enemies' own values in game/data/enemies; a session starts with it.</summary>
     Easy,
 
     /// <summary>The "normal" entry of an enemy's "levels".</summary>

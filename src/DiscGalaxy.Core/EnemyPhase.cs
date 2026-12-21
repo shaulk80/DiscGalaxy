@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// One named phase of an enemy, an entry of its "phases" list in game/data/enemies.json (decision 0041): one behavior
+/// One named phase of an enemy, an entry of its "phases" list in game/data/enemies (decision 0041): one behavior
 /// part with its values, and the phases that follow it. The first phase of the list starts the fight.
 /// </summary>
 /// <param name="Name">Its own name among the enemy's phases, such as "stand-off".</param>
@@ -54,7 +54,7 @@ public sealed record EnemyPhase(
     [JsonIgnore]
     public bool UsesLauncher => Skirmish is not null;
 
-    /// <param name="name">How error messages name this entry, such as "enemies[1].phases[0]".</param>
+    /// <param name="name">How error messages name this entry, such as "phases[0]".</param>
     /// <param name="phases">All phases of the enemy, which the following phases must be among.</param>
     internal string? Error(string name, IReadOnlyList<EnemyPhase> phases)
     {

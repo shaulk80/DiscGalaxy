@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// An attack run: the "runIn" part of a phase in game/data/enemies.json (the pirate fighter). The enemy flies at the
+/// An attack run: the "runIn" part of a phase in game/data/enemies (the pirate fighter). The enemy flies at the
 /// player's ship with its nose on the lead point (<see cref="EnemyPilot.LeadPoint"/>) and fires one burst. The run
 /// succeeds after the burst; it misses when the enemy comes nearer than <see cref="BreakDistance"/> or its time is up
 /// without one. It never ends during a wind-up or a burst.

@@ -6,6 +6,12 @@ namespace DiscGalaxy.Core;
 /// </summary>
 internal static class DataChecks
 {
+    /// <summary>How error messages name a property, such as "flight.maxSpeed", or "maxSpeed" with an empty prefix at the top level of a file.</summary>
+    public static string Name(string prefix, string property)
+    {
+        return prefix.Length == 0 ? property : $"{prefix}.{property}";
+    }
+
     public static string? Positive(string name, double value)
     {
         if (double.IsFinite(value) && value > 0)

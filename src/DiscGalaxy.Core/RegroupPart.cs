@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Gathering with the swarm (<see cref="Swarm"/>) behind the ship: the "regroup" part of a phase in
-/// game/data/enemies.json (the pirate fighter). The enemy holds at the gathering point (<see cref="PassPilot.GatherAt"/>),
+/// game/data/enemies (the pirate fighter). The enemy holds at the gathering point (<see cref="PassPilot.GatherAt"/>),
 /// its gun silent, until the whole swarm is in this phase. It succeeds when all are within <see cref="ArriveRadius"/>
 /// of the point, and misses when the last to begin the phase has waited <see cref="WaitSeconds"/>. Every member reads
 /// the same targets, so they all leave in the same step. With <see cref="Scatter"/> it dashes apart from a missile

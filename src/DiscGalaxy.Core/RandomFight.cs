@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The rules of a random fight, the "random" object of a fight in game/data/fights.json (decision 0024): it spends a
-/// budget on enemies of the kinds it lists, each costing its "cost" from game/data/enemies.json, at most "most" of a
+/// budget on enemies of the kinds it lists, each costing its "cost" from game/data/enemies, at most "most" of a
 /// kind, and starts each kind's group at a random spot between <see cref="Nearest"/> and <see cref="Farthest"/> from
 /// the ship, clear of the wall, the asteroids and the other groups. A seed decides it all (<see cref="Draw"/>).
 /// </summary>

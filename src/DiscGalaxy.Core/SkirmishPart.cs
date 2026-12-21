@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Circling the ship at a distance: the "skirmish" part of a phase in game/data/enemies.json (the pirate rocket boat,
+/// Circling the ship at a distance: the "skirmish" part of a phase in game/data/enemies (the pirate rocket boat,
 /// decision 0047). The enemy flies at full thrust to a point <see cref="Distance"/> from the ship and <see cref="Lead"/>
 /// farther round it than it is now, on the way it already flies, so it circles a ship that stays and draws away from one
 /// that comes near. Its launcher (<see cref="EnemyKind.Launcher"/>) winds up whenever the ship is within its range,

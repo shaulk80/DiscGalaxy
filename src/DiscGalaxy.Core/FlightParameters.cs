@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// What the flight model (<see cref="ShipMotion"/>) needs of a ship: its engines, its speed limit, its turn rate and
 /// how flight assist holds it. The player's ship takes them from the top level of its hull in game/data/hulls.json
-/// (<see cref="ShipParameters.Flight"/>), an enemy from the "flight" object of its entry in game/data/enemies.json.
+/// (<see cref="ShipParameters.Flight"/>), an enemy from the "flight" object of its file in game/data/enemies.
 /// </summary>
 /// <param name="Acceleration">Speed gained per second at full thrust.</param>
 /// <param name="BrakeDeceleration">Speed lost per second at full brake; braking stops the ship, it never reverses it.</param>
@@ -34,17 +34,17 @@ public sealed record FlightParameters(
     [JsonIgnore]
     public AfterburnerParameters? Afterburner { get; init; }
 
-    /// <param name="prefix">How error messages name this object, such as "enemies[0].flight", or empty for the top level.</param>
+    /// <param name="prefix">How error messages name this object, such as "flight", or empty for the top level.</param>
     internal string? Error(string prefix)
     {
-        return DataChecks.Positive(Name(prefix, "acceleration"), Acceleration)
-            ?? DataChecks.Positive(Name(prefix, "brakeDeceleration"), BrakeDeceleration)
-            ?? DataChecks.Positive(Name(prefix, "strafeAcceleration"), StrafeAcceleration)
-            ?? DataChecks.Positive(Name(prefix, "maxSpeed"), MaxSpeed)
-            ?? DataChecks.Positive(Name(prefix, "turnRate"), TurnRate)
-            ?? DataChecks.NonNegative(Name(prefix, "assistDrag"), AssistDrag)
-            ?? DataChecks.NonNegative(Name(prefix, "assistGrip"), AssistGrip)
-            ?? DataChecks.NonNegative(Name(prefix, "assistSteerRate"), AssistSteerRate)
+        return DataChecks.Positive(DataChecks.Name(prefix, "acceleration"), Acceleration)
+            ?? DataChecks.Positive(DataChecks.Name(prefix, "brakeDeceleration"), BrakeDeceleration)
+            ?? DataChecks.Positive(DataChecks.Name(prefix, "strafeAcceleration"), StrafeAcceleration)
+            ?? DataChecks.Positive(DataChecks.Name(prefix, "maxSpeed"), MaxSpeed)
+            ?? DataChecks.Positive(DataChecks.Name(prefix, "turnRate"), TurnRate)
+            ?? DataChecks.NonNegative(DataChecks.Name(prefix, "assistDrag"), AssistDrag)
+            ?? DataChecks.NonNegative(DataChecks.Name(prefix, "assistGrip"), AssistGrip)
+            ?? DataChecks.NonNegative(DataChecks.Name(prefix, "assistSteerRate"), AssistSteerRate)
             ?? AssistModeError(prefix);
     }
 
@@ -56,11 +56,6 @@ public sealed record FlightParameters(
             return null;
         }
 
-        return $"'{Name(prefix, "assistMode")}' must be \"drag\", \"sideGrip\" or \"steering\".";
-    }
-
-    private static string Name(string prefix, string property)
-    {
-        return prefix.Length == 0 ? property : $"{prefix}.{property}";
+        return $"'{DataChecks.Name(prefix, "assistMode")}' must be \"drag\", \"sideGrip\" or \"steering\".";
     }
 }
