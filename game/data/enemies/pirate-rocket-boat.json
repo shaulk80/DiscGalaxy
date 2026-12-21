@@ -36,7 +36,7 @@
   "launcher": {
     "sound": "rocket-launch",
     "windUpSound": "rocket-wind-up",
-    "range": 1200,
+    "range": 800,
     "windUp": 1.0,
     "cooldown": 3.0,
     "damage": 15,
