@@ -61,6 +61,28 @@ public class EnemyLevelsTests
         Assert.Equal(new RepairParameters(1, 2, 0.5), catalog.At(Difficulty.Hard).Value?.Enemies[0].Repair);
     }
 
+    /// <summary>A mortar's spots have no names, so a level gives the whole list; the rest of the mortar stays.</summary>
+    [Fact]
+    public void A_level_gives_a_list_other_than_the_phases_as_a_whole()
+    {
+        var catalog = Parse(TestEnemies.Mortar, """{ "hard": { "mortar": { "spots": [ { "lead": 0 }, { "lead": 1, "ahead": 50 } ] } } }""");
+
+        Assert.True(catalog.IsSuccess, catalog.Error);
+        var hard = Assert.IsType<MortarParameters>(catalog.Value!.At(Difficulty.Hard).Value?.Enemies[0].Mortar);
+        Assert.Equal([new MortarSpot(0), new MortarSpot(1, Ahead: 50)], hard.Spots);
+        Assert.Equal(TestEnemies.Salvo with { Spots = hard.Spots }, hard);
+    }
+
+    [Theory]
+    [InlineData("[]", "'enemies[0].levels.hard.mortar.spots' must be a list of at least one spot.")]
+    [InlineData("""[ { "lead": 2 } ]""", "'enemies[0].levels.hard.mortar.spots[0].lead' must be a number from 0 to 1.")]
+    public void A_level_with_bad_spots_is_refused(string spots, string message)
+    {
+        var error = Parse(TestEnemies.Mortar, $$"""{ "hard": { "mortar": { "spots": {{spots}} } } }""").Error;
+
+        Assert.Equal($"Enemy data: {message}", error);
+    }
+
     [Theory]
     [InlineData("""{ "easy": {} }""", "'enemies[0].levels' names 'easy', which is not a level with values of its own (normal, hard).")]
     [InlineData("""{ "hard": null }""", "'enemies[0].levels.hard' must be an object.")]

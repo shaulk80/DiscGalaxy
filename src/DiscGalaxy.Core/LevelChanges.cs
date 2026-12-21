@@ -7,10 +7,13 @@ namespace DiscGalaxy.Core;
 /// Puts the changes of a difficulty level into an enemy's values (<see cref="EnemyLevels"/>): a change is laid out as
 /// the enemy is, down to the values that differ, and what it leaves out stays. The enemy's phases are a list, so a
 /// change names the phase: <c>"phases": { "run-in": { "runIn": { "fireCone": 0.2 } } }</c>. A level cannot add or
-/// remove a phase.
+/// remove a phase. Any other list, such as a mortar's spots, has no names to go by, so a change gives the whole list.
 /// </summary>
 internal static class LevelChanges
 {
+    /// <summary>The list whose entries a change names.</summary>
+    private const string PhasesKey = "phases";
+
     /// <summary>Changes the values in place; returns an error message, or null when every change found its value.</summary>
     /// <param name="values">The enemy's values, or an object within them; a value left out is there as null.</param>
     /// <param name="name">How error messages name the changes, such as "enemies[0].levels.hard".</param>
@@ -42,7 +45,7 @@ internal static class LevelChanges
         {
             case JsonObject inner:
                 return Apply(inner, change.Value, name);
-            case JsonArray phases:
+            case JsonArray phases when change.Name == PhasesKey:
                 return ApplyToPhases(phases, change.Value, name);
             default:
                 values[change.Name] = JsonSerializer.SerializeToNode(change.Value);
@@ -50,7 +53,7 @@ internal static class LevelChanges
         }
     }
 
-    /// <summary>Applies an object with a change per phase, by the phase's name; the phases are the only list a level may change.</summary>
+    /// <summary>Applies an object with a change per phase, by the phase's name.</summary>
     private static string? ApplyToPhases(JsonArray phases, JsonElement changes, string name)
     {
         if (changes.ValueKind != JsonValueKind.Object)
