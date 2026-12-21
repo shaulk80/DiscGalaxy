@@ -50,7 +50,7 @@ Before task 4: two issues, each in a session and a pull request of its own; scop
 - #98 second. Done 2026-12-21 (decision 0050): `enemies.json` split into `game/data/enemies/`, one file per enemy, named by its id; no value changed.
 
 4. Looks and sounds of the kept ships: sprites from candidate outlines and five sounds, picked by the owner (decision 0051). Done 2026-12-21, hand test ok.
-5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list (9 to 15 entries) fits 1280 x 720 (full now: nine rows a column).
+5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list fits 1280 x 720 (decision 0052). Done 2026-12-21, hand test ok.
 6. Hand test and tuning: each new enemy at each level in mixed order, both ways to beat it, then the mixes with all three hulls; note whether the siege cannon still wins standing still (its balance stays in M14). Closes M10.
 
 ### M11 Choir and Skarn
