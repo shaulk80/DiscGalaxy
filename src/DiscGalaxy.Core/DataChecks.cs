@@ -57,6 +57,17 @@ internal static class DataChecks
         return $"'{name}' must be a number from 0 to 1.";
     }
 
+    /// <summary>A color as a list of red, green and blue; above 1 is brighter than white. "name": null passes JsonRequired, so it can be null here despite its type.</summary>
+    public static string? Color(string name, IReadOnlyList<double>? value)
+    {
+        if (value is { Count: 3 } && value.All(part => double.IsFinite(part) && part >= 0))
+        {
+            return null;
+        }
+
+        return $"'{name}' must be a color: a list of three numbers of 0 or more, for red, green and blue.";
+    }
+
     /// <summary>A string with some text; "name": null passes JsonRequired, so it can be null here despite its type.</summary>
     public static string? Text(string name, string? value)
     {

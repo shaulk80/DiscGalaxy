@@ -12,6 +12,12 @@ public static class GameDataFiles
         return result.Value!;
     }
 
+    /// <summary>Every file of a folder in game/data, such as "art", unparsed.</summary>
+    public static IReadOnlyList<DataFile> Folder(string folder)
+    {
+        return [.. Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, folder)).Select(path => new DataFile(Path.GetFileName(path), File.ReadAllText(path)))];
+    }
+
     public static HullCatalog Hulls()
     {
         return Read("hulls.json", HullCatalog.Parse);
