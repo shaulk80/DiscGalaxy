@@ -383,6 +383,8 @@ try {
     Invoke-Godot 'mortar check' @('--headless', '--path', 'game', 'res://checks/MortarCheck.tscn')
     # Sets up the rocket boat's fight: its missiles home on the still ship, burst on a rock, are shot down and point from the screen's edge.
     Invoke-Godot 'rocket boat check' @('--headless', '--path', 'game', 'res://checks/RocketBoatCheck.tscn')
+    # Sets up the menders' pair: one mends the other through a link, and a hit on it cuts the link.
+    Invoke-Godot 'mender check' @('--headless', '--path', 'game', 'res://checks/MenderCheck.tscn')
     # Sets up the war party (gunship, raider, pirates): all fly and hurt the still ship; the pirates gather without waiting out a regroup and never stack.
     Invoke-Godot 'mixed fight check' @('--headless', '--path', 'game', 'res://checks/MixedFightCheck.tscn')
     # The art style (decision 0017): the sprites load, and the training and gunship fights start drawn by the sprite painter.

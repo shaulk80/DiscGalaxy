@@ -392,6 +392,118 @@
           "phases": { "skirmish": { "skirmish": { "turnSeconds": 0.5 } } }
         }
       }
+    },
+    {
+      "id": "rustborn-mender",
+      "name": "Rustborn mender",
+      "hull": [
+        { "x": 30, "y": -10 },
+        { "x": 14, "y": -14 },
+        { "x": 8, "y": -28 },
+        { "x": -14, "y": -26 },
+        { "x": -28, "y": -10 },
+        { "x": -28, "y": 10 },
+        { "x": -14, "y": 26 },
+        { "x": 8, "y": 28 },
+        { "x": 14, "y": 14 },
+        { "x": 30, "y": 10 },
+        { "x": 18, "y": 0 }
+      ],
+      "hullPoints": 80,
+      "flight": {
+        "acceleration": 550,
+        "brakeDeceleration": 550,
+        "strafeAcceleration": 350,
+        "maxSpeed": 560,
+        "turnRate": 3.0,
+        "assistDrag": 0.3,
+        "assistMode": "sideGrip",
+        "assistGrip": 3.0,
+        "assistSteerRate": 2.5
+      },
+      "gun": {
+        "range": 450,
+        "windUp": 0.6,
+        "cooldown": 1.5,
+        "damage": 6,
+        "roundSpeed": 900,
+        "shots": 3,
+        "shotInterval": 0.15
+      },
+      "phases": [
+        {
+          "name": "run-in",
+          "runIn": {
+            "fireCone": 0.15,
+            "breakDistance": 200,
+            "spacing": 100,
+            "clearance": 60,
+            "maxSeconds": 4
+          },
+          "onSuccess": "mend",
+          "onMiss": "mend"
+        },
+        {
+          "name": "break-away",
+          "breakAway": {
+            "distance": 500,
+            "spacing": 100,
+            "clearance": 60,
+            "maxSeconds": 3
+          },
+          "onSuccess": "mend-again",
+          "onMiss": "mend-again"
+        },
+        {
+          "name": "mend",
+          "mend": {
+            "kinds": ["rustborn-mender", "rustborn-raider"],
+            "range": 600,
+            "distance": 95,
+            "delay": 1.5,
+            "perSecond": 10,
+            "clearance": 25,
+            "maxSeconds": 8
+          },
+          "onSuccess": "run-in",
+          "onMiss": "break-away"
+        },
+        {
+          "name": "mend-again",
+          "mend": {
+            "kinds": ["rustborn-mender", "rustborn-raider"],
+            "range": 600,
+            "distance": 95,
+            "delay": 1.5,
+            "perSecond": 10,
+            "clearance": 25,
+            "maxSeconds": 8
+          },
+          "onSuccess": "run-in",
+          "onMiss": "run-in"
+        }
+      ],
+      "repair": {
+        "delay": 0,
+        "perSecond": 0,
+        "share": 0.6
+      },
+      "levels": {
+        "normal": {
+          "gun": { "windUp": 0.5, "cooldown": 1.2 },
+          "phases": {
+            "mend": { "mend": { "delay": 1.2, "perSecond": 14 } },
+            "mend-again": { "mend": { "delay": 1.2, "perSecond": 14 } }
+          }
+        },
+        "hard": {
+          "gun": { "windUp": 0.4, "cooldown": 0.9 },
+          "phases": {
+            "mend": { "mend": { "delay": 0.9, "perSecond": 18 } },
+            "mend-again": { "mend": { "delay": 0.9, "perSecond": 18 } }
+          }
+        }
+      }
     }
   ]
 }

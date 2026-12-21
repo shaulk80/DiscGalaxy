@@ -271,7 +271,7 @@ public partial class CombatView : Node2D
     /// <summary>
     /// The targets that are not broken, each with a lock mark when a missile in flight homes on it or the next launch
     /// would; a turret's gun aimed at the ship, an enemy's shield over its nose, its nose glowing before its burst and
-    /// a raider's discharge ring.
+    /// a raider's discharge ring. The menders' links lie over them all, so they show between two hulls that touch.
     /// </summary>
     private void DrawTargets(Fight fight)
     {
@@ -284,6 +284,7 @@ public partial class CombatView : Node2D
             }
         }
 
+        var links = Mending.Links(fight.Targets);
         for (var index = 0; index < fight.Targets.Count; index++)
         {
             var target = fight.Targets[index];
@@ -296,7 +297,7 @@ public partial class CombatView : Node2D
             var radius = (float)target.Shape.Radius;
             if (target is Enemy enemy)
             {
-                DrawEnemy(enemy, center, radius, index);
+                DrawEnemy(enemy, center, radius, index, links.Any(link => link.Patient == index));
             }
             else
             {
@@ -314,13 +315,19 @@ public partial class CombatView : Node2D
                 _painter.DrawLock(this, center, radius, locked.Contains(index));
             }
         }
+
+        foreach (var link in links)
+        {
+            _painter.DrawMendLink(this, fight.Targets[link.Mender].Position.ToGodot(), fight.Targets[link.Patient].Position.ToGodot(), (float)_clock);
+        }
     }
 
-    private void DrawEnemy(Enemy enemy, Vector2 center, float radius, int index)
+    /// <param name="mended">A mender's link is on it.</param>
+    private void DrawEnemy(Enemy enemy, Vector2 center, float radius, int index, bool mended)
     {
         var heading = (float)enemy.Motion.Heading;
         var outline = enemy.Outline.Corners.Select(corner => corner.ToGodot()).ToArray();
-        _painter.DrawEnemy(this, enemy.Kind.Id, outline, center, heading, radius, (float)enemy.Condition, _effects.IsFlashing(index), enemy.Repairing);
+        _painter.DrawEnemy(this, enemy.Kind.Id, outline, center, heading, radius, (float)enemy.Condition, _effects.IsFlashing(index), enemy.Repairing || mended);
         if (enemy.Kind.FrontShield is { } shield)
         {
             var hullShield = new HullShield(center, heading, (float)shield.HalfAngle, enemy.Kind.HullShape);
