@@ -113,4 +113,22 @@ public class FightCuesTests
         IReadOnlyList<FightCue> wanted = expected ? [new FightCue(CueKind.WindUp, Turret.Position, 1)] : [];
         Assert.Equal(wanted, cues);
     }
+
+    [Theory]
+    [InlineData(null, 0, true)]
+    [InlineData(0, 0, false)]
+    [InlineData(0, null, false)]
+    [InlineData(null, null, false)]
+    public void A_mender_cues_its_link_only_when_it_comes_on(int? patientBefore, int? patientAfter, bool expected)
+    {
+        var place = new Vec2(100, 0);
+        var patient = TestEnemies.MenderAt(new Vec2(150, 0), damage: 20);
+        ITarget[] before = [patient, TestEnemies.MenderAt(place, patient: patientBefore)];
+        ITarget[] after = [patient, TestEnemies.MenderAt(place, patient: patientAfter)];
+
+        var cues = FightCues.MendLinks(before, after);
+
+        IReadOnlyList<FightCue> wanted = expected ? [new FightCue(CueKind.MendStart, place, 1)] : [];
+        Assert.Equal(wanted, cues);
+    }
 }

@@ -68,7 +68,7 @@ public partial class MortarCheck : Node
 
         var sounds = new SoundsAsked(fight);
         return await ItMarksSpotsAndHitsTheShip(fight)
-            && sounds.Report("its wind-up, shells and bursts", FightSounds.HeavyWindUp, FightSounds.HeavyGun, FightSounds.Blast, FightSounds.ShipHullHit)
+            && sounds.Report("its wind-up, shells and bursts", Mortar(fight).Kind.Mortar!.WindUpSound!, Mortar(fight).Kind.Mortar!.Sound!, FightSounds.Blast, FightSounds.ShipHullHit)
             && await AShipBesideItIsShelledToo(fight);
     }
 

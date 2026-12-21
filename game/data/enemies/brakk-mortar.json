@@ -25,6 +25,8 @@
     "assistSteerRate": 1.0
   },
   "mortar": {
+    "sound": "mortar-fire",
+    "windUpSound": "mortar-wind-up",
     "range": 1300,
     "windUp": 1.0,
     "cooldown": 3.0,

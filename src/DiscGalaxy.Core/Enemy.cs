@@ -40,6 +40,8 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage ?? Kind.Launcher?.Damage;
 
+    public string? WindUpSound => Kind.FiringCycle?.WindUpSound;
+
     /// <summary>The phase it is in (<see cref="Phase"/>).</summary>
     public EnemyPhase CurrentPhase => Kind.Phases[Phase.Index];
 

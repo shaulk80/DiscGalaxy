@@ -9,7 +9,7 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the Rustborn menders' fight (decision 0048), run headless by scripts/build.ps1: the arena is set up with
 /// that fight of fights.json, as the loadout screen's fight list does, and the ship waits at its start. The pair must take
 /// hull from the still ship with its guns and ask for their sounds. Then one of them is damaged: the other must link to it
-/// and restore part of the damage, and a hit on the one that mends must cut the link at once. Exit code 0 on success.
+/// and restore part of the damage, with the link's sound, and a hit on the one that mends must cut the link at once. Exit code 0 on success.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class MenderCheck : Node
@@ -54,6 +54,7 @@ public partial class MenderCheck : Node
         return await TheyHurtTheStillShip(check.Fight)
             && check.Sounds.Report("their wind-ups and rounds", FightSounds.WindUp, FightSounds.HostileGun, FightSounds.ShipHullHit)
             && await OneMendsTheOther(check.Fight, check.Hull)
+            && check.Sounds.Report("the link coming on", FightSounds.MendLink)
             && await AHitCutsTheLink(check.Fight);
     }
 

@@ -18,4 +18,10 @@ public interface IFiringCycle
 
     /// <summary>Seconds between the shots of a burst.</summary>
     double ShotInterval { get; }
+
+    /// <summary>The id in game/data/sounds.json of the sound each shot makes; null for the sound of its kind and weight (<see cref="FightSounds"/>).</summary>
+    string? Sound => null;
+
+    /// <summary>The id of the sound its wind-up makes; null for the sound of its weight.</summary>
+    string? WindUpSound => null;
 }

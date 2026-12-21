@@ -433,6 +433,67 @@
       ]
     },
     {
+      "id": "mortar-wind-up",
+      "pick": "stable-audio-3-p2-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.9,
+      "prompts": [
+        "A huge steel mortar tube being loaded, a heavy shell sliding in with a metallic scrape, then a massive breech locking with a deep clank. Realistic cinematic sound design.",
+        "A heavy artillery mechanism cranking into position, grinding iron gears speeding up and ending in a hard metal lock. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "mortar-fire",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.1,
+      "prompts": [
+        "A single shot from a huge mortar tube, a hollow deep thump with a quick rush of air and a short low echo. Realistic cinematic sound design.",
+        "A heavy siege mortar lobs one shell, a round booming cough of the tube with a dull metallic ring, short tail. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "rocket-wind-up",
+      "pick": "stable-audio-3-p3-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 2,
+      "keep": 0.8,
+      "prompts": [
+        "Small metal hatches unlatching and sliding open on a machine, a quiet low servo whir and two soft mechanical clicks, dry and close, no echo. Realistic cinematic sound design.",
+        "A light ratchet mechanism turning with a few quick clicks, a small gear winding up, then a soft metal latch locking. Realistic cinematic sound design.",
+        "A loading mechanism in a small turret, metal sliding on a rail and seating with a dull muted clunk, a faint motor hum underneath. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "rocket-launch",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.4,
+      "prompts": [
+        "A small crude rocket fires from a metal rack, a sharp crackling ignition pop and a raspy tearing hiss streaking away. Realistic cinematic sound design.",
+        "A cheap homemade missile launches, a rough sputtering burst of flame, then a harsh screaming whistle flying off fast. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "mend-link",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.2,
+      "prompts": [
+        "A repair energy beam connecting to a machine, a soft electric snap, then a warm rising resonant hum with gentle sparkling pulses. Realistic cinematic sound design.",
+        "A robotic repair link switching on, a clean metallic chirp and a smooth pulsing electric purr fading out. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "menu-music",
       "pick": "ace-step-1.5-p2-s3",
       "models": ["ace-step-1.5"],

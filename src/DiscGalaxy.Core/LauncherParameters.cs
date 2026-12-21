@@ -20,6 +20,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Shots">Missiles in a salvo; left out, 1.</param>
 /// <param name="ShotInterval">Seconds between the missiles of a salvo; needed when there is more than one.</param>
 /// <param name="Spread">Radians of the fan the missiles of a salvo leave in (<see cref="Fan"/>); left out, 0.</param>
+/// <param name="Sound">The id in game/data/sounds.json of the sound each missile makes as it leaves; left out, a missile's by its kind and weight (<see cref="FightSounds"/>).</param>
+/// <param name="WindUpSound">The id of the sound its wind-up makes; left out, a light or a heavy gun's by the weight of its shots.</param>
 public sealed record LauncherParameters(
     [property: JsonPropertyName("range"), JsonRequired] double Range,
     [property: JsonPropertyName("windUp"), JsonRequired] double WindUp,
@@ -33,7 +35,9 @@ public sealed record LauncherParameters(
     [property: JsonPropertyName("missileRadius"), JsonRequired] double MissileRadius,
     [property: JsonPropertyName("shots")] int Shots = 1,
     [property: JsonPropertyName("shotInterval")] double ShotInterval = 0,
-    [property: JsonPropertyName("spread")] double Spread = 0) : IFiringCycle
+    [property: JsonPropertyName("spread")] double Spread = 0,
+    [property: JsonPropertyName("sound")] string? Sound = null,
+    [property: JsonPropertyName("windUpSound")] string? WindUpSound = null) : IFiringCycle
 {
     /// <summary>True when the launcher may start a wind-up at a ship that far away.</summary>
     public bool Reaches(double distance)
@@ -64,6 +68,8 @@ public sealed record LauncherParameters(
             ?? DataChecks.Positive($"{name}.missileRadius", MissileRadius)
             ?? DataChecks.AtLeast($"{name}.shots", Shots, 1)
             ?? (Shots > 1 ? DataChecks.Positive($"{name}.shotInterval", ShotInterval) : null)
-            ?? Fan.SpreadError($"{name}.spread", Spread);
+            ?? Fan.SpreadError($"{name}.spread", Spread)
+            ?? (Sound is null ? null : DataChecks.Text($"{name}.sound", Sound))
+            ?? (WindUpSound is null ? null : DataChecks.Text($"{name}.windUpSound", WindUpSound));
     }
 }

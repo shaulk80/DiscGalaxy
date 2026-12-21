@@ -17,7 +17,7 @@ namespace DiscGalaxy.Core;
 /// Rounds or missiles the shot fired in a fan (<see cref="CannonParameters.Pellets"/>, <see cref="MissileParameters.Count"/>);
 /// 1 for every other shot.
 /// </param>
-/// <param name="Sound">The id of the sound the weapon names in the data (<see cref="WeaponParameters.Sound"/>); null when it names none.</param>
+/// <param name="Sound">The id of the sound the weapon names in the data (<see cref="WeaponParameters.Sound"/>, a target's <see cref="IFiringCycle.Sound"/>); null when it names none.</param>
 public readonly record struct FiredShot(Vec2 Position, Vec2 Direction, WeaponKind Kind, int? Shooter, double Damage, int Pellets = 1, string? Sound = null)
 {
     public bool IsHostile => Shooter is not null;

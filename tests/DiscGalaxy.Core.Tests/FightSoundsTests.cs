@@ -30,7 +30,9 @@ public class FightSoundsTests
     [InlineData(WeaponKind.Cannon, 2, 19.9, FightSounds.HostileGun)]
     [InlineData(WeaponKind.Cannon, 2, 20, FightSounds.HeavyGun)]
     [InlineData(WeaponKind.Cannon, 0, 25, FightSounds.HeavyGun)]
-    public void A_ship_shot_whose_weapon_names_no_sound_sounds_by_its_kind_and_a_targets_round_by_its_weight(WeaponKind kind, int? shooter, double damage, string expected)
+    [InlineData(WeaponKind.Shell, 0, 25, FightSounds.HeavyGun)]
+    [InlineData(WeaponKind.Missile, 0, 25, FightSounds.Missile)]
+    public void A_shot_whose_weapon_names_no_sound_sounds_by_its_kind_and_a_targets_round_by_its_weight(WeaponKind kind, int? shooter, double damage, string expected)
     {
         var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), kind, shooter, damage));
 
@@ -41,8 +43,9 @@ public class FightSoundsTests
     [InlineData(WeaponKind.Cannon, null, "heavy-cannon", "heavy-cannon")]
     [InlineData(WeaponKind.Missile, null, "swarm-missile", "swarm-missile")]
     [InlineData(WeaponKind.Shell, null, "heavy-cannon", "heavy-cannon")]
-    [InlineData(WeaponKind.Cannon, 2, "heavy-cannon", FightSounds.HostileGun)]
-    public void A_ship_shot_sounds_as_its_weapon_names_in_the_data_and_a_targets_does_not(WeaponKind kind, int? shooter, string sound, string expected)
+    [InlineData(WeaponKind.Shell, 2, "mortar-fire", "mortar-fire")]
+    [InlineData(WeaponKind.Missile, 2, "rocket-launch", "rocket-launch")]
+    public void A_shot_sounds_as_its_weapon_names_in_the_data(WeaponKind kind, int? shooter, string sound, string expected)
     {
         var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), kind, shooter, 8, 4, sound));
 
@@ -64,6 +67,7 @@ public class FightSoundsTests
     [InlineData(CueKind.PortalChargeStart, FightSounds.PortalCharge, false)]
     [InlineData(CueKind.PortalChargeStop, FightSounds.PortalCharge, true)]
     [InlineData(CueKind.PortalJump, FightSounds.PortalJump, false)]
+    [InlineData(CueKind.MendStart, FightSounds.MendLink, false)]
     [InlineData(CueKind.WindUp, null, false)]
     [InlineData(CueKind.Burst, null, false)]
     public void A_cue_plays_or_stops_its_sound(CueKind kind, string? expected, bool stops)
@@ -99,6 +103,18 @@ public class FightSoundsTests
         var mortar = TestEnemies.MortarAtOrigin() with { Kind = TestEnemies.Mortar with { Mortar = TestEnemies.Salvo with { Damage = HeavyRoundDamage } } };
         var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [fighter, gunship, raider, mortar]);
         var step = new FightStep(fight, [], [], [], []) { Cues = [new FightCue(CueKind.WindUp, Here, source)] };
+
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    [Theory]
+    [InlineData("mortar-wind-up", "mortar-wind-up")]
+    [InlineData(null, FightSounds.WindUp)]
+    public void A_wind_up_sounds_as_its_weapon_names_in_the_data(string? named, string expected)
+    {
+        var mortar = TestEnemies.MortarAtOrigin() with { Kind = TestEnemies.Mortar with { Mortar = TestEnemies.Salvo with { Damage = 5, WindUpSound = named } } };
+        var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [mortar]);
+        var step = new FightStep(fight, [], [], [], []) { Cues = [new FightCue(CueKind.WindUp, Here, 0)] };
 
         Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
     }
