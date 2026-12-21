@@ -6,16 +6,19 @@ namespace DiscGalaxy.Core;
 /// <param name="PlayerShot">The player's rounds and their muzzle flashes.</param>
 /// <param name="HostileShot">The targets' shots, which hurt the player: rounds, the halo of their missiles, mortar shells and their marked spots.</param>
 /// <param name="MissileShot">The flash of the player's missile launches.</param>
+/// <param name="Repair">Repairs: a mender's link and the hull ring of an enemy that is repaired.</param>
 public sealed record ArtColors(
     [property: JsonPropertyName("playerShot"), JsonRequired] GlowColors PlayerShot,
     [property: JsonPropertyName("hostileShot"), JsonRequired] GlowColors HostileShot,
-    [property: JsonPropertyName("missileShot"), JsonRequired] GlowColors MissileShot)
+    [property: JsonPropertyName("missileShot"), JsonRequired] GlowColors MissileShot,
+    [property: JsonPropertyName("repair"), JsonRequired] IReadOnlyList<double> Repair)
 {
     internal string? Error()
     {
         return GlowError("playerShot", PlayerShot)
             ?? GlowError("hostileShot", HostileShot)
-            ?? GlowError("missileShot", MissileShot);
+            ?? GlowError("missileShot", MissileShot)
+            ?? DataChecks.Color("repair", Repair);
     }
 
     private static string? GlowError(string name, GlowColors? colors)
