@@ -11,7 +11,7 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the loadout screen (M8 task 11, decision 0039), run headless by scripts/build.ps1: starts the real main
 /// scene and opens the session screen; checks a card per hull of hulls.json, in order, with its name, hull points,
 /// speed, signature and slots by mount, the first hull's card pressed; picks each hull in turn and checks that each of
-/// its slots offers exactly the weapons that fit it, set to its starting weapon; then picks weapons for two hulls and
+/// its slots offers exactly the weapons that fit it, set to its starting weapon, with every button inside the view; then picks weapons for two hulls and
 /// checks that each hull keeps its own, also after going back to the main menu and to the session screen again. The difficulty starts as Easy; the check picks
 /// Hard, finds it kept on the second visit, and launches an enemy fight, whose enemies must have their values at Hard.
 /// Exits with code 0 when every step passed, 1 otherwise.
@@ -197,9 +197,22 @@ public partial class LoadoutCheck : Node
             }
 
             CheckTools.SaveShot(_screen!, $"loadout-{hull.Id}");
+            if (!ExpectTheButtonsInView(hull.Id))
+            {
+                return false;
+            }
         }
 
         return true;
+    }
+
+    /// <summary>Every button of the screen lies whole in the view: a long fight list must not push the slots or Launch out of it.</summary>
+    private bool ExpectTheButtonsInView(string hullId)
+    {
+        var view = new Rect2(Vector2.Zero, _screen!.Size);
+        var buttons = _router!.FindChildren("*", nameof(BaseButton), true, false).OfType<BaseButton>().Where(button => button.IsVisibleInTree()).ToList();
+        var outside = buttons.Where(button => !view.Encloses(button.GetGlobalRect())).Select(button => button is Button named ? named.Text : button.Name.ToString()).ToList();
+        return CheckTools.Report(buttons.Count > 0 && outside.Count == 0, $"View: {buttons.Count} buttons with {hullId} picked, outside it: {(outside.Count == 0 ? "none" : string.Join(", ", outside))}.");
     }
 
     private bool ExpectTheSlots(ShipParameters hull, IReadOnlyList<string> weaponIds)
