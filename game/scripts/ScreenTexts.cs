@@ -199,7 +199,12 @@ public static class ScreenTexts
     /// <summary>How the result screen names what hurt the ship: the target and its attack, such as "Pirate fighter, gun".</summary>
     public static string SourceName(DamageSource source)
     {
-        var attack = source.Attack == ShipAttack.Strike ? "discharge" : "gun";
+        var attack = source.Attack switch
+        {
+            ShipAttack.Strike => "discharge",
+            ShipAttack.Mortar => "shells",
+            _ => "gun",
+        };
         return $"{TargetName(source.Ship, source.Kind)}, {attack}";
     }
 

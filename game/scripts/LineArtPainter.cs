@@ -49,6 +49,11 @@ public abstract class LineArtPainter : StylePainter
         canvas.DrawDashedLine(nose, nose + (forward * (aimLine ?? WarningLength)), HostileColor with { A = windUp }, 1.5f, 8, true, true);
     }
 
+    public override void DrawMortarGlow(CanvasItem canvas, Vector2 center, float size, float windUp)
+    {
+        canvas.DrawCircle(center, size * (0.1f + (0.25f * windUp)), HostileColor with { A = 0.35f + (0.5f * windUp) });
+    }
+
     public override void DrawDischarge(CanvasItem canvas, Vector2 center, float radius, float progress)
     {
         // A white disc and a thick ring that fade, with a jagged arc along the ring that changes every frame, so the

@@ -23,6 +23,13 @@
       ]
     },
     {
+      "id": "brakk-mortar",
+      "name": "Brakk mortar",
+      "enemies": [
+        { "enemy": "brakk-mortar", "x": 1100, "y": 1000 }
+      ]
+    },
+    {
       "id": "gunship-escort",
       "name": "Gunship with a pirate escort",
       "enemies": [

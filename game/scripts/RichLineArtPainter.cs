@@ -12,7 +12,7 @@ namespace DiscGalaxy.Game;
 /// colors bloom with Godot's 2D glow. The weapons' shots glow: tracer rounds (<see cref="TracerArt"/>), heavy hostile
 /// rounds as fireballs (<see cref="FireballArt"/>), muzzle flashes
 /// (<see cref="MuzzleFlashArt"/>), the beam (<see cref="BeamArt"/>) and missiles with their exhaust
-/// (<see cref="MissileArt"/>), and the siege cannon's shell inside the ring of its blast (<see cref="ShellArt"/>). Hits throw sparks (<see cref="SparkArt"/>) or ripple along a shield
+/// (<see cref="MissileArt"/>), and the siege cannon's shell inside the ring of its blast (<see cref="ShellArt"/>), a hostile mortar's shells with their marked spots (<see cref="MortarArt"/>). Hits throw sparks (<see cref="SparkArt"/>) or ripple along a shield
 /// (<see cref="RippleArt"/>; an enemy's shielded hull glows blue, <see cref="HullShieldArt"/>), a kill bursts (<see cref="ExplosionArt"/>) and a missile's blast is a shockwave
 /// (<see cref="BlastArt"/>). The pickups glow in the color of the HUD bar they fill (<see cref="PickupArt"/>), the exit
 /// portal in violet (<see cref="PortalArt"/>). The ship and asteroids are drawn here only when their sprite file is missing. The other
@@ -116,6 +116,16 @@ public abstract class RichLineArtPainter : LineArtPainter
     public override void DrawShell(CanvasItem canvas, Shell shell)
     {
         ShellArt.Draw(canvas, shell);
+    }
+
+    public override void DrawMortarMark(CanvasItem canvas, MortarShell shell)
+    {
+        MortarArt.DrawMark(canvas, shell);
+    }
+
+    public override void DrawMortarShell(CanvasItem canvas, MortarShell shell)
+    {
+        MortarArt.DrawShell(canvas, shell);
     }
 
     public override void DrawExhaust(CanvasItem canvas, FadingMark puff)
