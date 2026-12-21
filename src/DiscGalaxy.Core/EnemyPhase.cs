@@ -16,6 +16,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Signal">The part that warns of a rush.</param>
 /// <param name="Rush">The part that flies at the ship to strike it at point-blank range.</param>
 /// <param name="Retreat">The part that flies back out after an attack.</param>
+/// <param name="Bombard">The part that shells the ship from afar with a mortar.</param>
 /// <param name="OnSuccess">The phase that follows when the part succeeds; left out, this phase starts again.</param>
 /// <param name="OnMiss">The phase that follows when the part ends without success; left out, this phase starts again.</param>
 public sealed record EnemyPhase(
@@ -29,16 +30,21 @@ public sealed record EnemyPhase(
     [property: JsonPropertyName("signal")] SignalPart? Signal = null,
     [property: JsonPropertyName("rush")] RushPart? Rush = null,
     [property: JsonPropertyName("retreat")] RetreatPart? Retreat = null,
+    [property: JsonPropertyName("bombard")] BombardPart? Bombard = null,
     [property: JsonPropertyName("onSuccess")] string? OnSuccess = null,
     [property: JsonPropertyName("onMiss")] string? OnMiss = null)
 {
     /// <summary>The part it uses; null only for a phase the data checks would refuse, which then flies without input.</summary>
     [JsonIgnore]
-    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? (IPhasePart?)Retreat;
+    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? Retreat ?? (IPhasePart?)Bombard;
 
     /// <summary>True for a part that may fire the gun, so the enemy needs one.</summary>
     [JsonIgnore]
     public bool UsesGun => Standoff is not null || RunIn is not null;
+
+    /// <summary>True for a part that fires the mortar, so the enemy needs one.</summary>
+    [JsonIgnore]
+    public bool UsesMortar => Bombard is not null;
 
     /// <param name="name">How error messages name this entry, such as "enemies[1].phases[0]".</param>
     /// <param name="phases">All phases of the enemy, which the following phases must be among.</param>
@@ -63,6 +69,7 @@ public sealed record EnemyPhase(
             new("signal", Signal),
             new("rush", Rush),
             new("retreat", Retreat),
+            new("bombard", Bombard),
         ];
         var used = parts.Where(entry => entry.Part is not null).ToList();
         if (used.Count != 1)

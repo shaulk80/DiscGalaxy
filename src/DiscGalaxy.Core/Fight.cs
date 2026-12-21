@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// as their behavior steers them; enemies pass through each other, decision 0025), lets a ramming ship hit the
 /// targets it meets (<see cref="Ramming"/>), bumps ship and targets, takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
 /// and the missiles and applies theirs, flies the ship's shells or detonates them (<see cref="ShellFlight"/>), sets off the mines a target came near or whose time ran out (<see cref="MineField"/>), lets the targets' guns fire and their rounds hit (or, while Reflect runs, fly
-/// back as the ship's own, decision 0035), then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
+/// back as the ship's own, decision 0035) and their mortars' shells burst (<see cref="MortarFire"/>), then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
 /// <param name="Targets">The drones and enemies, in the order the fight plan lists them (<see cref="FightPlan.Targets"/>).</param>
@@ -72,6 +72,9 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
     /// <summary>The ship's shells in flight (<see cref="ShellFlight"/>, decision 0040).</summary>
     public IReadOnlyList<Shell> Shells { get; init; } = [];
+
+    /// <summary>The targets' mortar shells on their way to their marked spots (<see cref="MortarFire"/>, decision 0046).</summary>
+    public IReadOnlyList<MortarShell> HostileShells { get; init; } = [];
 
     /// <summary>The arena's energy and repair pickups, ready or on their way back (<see cref="PickupField"/>).</summary>
     public IReadOnlyList<Pickup> Pickups { get; init; } = [];
@@ -154,12 +157,14 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var mines = MineField.Step([.. Mines, .. volley.Mines], shells.Targets, deltaSeconds);
         var shipMove = volley.Ship.Motion.Position - Ship.Motion.Position;
         var hostile = HostileFire.Step(volley.Ship, shipMove, mines.Targets, HostileRounds, ship, arena, deltaSeconds);
-        IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits];
-        var portal = StepPortal(hostile.Ship, hostile.Targets, shipHits.Count > 0, arena.Portal, deltaSeconds);
-        var decided = new Fight(hostile.Ship, volley.Armament, hostile.Targets, [.. shots.Rounds, .. hostile.Reflected], missiles.Missiles, hostile.Rounds, seconds)
+        var mortars = MortarFire.Step(hostile.Ship, [.. HostileShells, .. hostile.Lobbed], ship, deltaSeconds);
+        IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits, .. mortars.ShipHits];
+        var portal = StepPortal(mortars.Ship, hostile.Targets, shipHits.Count > 0, arena.Portal, deltaSeconds);
+        var decided = new Fight(mortars.Ship, volley.Armament, hostile.Targets, [.. shots.Rounds, .. hostile.Reflected], missiles.Missiles, hostile.Rounds, seconds)
         {
             Mines = mines.Mines,
             Shells = shells.Shells,
+            HostileShells = mortars.Shells,
             Pickups = collected.Pickups,
             Damage = Damage.Add(shipHits),
             Portal = portal?.Portal,
@@ -169,7 +174,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var fight = decided with { BeamLoops = loops };
         var beam = FightCues.Beam(BeamLoops, fight.BeamLoops, fight.Ship.Motion.Position);
         var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null, ship.Signature?.Kind);
-        return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. shells.Hits, .. mines.Hits, .. hostile.Hits], burned.Beams, [.. missiles.Blasts, .. shells.Blasts, .. mines.Blasts], shipHits)
+        return new FightStep(fight, [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. shells.Hits, .. mines.Hits, .. hostile.Hits], burned.Beams, [.. missiles.Blasts, .. shells.Blasts, .. mines.Blasts, .. mortars.Blasts], shipHits)
         {
             Strikers = strikes.Strikers,
             Rams = ram.Hits,

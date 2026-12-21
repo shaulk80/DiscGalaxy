@@ -107,6 +107,19 @@ public abstract class StylePainter
     public abstract void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float size, float windUp, float? aimLine);
 
     /// <summary>
+    /// Draws the glow of an enemy's mortar in the middle of its hull while it winds up (<paramref name="windUp"/> from 0
+    /// to 1, 1 through the salvo). It has no line: the mortar lobs its shells to any side.
+    /// </summary>
+    /// <param name="size">Pixels from the enemy's center to its farthest corner.</param>
+    public abstract void DrawMortarGlow(CanvasItem canvas, Vector2 center, float size, float windUp);
+
+    /// <summary>Draws the spot where a hostile mortar's shell will burst: as wide as its blast, with the time left.</summary>
+    public abstract void DrawMortarMark(CanvasItem canvas, MortarShell shell);
+
+    /// <summary>Draws a hostile mortar's shell flying over the arena to its spot.</summary>
+    public abstract void DrawMortarShell(CanvasItem canvas, MortarShell shell);
+
+    /// <summary>
     /// Draws a raider's high-voltage strike: a white ring of the strike radius around its center that flashes and
     /// fades (<paramref name="progress"/> from 0 at the strike to 1).
     /// </summary>

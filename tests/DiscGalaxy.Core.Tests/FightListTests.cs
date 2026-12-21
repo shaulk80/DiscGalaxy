@@ -42,9 +42,21 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
+
+    /// <summary>The fighter with a mortar in place of its gun, and the phase that fires it in place of its own.</summary>
+    private const string MortarAndPhase = """
+        "mortar": {
+          "range": 500, "windUp": 0.5, "cooldown": 2, "shotInterval": 0.25, "flightSeconds": 1, "damage": 10, "blastRadius": 40,
+          "spots": [ { "lead": 0 }, { "lead": 1, "turn": -0.5, "apart": 50, "ahead": 30 } ]
+        },
+        "phases": [ { "name": "shell", "bombard": { "distance": 300, "clearance": 20 } } ],
+        "other": [
+        """;
+
+    private static readonly string Mortar = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", MortarAndPhase);
 
     private static readonly ArenaLayout Arena = TestArenas.OneAsteroid with { Drones = [new DronePlacement(0, 300, 10, 20)] };
 
@@ -155,6 +167,45 @@ public class FightListTests
     public void Raid_phases_with_a_bad_value_are_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Raider.Replace(good, bad)));
+
+        Assert.Equal($"Enemy data: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_mortar_and_its_phase()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Mortar));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        var mortar = Assert.IsType<MortarParameters>(kind.Mortar);
+        Assert.Equal([new MortarSpot(0), new MortarSpot(1, -0.5, 50, 30)], mortar.Spots);
+        Assert.Equal(new MortarParameters(500, 0.5, 2, 0.25, 1, 10, 40, mortar.Spots), mortar);
+        Assert.Equal([new EnemyPhase("shell", Bombard: new BombardPart(300, 20))], kind.Phases);
+    }
+
+    [Theory]
+    [InlineData("\"range\": 500", "\"range\": 0", "'enemies[0].mortar.range' must be a positive number.")]
+    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'enemies[0].mortar.windUp' must be a positive number.")]
+    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'enemies[0].mortar.cooldown' must be zero or a positive number.")]
+    [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'enemies[0].mortar.shotInterval' must be a positive number.")]
+    [InlineData("\"flightSeconds\": 1", "\"flightSeconds\": 0", "'enemies[0].mortar.flightSeconds' must be a positive number.")]
+    [InlineData("\"damage\": 10", "\"damage\": 0", "'enemies[0].mortar.damage' must be a positive number.")]
+    [InlineData("\"blastRadius\": 40", "\"blastRadius\": 0", "'enemies[0].mortar.blastRadius' must be a positive number.")]
+    [InlineData("\"spots\": [", "\"spots\": [], \"other\": [", "'enemies[0].mortar.spots' must be a list of at least one spot.")]
+    [InlineData("\"spots\": [", "\"spots\": null, \"other\": [", "'enemies[0].mortar.spots' must be a list of at least one spot.")]
+    [InlineData("\"lead\": 1", "\"lead\": 2", "'enemies[0].mortar.spots[1].lead' must be a number from 0 to 1.")]
+    [InlineData("\"turn\": -0.5", "\"turn\": -1.6", "'enemies[0].mortar.spots[1].turn' must be a number between minus and plus a quarter turn (pi / 2).")]
+    [InlineData("\"apart\": 50", "\"apart\": -1", "'enemies[0].mortar.spots[1].apart' must be zero or a positive number.")]
+    [InlineData("\"ahead\": 30", "\"ahead\": -1", "'enemies[0].mortar.spots[1].ahead' must be zero or a positive number.")]
+    [InlineData("\"turn\": -0.5, ", "", "'enemies[0].mortar.spots[1].apart' needs a 'turn', which says to which side.")]
+    [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 0, \"clearance\": 20", "'enemies[0].phases[0].bombard.distance' must be a positive number.")]
+    [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 300, \"clearance\": -1", "'enemies[0].phases[0].bombard.clearance' must be zero or a positive number.")]
+    [InlineData("\"mortar\": {", "\"unknown\": {", "'enemies[0].mortar' must be an object.")]
+    [InlineData("\"bombard\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'enemies[0].mortar' must be left out: no phase fires it.")]
+    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "'enemies[0]' must have only one of 'gun' and 'mortar'.")]
+    public void A_mortar_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Mortar.Replace(good, bad)));
 
         Assert.Equal($"Enemy data: {message}", catalog.Error);
     }

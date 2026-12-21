@@ -29,8 +29,8 @@ public interface ITarget
     /// <summary>How far its gun's signal before a shot has come, 0 to 1; 0 when it has no gun or the gun is idle.</summary>
     double WindUpFraction { get; }
 
-    /// <summary>Its gun's data, or null when it has none (a plain drone, a raider), so its signal is not a gun's wind-up.</summary>
-    GunParameters? GunData { get; }
+    /// <summary>Damage of one shot of its gun or mortar, or null when it has neither (a plain drone, a raider), so its signal is not a wind-up.</summary>
+    double? ShotDamage { get; }
 
     /// <summary>Hull left, 0 to 1.</summary>
     double Condition { get; }
@@ -71,7 +71,7 @@ public interface ITarget
     /// <param name="around">The player's ship after its own step, the other targets, the arena and the time.</param>
     ITarget Moved(Surroundings around, double deltaSeconds);
 
-    /// <summary>One step of its gun; a target without a gun, or a broken one, does not fire.</summary>
+    /// <summary>One step of its gun or mortar; a target without either, or a broken one, does not fire.</summary>
     /// <param name="ship">The player's ship after its step, its weapons and the bumps.</param>
     TargetShot Aimed(ShipState ship, double deltaSeconds);
 }

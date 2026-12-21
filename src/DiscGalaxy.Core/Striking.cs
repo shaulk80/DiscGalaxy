@@ -36,13 +36,6 @@ public static class Striking
 
     private static Vec2 HitPoint(Ship ship, StrikeHit strike, ShieldParameters shield)
     {
-        var center = ship.Motion.Position;
-        var toward = strike.Source - center;
-        if (!ship.Shield.On || toward.Length == 0)
-        {
-            return strike.Position;
-        }
-
-        return center + (toward * (shield.Radius / toward.Length));
+        return ship.Shield.On ? shield.RingPoint(ship.Motion.Position, strike.Source) : strike.Position;
     }
 }

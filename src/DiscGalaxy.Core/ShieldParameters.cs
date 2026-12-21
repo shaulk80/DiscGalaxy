@@ -24,6 +24,14 @@ public sealed record ShieldParameters(
     [property: JsonPropertyName("maxSeconds"), JsonRequired] double MaxSeconds,
     [property: JsonPropertyName("cooldown"), JsonRequired] double Cooldown)
 {
+    /// <summary>The point of the ring toward a hit's source, where a hit on the raised shield shows; the source itself when it is at the ship's center.</summary>
+    /// <param name="center">The ship's center.</param>
+    public Vec2 RingPoint(Vec2 center, Vec2 source)
+    {
+        var toward = source - center;
+        return toward.Length > 0 ? center + (toward * (Radius / toward.Length)) : source;
+    }
+
     /// <param name="hullReach">Pixels from the ship's center to the hull's farthest corner (<see cref="Polygon.Reach"/>).</param>
     internal string? Error(double hullReach)
     {

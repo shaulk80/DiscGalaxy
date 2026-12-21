@@ -11,4 +11,7 @@ public enum ShipAttack
 
     /// <summary>A raider's discharge at point-blank range (<see cref="ITarget.Strike"/>).</summary>
     Strike,
+
+    /// <summary>The burst of a mortar's shell (<see cref="MortarFire"/>).</summary>
+    Mortar,
 }
