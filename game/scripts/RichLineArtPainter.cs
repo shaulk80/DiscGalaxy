@@ -113,6 +113,11 @@ public abstract class RichLineArtPainter : LineArtPainter
         MissileArt.DrawHostile(canvas, missile);
     }
 
+    public override void DrawMendLink(CanvasItem canvas, Vector2 mender, Vector2 patient, float seconds)
+    {
+        MendArt.Draw(canvas, mender, patient, RepairRing, seconds);
+    }
+
     public override void DrawMine(CanvasItem canvas, MineLook mine)
     {
         MineArt.Draw(canvas, mine);

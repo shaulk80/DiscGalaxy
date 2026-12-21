@@ -18,6 +18,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Retreat">The part that flies back out after an attack.</param>
 /// <param name="Bombard">The part that shells the ship from afar with a mortar.</param>
 /// <param name="Skirmish">The part that circles the ship at a distance and launches missiles.</param>
+/// <param name="Mend">The part that repairs another enemy through a link.</param>
 /// <param name="OnSuccess">The phase that follows when the part succeeds; left out, this phase starts again.</param>
 /// <param name="OnMiss">The phase that follows when the part ends without success; left out, this phase starts again.</param>
 public sealed record EnemyPhase(
@@ -33,12 +34,13 @@ public sealed record EnemyPhase(
     [property: JsonPropertyName("retreat")] RetreatPart? Retreat = null,
     [property: JsonPropertyName("bombard")] BombardPart? Bombard = null,
     [property: JsonPropertyName("skirmish")] SkirmishPart? Skirmish = null,
+    [property: JsonPropertyName("mend")] MendPart? Mend = null,
     [property: JsonPropertyName("onSuccess")] string? OnSuccess = null,
     [property: JsonPropertyName("onMiss")] string? OnMiss = null)
 {
     /// <summary>The part it uses; null only for a phase the data checks would refuse, which then flies without input.</summary>
     [JsonIgnore]
-    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? Retreat ?? Bombard ?? (IPhasePart?)Skirmish;
+    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? Retreat ?? Bombard ?? Skirmish ?? (IPhasePart?)Mend;
 
     /// <summary>True for a part that may fire the gun, so the enemy needs one.</summary>
     [JsonIgnore]
@@ -77,6 +79,7 @@ public sealed record EnemyPhase(
             new("retreat", Retreat),
             new("bombard", Bombard),
             new("skirmish", Skirmish),
+            new("mend", Mend),
         ];
         var used = parts.Where(entry => entry.Part is not null).ToList();
         if (used.Count != 1)

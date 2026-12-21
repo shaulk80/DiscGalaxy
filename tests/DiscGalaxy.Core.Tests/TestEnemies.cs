@@ -232,5 +232,34 @@ public static class TestEnemies
         return new HostileMissile(position, heading, secondsLeft, Rockets.MissileHull, Rockets, new DamageSource(RosterShip.Enemy, Boat, ShipAttack.Missile), 0);
     }
 
+    /// <summary>The mender's link: to its own kind and the raider, within 200 px, after 1 s without a hit; 10 hull points a second for 5 s at most, from 60 px beside the patient.</summary>
+    public static readonly MendPart Mend = new(Kinds: ["mender", "raider"], Range: 200, Distance: 60, Delay: 1, PerSecond: 10, Clearance: 5, MaxSeconds: 5);
+
+    /// <summary>
+    /// The agile fighter with 40 hull points that does not repair itself; a mender can restore half of its damage. It runs in, mends, and breaks
+    /// away when there is nothing to mend or its link is cut.
+    /// </summary>
+    public static readonly EnemyKind Mender = Agile with
+    {
+        Id = "mender",
+        Name = "Test mender",
+        HullPoints = 40,
+        Repair = new RepairParameters(Delay: 0, PerSecond: 0, Share: 0.5),
+        Phases =
+        [
+            new EnemyPhase("run-in", RunIn: RunIn, OnSuccess: "mend", OnMiss: "mend"),
+            new EnemyPhase("mend", Mend: Mend, OnSuccess: "run-in", OnMiss: "break-away"),
+            new EnemyPhase("break-away", BreakAway: BreakAway, OnSuccess: "run-in", OnMiss: "run-in"),
+        ],
+    };
+
+    /// <summary>The mender at the position at rest, in the phase, after the damage (half of it can be restored) and so many seconds without a hit.</summary>
+    /// <param name="patient">Whom it mends already; null for no one yet.</param>
+    public static Enemy MenderAt(Vec2 position, string phase = "mend", double damage = 0, double calm = 9, int? patient = null, bool linked = false)
+    {
+        var state = new PhaseState(IndexOf(Mender, phase), 0.5, Patient: patient, Linked: linked);
+        return new Enemy(Mender, new ShipState(position, Vec2.Zero, 0), Mender.HullPoints - damage, Repair: new RepairState(calm, damage / 2), Phase: state);
+    }
+
     public static readonly EnemyCatalog Catalog = new([Fighter]);
 }

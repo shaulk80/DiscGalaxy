@@ -24,6 +24,9 @@ public partial class LoadoutPanel : VBoxContainer
 
     private const int ColumnSeparation = 48;
 
+    /// <summary>Pixels between the fights, the hulls and the slots; as tight as it is so that nine rows of fights fit a 720-pixel-high window.</summary>
+    private const int RowSeparation = 12;
+
     private FightListView? _fightList;
 
     private EnemyPreview? _preview;
@@ -73,7 +76,7 @@ public partial class LoadoutPanel : VBoxContainer
     public override void _Ready()
     {
         Name = NodeName;
-        AddThemeConstantOverride("separation", 24);
+        AddThemeConstantOverride("separation", RowSeparation);
         if (_groups.Count > 0)
         {
             AddChild(CreateFightRow());

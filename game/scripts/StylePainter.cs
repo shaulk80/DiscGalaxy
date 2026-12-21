@@ -91,7 +91,7 @@ public abstract class StylePainter
 
     /// <summary>
     /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows the hull
-    /// it has left around its center (<paramref name="condition"/>, 0 to 1), in another color while it repairs itself;
+    /// it has left around its center (<paramref name="condition"/>, 0 to 1), in another color while it is repaired;
     /// a flashing one was just hit. Its nose points along <paramref name="heading"/> (radians). The kind's id
     /// (enemies.json) lets a style draw each kind its own way.
     /// </summary>
@@ -118,6 +118,10 @@ public abstract class StylePainter
 
     /// <summary>Draws a hostile mortar's shell flying over the arena to its spot.</summary>
     public abstract void DrawMortarShell(CanvasItem canvas, MortarShell shell);
+
+    /// <summary>Draws the link through which a mender repairs another enemy (decision 0048), from the mender's center to its patient's.</summary>
+    /// <param name="seconds">The arena's clock, for what runs along the link; it stops in the tactical pause.</param>
+    public abstract void DrawMendLink(CanvasItem canvas, Vector2 mender, Vector2 patient, float seconds);
 
     /// <summary>
     /// Draws a raider's high-voltage strike: a white ring of the strike radius around its center that flashes and

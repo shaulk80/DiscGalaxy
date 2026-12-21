@@ -47,6 +47,14 @@ public sealed record EnemyCatalog(
         }
 
         var repeated = Enemies.GroupBy(kind => kind.Id).FirstOrDefault(group => group.Count() > 1);
-        return repeated is null ? null : $"The id '{repeated.Key}' is used by more than one enemy.";
+        return repeated is null ? PatientsError() : $"The id '{repeated.Key}' is used by more than one enemy.";
+    }
+
+    /// <summary>Every kind a mender names (<see cref="MendPart.Kinds"/>) must be in the catalog and have a "repair" object, or there is nothing to restore.</summary>
+    private string? PatientsError()
+    {
+        var patients = Enemies.SelectMany(kind => kind.Phases.SelectMany(phase => phase.Mend?.Kinds ?? []).Select(patient => new { Mender = kind.Id, Patient = patient }));
+        var wrong = patients.FirstOrDefault(entry => Find(entry.Patient)?.Repair is null);
+        return wrong is null ? null : $"'{wrong.Mender}' mends '{wrong.Patient}', which is not an enemy with a 'repair' object.";
     }
 }
