@@ -15,7 +15,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - Issues #97 (art settings, F9, 0049) and #98 (one file per enemy, 0050) done.
 - M10 task 4 (looks and sounds, 0051) done 2026-12-21.
-- **M10 task 5** (mixed and random fights, 0052) done 2026-12-21, hand test ok. **Next:** agree on a custom fight (owner's idea), then task 6.
+- **M10 task 5** (mixed and random fights, 0052) done 2026-12-21, PR #104. **Next session: task 5b**, custom fight (`docs/plan.md`), then task 6.
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
