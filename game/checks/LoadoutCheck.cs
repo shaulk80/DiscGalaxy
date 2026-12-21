@@ -11,7 +11,8 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the loadout screen (M8 task 11, decision 0039), run headless by scripts/build.ps1: starts the real main
 /// scene and opens the session screen; checks a card per hull of hulls.json, in order, with its name, hull points,
 /// speed, signature and slots by mount, the first hull's card pressed; picks each hull in turn and checks that each of
-/// its slots offers exactly the weapons that fit it, set to its starting weapon, with every button inside the view; then picks weapons for two hulls and
+/// its slots offers exactly the weapons that fit it, set to its starting weapon, with every button inside the view; picks
+/// each fight in turn, whose preview must lie inside the view too and leave every button where it was; then picks weapons for two hulls and
 /// checks that each hull keeps its own, also after going back to the main menu and to the session screen again. The difficulty starts as Easy; the check picks
 /// Hard, finds it kept on the second visit, and launches an enemy fight, whose enemies must have their values at Hard.
 /// Exits with code 0 when every step passed, 1 otherwise.
@@ -87,6 +88,7 @@ public partial class LoadoutCheck : Node
             && ExpectTheDifficulty(Difficulty.Easy)
             && PickTheDifficulty(Difficulty.Hard)
             && await ExpectEachHullsSlots()
+            && await ExpectEachFightInView()
             && MakePicks()
             && await ExpectPicksKept("on the same screen")
             && await Press(Key.Escape, Screen.MainMenu)
@@ -197,7 +199,7 @@ public partial class LoadoutCheck : Node
             }
 
             CheckTools.SaveShot(_screen!, $"loadout-{hull.Id}");
-            if (!ExpectTheButtonsInView(hull.Id))
+            if (!ExpectTheButtonsInView($"{hull.Id} picked"))
             {
                 return false;
             }
@@ -207,12 +209,43 @@ public partial class LoadoutCheck : Node
     }
 
     /// <summary>Every button of the screen lies whole in the view: a long fight list must not push the slots or Launch out of it.</summary>
-    private bool ExpectTheButtonsInView(string hullId)
+    private bool ExpectTheButtonsInView(string when)
     {
-        var view = new Rect2(Vector2.Zero, _screen!.Size);
-        var buttons = _router!.FindChildren("*", nameof(BaseButton), true, false).OfType<BaseButton>().Where(button => button.IsVisibleInTree()).ToList();
-        var outside = buttons.Where(button => !view.Encloses(button.GetGlobalRect())).Select(button => button is Button named ? named.Text : button.Name.ToString()).ToList();
-        return CheckTools.Report(buttons.Count > 0 && outside.Count == 0, $"View: {buttons.Count} buttons with {hullId} picked, outside it: {(outside.Count == 0 ? "none" : string.Join(", ", outside))}.");
+        var buttons = VisibleButtons();
+        var outside = buttons.Where(button => !IsInView(button)).Select(button => button is Button named ? named.Text : button.Name.ToString()).ToList();
+        return CheckTools.Report(buttons.Count > 0 && outside.Count == 0, $"View: {buttons.Count} buttons with {when}, outside it: {(outside.Count == 0 ? "none" : string.Join(", ", outside))}.");
+    }
+
+    /// <summary>Picks each fight: its preview lies whole in the view, and every button stays where it was with the first one picked.</summary>
+    private async Task<bool> ExpectEachFightInView()
+    {
+        var fights = DataFiles.LoadFightList().Value?.Fights ?? [];
+        var places = VisibleButtons().Select(button => button.GetGlobalRect()).ToList();
+        foreach (var fight in fights)
+        {
+            Panel()?.PickFight(fight.Id);
+            await CheckTools.WaitFrames(this, FramesBetweenSteps);
+            CheckTools.SaveShot(_screen!, $"fight-{fight.Id}");
+            var preview = Panel()?.FindChild(EnemyPreview.NodeName, true, false) as EnemyPreview;
+            var stays = VisibleButtons().Select(button => button.GetGlobalRect()).SequenceEqual(places);
+            var shows = CheckTools.Report(preview is not null && IsInView(preview) && stays, $"View: {fight.Id} picked, its preview of {preview?.Shown.Count} rows at {preview?.GetGlobalRect()}, the buttons stay in place: {stays}.");
+            if (!shows || !ExpectTheButtonsInView($"{fight.Id} picked"))
+            {
+                return false;
+            }
+        }
+
+        return CheckTools.Report(fights.Count > 0, $"View: {fights.Count} fights picked.");
+    }
+
+    private List<BaseButton> VisibleButtons()
+    {
+        return [.. _router!.FindChildren("*", nameof(BaseButton), true, false).OfType<BaseButton>().Where(button => button.IsVisibleInTree())];
+    }
+
+    private bool IsInView(Control control)
+    {
+        return new Rect2(Vector2.Zero, _screen!.Size).Encloses(control.GetGlobalRect());
     }
 
     private bool ExpectTheSlots(ShipParameters hull, IReadOnlyList<string> weaponIds)

@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The hulls of the session screen, a card each in the order of hulls.json (<see cref="HullCard"/>), all icons at one
-/// scale; the picked hull's card is pressed. Pressing a card reports its hull's id. <see cref="Setup"/> comes before
+/// scale, together as wide as the screen's other rows; the picked hull's card is pressed. Pressing a card reports its hull's id. <see cref="Setup"/> comes before
 /// the cards enter the tree.
 /// </summary>
 public partial class HullCards : HBoxContainer
@@ -46,7 +46,7 @@ public partial class HullCards : HBoxContainer
         var reach = HullIcon.Reach(_hulls);
         foreach (var hull in _hulls)
         {
-            var card = new HullCard();
+            var card = new HullCard { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             card.Setup(hull, reach, _picked);
             card.SetPressedNoSignal(hull.Id == _hullId);
             card.Pressed += () => HullPicked?.Invoke(hull.Id);

@@ -12,6 +12,7 @@
     { "x": 52, "y": -64 }
   ],
   "hullPoints": 360,
+  "cost": 6,
   "mass": 5,
   "flight": {
     "acceleration": 120,

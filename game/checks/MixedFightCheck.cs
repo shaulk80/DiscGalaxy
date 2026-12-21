@@ -7,20 +7,20 @@ using Godot;
 namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
-/// UI check of the largest mixed fight, run headless by scripts/build.ps1: the arena is set up with the war party of
-/// fights.json (a gunship, a raider and pirates), as the loadout screen's fight list does, and the ship waits at its
-/// start. The fight must hold enemies of three kinds; within 20 s, or until the ship is lost, every enemy must have
+/// UI check of the largest mixed fights, run headless by scripts/build.ps1: the arena is set up with the war party of
+/// fights.json (a gunship, a raider and pirates), then with the siege party (a mortar, a rocket boat and menders), as the
+/// loadout screen's fight list does, and the ship waits at its start. Each fight must hold enemies of three kinds; within 20 s, or until the ship is lost, every enemy must have
 /// flown off its start, at least two kinds must have hurt the ship, no regroup of the pirates may have waited out its
 /// phase time for a mate held up, and two pirates' centers may come nearer than 10 px in at most 1 of 100 frames
 /// (enemies fly through each other, mates slide aside, decision 0025). Run in a window with
-/// "-- --shots=&lt;folder&gt;", it saves the screen 4 s and 8 s in as mixed-4s.png and mixed-8s.png. Exit code 0 on
+/// "-- --shots=&lt;folder&gt;", it saves the screen 4 s and 8 s into each, such as war-party-4s.png. Exit code 0 on
 /// success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class MixedFightCheck : Node
 {
     private const string ArenaScenePath = "res://scenes/Arena.tscn";
 
-    private const string MixedFight = "war-party";
+    private static readonly string[] MixedFights = ["war-party", "siege-party"];
 
     private const int WarmupFrames = 10;
 
@@ -36,19 +36,25 @@ public partial class MixedFightCheck : Node
     /// <summary>A regroup that ends this near its phase time, in seconds (a few frames), counts as waited out.</summary>
     private const double WaitMargin = 0.1;
 
-    private static readonly Dictionary<int, string> Shots = new() { [240] = "mixed-4s", [480] = "mixed-8s" };
+    private static readonly Dictionary<int, string> Shots = new() { [240] = "4s", [480] = "8s" };
 
     private SubViewport? _screen;
 
     public override async void _Ready()
     {
-        _screen = CheckTools.AddGameViewport(this);
-        var passed = await RunSteps();
+        var passed = true;
+        for (var index = 0; passed && index < MixedFights.Length; index++)
+        {
+            _screen = CheckTools.AddGameViewport(this);
+            passed = await RunSteps(MixedFights[index]);
+            CheckTools.CloseViewport(_screen);
+        }
+
         GD.Print(passed ? "Mixed fight check passed." : "Mixed fight check FAILED.");
         GetTree().Quit(passed ? 0 : 1);
     }
 
-    private async Task<bool> RunSteps()
+    private async Task<bool> RunSteps(string fightId)
     {
         var arena = GD.Load<PackedScene>(ArenaScenePath)?.Instantiate<ArenaScreen>();
         var fight = arena?.GetNodeOrNull<FightNode>("Fight");
@@ -58,17 +64,17 @@ public partial class MixedFightCheck : Node
             return false;
         }
 
-        arena.Setup(null, MixedFight);
+        arena.Setup(null, fightId);
         _screen!.AddChild(arena);
         await CheckTools.WaitPhysicsFrames(this, WarmupFrames);
         var starts = Enemies(fight).Select(enemy => enemy.Position).ToList();
         var kinds = Enemies(fight).Select(enemy => enemy.Kind.Id).Distinct().Count();
-        if (!CheckTools.Report(kinds == 3, $"The {MixedFight} fight holds {starts.Count} enemies of {kinds} kind(s); it must hold three kinds."))
+        if (!CheckTools.Report(kinds == 3, $"The {fightId} fight holds {starts.Count} enemies of {kinds} kind(s); it must hold three kinds."))
         {
             return false;
         }
 
-        var watch = await Watch(fight);
+        var watch = await Watch(fight, fightId);
         return EveryEnemyFlew(fight, starts) && SeveralKindsHurtTheShip(fight) && MatesFlewFree(watch);
     }
 
@@ -83,7 +89,7 @@ public partial class MixedFightCheck : Node
         return [.. Enemies(fight).Where(enemy => !enemy.IsBroken && enemy.Kind.FliesInSwarm)];
     }
 
-    private async Task<Watched> Watch(FightNode fight)
+    private async Task<Watched> Watch(FightNode fight, string fightId)
     {
         var watch = new Watched(0, 0, 0, 0);
         while (watch.Frames < MaxFrames && fight.State?.Outcome is null)
@@ -93,7 +99,7 @@ public partial class MixedFightCheck : Node
             watch = watch.After(before, Swarm(fight));
             if (Shots.TryGetValue(watch.Frames, out var name))
             {
-                CheckTools.SaveShot(_screen!, name);
+                CheckTools.SaveShot(_screen!, $"{fightId}-{name}");
             }
         }
 

@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The rules of a random fight, the "random" object of a fight in game/data/fights.json (decision 0024): it spends a
 /// budget on enemies of the kinds it lists, each costing its "cost" from game/data/enemies, at most "most" of a
-/// kind, and starts each kind's group at a random spot between <see cref="Nearest"/> and <see cref="Farthest"/> from
+/// kind and a "pack" at a time, and starts each kind's group at a random spot between <see cref="Nearest"/> and <see cref="Farthest"/> from
 /// the ship, clear of the wall, the asteroids and the other groups. A seed decides it all (<see cref="Draw"/>).
 /// </summary>
 /// <param name="Budget">What the fight spends on enemies; it picks until no kind it may still add fits what is left.</param>
@@ -70,7 +70,7 @@ public sealed record RandomFight(
             return $"'{name}.kinds' lists '{repeated.Key}' more than once.";
         }
 
-        var cheapest = Kinds.Min(kind => catalog.Find(kind.Enemy)?.Cost ?? double.PositiveInfinity);
-        return cheapest <= Budget ? null : $"'{name}.budget' must pay for at least one enemy of its kinds.";
+        var cheapest = Kinds.Min(kind => kind.PackCost(catalog));
+        return cheapest <= Budget ? null : $"'{name}.budget' must pay for at least one enemy of its kinds, or one pack.";
     }
 }

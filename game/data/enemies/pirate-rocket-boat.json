@@ -21,6 +21,7 @@
     { "x": 14, "y": 9 }
   ],
   "hullPoints": 100,
+  "cost": 5,
   "flight": {
     "acceleration": 500,
     "brakeDeceleration": 500,
@@ -35,7 +36,7 @@
   "launcher": {
     "sound": "rocket-launch",
     "windUpSound": "rocket-wind-up",
-    "range": 1200,
+    "range": 800,
     "windUp": 1.0,
     "cooldown": 3.0,
     "damage": 15,

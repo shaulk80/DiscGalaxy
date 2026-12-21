@@ -8,14 +8,17 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The fight list of the session screen: each group's name, then a button per fight in it; one fight is picked at a
-/// time. Pressing a fight's button reports the fight. The groups fill two columns, so the list fits a 720-pixel-high
-/// window: whole groups go into the first, the rest into the second, split where the taller column is shortest.
+/// time. Pressing a fight's button reports the fight. The groups fill up to three columns, so the list fits a
+/// 720-pixel-high window: whole groups in their order, split where the tallest column is shortest.
 /// </summary>
 public partial class FightListView : HBoxContainer
 {
     private const int ColumnSeparation = 24;
 
-    private static readonly Vector2 ButtonSize = new(260, 0);
+    private const int MaxColumns = 3;
+
+    /// <summary>Just wide enough for the longest fight name, so three columns and the preview fit a 1280-pixel-wide window.</summary>
+    private static readonly Vector2 ButtonSize = new(230, 0);
 
     private readonly ButtonGroup _picked = new();
 
@@ -39,15 +42,41 @@ public partial class FightListView : HBoxContainer
     public override void _Ready()
     {
         AddThemeConstantOverride("separation", ColumnSeparation);
-        var first = FirstColumnGroups();
-        FillColumn(_groups.Take(first));
-        FillColumn(_groups.Skip(first));
+        foreach (var column in Columns())
+        {
+            FillColumn(column);
+        }
     }
 
-    /// <summary>How many groups go into the first column, so the taller of the two is as short as it can be.</summary>
-    private int FirstColumnGroups()
+    /// <summary>The groups of each column: at most <see cref="MaxColumns"/>, the tallest as short as it can be.</summary>
+    private List<List<FightGroupPreview>> Columns()
     {
-        return Enumerable.Range(1, Math.Max(1, _groups.Count)).MinBy(count => Math.Max(_groups.Take(count).Sum(Rows), _groups.Skip(count).Sum(Rows)));
+        var maxRows = _groups.Select(Rows).DefaultIfEmpty().Max();
+        var columns = ColumnsOf(maxRows);
+        while (columns.Count > MaxColumns)
+        {
+            maxRows++;
+            columns = ColumnsOf(maxRows);
+        }
+
+        return columns;
+    }
+
+    /// <summary>As many columns as the groups need when none has more rows than that; no single group may have more.</summary>
+    private List<List<FightGroupPreview>> ColumnsOf(int maxRows)
+    {
+        var columns = new List<List<FightGroupPreview>>();
+        foreach (var group in _groups)
+        {
+            if (columns.Count == 0 || columns[^1].Sum(Rows) + Rows(group) > maxRows)
+            {
+                columns.Add([]);
+            }
+
+            columns[^1].Add(group);
+        }
+
+        return columns;
     }
 
     private void FillColumn(IEnumerable<FightGroupPreview> groups)
