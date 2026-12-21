@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// A mortar, the "mortar" object of an enemy in game/data/enemies.json (the Brakk mortar, decision 0046). After a
+/// A mortar, the "mortar" object of an enemy in game/data/enemies (the Brakk mortar, decision 0046). After a
 /// visible wind-up it lobs a salvo, a shell for each of its <see cref="Spots"/>, one after another. Each shell marks the
 /// spot where it will land, flies over everything on its way, and bursts there after <see cref="FlightSeconds"/>
 /// (<see cref="MortarFire"/>). Its own blasts do not hurt it, so it shells a ship right beside it too.
@@ -49,7 +49,7 @@ public sealed record MortarParameters(
         return ship.Position + Spots[shot].Offset(path, speed * FlightSeconds * aimLead);
     }
 
-    /// <param name="name">How error messages name this object, such as "enemies[3].mortar".</param>
+    /// <param name="name">How error messages name this object, such as "mortar".</param>
     internal string? Error(string name)
     {
         return DataChecks.Positive($"{name}.range", Range)

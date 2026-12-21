@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Parts of a hull outline picked by angle, seen from the hull's origin (its center): the shielded front of a gunship
 /// (<see cref="FrontShieldParameters.Edge"/>) and how far a ripple runs along it. The outline must be star-shaped
-/// around the origin, so that each ray from it crosses the outline once, as every hull in enemies.json is.
+/// around the origin, so that each ray from it crosses the outline once, as every hull in game/data/enemies is.
 /// </summary>
 public static class OutlineArc
 {

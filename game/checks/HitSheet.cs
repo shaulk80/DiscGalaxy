@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 /// A sheet for a look at the hits and kills (<see cref="HitCheck"/>), drawn by the style's painter on the arena's
 /// background, each row at several ages: a pirate's kill and a raider's, a missile's shockwave, sparks from an
 /// autocannon round and a gunship's round, a hit rippling on the player's shield and on the gunship's shielded front
-/// (its hull from enemies.json, at <see cref="GunshipScale"/>).
+/// (its hull from data/enemies, at <see cref="GunshipScale"/>).
 /// </summary>
 public partial class HitSheet : Node2D
 {
@@ -26,7 +26,7 @@ public partial class HitSheet : Node2D
     /// <summary>The effects' ages, as shares of their time.</summary>
     private static readonly float[] Ages = [0.02f, 0.12f, 0.3f, 0.5f, 0.75f];
 
-    /// <summary>Hull reach of a pirate fighter and of a raider (enemies.json); a gunship's, 110, would fill the sheet.</summary>
+    /// <summary>Hull reach of a pirate fighter and of a raider (data/enemies); a gunship's, 110, would fill the sheet.</summary>
     private static readonly float[] KillSizes = [30, 48];
 
     public override void _Draw()

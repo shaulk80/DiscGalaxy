@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Holding off at a middle distance: the "standoff" part of a phase in game/data/enemies.json (the Brakk gunship). The
+/// Holding off at a middle distance: the "standoff" part of a phase in game/data/enemies (the Brakk gunship). The
 /// enemy closes in while the ship is farther than <see cref="KeepDistance"/> and brakes nearer, steering around
 /// asteroids (<see cref="StandoffPilot"/>). Its gun winds up whenever the ship is within range and the lead point
 /// within the fire cone. With a <see cref="MissileReaction"/> it guards against a missile locked on it: until the

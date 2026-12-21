@@ -47,7 +47,7 @@ Tasks (one pull request each):
 
 Before task 4: two issues, each in a session and a pull request of its own; scope and "done when" are in the issue:
 - #97 first. Done 2026-12-21, hand test ok (decision 0049): art settings in `game/data/art/`, one file per effect, and F9 reloads them in the running fight, so the looks of task 4 are tuned without a rebuild. The shot colors and the mortar have moved; the menders' link (`MendArt.cs`) is a good third, in task 4.
-- #98 second: `enemies.json` split into one file per enemy, with the folder loader of #97. Before M11 at the latest; it does not block task 4.
+- #98 second. Done 2026-12-21 (decision 0050): `enemies.json` split into `game/data/enemies/`, one file per enemy, named by its id; no value changed.
 
 4. Looks and sounds of the kept ships: sprites from candidate outlines, effects, sounds (Stable Audio first); the owner picks. The menders' link has no sound yet.
 5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list (9 to 15 entries) fits 1280 x 720 (full now: nine rows a column).

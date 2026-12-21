@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Where one shell of a mortar's salvo is meant to land, seen from the ship as the shell is lobbed: an entry of
-/// <see cref="MortarParameters.Spots"/> in game/data/enemies.json. A ship that circles gets off its present path by an
+/// <see cref="MortarParameters.Spots"/> in game/data/enemies. A ship that circles gets off its present path by an
 /// angle that depends on how hard it steers, hardly on its speed, so a spot beside the path is given as an angle too.
 /// </summary>
 /// <param name="Lead">How much of the ship's motion until the burst it counts in, 0 to 1: 0 is where the ship is, 1 where a ship that flies straight on will be.</param>
@@ -28,7 +28,7 @@ public sealed record MortarSpot(
         return (path * along) + (path.Rotated(Math.PI / 2) * beside);
     }
 
-    /// <param name="name">How error messages name this entry, such as "enemies[3].mortar.spots[0]".</param>
+    /// <param name="name">How error messages name this entry, such as "mortar.spots[0]".</param>
     internal string? Error(string name)
     {
         return DataChecks.Fraction($"{name}.lead", Lead)

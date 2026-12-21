@@ -12,3 +12,4 @@ Date: 2026-12-19. M9 task 4, following the ground rules and the owner's answers 
 - **Loadout screen:** three buttons under "Difficulty", right of the weapon slots, so the screen does not grow taller. The pick starts as Easy and holds for the session, like the fight and the hangar.
 - **Rejected:** a file per level (the same enemy in three places); factors per level, such as "wind-up x 0.8" for all enemies (the plan wants values per enemy, and a factor hides the number that is played); `aimLead` on the gun (the raider has none, and a turret shares that object).
 - **Revisit when:** a hull gets a fourth slot (no room beside it for the difficulty), or M13 wants a level to change an enemy's phases themselves.
+- **Changed by 0050 (issue #98):** each enemy has its own file, so errors name the file and `levels.hard.gun.windUp`, without `enemies[0]`.

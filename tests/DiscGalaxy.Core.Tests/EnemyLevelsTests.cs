@@ -3,7 +3,7 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Core.Tests;
 
-/// <summary>The "levels" of an enemy in game/data/enemies.json (decision 0042), on the <see cref="TestEnemies"/> written out as data.</summary>
+/// <summary>The "levels" of an enemy in game/data/enemies (decision 0042), on the <see cref="TestEnemies"/> written out as data.</summary>
 public class EnemyLevelsTests
 {
     private const string FighterLevels = """
@@ -16,7 +16,7 @@ public class EnemyLevelsTests
     private static Result<EnemyCatalog> Parse(EnemyKind kind, string levels)
     {
         var leveled = kind with { Levels = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(levels) };
-        return EnemyCatalog.Parse(JsonSerializer.Serialize(new EnemyCatalog([leveled])));
+        return EnemyCatalog.Parse([new DataFile($"{kind.Id}.json", JsonSerializer.Serialize(leveled))]);
     }
 
     private static EnemyKind FighterAt(Difficulty difficulty)
@@ -74,36 +74,36 @@ public class EnemyLevelsTests
     }
 
     [Theory]
-    [InlineData("[]", "'enemies[0].levels.hard.mortar.spots' must be a list of at least one spot.")]
-    [InlineData("""[ { "lead": 2 } ]""", "'enemies[0].levels.hard.mortar.spots[0].lead' must be a number from 0 to 1.")]
+    [InlineData("[]", "'levels.hard.mortar.spots' must be a list of at least one spot.")]
+    [InlineData("""[ { "lead": 2 } ]""", "'levels.hard.mortar.spots[0].lead' must be a number from 0 to 1.")]
     public void A_level_with_bad_spots_is_refused(string spots, string message)
     {
         var error = Parse(TestEnemies.Mortar, $$"""{ "hard": { "mortar": { "spots": {{spots}} } } }""").Error;
 
-        Assert.Equal($"Enemy data: {message}", error);
+        Assert.Equal($"Enemy file mortar.json: {message}", error);
     }
 
     [Theory]
-    [InlineData("""{ "easy": {} }""", "'enemies[0].levels' names 'easy', which is not a level with values of its own (normal, hard).")]
-    [InlineData("""{ "hard": null }""", "'enemies[0].levels.hard' must be an object.")]
-    [InlineData("""{ "hard": { "id": "other" } }""", "'enemies[0].levels.hard.id' must be left out: it is the same at every level.")]
-    [InlineData("""{ "hard": { "hull": [] } }""", "'enemies[0].levels.hard.hull' must be left out: it is the same at every level.")]
-    [InlineData("""{ "normal": { "hullPoints": 30 } }""", "'enemies[0].levels.normal.hullPoints' must be left out: it is the same at every level.")]
-    [InlineData("""{ "hard": { "cost": 3 } }""", "'enemies[0].levels.hard.cost' must be left out: it is the same at every level.")]
-    [InlineData("""{ "hard": { "gun": { "windup": 0.4 } } }""", "'enemies[0].levels.hard.gun.windup' is not a value of an enemy.")]
-    [InlineData("""{ "hard": { "gun": null } }""", "'enemies[0].levels.hard.gun' must have a value, or be left out to keep the enemy's own.")]
-    [InlineData("""{ "hard": { "gun": 5 } }""", "'enemies[0].levels.hard.gun' must be an object.")]
-    [InlineData("""{ "hard": { "gun": { "windUp": 0 } } }""", "'enemies[0].levels.hard.gun.windUp' must be a positive number.")]
-    [InlineData("""{ "hard": { "aimLead": 1.1 } }""", "'enemies[0].levels.hard.aimLead' must be a number from 0 to 1.")]
-    [InlineData("""{ "hard": { "phases": [] } }""", "'enemies[0].levels.hard.phases' must be an object that names the phases it changes.")]
-    [InlineData("""{ "hard": { "phases": { "rush": {} } } }""", "'enemies[0].levels.hard.phases' names 'rush', which is not a phase of this enemy.")]
-    [InlineData("""{ "hard": { "phases": { "run-in": { "runIn": { "cone": 1 } } } } }""", "'enemies[0].levels.hard.phases.run-in.runIn.cone' is not a value of an enemy.")]
-    [InlineData("""{ "hard": { "phases": { "run-in": { "runIn": { "fireCone": 0 } } } } }""", "'enemies[0].levels.hard.phases[0].runIn.fireCone' must be a positive number.")]
-    [InlineData("""{ "hard": { "phases": { "regroup": { "regroup": { "scatter": { "missileReaction": -1, "speed": 100 } } } } } }""", "'enemies[0].levels.hard.phases[2].regroup.scatter.missileReaction' must be zero or a positive number.")]
-    [InlineData("""{ "hard": { "phases": { "regroup": { "regroup": { "scatter": { "missileReaction": 0.2, "speed": 0 } } } } } }""", "'enemies[0].levels.hard.phases[2].regroup.scatter.speed' must be a positive number.")]
+    [InlineData("""{ "easy": {} }""", "'levels' names 'easy', which is not a level with values of its own (normal, hard).")]
+    [InlineData("""{ "hard": null }""", "'levels.hard' must be an object.")]
+    [InlineData("""{ "hard": { "id": "other" } }""", "'levels.hard.id' must be left out: it is the same at every level.")]
+    [InlineData("""{ "hard": { "hull": [] } }""", "'levels.hard.hull' must be left out: it is the same at every level.")]
+    [InlineData("""{ "normal": { "hullPoints": 30 } }""", "'levels.normal.hullPoints' must be left out: it is the same at every level.")]
+    [InlineData("""{ "hard": { "cost": 3 } }""", "'levels.hard.cost' must be left out: it is the same at every level.")]
+    [InlineData("""{ "hard": { "gun": { "windup": 0.4 } } }""", "'levels.hard.gun.windup' is not a value of an enemy.")]
+    [InlineData("""{ "hard": { "gun": null } }""", "'levels.hard.gun' must have a value, or be left out to keep the enemy's own.")]
+    [InlineData("""{ "hard": { "gun": 5 } }""", "'levels.hard.gun' must be an object.")]
+    [InlineData("""{ "hard": { "gun": { "windUp": 0 } } }""", "'levels.hard.gun.windUp' must be a positive number.")]
+    [InlineData("""{ "hard": { "aimLead": 1.1 } }""", "'levels.hard.aimLead' must be a number from 0 to 1.")]
+    [InlineData("""{ "hard": { "phases": [] } }""", "'levels.hard.phases' must be an object that names the phases it changes.")]
+    [InlineData("""{ "hard": { "phases": { "rush": {} } } }""", "'levels.hard.phases' names 'rush', which is not a phase of this enemy.")]
+    [InlineData("""{ "hard": { "phases": { "run-in": { "runIn": { "cone": 1 } } } } }""", "'levels.hard.phases.run-in.runIn.cone' is not a value of an enemy.")]
+    [InlineData("""{ "hard": { "phases": { "run-in": { "runIn": { "fireCone": 0 } } } } }""", "'levels.hard.phases[0].runIn.fireCone' must be a positive number.")]
+    [InlineData("""{ "hard": { "phases": { "regroup": { "regroup": { "scatter": { "missileReaction": -1, "speed": 100 } } } } } }""", "'levels.hard.phases[2].regroup.scatter.missileReaction' must be zero or a positive number.")]
+    [InlineData("""{ "hard": { "phases": { "regroup": { "regroup": { "scatter": { "missileReaction": 0.2, "speed": 0 } } } } } }""", "'levels.hard.phases[2].regroup.scatter.speed' must be a positive number.")]
     public void A_level_with_a_bad_change_is_refused_with_its_name(string levels, string message)
     {
-        Assert.Equal($"Enemy data: {message}", Parse(TestEnemies.Fighter, levels).Error);
+        Assert.Equal($"Enemy file fighter.json: {message}", Parse(TestEnemies.Fighter, levels).Error);
     }
 
     [Theory]
@@ -114,7 +114,7 @@ public class EnemyLevelsTests
     {
         var error = Parse(TestEnemies.Gunship, $$"""{ "hard": { "phases": { "stand-off": { "standoff": {{standoff}} } } } }""").Error;
 
-        Assert.Equal($"Enemy data: 'enemies[0].levels.hard.phases[0].standoff.{message}", error);
+        Assert.Equal($"Enemy file gunship.json: 'levels.hard.phases[0].standoff.{message}", error);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class EnemyLevelsTests
     {
         var error = Parse(TestEnemies.Raider, """{ "hard": { "phases": { "hold": { "hold": { "shieldWait": { "shieldReaction": 0.3, "maxSeconds": -1 } } } } } }""").Error;
 
-        Assert.Equal("Enemy data: 'enemies[0].levels.hard.phases[0].hold.shieldWait.maxSeconds' must be a positive number.", error);
+        Assert.Equal("Enemy file raider.json: 'levels.hard.phases[0].hold.shieldWait.maxSeconds' must be a positive number.", error);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public class EnemyLevelsTests
     {
         var error = Parse(TestEnemies.Fighter, """{ "hard": { "gun": { "windUp": "short" } } }""").Error;
 
-        Assert.StartsWith("Enemy data: 'enemies[0].levels.hard' has a value of the wrong kind: ", error);
+        Assert.StartsWith("Enemy file fighter.json: 'levels.hard' has a value of the wrong kind: ", error);
     }
 
     /// <summary>The game's own levels: every enemy attacks with a shorter warning on Normal than on Easy, and a shorter one still on Hard.</summary>

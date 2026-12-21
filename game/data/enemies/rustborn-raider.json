@@ -1,0 +1,101 @@
+{
+  "id": "rustborn-raider",
+  "name": "Rustborn raider",
+  "hull": [
+    { "x": 48, "y": 0 },
+    { "x": 16, "y": -20 },
+    { "x": -28, "y": -32 },
+    { "x": -16, "y": -8 },
+    { "x": -32, "y": 0 },
+    { "x": -16, "y": 8 },
+    { "x": -28, "y": 32 },
+    { "x": 16, "y": 20 }
+  ],
+  "hullPoints": 80,
+  "cost": 4,
+  "mass": 1.5,
+  "flight": {
+    "acceleration": 700,
+    "brakeDeceleration": 600,
+    "strafeAcceleration": 300,
+    "maxSpeed": 680,
+    "turnRate": 2.5,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "phases": [
+    {
+      "name": "hold",
+      "hold": {
+        "distance": 850,
+        "waitSeconds": 2.5,
+        "shipRange": 1100,
+        "clearance": 60
+      },
+      "onSuccess": "signal"
+    },
+    {
+      "name": "signal",
+      "signal": {
+        "seconds": 1.0,
+        "aimLine": 1100
+      },
+      "onSuccess": "rush"
+    },
+    {
+      "name": "rush",
+      "rush": {
+        "maxSeconds": 8,
+        "loseSeconds": 0.5,
+        "strikeRadius": 85,
+        "strikeDamage": 20,
+        "clearance": 60
+      },
+      "onSuccess": "retreat",
+      "onMiss": "regroup"
+    },
+    {
+      "name": "retreat",
+      "retreat": {
+        "distance": 850,
+        "clearance": 60,
+        "maxSeconds": 3
+      },
+      "onSuccess": "hold",
+      "onMiss": "hold"
+    },
+    {
+      "name": "regroup",
+      "hold": {
+        "distance": 850,
+        "waitSeconds": 0.8,
+        "shipRange": 1100,
+        "clearance": 60
+      },
+      "onSuccess": "signal"
+    }
+  ],
+  "repair": {
+    "delay": 3,
+    "perSecond": 6,
+    "share": 0.5
+  },
+  "levels": {
+    "normal": {
+      "phases": {
+        "hold": { "hold": { "waitSeconds": 2.0, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.5 } } },
+        "signal": { "signal": { "seconds": 0.8 } },
+        "regroup": { "hold": { "waitSeconds": 0.6, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.5 } } }
+      }
+    },
+    "hard": {
+      "phases": {
+        "hold": { "hold": { "waitSeconds": 1.5, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.5 } } },
+        "signal": { "signal": { "seconds": 0.6 } },
+        "regroup": { "hold": { "waitSeconds": 0.4, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.5 } } }
+      }
+    }
+  }
+}

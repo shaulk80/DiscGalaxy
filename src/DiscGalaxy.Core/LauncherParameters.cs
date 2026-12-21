@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// A missile launcher, the "launcher" object of an enemy in game/data/enemies.json (the pirate rocket boat, decision
+/// A missile launcher, the "launcher" object of an enemy in game/data/enemies (the pirate rocket boat, decision
 /// 0047). After a visible wind-up it launches a salvo of missiles that home on the player's ship
 /// (<see cref="HostileMissile"/>), one after another in a fan around the line to the ship, wherever its nose points.
 /// </summary>
@@ -49,7 +49,7 @@ public sealed record LauncherParameters(
         return Fan.Directions(aim, Shots, Spread)[shot];
     }
 
-    /// <param name="name">How error messages name this object, such as "enemies[4].launcher".</param>
+    /// <param name="name">How error messages name this object, such as "launcher".</param>
     internal string? Error(string name)
     {
         return DataChecks.Positive($"{name}.range", Range)

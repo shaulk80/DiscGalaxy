@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The warning before a rush: the "signal" part of a phase in game/data/enemies.json (the Rustborn raider). The enemy
+/// The warning before a rush: the "signal" part of a phase in game/data/enemies (the Rustborn raider). The enemy
 /// keeps pace with the ship and turns its nose onto the point where a rush would meet it, its gun silent; the nose glows
 /// brighter and brighter and a dashed line runs along it (<see cref="RaidPilot.Signal"/>). It succeeds when its time is
 /// up; it never misses.

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Waiting off the ship between attacks: the "hold" part of a phase in game/data/enemies.json (the Rustborn raider). The
+/// Waiting off the ship between attacks: the "hold" part of a phase in game/data/enemies (the Rustborn raider). The
 /// enemy flies to the point <see cref="Distance"/> from the ship on its own side and keeps pace with the ship there,
 /// nose on it, its gun silent (<see cref="RaidPilot.HoldAt"/>). It succeeds once it has waited and the ship is within
 /// <see cref="ShipRange"/>; it never misses. With a <see cref="ShieldWait"/> it then goes on for a while as long as the

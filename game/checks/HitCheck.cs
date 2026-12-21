@@ -31,7 +31,7 @@ public partial class HitCheck : Node
     public override async void _Ready()
     {
         var gunship = DataFiles.LoadEnemies().Value?.Find(GunshipId);
-        var passed = CheckTools.Report(gunship?.FrontShield is not null, $"enemies.json has '{GunshipId}' with a front shield.")
+        var passed = CheckTools.Report(gunship?.FrontShield is not null, $"The enemy data has '{GunshipId}' with a front shield.")
             && HullHitsSparkOffTheHull()
             && ShieldHitsRippleWhereTheyStruck(gunship!)
             && KillsBurstBySize();

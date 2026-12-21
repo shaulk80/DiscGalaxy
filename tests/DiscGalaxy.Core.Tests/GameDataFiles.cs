@@ -7,9 +7,7 @@ public static class GameDataFiles
 {
     public static T Read<T>(string file, Func<string, Result<T>> parse)
     {
-        var result = parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file)));
-        Assert.True(result.IsSuccess, result.Error);
-        return result.Value!;
+        return Parsed(parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file))));
     }
 
     /// <summary>Every file of a folder in game/data, such as "art", unparsed.</summary>
@@ -41,7 +39,7 @@ public static class GameDataFiles
 
     public static EnemyCatalog Enemies()
     {
-        return Read("enemies.json", EnemyCatalog.Parse);
+        return Parsed(EnemyCatalog.Parse(Folder("enemies")));
     }
 
     public static FightList Fights()
@@ -54,5 +52,11 @@ public static class GameDataFiles
         var kind = Enemies().Find(id);
         Assert.NotNull(kind);
         return kind;
+    }
+
+    private static T Parsed<T>(Result<T> result)
+    {
+        Assert.True(result.IsSuccess, result.Error);
+        return result.Value!;
     }
 }

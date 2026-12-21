@@ -5,9 +5,9 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// A kind of enemy a random fight may bring, an entry of the "kinds" list of a fight's "random" object in
 /// game/data/fights.json (<see cref="RandomFight"/>): which kind and at most how many. The kind needs a cost in
-/// game/data/enemies.json.
+/// game/data/enemies.
 /// </summary>
-/// <param name="Enemy">The id of its kind in game/data/enemies.json.</param>
+/// <param name="Enemy">The id of its kind in game/data/enemies.</param>
 /// <param name="Most">At most how many of them one random fight brings.</param>
 public sealed record RandomKind(
     [property: JsonPropertyName("enemy"), JsonRequired] string Enemy,

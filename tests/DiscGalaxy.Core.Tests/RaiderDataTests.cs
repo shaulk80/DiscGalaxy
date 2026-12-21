@@ -2,7 +2,7 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Core.Tests;
 
-/// <summary>The Rustborn raider of game/data/enemies.json against the ship and the weapons in game/data (brief: stage 1 enemies).</summary>
+/// <summary>The Rustborn raider of game/data/enemies against the ship and the weapons in game/data (brief: stage 1 enemies).</summary>
 public class RaiderDataTests
 {
     private static EnemyKind Raider()

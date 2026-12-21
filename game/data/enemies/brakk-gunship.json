@@ -1,0 +1,64 @@
+{
+  "id": "brakk-gunship",
+  "name": "Brakk gunship",
+  "hull": [
+    { "x": 112, "y": 0 },
+    { "x": 76, "y": -38 },
+    { "x": 36, "y": -62 },
+    { "x": -44, "y": -36 },
+    { "x": -80, "y": -18 },
+    { "x": -80, "y": 18 },
+    { "x": -44, "y": 36 },
+    { "x": 36, "y": 62 },
+    { "x": 76, "y": 38 }
+  ],
+  "hullPoints": 160,
+  "cost": 5,
+  "mass": 4,
+  "flight": {
+    "acceleration": 150,
+    "brakeDeceleration": 200,
+    "strafeAcceleration": 100,
+    "maxSpeed": 250,
+    "turnRate": 1.5,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 2.0,
+    "assistSteerRate": 1.0
+  },
+  "gun": {
+    "range": 1000,
+    "windUp": 1.2,
+    "cooldown": 2.5,
+    "damage": 25,
+    "roundSpeed": 1000,
+    "aimLine": 1000
+  },
+  "frontShield": {
+    "halfAngle": 1.1
+  },
+  "phases": [
+    {
+      "name": "stand-off",
+      "standoff": {
+        "fireCone": 0.08,
+        "keepDistance": 550,
+        "clearance": 60
+      }
+    }
+  ],
+  "levels": {
+    "normal": {
+      "gun": { "windUp": 1.0, "cooldown": 2.1 },
+      "phases": {
+        "stand-off": { "standoff": { "missileReaction": 0.6, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.0 } } }
+      }
+    },
+    "hard": {
+      "gun": { "windUp": 0.8, "cooldown": 1.7 },
+      "phases": {
+        "stand-off": { "standoff": { "missileReaction": 0.3, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.0 } } }
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ How a ship, a texture or the sky gets into the game in the style of decision 001
 
 | Path | What |
 | --- | --- |
-| `game/art/<id>.png` | What the game draws: a hull's sprite (a player hull's id in `hulls.json`, such as `balanced`, `drone`, `turret`, or an enemy's id in `enemies.json`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
+| `game/art/<id>.png` | What the game draws: a hull's sprite (a player hull's id in `hulls.json`, such as `balanced`, `drone`, `turret`, or an enemy's id in `game/data/enemies/`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
 | `game/art/source/subjects.json` | What the bake renders: hulls (id, seed, prompt) and textures (id, seed, size, prompt). |
 | `game/art/source/workflows/` | The ComfyUI workflows, API format: `hull-edit.json` (a hull from its blockout, Qwen-Image-Edit 2511 with the 4-step Lightning LoRA) and `texture.json` (a texture from a prompt, Z-Image Turbo). |
 | `game/art/source/blockouts/` | Each hull's outline from the data, flat grey on black, nose along +X, written by the bake. A player hull carries marks for its parts in `hulls.json`: a dark bar per gun pod (each slot's `pod`), a light disc for the engine, a dark square per thruster (`mounts`). |
@@ -43,7 +43,7 @@ The cut crops each hull render to the frame its blockout used, scales it to the 
 
 ## A new ship
 
-1. Put its hull in the data: an enemy in `game/data/enemies.json` (nose along +X, at the 2x size), or a player hull in `game/data/hulls.json` with its slots and mounts.
+1. Put its hull in the data: an enemy in its own file `game/data/enemies/<id>.json` (nose along +X, at the 2x size), or a player hull in `game/data/hulls.json` with its slots and mounts.
 2. Add a hull subject to `subjects.json`: the enemy's or the hull's id, a seed, and a prompt (below).
 3. `.\scripts\bake.ps1 blockouts -Only <id>` and look at the blockout in `game/art/source/blockouts/`.
 4. `.\scripts\bake.ps1 render -Only <id>`, then `cut -Only <id>`. Look at the sprite; if the model ignored part of the outline, or the cut fails, try another seed or make the prompt clearer, and render again.

@@ -9,6 +9,6 @@ public enum RosterShip
     /// <summary>A practice turret, a drone with a gun.</summary>
     Turret,
 
-    /// <summary>An enemy of enemies.json; the line names its kind.</summary>
+    /// <summary>An enemy of game/data/enemies; the line names its kind.</summary>
     Enemy,
 }

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Repairing another enemy through a link: the "mend" part of a phase in game/data/enemies.json (the Rustborn mender,
+/// Repairing another enemy through a link: the "mend" part of a phase in game/data/enemies (the Rustborn mender,
 /// decision 0048). The enemy picks a patient (<see cref="Mending.PatientOf"/>), flies on the side of it away from the ship,
 /// its gun silent, and once it has gone <see cref="Delay"/> seconds without a hit its link restores the patient's hull,
 /// but never the damage that stays for good (<see cref="RepairState.Wear"/>). The part succeeds once the patient has

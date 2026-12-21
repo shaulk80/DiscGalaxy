@@ -113,7 +113,7 @@ public partial class LoadoutCheck : Node
         return ExpectTheDifficulty(difficulty);
     }
 
-    /// <summary>Launches the enemy fight; its enemies have the values enemies.json gives them at the level, not the ones at Easy.</summary>
+    /// <summary>Launches the enemy fight; its enemies have the values their files give them at the level, not the ones at Easy.</summary>
     private async Task<bool> ExpectTheFightAt(Difficulty difficulty)
     {
         Panel()?.PickFight(EnemyFight);

@@ -8,7 +8,7 @@ namespace DiscGalaxy.Core;
 /// line to the center, <see cref="Spread"/> apart, centered on (x, y). Every hull must start inside the wall, clear
 /// of the asteroids, and must not cover the center, where the player's ship starts.
 /// </summary>
-/// <param name="Enemy">The id of its kind in game/data/enemies.json.</param>
+/// <param name="Enemy">The id of its kind in game/data/enemies.</param>
 /// <param name="X">Start (of the row's middle), pixels from the arena center, positive to the right (east).</param>
 /// <param name="Y">Start (of the row's middle), pixels from the arena center, positive down (south).</param>
 /// <param name="Count">How many; left out, 1.</param>

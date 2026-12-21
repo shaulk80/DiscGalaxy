@@ -16,7 +16,7 @@ internal static class LevelChanges
 
     /// <summary>Changes the values in place; returns an error message, or null when every change found its value.</summary>
     /// <param name="values">The enemy's values, or an object within them; a value left out is there as null.</param>
-    /// <param name="name">How error messages name the changes, such as "enemies[0].levels.hard".</param>
+    /// <param name="name">How error messages name the changes, such as "levels.hard".</param>
     public static string? Apply(JsonObject values, JsonElement changes, string name)
     {
         if (changes.ValueKind != JsonValueKind.Object)

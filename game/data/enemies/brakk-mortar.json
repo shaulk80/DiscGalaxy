@@ -1,0 +1,68 @@
+{
+  "id": "brakk-mortar",
+  "name": "Brakk mortar",
+  "hull": [
+    { "x": 90, "y": -26 },
+    { "x": 90, "y": 26 },
+    { "x": 52, "y": 64 },
+    { "x": -30, "y": 78 },
+    { "x": -88, "y": 52 },
+    { "x": -88, "y": -52 },
+    { "x": -30, "y": -78 },
+    { "x": 52, "y": -64 }
+  ],
+  "hullPoints": 360,
+  "mass": 5,
+  "flight": {
+    "acceleration": 120,
+    "brakeDeceleration": 160,
+    "strafeAcceleration": 80,
+    "maxSpeed": 180,
+    "turnRate": 1.0,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 2.0,
+    "assistSteerRate": 1.0
+  },
+  "mortar": {
+    "range": 1300,
+    "windUp": 1.0,
+    "cooldown": 3.0,
+    "shotInterval": 0.55,
+    "flightSeconds": 1.1,
+    "damage": 20,
+    "blastRadius": 110,
+    "spots": [
+      { "lead": 0 },
+      { "lead": 1, "turn": -0.42, "apart": 160 },
+      { "lead": 1, "turn": 0.42, "apart": 160 },
+      { "lead": 1 }
+    ]
+  },
+  "phases": [
+    {
+      "name": "bombard",
+      "bombard": {
+        "distance": 900,
+        "clearance": 60
+      }
+    }
+  ],
+  "levels": {
+    "normal": {
+      "mortar": { "windUp": 0.8, "cooldown": 2.4 }
+    },
+    "hard": {
+      "mortar": {
+        "windUp": 0.6,
+        "cooldown": 1.8,
+        "spots": [
+          { "lead": 0 },
+          { "lead": 1, "turn": -0.42, "apart": 120 },
+          { "lead": 1, "turn": 0.42, "apart": 120 },
+          { "lead": 1, "ahead": 120 }
+        ]
+      }
+    }
+  }
+}

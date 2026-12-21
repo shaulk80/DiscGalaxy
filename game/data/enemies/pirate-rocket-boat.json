@@ -1,0 +1,65 @@
+{
+  "id": "pirate-rocket-boat",
+  "name": "Pirate rocket boat",
+  "hull": [
+    { "x": 42, "y": 0 },
+    { "x": 14, "y": -9 },
+    { "x": 12, "y": -26 },
+    { "x": -14, "y": -29 },
+    { "x": -18, "y": -12 },
+    { "x": -32, "y": -9 },
+    { "x": -32, "y": 9 },
+    { "x": -18, "y": 12 },
+    { "x": -14, "y": 29 },
+    { "x": 12, "y": 26 },
+    { "x": 14, "y": 9 }
+  ],
+  "hullPoints": 100,
+  "flight": {
+    "acceleration": 500,
+    "brakeDeceleration": 500,
+    "strafeAcceleration": 300,
+    "maxSpeed": 540,
+    "turnRate": 3.0,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "launcher": {
+    "range": 1200,
+    "windUp": 1.0,
+    "cooldown": 3.0,
+    "damage": 15,
+    "blastRadius": 45,
+    "speed": 720,
+    "turnRate": 1.9,
+    "flightSeconds": 6,
+    "missileHull": 4,
+    "missileRadius": 16,
+    "shots": 2,
+    "shotInterval": 0.3,
+    "spread": 1.2
+  },
+  "phases": [
+    {
+      "name": "skirmish",
+      "skirmish": {
+        "distance": 600,
+        "lead": 0.7,
+        "clearance": 60,
+        "turnSeconds": 0.8
+      }
+    }
+  ],
+  "levels": {
+    "normal": {
+      "launcher": { "windUp": 0.8, "cooldown": 1.8, "speed": 770, "turnRate": 2.1 },
+      "phases": { "skirmish": { "skirmish": { "turnSeconds": 0.6 } } }
+    },
+    "hard": {
+      "launcher": { "windUp": 0.6, "cooldown": 1.4, "speed": 820, "turnRate": 2.3 },
+      "phases": { "skirmish": { "skirmish": { "turnSeconds": 0.5 } } }
+    }
+  }
+}

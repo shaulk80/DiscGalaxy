@@ -3,7 +3,7 @@ using DiscGalaxy.Core;
 namespace DiscGalaxy.Core.Tests;
 
 /// <summary>
-/// game/data/enemies.json and game/data/fights.json read into <see cref="EnemyCatalog"/> and <see cref="FightList"/>,
+/// The files of game/data/enemies and game/data/fights.json read into <see cref="EnemyCatalog"/> and <see cref="FightList"/>,
 /// against an arena with one asteroid at (300, 0) and one practice drone at (0, 300).
 /// </summary>
 public class FightListTests
@@ -81,9 +81,10 @@ public class FightListTests
 
     private static readonly ArenaLayout Arena = TestArenas.OneAsteroid with { Drones = [new DronePlacement(0, 300, 10, 20)] };
 
-    private static string Enemies(string entries)
+    /// <summary>One enemy file; every enemy of these tests has the id "fighter".</summary>
+    private static IReadOnlyList<DataFile> Enemies(string fighter)
     {
-        return $$"""{ "enemies": [ {{entries}} ] }""";
+        return [new DataFile("fighter.json", fighter)];
     }
 
     private static string Fights(string entries)
@@ -94,13 +95,9 @@ public class FightListTests
     [Fact]
     public void The_games_enemy_and_fight_data_are_valid()
     {
-        var arena = ArenaLayout.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "arena.json")));
-        var catalog = EnemyCatalog.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "enemies.json")));
-        Assert.True(catalog.IsSuccess, catalog.Error);
+        var fights = GameDataFiles.Fights();
 
-        var fights = FightList.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fights.json")), arena.Value!, catalog.Value!);
-
-        Assert.True(fights.IsSuccess, fights.Error);
+        Assert.NotEmpty(fights.Fights);
     }
 
     [Fact]
@@ -123,73 +120,73 @@ public class FightListTests
     }
 
     [Theory]
-    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 0", "'enemies[0].hullPoints' must be a positive number.")]
-    [InlineData("\"shots\": 3, \"shotInterval\": 0.1", "\"shots\": 3", "'enemies[0].gun.shotInterval' must be a positive number.")]
-    [InlineData("\"turnRate\": 2", "\"turnRate\": -2", "'enemies[0].flight.turnRate' must be a positive number.")]
-    [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'enemies[0].phases[0].runIn.fireCone' must be a positive number.")]
-    [InlineData("\"breakDistance\": 100", "\"breakDistance\": 0", "'enemies[0].phases[0].runIn.breakDistance' must be a positive number.")]
-    [InlineData("\"spacing\": 40", "\"spacing\": -1", "'enemies[0].phases[0].runIn.spacing' must be zero or a positive number.")]
-    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'enemies[0].phases[0].runIn.clearance' must be zero or a positive number.")]
-    [InlineData("\"maxSeconds\": 4", "\"maxSeconds\": 0", "'enemies[0].phases[0].runIn.maxSeconds' must be a positive number.")]
-    [InlineData("\"distance\": 150", "\"distance\": 0", "'enemies[0].phases[1].breakAway.distance' must be a positive number.")]
-    [InlineData("\"spacing\": 41", "\"spacing\": -1", "'enemies[0].phases[1].breakAway.spacing' must be zero or a positive number.")]
-    [InlineData("\"clearance\": 21", "\"clearance\": -1", "'enemies[0].phases[1].breakAway.clearance' must be zero or a positive number.")]
-    [InlineData("\"maxSeconds\": 5", "\"maxSeconds\": 0", "'enemies[0].phases[1].breakAway.maxSeconds' must be a positive number.")]
-    [InlineData("\"distance\": 300", "\"distance\": 0", "'enemies[0].phases[2].regroup.distance' must be a positive number.")]
-    [InlineData("\"arriveRadius\": 50", "\"arriveRadius\": 0", "'enemies[0].phases[2].regroup.arriveRadius' must be a positive number.")]
-    [InlineData("\"spacing\": 42", "\"spacing\": -1", "'enemies[0].phases[2].regroup.spacing' must be zero or a positive number.")]
-    [InlineData("\"clearance\": 22", "\"clearance\": -1", "'enemies[0].phases[2].regroup.clearance' must be zero or a positive number.")]
-    [InlineData("\"waitSeconds\": 6", "\"waitSeconds\": 0", "'enemies[0].phases[2].regroup.waitSeconds' must be a positive number.")]
-    [InlineData("\"distance\": 400", "\"distance\": 0", "'enemies[0].phases[3].flank.distance' must be a positive number.")]
-    [InlineData("\"arriveRadius\": 60", "\"arriveRadius\": 0", "'enemies[0].phases[3].flank.arriveRadius' must be a positive number.")]
-    [InlineData("\"spacing\": 43", "\"spacing\": -1", "'enemies[0].phases[3].flank.spacing' must be zero or a positive number.")]
-    [InlineData("\"clearance\": 23", "\"clearance\": -1", "'enemies[0].phases[3].flank.clearance' must be zero or a positive number.")]
-    [InlineData("\"maxSeconds\": 7", "\"maxSeconds\": 0", "'enemies[0].phases[3].flank.maxSeconds' must be a positive number.")]
-    [InlineData("\"phases\": [", "\"phases\": null, \"other\": [", "'enemies[0].phases' must be a list of at least one phase.")]
-    [InlineData("\"phases\": [", "\"phases\": [], \"other\": [", "'enemies[0].phases' must be a list of at least one phase.")]
-    [InlineData("\"phases\": [", "\"phases\": [ null ], \"other\": [", "'enemies[0].phases[0]' must be an object.")]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\" } ], \"other\": [", "'enemies[0].phases[0]' must have one part: " + PartNames)]
-    [InlineData("\"name\": \"run-in\",", "\"name\": \"run-in\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 },", "'enemies[0].phases[0]' must have one part: " + PartNames)]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \" \", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases[0].name' must be a text.")]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases[0].standoff.keepDistance' must be a positive number.")]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onSuccess\": \"b\" } ], \"other\": [", "'enemies[0].phases[0].onSuccess' names 'b', which is not a phase of this enemy.")]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onMiss\": \"b\" }, null ], \"other\": [", "'enemies[0].phases[0].onMiss' names 'b', which is not a phase of this enemy.")]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } }, { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": [", "'enemies[0].phases' has more than one phase named 'a'.")]
-    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 0 }", "'enemies[0].frontShield.halfAngle' must be a positive number.")]
-    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 3.2 }", "'enemies[0].frontShield.halfAngle' must be less than pi.")]
-    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'enemies[0].mass' must be a positive number.")]
-    [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'enemies[0].gun.aimLine' must be a positive number.")]
-    [InlineData("\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500, \"shots\": 3, \"shotInterval\": 0.1 },", "", "'enemies[0].gun' must be an object.")]
-    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"signal\": { \"seconds\": 1, \"aimLine\": 400 } } ], \"other\": [", "'enemies[0].gun' must be left out: no phase fires it.")]
-    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"repair\": { \"delay\": 1, \"perSecond\": 1, \"share\": 2 }", "'enemies[0].repair.share' must be a number from 0 to 1.")]
-    [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'enemies[0].hull' must enclose an area (its corners must not lie on one line).")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 0", "'hullPoints' must be a positive number.")]
+    [InlineData("\"shots\": 3, \"shotInterval\": 0.1", "\"shots\": 3", "'gun.shotInterval' must be a positive number.")]
+    [InlineData("\"turnRate\": 2", "\"turnRate\": -2", "'flight.turnRate' must be a positive number.")]
+    [InlineData("\"fireCone\": 0.2", "\"fireCone\": 0", "'phases[0].runIn.fireCone' must be a positive number.")]
+    [InlineData("\"breakDistance\": 100", "\"breakDistance\": 0", "'phases[0].runIn.breakDistance' must be a positive number.")]
+    [InlineData("\"spacing\": 40", "\"spacing\": -1", "'phases[0].runIn.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'phases[0].runIn.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 4", "\"maxSeconds\": 0", "'phases[0].runIn.maxSeconds' must be a positive number.")]
+    [InlineData("\"distance\": 150", "\"distance\": 0", "'phases[1].breakAway.distance' must be a positive number.")]
+    [InlineData("\"spacing\": 41", "\"spacing\": -1", "'phases[1].breakAway.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 21", "\"clearance\": -1", "'phases[1].breakAway.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 5", "\"maxSeconds\": 0", "'phases[1].breakAway.maxSeconds' must be a positive number.")]
+    [InlineData("\"distance\": 300", "\"distance\": 0", "'phases[2].regroup.distance' must be a positive number.")]
+    [InlineData("\"arriveRadius\": 50", "\"arriveRadius\": 0", "'phases[2].regroup.arriveRadius' must be a positive number.")]
+    [InlineData("\"spacing\": 42", "\"spacing\": -1", "'phases[2].regroup.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 22", "\"clearance\": -1", "'phases[2].regroup.clearance' must be zero or a positive number.")]
+    [InlineData("\"waitSeconds\": 6", "\"waitSeconds\": 0", "'phases[2].regroup.waitSeconds' must be a positive number.")]
+    [InlineData("\"distance\": 400", "\"distance\": 0", "'phases[3].flank.distance' must be a positive number.")]
+    [InlineData("\"arriveRadius\": 60", "\"arriveRadius\": 0", "'phases[3].flank.arriveRadius' must be a positive number.")]
+    [InlineData("\"spacing\": 43", "\"spacing\": -1", "'phases[3].flank.spacing' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 23", "\"clearance\": -1", "'phases[3].flank.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 7", "\"maxSeconds\": 0", "'phases[3].flank.maxSeconds' must be a positive number.")]
+    [InlineData("\"phases\": [", "\"phases\": null, \"other\": [", "'phases' must be a list of at least one phase.")]
+    [InlineData("\"phases\": [", "\"phases\": [], \"other\": [", "'phases' must be a list of at least one phase.")]
+    [InlineData("\"phases\": [", "\"phases\": [ null ], \"other\": [", "'phases[0]' must be an object.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\" } ], \"other\": [", "'phases[0]' must have one part: " + PartNames)]
+    [InlineData("\"name\": \"run-in\",", "\"name\": \"run-in\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 },", "'phases[0]' must have one part: " + PartNames)]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \" \", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": [", "'phases[0].name' must be a text.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 0, \"clearance\": 10 } } ], \"other\": [", "'phases[0].standoff.keepDistance' must be a positive number.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onSuccess\": \"b\" } ], \"other\": [", "'phases[0].onSuccess' names 'b', which is not a phase of this enemy.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 }, \"onMiss\": \"b\" }, null ], \"other\": [", "'phases[0].onMiss' names 'b', which is not a phase of this enemy.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } }, { \"name\": \"a\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } } ], \"other\": [", "'phases' has more than one phase named 'a'.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 0 }", "'frontShield.halfAngle' must be a positive number.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 3.2 }", "'frontShield.halfAngle' must be less than pi.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'mass' must be a positive number.")]
+    [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'gun.aimLine' must be a positive number.")]
+    [InlineData("\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500, \"shots\": 3, \"shotInterval\": 0.1 },", "", "'gun' must be an object.")]
+    [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"signal\": { \"seconds\": 1, \"aimLine\": 400 } } ], \"other\": [", "'gun' must be left out: no phase fires it.")]
+    [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"repair\": { \"delay\": 1, \"perSecond\": 1, \"share\": 2 }", "'repair.share' must be a number from 0 to 1.")]
+    [InlineData("{ \"x\": -8, \"y\": 6 } ]", "{ \"x\": -8, \"y\": -6 } ]", "'hull' must enclose an area (its corners must not lie on one line).")]
     public void Enemy_data_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Fighter.Replace(good, bad)));
 
-        Assert.Equal($"Enemy data: {message}", catalog.Error);
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }
 
     [Theory]
-    [InlineData("\"distance\": 300", "\"distance\": 0", "'enemies[0].phases[0].hold.distance' must be a positive number.")]
-    [InlineData("\"waitSeconds\": 1", "\"waitSeconds\": -1", "'enemies[0].phases[0].hold.waitSeconds' must be zero or a positive number.")]
-    [InlineData("\"shipRange\": 400", "\"shipRange\": 300", "'enemies[0].phases[0].hold.shipRange' must be above 'distance'.")]
-    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'enemies[0].phases[0].hold.clearance' must be zero or a positive number.")]
-    [InlineData("\"seconds\": 0.5", "\"seconds\": 0", "'enemies[0].phases[1].signal.seconds' must be a positive number.")]
-    [InlineData("\"aimLine\": 450", "\"aimLine\": 0", "'enemies[0].phases[1].signal.aimLine' must be a positive number.")]
-    [InlineData("\"maxSeconds\": 4", "\"maxSeconds\": 0", "'enemies[0].phases[2].rush.maxSeconds' must be a positive number.")]
-    [InlineData("\"loseSeconds\": 0.3", "\"loseSeconds\": 0", "'enemies[0].phases[2].rush.loseSeconds' must be a positive number.")]
-    [InlineData("\"strikeRadius\": 30", "\"strikeRadius\": 0", "'enemies[0].phases[2].rush.strikeRadius' must be a positive number.")]
-    [InlineData("\"strikeDamage\": 10", "\"strikeDamage\": 0", "'enemies[0].phases[2].rush.strikeDamage' must be a positive number.")]
-    [InlineData("\"clearance\": 21", "\"clearance\": -1", "'enemies[0].phases[2].rush.clearance' must be zero or a positive number.")]
-    [InlineData("\"distance\": 310", "\"distance\": 0", "'enemies[0].phases[3].retreat.distance' must be a positive number.")]
-    [InlineData("\"clearance\": 22", "\"clearance\": -1", "'enemies[0].phases[3].retreat.clearance' must be zero or a positive number.")]
-    [InlineData("\"maxSeconds\": 2", "\"maxSeconds\": 0", "'enemies[0].phases[3].retreat.maxSeconds' must be a positive number.")]
+    [InlineData("\"distance\": 300", "\"distance\": 0", "'phases[0].hold.distance' must be a positive number.")]
+    [InlineData("\"waitSeconds\": 1", "\"waitSeconds\": -1", "'phases[0].hold.waitSeconds' must be zero or a positive number.")]
+    [InlineData("\"shipRange\": 400", "\"shipRange\": 300", "'phases[0].hold.shipRange' must be above 'distance'.")]
+    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'phases[0].hold.clearance' must be zero or a positive number.")]
+    [InlineData("\"seconds\": 0.5", "\"seconds\": 0", "'phases[1].signal.seconds' must be a positive number.")]
+    [InlineData("\"aimLine\": 450", "\"aimLine\": 0", "'phases[1].signal.aimLine' must be a positive number.")]
+    [InlineData("\"maxSeconds\": 4", "\"maxSeconds\": 0", "'phases[2].rush.maxSeconds' must be a positive number.")]
+    [InlineData("\"loseSeconds\": 0.3", "\"loseSeconds\": 0", "'phases[2].rush.loseSeconds' must be a positive number.")]
+    [InlineData("\"strikeRadius\": 30", "\"strikeRadius\": 0", "'phases[2].rush.strikeRadius' must be a positive number.")]
+    [InlineData("\"strikeDamage\": 10", "\"strikeDamage\": 0", "'phases[2].rush.strikeDamage' must be a positive number.")]
+    [InlineData("\"clearance\": 21", "\"clearance\": -1", "'phases[2].rush.clearance' must be zero or a positive number.")]
+    [InlineData("\"distance\": 310", "\"distance\": 0", "'phases[3].retreat.distance' must be a positive number.")]
+    [InlineData("\"clearance\": 22", "\"clearance\": -1", "'phases[3].retreat.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 2", "\"maxSeconds\": 0", "'phases[3].retreat.maxSeconds' must be a positive number.")]
     public void Raid_phases_with_a_bad_value_are_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Raider.Replace(good, bad)));
 
-        Assert.Equal($"Enemy data: {message}", catalog.Error);
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }
 
     [Fact]
@@ -205,30 +202,30 @@ public class FightListTests
     }
 
     [Theory]
-    [InlineData("\"range\": 500", "\"range\": 0", "'enemies[0].mortar.range' must be a positive number.")]
-    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'enemies[0].mortar.windUp' must be a positive number.")]
-    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'enemies[0].mortar.cooldown' must be zero or a positive number.")]
-    [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'enemies[0].mortar.shotInterval' must be a positive number.")]
-    [InlineData("\"flightSeconds\": 1", "\"flightSeconds\": 0", "'enemies[0].mortar.flightSeconds' must be a positive number.")]
-    [InlineData("\"damage\": 10", "\"damage\": 0", "'enemies[0].mortar.damage' must be a positive number.")]
-    [InlineData("\"blastRadius\": 40", "\"blastRadius\": 0", "'enemies[0].mortar.blastRadius' must be a positive number.")]
-    [InlineData("\"spots\": [", "\"spots\": [], \"other\": [", "'enemies[0].mortar.spots' must be a list of at least one spot.")]
-    [InlineData("\"spots\": [", "\"spots\": null, \"other\": [", "'enemies[0].mortar.spots' must be a list of at least one spot.")]
-    [InlineData("\"lead\": 1", "\"lead\": 2", "'enemies[0].mortar.spots[1].lead' must be a number from 0 to 1.")]
-    [InlineData("\"turn\": -0.5", "\"turn\": -1.6", "'enemies[0].mortar.spots[1].turn' must be a number between minus and plus a quarter turn (pi / 2).")]
-    [InlineData("\"apart\": 50", "\"apart\": -1", "'enemies[0].mortar.spots[1].apart' must be zero or a positive number.")]
-    [InlineData("\"ahead\": 30", "\"ahead\": -1", "'enemies[0].mortar.spots[1].ahead' must be zero or a positive number.")]
-    [InlineData("\"turn\": -0.5, ", "", "'enemies[0].mortar.spots[1].apart' needs a 'turn', which says to which side.")]
-    [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 0, \"clearance\": 20", "'enemies[0].phases[0].bombard.distance' must be a positive number.")]
-    [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 300, \"clearance\": -1", "'enemies[0].phases[0].bombard.clearance' must be zero or a positive number.")]
-    [InlineData("\"mortar\": {", "\"unknown\": {", "'enemies[0].mortar' must be an object.")]
-    [InlineData("\"bombard\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'enemies[0].mortar' must be left out: no phase fires it.")]
-    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "'enemies[0]' must have only one of 'gun', 'mortar' and 'launcher'.")]
+    [InlineData("\"range\": 500", "\"range\": 0", "'mortar.range' must be a positive number.")]
+    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'mortar.windUp' must be a positive number.")]
+    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'mortar.cooldown' must be zero or a positive number.")]
+    [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'mortar.shotInterval' must be a positive number.")]
+    [InlineData("\"flightSeconds\": 1", "\"flightSeconds\": 0", "'mortar.flightSeconds' must be a positive number.")]
+    [InlineData("\"damage\": 10", "\"damage\": 0", "'mortar.damage' must be a positive number.")]
+    [InlineData("\"blastRadius\": 40", "\"blastRadius\": 0", "'mortar.blastRadius' must be a positive number.")]
+    [InlineData("\"spots\": [", "\"spots\": [], \"other\": [", "'mortar.spots' must be a list of at least one spot.")]
+    [InlineData("\"spots\": [", "\"spots\": null, \"other\": [", "'mortar.spots' must be a list of at least one spot.")]
+    [InlineData("\"lead\": 1", "\"lead\": 2", "'mortar.spots[1].lead' must be a number from 0 to 1.")]
+    [InlineData("\"turn\": -0.5", "\"turn\": -1.6", "'mortar.spots[1].turn' must be a number between minus and plus a quarter turn (pi / 2).")]
+    [InlineData("\"apart\": 50", "\"apart\": -1", "'mortar.spots[1].apart' must be zero or a positive number.")]
+    [InlineData("\"ahead\": 30", "\"ahead\": -1", "'mortar.spots[1].ahead' must be zero or a positive number.")]
+    [InlineData("\"turn\": -0.5, ", "", "'mortar.spots[1].apart' needs a 'turn', which says to which side.")]
+    [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 0, \"clearance\": 20", "'phases[0].bombard.distance' must be a positive number.")]
+    [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 300, \"clearance\": -1", "'phases[0].bombard.clearance' must be zero or a positive number.")]
+    [InlineData("\"mortar\": {", "\"unknown\": {", "'mortar' must be an object.")]
+    [InlineData("\"bombard\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'mortar' must be left out: no phase fires it.")]
+    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "only one of 'gun', 'mortar', 'launcher' may be given.")]
     public void A_mortar_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Mortar.Replace(good, bad)));
 
-        Assert.Equal($"Enemy data: {message}", catalog.Error);
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }
 
     [Fact]
@@ -242,31 +239,31 @@ public class FightListTests
     }
 
     [Theory]
-    [InlineData("\"range\": 500", "\"range\": 0", "'enemies[0].launcher.range' must be a positive number.")]
-    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'enemies[0].launcher.windUp' must be a positive number.")]
-    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'enemies[0].launcher.cooldown' must be zero or a positive number.")]
-    [InlineData("\"damage\": 10", "\"damage\": 0", "'enemies[0].launcher.damage' must be a positive number.")]
-    [InlineData("\"blastRadius\": 40", "\"blastRadius\": 0", "'enemies[0].launcher.blastRadius' must be a positive number.")]
-    [InlineData("\"speed\": 300", "\"speed\": 0", "'enemies[0].launcher.speed' must be a positive number.")]
-    [InlineData("\"turnRate\": 1.5", "\"turnRate\": -1", "'enemies[0].launcher.turnRate' must be zero or a positive number.")]
-    [InlineData("\"flightSeconds\": 4", "\"flightSeconds\": 0", "'enemies[0].launcher.flightSeconds' must be a positive number.")]
-    [InlineData("\"missileHull\": 5", "\"missileHull\": 0", "'enemies[0].launcher.missileHull' must be a positive number.")]
-    [InlineData("\"missileRadius\": 12", "\"missileRadius\": 0", "'enemies[0].launcher.missileRadius' must be a positive number.")]
-    [InlineData("\"shots\": 2", "\"shots\": 0", "'enemies[0].launcher.shots' must be a number of at least 1.")]
-    [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'enemies[0].launcher.shotInterval' must be a positive number.")]
-    [InlineData("\"spread\": 1", "\"spread\": 4", "'enemies[0].launcher.spread' must be a number from 0 to 3.")]
-    [InlineData("\"distance\": 300, \"lead\"", "\"distance\": 0, \"lead\"", "'enemies[0].phases[0].skirmish.distance' must be a positive number.")]
-    [InlineData("\"lead\": 0.5", "\"lead\": 0", "'enemies[0].phases[0].skirmish.lead' must be a number above 0 and below pi.")]
-    [InlineData("\"lead\": 0.5", "\"lead\": 3.2", "'enemies[0].phases[0].skirmish.lead' must be a number above 0 and below pi.")]
-    [InlineData("\"lead\": 0.5, \"clearance\": 20", "\"lead\": 0.5, \"clearance\": -1", "'enemies[0].phases[0].skirmish.clearance' must be zero or a positive number.")]
-    [InlineData("\"turnSeconds\": 0.4", "\"turnSeconds\": -1", "'enemies[0].phases[0].skirmish.turnSeconds' must be zero or a positive number.")]
-    [InlineData("\"launcher\": {", "\"unknown\": {", "'enemies[0].launcher' must be an object.")]
-    [InlineData("\"skirmish\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'enemies[0].launcher' must be left out: no phase fires it.")]
+    [InlineData("\"range\": 500", "\"range\": 0", "'launcher.range' must be a positive number.")]
+    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'launcher.windUp' must be a positive number.")]
+    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'launcher.cooldown' must be zero or a positive number.")]
+    [InlineData("\"damage\": 10", "\"damage\": 0", "'launcher.damage' must be a positive number.")]
+    [InlineData("\"blastRadius\": 40", "\"blastRadius\": 0", "'launcher.blastRadius' must be a positive number.")]
+    [InlineData("\"speed\": 300", "\"speed\": 0", "'launcher.speed' must be a positive number.")]
+    [InlineData("\"turnRate\": 1.5", "\"turnRate\": -1", "'launcher.turnRate' must be zero or a positive number.")]
+    [InlineData("\"flightSeconds\": 4", "\"flightSeconds\": 0", "'launcher.flightSeconds' must be a positive number.")]
+    [InlineData("\"missileHull\": 5", "\"missileHull\": 0", "'launcher.missileHull' must be a positive number.")]
+    [InlineData("\"missileRadius\": 12", "\"missileRadius\": 0", "'launcher.missileRadius' must be a positive number.")]
+    [InlineData("\"shots\": 2", "\"shots\": 0", "'launcher.shots' must be a number of at least 1.")]
+    [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'launcher.shotInterval' must be a positive number.")]
+    [InlineData("\"spread\": 1", "\"spread\": 4", "'launcher.spread' must be a number from 0 to 3.")]
+    [InlineData("\"distance\": 300, \"lead\"", "\"distance\": 0, \"lead\"", "'phases[0].skirmish.distance' must be a positive number.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 0", "'phases[0].skirmish.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 3.2", "'phases[0].skirmish.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"lead\": 0.5, \"clearance\": 20", "\"lead\": 0.5, \"clearance\": -1", "'phases[0].skirmish.clearance' must be zero or a positive number.")]
+    [InlineData("\"turnSeconds\": 0.4", "\"turnSeconds\": -1", "'phases[0].skirmish.turnSeconds' must be zero or a positive number.")]
+    [InlineData("\"launcher\": {", "\"unknown\": {", "'launcher' must be an object.")]
+    [InlineData("\"skirmish\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'launcher' must be left out: no phase fires it.")]
     public void A_launcher_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Boat.Replace(good, bad)));
 
-        Assert.Equal($"Enemy data: {message}", catalog.Error);
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }
 
     [Fact]
@@ -282,24 +279,24 @@ public class FightListTests
     }
 
     [Theory]
-    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": []", "'enemies[0].phases[0].mend.kinds' must be a list of at least one enemy id.")]
-    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": null", "'enemies[0].phases[0].mend.kinds' must be a list of at least one enemy id.")]
-    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": [ \"fighter\", null ]", "'enemies[0].phases[0].mend.kinds[1]' must be a text.")]
-    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": [ \"ghost\" ]", "'fighter' mends 'ghost', which is not an enemy with a 'repair' object.")]
-    [InlineData("\"range\": 200", "\"range\": 0", "'enemies[0].phases[0].mend.range' must be a positive number.")]
-    [InlineData("\"range\": 200", "\"range\": 60", "'enemies[0].phases[0].mend.range' must be above 'distance'.")]
-    [InlineData("\"distance\": 60", "\"distance\": 0", "'enemies[0].phases[0].mend.distance' must be a positive number.")]
-    [InlineData("\"delay\": 1", "\"delay\": -1", "'enemies[0].phases[0].mend.delay' must be zero or a positive number.")]
-    [InlineData("\"perSecond\": 10", "\"perSecond\": 0", "'enemies[0].phases[0].mend.perSecond' must be a positive number.")]
-    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'enemies[0].phases[0].mend.clearance' must be zero or a positive number.")]
-    [InlineData("\"maxSeconds\": 5", "\"maxSeconds\": 0", "'enemies[0].phases[0].mend.maxSeconds' must be a positive number.")]
-    [InlineData("\"repair\": {", "\"unknown\": {", "'enemies[0].repair' must be an object.")]
-    [InlineData("\"perSecond\": 0", "\"perSecond\": -1", "'enemies[0].repair.perSecond' must be zero or a positive number.")]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": []", "'phases[0].mend.kinds' must be a list of at least one enemy id.")]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": null", "'phases[0].mend.kinds' must be a list of at least one enemy id.")]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": [ \"fighter\", null ]", "'phases[0].mend.kinds[1]' must be a text.")]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": [ \"ghost\" ]", "it mends 'ghost', which is not an enemy with a 'repair' object.")]
+    [InlineData("\"range\": 200", "\"range\": 0", "'phases[0].mend.range' must be a positive number.")]
+    [InlineData("\"range\": 200", "\"range\": 60", "'phases[0].mend.range' must be above 'distance'.")]
+    [InlineData("\"distance\": 60", "\"distance\": 0", "'phases[0].mend.distance' must be a positive number.")]
+    [InlineData("\"delay\": 1", "\"delay\": -1", "'phases[0].mend.delay' must be zero or a positive number.")]
+    [InlineData("\"perSecond\": 10", "\"perSecond\": 0", "'phases[0].mend.perSecond' must be a positive number.")]
+    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'phases[0].mend.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 5", "\"maxSeconds\": 0", "'phases[0].mend.maxSeconds' must be a positive number.")]
+    [InlineData("\"repair\": {", "\"unknown\": {", "'repair' must be an object.")]
+    [InlineData("\"perSecond\": 0", "\"perSecond\": -1", "'repair.perSecond' must be zero or a positive number.")]
     public void A_mender_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Mender.Replace(good, bad)));
 
-        Assert.Equal($"Enemy data: {message}", catalog.Error);
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }
 
     /// <summary>An enemy without a gun shows its signal's line, and the ring of its rush's strike.</summary>
@@ -343,11 +340,32 @@ public class FightListTests
     }
 
     [Fact]
-    public void Two_enemies_with_one_id_are_refused()
+    public void An_enemy_file_not_named_by_its_enemys_id_is_refused()
     {
-        var catalog = EnemyCatalog.Parse(Enemies($"{Fighter}, {Fighter}"));
+        var catalog = EnemyCatalog.Parse([new DataFile("fighter.json", Fighter), new DataFile("fihgter.json", Fighter)]);
 
-        Assert.Equal("Enemy data: The id 'fighter' is used by more than one enemy.", catalog.Error);
+        Assert.Equal("Enemy file fihgter.json: 'id' is 'fighter', so the file must be named fighter.json.", catalog.Error);
+    }
+
+    [Fact]
+    public void An_empty_enemy_folder_is_refused()
+    {
+        Assert.Equal("Enemy data: there is no enemy file.", EnemyCatalog.Parse([]).Error);
+    }
+
+    /// <summary>A folder lists its files in no fixed order; the kinds come in the same order on every machine.</summary>
+    [Theory]
+    [InlineData("a", "b-2", "b")]
+    [InlineData("b", "b-2", "a")]
+    [InlineData("b-2", "a", "b")]
+    public void The_enemies_are_in_the_order_of_their_files_names_however_the_folder_lists_them(string first, string second, string third)
+    {
+        string[] ids = [first, second, third];
+
+        var catalog = EnemyCatalog.Parse([.. ids.Select(id => new DataFile($"{id}.json", Fighter.Replace("\"id\": \"fighter\"", $"\"id\": \"{id}\"")))]);
+
+        Assert.True(catalog.IsSuccess, catalog.Error);
+        Assert.Equal(["a", "b-2", "b"], catalog.Value!.Enemies.Select(kind => kind.Id));
     }
 
     [Fact]
