@@ -10,7 +10,7 @@ namespace DiscGalaxy.Core;
 /// Shots, blasts and bumps meet its hull outline; a shield on the front of its hull (<see cref="EnemyKind.FrontShield"/>)
 /// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. In a rush it strikes
 /// the ship at point-blank range with a discharge (<see cref="Strike"/>), and it may repair itself
-/// (<see cref="EnemyKind.Repair"/>).
+/// (<see cref="EnemyKind.Repair"/>) or be repaired by another through a link (<see cref="Mending"/>).
 /// </summary>
 /// <param name="Hull">Hull points left.</param>
 /// <param name="Repair">Its time since the last hit and the damage repairs cannot restore, for a kind that repairs.</param>
@@ -65,6 +65,9 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>True while it repairs itself: long enough without a hit, with damage that repairs can still restore.</summary>
     public bool Repairing => Kind.Repair is { } repair && !IsBroken && Repair.Repairing(Hull, FullHull, repair);
 
+    /// <summary>Hull points that repairs, its own or a mender's (<see cref="Mending"/>), can still bring back; 0 for a broken one and a kind without them.</summary>
+    public double Restorable => Kind.Repair is null || IsBroken ? 0 : Repair.Restorable(Hull, FullHull);
+
     public ITarget Moved(Surroundings around, double deltaSeconds)
     {
         if (IsBroken)
@@ -73,7 +76,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         }
 
         var behavior = Kind.Behavior;
-        var advanced = behavior.Advanced(Mended(deltaSeconds), around, deltaSeconds);
+        var advanced = behavior.Advanced(Mending.Restored(Repaired(deltaSeconds), around, deltaSeconds), around, deltaSeconds);
         var input = behavior.Steer(advanced, around, deltaSeconds);
         var flown = ShipMotion.Step(behavior.Kicked(advanced, around), input, false, Kind.Flight, deltaSeconds);
         return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
@@ -225,7 +228,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     }
 
     /// <summary>One step of self-repair, for a kind that repairs: the calm grows, and once it lasted the delay the hull comes back.</summary>
-    private Enemy Mended(double deltaSeconds)
+    private Enemy Repaired(double deltaSeconds)
     {
         if (Kind.Repair is not { } repair)
         {

@@ -17,7 +17,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Phases">Named phases, at least one, each with one behavior part (<see cref="PhaseRunner"/>); the first starts the fight.</param>
 /// <param name="Gun">Its gun, fixed along the nose; needed when a phase fires it (<see cref="EnemyPhase.UsesGun"/>), else left out.</param>
 /// <param name="FrontShield">A shield on the front of its hull; left out, none.</param>
-/// <param name="Repair">Self-repair after some time without a hit; left out, none.</param>
+/// <param name="Repair">Self-repair after some time without a hit, and how much of its damage a mender can restore; needed when a phase mends (<see cref="EnemyPhase.Mend"/>), which counts the time since a hit; left out, none.</param>
 /// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (arena.json's droneKnock.mass).</param>
 /// <param name="Cost">What one of them takes from a random fight's budget (<see cref="RandomFight"/>); left out, no random fight brings it.</param>
 /// <param name="AimLead">How much of the ship's motion it aims ahead for, with its gun and in a rush, 0 to 1 (<see cref="EnemyPilot.MeetingPoint"/>): 1 meets a ship that flies straight on, 0 aims at where the ship is; left out, 1.</param>
@@ -86,7 +86,7 @@ public sealed record EnemyKind(
             ?? WeaponError($"{name}.launcher", Launcher is not null, phase => phase.UsesLauncher)
             ?? OneWeaponError(name)
             ?? FrontShield?.Error($"{name}.frontShield")
-            ?? Repair?.Error($"{name}.repair")
+            ?? RepairError($"{name}.repair")
             ?? (Mass is { } mass ? DataChecks.Positive($"{name}.mass", mass) : null)
             ?? (Cost is { } cost ? DataChecks.Positive($"{name}.cost", cost) : null)
             ?? DataChecks.Fraction($"{name}.aimLead", AimLead)
@@ -109,6 +109,11 @@ public sealed record EnemyKind(
 
         var repeated = Phases.GroupBy(phase => phase.Name).FirstOrDefault(group => group.Count() > 1);
         return repeated is null ? null : $"'{name}' has more than one phase named '{repeated.Key}'.";
+    }
+
+    private string? RepairError(string name)
+    {
+        return Repair is null && Phases.Any(phase => phase.Mend is not null) ? DataChecks.Missing(name) : Repair?.Error(name);
     }
 
     private string? OneWeaponError(string name)

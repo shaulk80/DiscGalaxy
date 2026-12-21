@@ -42,7 +42,7 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
 
@@ -69,6 +69,15 @@ public class FightListTests
         """;
 
     private static readonly string Boat = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", LauncherAndPhase);
+
+    /// <summary>The fighter without its gun, which mends its own kind and does nothing else.</summary>
+    private const string MendAndRepair = """
+        "repair": { "delay": 0, "perSecond": 0, "share": 0.5 },
+        "phases": [ { "name": "link", "mend": { "kinds": [ "fighter" ], "range": 200, "distance": 60, "delay": 1, "perSecond": 10, "clearance": 20, "maxSeconds": 5 } } ],
+        "other": [
+        """;
+
+    private static readonly string Mender = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", MendAndRepair);
 
     private static readonly ArenaLayout Arena = TestArenas.OneAsteroid with { Drones = [new DronePlacement(0, 300, 10, 20)] };
 
@@ -256,6 +265,39 @@ public class FightListTests
     public void A_launcher_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Boat.Replace(good, bad)));
+
+        Assert.Equal($"Enemy data: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_mender_that_does_not_repair_itself()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Mender));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        var mend = Assert.IsType<MendPart>(Assert.Single(kind.Phases).Mend);
+        Assert.Equal(["fighter"], mend.Kinds);
+        Assert.Equal(new MendPart(mend.Kinds, 200, 60, 1, 10, 20, 5), mend);
+        Assert.Equal(new RepairParameters(0, 0, 0.5), kind.Repair);
+    }
+
+    [Theory]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": []", "'enemies[0].phases[0].mend.kinds' must be a list of at least one enemy id.")]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": null", "'enemies[0].phases[0].mend.kinds' must be a list of at least one enemy id.")]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": [ \"fighter\", null ]", "'enemies[0].phases[0].mend.kinds[1]' must be a text.")]
+    [InlineData("\"kinds\": [ \"fighter\" ]", "\"kinds\": [ \"ghost\" ]", "'fighter' mends 'ghost', which is not an enemy with a 'repair' object.")]
+    [InlineData("\"range\": 200", "\"range\": 0", "'enemies[0].phases[0].mend.range' must be a positive number.")]
+    [InlineData("\"range\": 200", "\"range\": 60", "'enemies[0].phases[0].mend.range' must be above 'distance'.")]
+    [InlineData("\"distance\": 60", "\"distance\": 0", "'enemies[0].phases[0].mend.distance' must be a positive number.")]
+    [InlineData("\"delay\": 1", "\"delay\": -1", "'enemies[0].phases[0].mend.delay' must be zero or a positive number.")]
+    [InlineData("\"perSecond\": 10", "\"perSecond\": 0", "'enemies[0].phases[0].mend.perSecond' must be a positive number.")]
+    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'enemies[0].phases[0].mend.clearance' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 5", "\"maxSeconds\": 0", "'enemies[0].phases[0].mend.maxSeconds' must be a positive number.")]
+    [InlineData("\"repair\": {", "\"unknown\": {", "'enemies[0].repair' must be an object.")]
+    [InlineData("\"perSecond\": 0", "\"perSecond\": -1", "'enemies[0].repair.perSecond' must be zero or a positive number.")]
+    public void A_mender_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Mender.Replace(good, bad)));
 
         Assert.Equal($"Enemy data: {message}", catalog.Error);
     }
