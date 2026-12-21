@@ -82,7 +82,7 @@ This is a typical layout and may be tuned during development.
 - **Combined fire:** costs more energy than the sum of the weapons' own costs, so it is a burst for the right moment. The exact penalty comes from playtesting.
 - **Energy:** one shared energy bar recharges over time and feeds weapons, shields, afterburner and dash.
 - **Shields:** protect only while raised, for a moment at a time, then need a few seconds to recover (decision 0045). They drain energy while held and more when hit, and the bar does not recharge meanwhile. You can fire while shielded if you have the energy.
-- **Counters come from behavior** more than from damage percentages. A frontal shield makes you flank, a swarm calls for area damage, and a rammer punishes standing still.
+- **Counters come from behavior** more than from damage percentages. A frontal shield makes you flank, a swarm calls for area damage, and a mortar punishes standing still.
 - **Preparation:** scanners reveal enemies before contact, so you can refit at a station, pick another route or run.
 - **Refitting:** loadouts change only while docked. This may be revisited later.
 - **Tactical pause:** gives time to adjust tactics. At first it shows information and lets you change the active weapons; more actions, such as orders to allies, come as the game mechanics grow.
