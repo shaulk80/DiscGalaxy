@@ -30,6 +30,13 @@
       ]
     },
     {
+      "id": "pirate-rocket-boat",
+      "name": "Pirate rocket boat",
+      "enemies": [
+        { "enemy": "pirate-rocket-boat", "x": -1000, "y": -1100 }
+      ]
+    },
+    {
       "id": "gunship-escort",
       "name": "Gunship with a pirate escort",
       "enemies": [

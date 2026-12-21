@@ -40,23 +40,14 @@ public partial class PortalPointer : Control
             return;
         }
 
-        var screen = GetViewportRect();
-        var toScreen = GetViewport().GetCanvasTransform();
-        var center = toScreen * portal.Shape.Center.ToGodot();
-        var field = screen.Grow(-EdgeMargin);
-        var reach = (float)portal.Shape.Radius * toScreen.Scale.X;
-        if (field.Grow(reach).HasPoint(center))
+        if (EdgeSpot.Toward(this, portal.Shape, EdgeMargin) is not { } spot)
         {
             return;
         }
 
-        var middle = screen.GetCenter();
-        var toPortal = center - middle;
-        var tip = Dart.EdgeTip(middle, field.Size / 2, toPortal);
-        var along = toPortal.Normalized();
         var color = portal.IsOpen ? OpenColor : ClosedColor;
-        Dart.Draw(this, tip, along, color);
-        DrawLabel(ScreenTexts.PortalPointer(portal), tip, along, color);
+        Dart.Draw(this, spot.Tip, spot.Along, color);
+        DrawLabel(ScreenTexts.PortalPointer(portal), spot.Tip, spot.Along, color);
         Pointing = true;
     }
 

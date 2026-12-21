@@ -105,7 +105,9 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             _nodes.Pause.Show(state, combinedFireFactor);
             _nodes.Hint.Visible = !state.Paused;
             _nodes.Status.Visible = !state.Paused;
-            _nodes.Portal.Show(state.Portal, state.Outcome is null && !state.Paused);
+            var pointing = state.Outcome is null && !state.Paused;
+            _nodes.Portal.Show(state.Portal, pointing);
+            _nodes.Missiles.Show(state, pointing);
             WatchOutcome(state.Outcome, delta);
         }
     }

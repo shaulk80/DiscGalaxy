@@ -49,7 +49,7 @@ public abstract class LineArtPainter : StylePainter
         canvas.DrawDashedLine(nose, nose + (forward * (aimLine ?? WarningLength)), HostileColor with { A = windUp }, 1.5f, 8, true, true);
     }
 
-    public override void DrawMortarGlow(CanvasItem canvas, Vector2 center, float size, float windUp)
+    public override void DrawHullGlow(CanvasItem canvas, Vector2 center, float size, float windUp)
     {
         canvas.DrawCircle(center, size * (0.1f + (0.25f * windUp)), HostileColor with { A = 0.35f + (0.5f * windUp) });
     }

@@ -212,7 +212,8 @@
         "reflect": {
           "damageFactor": 2,
           "speedFactor": 1.5,
-          "roundSeconds": 1.2
+          "roundSeconds": 1.2,
+          "missileTurnFactor": 3
         }
       },
       "dash": {

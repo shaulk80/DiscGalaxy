@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/ShipNode.cs" id="3_ship"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/PauseOverlay.cs" id="11_pause"]
 [ext_resource type="Script" path="res://scripts/BackdropLayer.cs" id="12_backdrop"]
 [ext_resource type="Script" path="res://scripts/PortalPointer.cs" id="13_portal"]
+[ext_resource type="Script" path="res://scripts/MissilePointers.cs" id="17_missiles"]
 [ext_resource type="Script" path="res://scripts/GiveUpPrompt.cs" id="14_give_up"]
 [ext_resource type="Script" path="res://scripts/SignatureHudView.cs" id="15_signature"]
 [ext_resource type="Script" path="res://scripts/ShieldHudView.cs" id="16_shield"]
@@ -150,6 +151,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("13_portal")
+
+[node name="Missiles" type="Control" parent="Hud"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("17_missiles")
 
 [node name="Pause" type="Control" parent="Hud"]
 visible = false

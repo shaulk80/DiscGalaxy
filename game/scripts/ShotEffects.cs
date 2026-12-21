@@ -61,7 +61,7 @@ public sealed class ShotEffects
         var direction = shot.Direction.ToGodot();
         var launch = shot.Kind == WeaponKind.Missile;
         var size = FlashSize * ShotWeight.Of(shot.Damage) * (launch ? LaunchShare : 1);
-        var colors = launch ? ShotColors.Missile : shot.IsHostile ? ShotColors.Hostile : ShotColors.Player;
+        var colors = shot.IsHostile ? ShotColors.Hostile : launch ? ShotColors.Missile : ShotColors.Player;
         var shooter = shot.Shooter is { } index && index < targets.Count ? targets[index].Position : shipPosition;
         var offset = (shot.Position - shooter).ToGodot() + (direction * MuzzleReach(shot.Shooter, targets));
         _flashes.Add(new MuzzleFlash(shot.Shooter, offset, direction, size, colors, 0, launch ? LaunchSeconds : FlashSeconds));
@@ -74,19 +74,28 @@ public sealed class ShotEffects
         _pulses.Add(new PulseTrace(pulse, (pulse.Ray.From - shipPosition).ToGodot(), 0));
     }
 
-    /// <summary>The puffs the missiles leave in one fight step of the given length, from their tails back along their move.</summary>
-    public void AddExhaust(IReadOnlyList<Missile> missiles, double stepSeconds)
+    /// <summary>The puffs the ship's and the targets' missiles leave in one fight step of the given length, from their tails back along their move.</summary>
+    public void AddExhaust(IReadOnlyList<Missile> missiles, IReadOnlyList<HostileMissile> hostile, double stepSeconds)
     {
         foreach (var missile in missiles)
         {
-            var velocity = missile.Velocity.ToGodot();
-            var weight = ShotWeight.Of(missile.Weapon.Damage);
-            var tail = MissileArt.Tail(missile.Position.ToGodot(), velocity, weight);
-            for (var puff = 0; puff < PuffsPerStep; puff++)
-            {
-                var back = velocity * (float)(stepSeconds * puff / PuffsPerStep);
-                _puffs.Add(new FadingMark(tail - back, PuffSize * weight, 0, PuffSeconds));
-            }
+            AddExhaust(missile.Position.ToGodot(), missile.Velocity.ToGodot(), missile.Weapon.Damage, stepSeconds);
+        }
+
+        foreach (var missile in hostile)
+        {
+            AddExhaust(missile.Position.ToGodot(), missile.Velocity.ToGodot(), missile.Launcher.Damage, stepSeconds);
+        }
+    }
+
+    private void AddExhaust(Vector2 position, Vector2 velocity, double damage, double stepSeconds)
+    {
+        var weight = ShotWeight.Of(damage);
+        var tail = MissileArt.Tail(position, velocity, weight);
+        for (var puff = 0; puff < PuffsPerStep; puff++)
+        {
+            var back = velocity * (float)(stepSeconds * puff / PuffsPerStep);
+            _puffs.Add(new FadingMark(tail - back, PuffSize * weight, 0, PuffSeconds));
         }
     }
 

@@ -1,3 +1,4 @@
+using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game;
@@ -6,7 +7,8 @@ namespace DiscGalaxy.Game;
 /// Draws a blast missile and its exhaust: a pale body with a glowing magenta warhead band, a flickering
 /// white-hot flame out of its tail, and the trail of puffs it leaves (<see cref="ShotEffects"/>), each hot and
 /// bright as it leaves the flame, then a widening wisp of smoke that fades. A heavier missile
-/// (<see cref="ShotWeight"/>) is larger.
+/// (<see cref="ShotWeight"/>) is larger. A target's missile (decision 0047) has a red warhead and a red halo as wide as
+/// the circle the ship's shots hit it in.
 /// </summary>
 public static class MissileArt
 {
@@ -16,6 +18,9 @@ public static class MissileArt
     private const float BodyHalfWidth = 2.6f;
 
     private const float FlameLength = 11;
+
+    /// <summary>The halo of a target's missile fades out this many times as far as the circle that is hit, so its bright part is about that circle.</summary>
+    private const float HaloReach = 1.5f;
 
     private const ulong FlameSalt = 0xF1A3;
 
@@ -28,6 +33,9 @@ public static class MissileArt
 
     /// <summary>The warhead band: the missile's magenta (<see cref="ShotColors.Missile"/>), bright enough to bloom without washing out to white.</summary>
     private static readonly Color Warhead = new(1.8f, 0.55f, 1.5f);
+
+    /// <summary>The warhead band of a target's missile: the red of the targets' shots, bright enough to bloom.</summary>
+    private static readonly Color HostileWarhead = new(2.4f, 0.5f, 0.4f);
 
     private static readonly Color Flame = new(1f, 0.6f, 0.25f);
 
@@ -43,6 +51,24 @@ public static class MissileArt
 
     public static void Draw(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight)
     {
+        Draw(canvas, position, velocity, weight, Warhead);
+    }
+
+    public static void DrawHostile(CanvasItem canvas, HostileMissile missile)
+    {
+        var position = missile.Position.ToGodot();
+        var velocity = missile.Velocity.ToGodot();
+        var weight = ShotWeight.Of(missile.Launcher.Damage);
+        var batch = new TriangleBatch();
+        SoftDisc.Add(batch, position, (float)missile.Launcher.MissileRadius * HaloReach, ShotColors.Hostile.Glow with { A = 0.6f });
+        batch.Draw(canvas);
+        // Its position is the middle of the circle that is hit, so the body lies around it, not behind it.
+        var nose = position + ((position - Tail(position, velocity, weight)) / 2);
+        Draw(canvas, nose, velocity, weight, HostileWarhead);
+    }
+
+    private static void Draw(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight, Color warhead)
+    {
         var scale = Scale(weight);
         var forward = velocity.Normalized();
         var side = forward.Orthogonal() * BodyHalfWidth * scale;
@@ -54,7 +80,7 @@ public static class MissileArt
         canvas.DrawColoredPolygon(hull, Body);
         canvas.DrawPolyline([.. hull, hull[0]], BodyEdge, 1, true);
         var band = position.Lerp(tail, 0.3f);
-        GlowStroke.Draw(canvas, band - (forward * scale * 1.5f), band + (forward * scale * 1.5f), BodyHalfWidth * scale, BodyHalfWidth * scale * 0.7f, Warhead, Warhead);
+        GlowStroke.Draw(canvas, band - (forward * scale * 1.5f), band + (forward * scale * 1.5f), BodyHalfWidth * scale, BodyHalfWidth * scale * 0.7f, warhead, warhead);
     }
 
     /// <summary>A puff of the exhaust trail: hot and small as it leaves the flame, then smoke that widens and fades.</summary>
