@@ -18,6 +18,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Spots">Where the shells of a salvo land, in the order they are lobbed; at least one.</param>
 /// <param name="Sound">The id in game/data/sounds.json of the sound each shell makes as it leaves; left out, a gun's by its kind and weight (<see cref="FightSounds"/>).</param>
 /// <param name="WindUpSound">The id of the sound its wind-up makes; left out, a light or a heavy gun's by the weight of its shots.</param>
+/// <param name="Muzzle">The middle of its mouth in the hull's frame, as its sprite shows it: the shells leave there and the wind-up glows there (<see cref="Enemy.MuzzlePoint"/>); left out, the hull's center.</param>
 public sealed record MortarParameters(
     [property: JsonPropertyName("range"), JsonRequired] double Range,
     [property: JsonPropertyName("windUp"), JsonRequired] double WindUp,
@@ -28,7 +29,8 @@ public sealed record MortarParameters(
     [property: JsonPropertyName("blastRadius"), JsonRequired] double BlastRadius,
     [property: JsonPropertyName("spots"), JsonRequired] IReadOnlyList<MortarSpot> Spots,
     [property: JsonPropertyName("sound")] string? Sound = null,
-    [property: JsonPropertyName("windUpSound")] string? WindUpSound = null) : IFiringCycle
+    [property: JsonPropertyName("windUpSound")] string? WindUpSound = null,
+    [property: JsonPropertyName("muzzle")] HullPoint? Muzzle = null) : IFiringCycle
 {
     /// <summary>Below this speed, in pixels per second, a ship has no path to speak of, and its nose stands for it.</summary>
     private const double StillSpeed = 20;
@@ -65,7 +67,8 @@ public sealed record MortarParameters(
             ?? DataChecks.Positive($"{name}.blastRadius", BlastRadius)
             ?? SpotsError($"{name}.spots")
             ?? (Sound is null ? null : DataChecks.Text($"{name}.sound", Sound))
-            ?? (WindUpSound is null ? null : DataChecks.Text($"{name}.windUpSound", WindUpSound));
+            ?? (WindUpSound is null ? null : DataChecks.Text($"{name}.windUpSound", WindUpSound))
+            ?? Muzzle?.Error($"{name}.muzzle");
     }
 
     private string? SpotsError(string name)

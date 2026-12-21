@@ -104,4 +104,21 @@ public class MortarFireTests
         Assert.Equal(1000, Assert.Single(resolved.Lobbed).Spot.X, 6);
         Assert.Equal(WeaponKind.Shell, Assert.Single(resolved.Fired).Kind);
     }
+
+    /// <summary>A muzzle 10 px ahead of the center and 4 px to its right, turned with the hull; without one, the center.</summary>
+    [Theory]
+    [InlineData(true, 0, 10, 4)]
+    [InlineData(true, Math.PI / 2, -4, 10)]
+    [InlineData(false, Math.PI / 2, 0, 0)]
+    public void A_shell_leaves_the_muzzle_as_the_hull_lies(bool muzzle, double heading, double x, double y)
+    {
+        var mortar = TestEnemies.MortarAtOrigin(heading, new GunState(0, 0, 1, 0.05));
+        var salvo = TestEnemies.Salvo with { Muzzle = muzzle ? new HullPoint(10, 4) : null };
+        var due = mortar with { Kind = mortar.Kind with { Mortar = salvo } };
+
+        var shell = due.Aimed(new ShipState(new Vec2(400, 0), Vec2.Zero, 0), Step).Shell!.Value;
+
+        Assert.Equal(x, shell.From.X, 6);
+        Assert.Equal(y, shell.From.Y, 6);
+    }
 }

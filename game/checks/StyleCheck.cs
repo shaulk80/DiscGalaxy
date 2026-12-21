@@ -21,9 +21,6 @@ public partial class StyleCheck : Node
 
     private const string TrainingFight = "training";
 
-    /// <summary>Enemies still flown with a code-drawn hull: M10 gives a new ship its sprite in task 4, once the owner keeps it (docs/plan.md).</summary>
-    private static readonly string[] DrawnInCode = ["brakk-mortar", "pirate-rocket-boat", "rustborn-mender"];
-
     private const int WarmupFrames = 10;
 
     /// <summary>Frames the fight runs before it is checked: 0.5 s.</summary>
@@ -65,7 +62,7 @@ public partial class StyleCheck : Node
     private static bool SpritesLoad()
     {
         var hulls = DataFiles.LoadHulls().Value?.Hulls.Select(hull => hull.Id) ?? [];
-        var enemies = DataFiles.LoadEnemies().Value?.Enemies.Select(kind => kind.Id).Except(DrawnInCode) ?? [];
+        var enemies = DataFiles.LoadEnemies().Value?.Enemies.Select(kind => kind.Id) ?? [];
         string[] ids = [.. hulls, ArtSprites.DroneId, ArtSprites.TurretId, ArtSprites.RockId, ArtSprites.BackdropId, .. enemies];
         var missing = ids.Where(id => ArtSprites.Sprite(id) is null).Select(ArtSprites.Path).ToList();
         return CheckTools.Report(missing.Count == 0, missing.Count == 0 ? "The sprites load." : $"Missing sprites: {string.Join(", ", missing)}.");

@@ -31,6 +31,21 @@
       "prompt": "Turn the flat grey silhouette into a sleek robotic machine raider spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Gunmetal grey mechanical armor with patches of orange corrosion, exposed cables and glowing electric cyan circuit lines running along the hull to a bright cyan capacitor core in the middle, no cockpit, two violet glowing engines in the notches at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
     },
     {
+      "id": "brakk-mortar",
+      "seed": 2301,
+      "prompt": "Turn the flat grey silhouette into a heavy armored alien siege mortar ship seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Thick dark red and rust brown armor plates with rivets cover the whole silhouette to its edges. In the center of the hull is a large round armored hatch: a thick flat steel ring with bolts around a round pit filled to its rim with dim dark red embers, dull dark maroon in its middle, perfectly circular. A ring of round shell caps lies flat around it, heavy plate seams run to the corners, small orange glowing engine exhausts on the back edge. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "pirate-rocket-boat",
+      "seed": 5603,
+      "prompt": "Turn the flat grey silhouette into a small fast pirate rocket boat spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Mismatched salvaged hull plates in dull mustard yellow and dark olive grey, yellow and black hazard stripes, welded seams and patches, a boxy rocket launcher pod on each side with the round red tips of rockets showing at its front, a long nose cone that tapers to a sharp needle point, a small round cockpit canopy behind it, orange glowing engines at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "rustborn-mender",
+      "seed": 6703,
+      "prompt": "Turn the flat grey silhouette into a small robotic repair machine spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Solid gunmetal grey mechanical armor plates with panel lines and patches of orange corrosion cover the whole silhouette to its edges, the wide sides are thick armored shoulders with exposed cables and hydraulic pistons set into the plates. A large round glowing green repair lens in the middle with green circuit lines running from it across the armor to the shoulders, no cockpit, two small violet glowing engines at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
       "id": "drone",
       "seed": 7707,
       "prompt": "Turn the flat grey disc into a round practice target drone seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the disc and paint nothing outside it. Bright orange and white segmented armor panels in a ring, thin panel lines, a round dark sensor eye with a small amber glow in the center. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
