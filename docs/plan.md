@@ -33,19 +33,24 @@ Goal: three new enemies that ask for something the first three do not.
 
 DoD: three new enemies, each beatable in at least two ways, each met alone and in mixed fights.
 
-Ships (agreed with the owner, 2026-12-20; values are first guesses for M13 and M14):
-- Brakk mortar, denies space: slow, large, armored; lobs salvos over asteroids onto several marked spots (where the ship is, where it is heading, beside its path), bursting one after another, so one shield does not cover them all. Beat it: get close, where every shot at its slow hull hits, and keep moving there, or keep changing direction at long range. It shells a ship right beside it too (owner's hand test, 2026-12-21). No rammer: the owner found the raider's ram too easy to dodge (0014, 0015).
-- Pirate rocket boat, makes you deal with missiles: fast, fragile, keeps its distance, launches a signaled pair of slow homing missiles. Beat it: shoot them down or lead them into an asteroid while closing in, or dodge and chase it with the afterburner. Plan B: a boat that launches small attack drones.
-- Rustborn mender, makes you choose targets: a pair that attacks in gun passes; one not hit for a moment repairs a damaged Rustborn ship (its mate or a raider) through a visible link; part of all damage stays. Beat it: hit the mender to cut the link, or catch both with one blast. Plan B: a ship that splits in two when broken.
+Ships (agreed 2026-12-20; all three flown and kept by the owner, 2026-12-21; rules and values in the decisions):
+- Brakk mortar, denies space (0046): slow and armored, shells several marked spots one after another, so one shield does not cover them all. Beat it: stay close and keep moving, or keep changing direction at long range.
+- Pirate rocket boat, makes you deal with missiles (0047): fast, launches pairs of homing missiles. Beat it: shoot them down or lead them into an asteroid while closing in, or dodge and chase it.
+- Rustborn menders, make you choose targets (0048): a pair in gun passes; the one hurt less repairs the other through a link. Beat it: hit the one that mends, or catch both with one blast.
 
 Ground rules: each ship is first flown with a plain drawn hull and existing sounds; after that playtest the owner says keep, change or plan B (a pull request of its own, before task 4), and only a kept ship gets its sprite and sounds. New behavior is a part in Core with tests, the rest is data with Normal and Hard values. The three old enemies stay identical to `main` in scripted flights.
 
 Tasks (one pull request each):
-1. Mortar, playable: a `bombard` part, shells with marked spots, blasts that can hurt the player, single fight, decision 0046. A Core test flies a still, a straight and a circling ship; the salvo must hit all three.
-2. Rocket boat, playable: homing missiles that stop at asteroids and can be shot down by rounds, beams and blasts; the shield takes their blast, Reflect sends them back, the player's missiles do not lock on them (owner); an edge arrow for those off screen; single fight, decision 0047.
-3. Mender, playable: a `mend` part with the link, single fight as a pair, decision 0048.
-4. Looks and sounds of the kept ships: sprites from candidate outlines, effects, sounds (Stable Audio first); the owner picks.
-5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list (9 to 15 entries) fits 1280 x 720.
+1. Mortar, playable. Done 2026-12-21, PR #96.
+2. Rocket boat, playable. Done 2026-12-21, PR #99.
+3. Menders, playable. Done 2026-12-21, PR #100.
+
+Before task 4: two issues, each in a session and a pull request of its own; scope and "done when" are in the issue:
+- #97 first. Done 2026-12-21, hand test ok (decision 0049): art settings in `game/data/art/`, one file per effect, and F9 reloads them in the running fight, so the looks of task 4 are tuned without a rebuild. The shot colors and the mortar have moved; the menders' link (`MendArt.cs`) is a good third, in task 4.
+- #98 second: `enemies.json` split into one file per enemy, with the folder loader of #97. Before M11 at the latest; it does not block task 4.
+
+4. Looks and sounds of the kept ships: sprites from candidate outlines, effects, sounds (Stable Audio first); the owner picks. The menders' link has no sound yet.
+5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list (9 to 15 entries) fits 1280 x 720 (full now: nine rows a column).
 6. Hand test and tuning: each new enemy at each level in mixed order, both ways to beat it, then the mixes with all three hulls; note whether the siege cannon still wins standing still (its balance stays in M14). Closes M10.
 
 ### M11 Choir and Skarn

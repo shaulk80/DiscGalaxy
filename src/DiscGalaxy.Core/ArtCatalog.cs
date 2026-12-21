@@ -1,0 +1,42 @@
+namespace DiscGalaxy.Core;
+
+/// <summary>
+/// The art values judged by eye, loaded from game/data/art (decision 0049): one file per effect, and one with the
+/// colors that several effects share. How a shape is built stays in the drawing code.
+/// </summary>
+/// <param name="Colors">colors.json: what several effects share.</param>
+/// <param name="Mortar">mortar.json: a hostile mortar's shells and marked spots.</param>
+public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar)
+{
+    private const string ColorsFile = "colors.json";
+
+    private const string MortarFile = "mortar.json";
+
+    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile];
+
+    /// <param name="files">Every file of the folder, in any order; one that no effect reads is refused, so a misspelled name does not go unnoticed.</param>
+    public static Result<ArtCatalog> Parse(IReadOnlyList<DataFile> files)
+    {
+        var unknown = files.FirstOrDefault(file => !FileNames.Contains(file.Name));
+        if (unknown is not null)
+        {
+            return Result<ArtCatalog>.Fail($"Art file {unknown.Name}: no effect reads it; the files are {string.Join(", ", FileNames)}.");
+        }
+
+        var colors = ParseFile<ArtColors>(files, ColorsFile, data => data.Error());
+        var mortar = ParseFile<MortarLook>(files, MortarFile, data => data.Error());
+        if (colors.Value is null || mortar.Value is null)
+        {
+            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? "Art data did not load.");
+        }
+
+        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value));
+    }
+
+    private static Result<T> ParseFile<T>(IReadOnlyList<DataFile> files, string name, Func<T, string?> error)
+        where T : class
+    {
+        var file = files.FirstOrDefault(file => file.Name == name);
+        return file is null ? Result<T>.Fail($"Art file {name} is missing.") : TuningData.Parse(file.Text, $"Art file {name}", error);
+    }
+}

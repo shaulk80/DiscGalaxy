@@ -16,7 +16,7 @@ Directory.Build.props       version (single place), TreatWarningsAsErrors
 DiscGalaxy.slnx             solution: Core, Core.Tests, Godot project
 ```
 
-Rule of the layout: game rules live in Core and are tested without the engine. Godot nodes only read input, call Core and draw. Tuning values (ships, weapons, enemies) live in data files under `game/data/`, never in code.
+Rule of the layout: game rules live in Core and are tested without the engine. Godot nodes only read input, call Core and draw. Tuning values (ships, weapons, enemies) live in data files under `game/data/`, never in code. New art values judged by eye (colors, strengths, sizes, durations) go to `game/data/art/`, one file per effect; F9 reloads them in the running fight (decision 0049).
 
 ## Commands
 

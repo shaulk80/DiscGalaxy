@@ -381,6 +381,8 @@ try {
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
     # Sets up the mortar fight: it winds up, marks several spots and its bursts hurt the still ship, also right beside it, and never the mortar.
     Invoke-Godot 'mortar check' @('--headless', '--path', 'game', 'res://checks/MortarCheck.tscn')
+    # Pauses the mortar's fight on a marked spot and edits a copy of the art files: F9 redraws it with the new values; a bad file is named on the screen and changes nothing.
+    Invoke-Godot 'art reload check' @('--headless', '--path', 'game', 'res://checks/ArtReloadCheck.tscn')
     # Sets up the rocket boat's fight: its missiles home on the still ship, burst on a rock, are shot down and point from the screen's edge.
     Invoke-Godot 'rocket boat check' @('--headless', '--path', 'game', 'res://checks/RocketBoatCheck.tscn')
     # Sets up the menders' pair: one mends the other through a link, and a hit on it cuts the link.

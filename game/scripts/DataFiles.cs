@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -23,6 +24,11 @@ public static class DataFiles
     private const string SoundsPath = "res://data/sounds.json";
 
     private const string MusicPath = "res://data/music.json";
+
+    /// <summary>The art values judged by eye, one file per effect (decision 0049).</summary>
+    public const string ArtFolder = "res://data/art";
+
+    private const string DataExtension = "json";
 
     public static Result<HullCatalog> LoadHulls()
     {
@@ -59,6 +65,12 @@ public static class DataFiles
     public static Result<MusicCatalog> LoadMusic()
     {
         return Load(MusicPath, MusicCatalog.Parse);
+    }
+
+    /// <param name="folder">The folder of the art files: <see cref="ArtFolder"/>, or a check's own.</param>
+    public static Result<ArtCatalog> LoadArt(string folder)
+    {
+        return LoadFolder(folder, ArtCatalog.Parse);
     }
 
     /// <summary>The fight list; its enemies are checked against the arena and the enemy data.</summary>
@@ -100,12 +112,45 @@ public static class DataFiles
 
     private static Result<T> Load<T>(string path, Func<string, Result<T>> parse)
     {
+        var text = ReadText(path);
+        return text.Value is null ? Result<T>.Fail(text.Error ?? $"Cannot read {path}.") : parse(text.Value);
+    }
+
+    /// <summary>
+    /// Reads every data file of a folder, then hands them to the Core parser sorted by name: a folder lists its files in
+    /// no fixed order. The first file that cannot be read fails it.
+    /// </summary>
+    private static Result<T> LoadFolder<T>(string folder, Func<IReadOnlyList<DataFile>, Result<T>> parse)
+    {
+        using var listing = Godot.DirAccess.Open(folder);
+        if (listing is null)
+        {
+            return Result<T>.Fail($"Cannot open {folder}: {Godot.DirAccess.GetOpenError()}");
+        }
+
+        var files = new List<DataFile>();
+        foreach (var name in listing.GetFiles().Where(name => name.GetExtension() == DataExtension).Order(StringComparer.Ordinal))
+        {
+            var text = ReadText(folder.PathJoin(name));
+            if (text.Value is null)
+            {
+                return Result<T>.Fail(text.Error ?? $"Cannot read {name} in {folder}.");
+            }
+
+            files.Add(new DataFile(name, text.Value));
+        }
+
+        return parse(files);
+    }
+
+    private static Result<string> ReadText(string path)
+    {
         using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
         if (file is null)
         {
-            return Result<T>.Fail($"Cannot open {path}: {Godot.FileAccess.GetOpenError()}");
+            return Result<string>.Fail($"Cannot open {path}: {Godot.FileAccess.GetOpenError()}");
         }
 
-        return parse(file.GetAsText());
+        return Result<string>.Ok(file.GetAsText());
     }
 }

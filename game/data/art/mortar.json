@@ -1,0 +1,19 @@
+{
+  "mark": {
+    "fill": 0.05,
+    "ringStrengthAtStart": 0.55,
+    "ringStrengthAtBurst": 1,
+    "ringWidthAtStart": 1.5,
+    "ringWidthAtBurst": 2.5,
+    "growingFill": 0.3,
+    "growingRingStrength": 0.8,
+    "growingRingWidth": 2
+  },
+  "shell": {
+    "radius": 6,
+    "arcGrowth": 1.2,
+    "glowReach": 2.4,
+    "glowStrength": 0.5,
+    "body": [0.2, 0.1, 0.1]
+  }
+}

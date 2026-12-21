@@ -71,7 +71,8 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             AddChild(new GlowEnvironment());
         }
 
-        LoadFight(_nodes, FightData.Load(_loadout, _fightId, _seed, _difficulty));
+        LoadFight(_nodes, LoadData());
+        AddArtReloader(_nodes);
         AddSounds(_nodes.Fight);
         _nodes.GiveUp.Confirmed += GiveUp;
         _nodes.GiveUp.Cancelled += () => _nodes.Fight.Hold(false);
@@ -238,6 +239,26 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         player.Load(catalog.Value);
         Sounds = player;
         fight.Stepped += player.Play;
+    }
+
+    /// <summary>The fight's data, once the art values it is drawn with are loaded too; the first error wins.</summary>
+    private Result<FightData> LoadData()
+    {
+        var art = ArtStore.Load();
+        return art.IsSuccess ? FightData.Load(_loadout, _fightId, _seed, _difficulty) : Result<FightData>.Fail(art.Error ?? "Art data did not load.");
+    }
+
+    /// <summary>The key that reloads the art files, only in a game run from the project folder; it redraws the fight at once, also in the tactical pause.</summary>
+    private static void AddArtReloader(ArenaNodes nodes)
+    {
+        if (!ArtReloader.IsAvailable)
+        {
+            return;
+        }
+
+        var reloader = new ArtReloader { Name = "ArtReloader" };
+        nodes.Hint.GetParent().AddChild(reloader);
+        reloader.Reloaded += () => nodes.Combat.QueueRedraw();
     }
 
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>
