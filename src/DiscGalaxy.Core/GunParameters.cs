@@ -26,7 +26,7 @@ public sealed record GunParameters(
     [property: JsonPropertyName("roundSpeed"), JsonRequired] double RoundSpeed,
     [property: JsonPropertyName("shots")] int Shots = 1,
     [property: JsonPropertyName("shotInterval")] double ShotInterval = 0,
-    [property: JsonPropertyName("aimLine")] double? AimLine = null)
+    [property: JsonPropertyName("aimLine")] double? AimLine = null) : IFiringCycle
 {
     /// <summary>How long a round lives: it flies <see cref="Range"/> pixels.</summary>
     [JsonIgnore]

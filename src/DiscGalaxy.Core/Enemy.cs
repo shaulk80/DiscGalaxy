@@ -5,6 +5,7 @@ namespace DiscGalaxy.Core;
 /// moves its phase on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
+/// A mortar (<see cref="EnemyKind.Mortar"/>) warns with the same glow and lobs its salvo wherever the nose points.
 /// Shots, blasts and bumps meet its hull outline; a shield on the front of its hull (<see cref="EnemyKind.FrontShield"/>)
 /// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. In a rush it strikes
 /// the ship at point-blank range with a discharge (<see cref="Strike"/>), and it may repair itself
@@ -36,7 +37,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double FullHull => Kind.HullPoints;
 
-    public GunParameters? GunData => Kind.Gun;
+    public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage;
 
     /// <summary>The phase it is in (<see cref="Phase"/>).</summary>
     public EnemyPhase CurrentPhase => Kind.Phases[Phase.Index];
@@ -45,18 +46,18 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double Condition => Math.Max(0, Hull) / Kind.HullPoints;
 
-    /// <summary>The nose's glow: the gun's wind-up so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
+    /// <summary>Its glow: the wind-up of its gun or mortar so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
     public double WindUpFraction
     {
         get
         {
             var signal = CurrentPhase.Part?.Glow(Phase) ?? 0;
-            if (Kind.Gun is not { } gun)
+            if (Kind.FiringCycle is not { } cycle)
             {
                 return signal;
             }
 
-            return Gun.Firing ? 1 : Math.Max(signal, Math.Clamp(Gun.WindUp / gun.WindUp, 0, 1));
+            return Gun.Firing ? 1 : Math.Max(signal, Math.Clamp(Gun.WindUp / cycle.WindUp, 0, 1));
         }
     }
 
@@ -77,9 +78,14 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
     }
 
-    /// <summary>One step of the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
+    /// <summary>One step of the mortar or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {
+        if (!IsBroken && Kind.Mortar is { } mortar)
+        {
+            return Lobbed(mortar, ship, deltaSeconds);
+        }
+
         if (IsBroken || Kind.Gun is not { } gun)
         {
             return new TargetShot(this, null);
@@ -169,6 +175,25 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     private bool Shields(Vec2 hullPoint)
     {
         return Kind.FrontShield?.Covers(Motion, hullPoint) ?? false;
+    }
+
+    /// <summary>One step of the mortar: a shell that is due flies at its spot of the salvo, worked out from how the ship flies now.</summary>
+    private TargetShot Lobbed(MortarParameters mortar, ShipState ship, double deltaSeconds)
+    {
+        var step = Gun.Step(mortar, Kind.Behavior.MayFire(this, ship), deltaSeconds);
+        var aimed = this with { Gun = step.Gun };
+        if (step.Shot is not { } shot)
+        {
+            return new TargetShot(aimed, null);
+        }
+
+        var spot = mortar.Target(shot, ship, Kind.AimLead);
+        var offset = spot - Position;
+        var direction = offset.Length > 0 ? offset * (1 / offset.Length) : Vec2.FromAngle(Motion.Heading);
+        return new TargetShot(aimed with { Phase = Phase with { Fired = true } }, null, direction, step.OpensBurst)
+        {
+            Shell = new MortarShell(Position, spot, 0, mortar, Source(ShipAttack.Mortar)),
+        };
     }
 
     /// <summary>One step of self-repair, for a kind that repairs: the calm grows, and once it lasted the delay the hull comes back.</summary>

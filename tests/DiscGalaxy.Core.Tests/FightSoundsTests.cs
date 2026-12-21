@@ -83,19 +83,21 @@ public class FightSoundsTests
         Assert.Equal(Expected("wide-beam", stops), FightSounds.Of(step, HeavyRoundDamage));
     }
 
-    /// <summary>Targets 0 to 2: a fighter with a light gun (5 damage), a gunship with a heavy one, a raider with none; 3 is past the list.</summary>
+    /// <summary>Targets 0 to 3: a fighter with a light gun (5 damage), a gunship with a heavy one, a raider with none, a heavy mortar; 4 is past the list.</summary>
     [Theory]
     [InlineData(0, FightSounds.WindUp)]
     [InlineData(1, FightSounds.HeavyWindUp)]
     [InlineData(2, FightSounds.RaiderSignal)]
-    [InlineData(3, null)]
+    [InlineData(3, FightSounds.HeavyWindUp)]
+    [InlineData(4, null)]
     public void A_wind_up_sounds_by_the_targets_gun_or_as_a_raiders_signal(int source, string? expected)
     {
         var heavyGunship = TestEnemies.Gunship with { Gun = TestEnemies.Gunship.Gun! with { Damage = HeavyRoundDamage } };
         var fighter = TestEnemies.At(new Vec2(-500, 0), 0);
         var gunship = Enemy.Start(heavyGunship, new Vec2(500, 0));
         var raider = TestEnemies.RaiderAt(new Vec2(0, 500), 0);
-        var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [fighter, gunship, raider]);
+        var mortar = TestEnemies.MortarAtOrigin() with { Kind = TestEnemies.Mortar with { Mortar = TestEnemies.Salvo with { Damage = HeavyRoundDamage } } };
+        var fight = Fight.Start(TestShipParameters.Default, [TestWeapons.Cannon], [fighter, gunship, raider, mortar]);
         var step = new FightStep(fight, [], [], [], []) { Cues = [new FightCue(CueKind.WindUp, Here, source)] };
 
         Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));

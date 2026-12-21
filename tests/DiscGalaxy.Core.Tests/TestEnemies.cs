@@ -158,5 +158,37 @@ public static class TestEnemies
         return new Enemy(Raider, new ShipState(position, velocity, heading), Raider.HullPoints, Phase: phase);
     }
 
+    /// <summary>
+    /// The mortar's salvo: range 500 px, a wind-up of 0.5 s, then four shells 0.25 s apart that fly 1 s each and
+    /// burst for 10 damage within 40 px: where the ship is, then where it will be if it flies 30 degrees to the left, 30
+    /// degrees to the right (both at least 60 px beside its path) and straight on; a cooldown of 2 s.
+    /// </summary>
+    public static readonly MortarParameters Salvo = new(
+        Range: 500,
+        WindUp: 0.5,
+        Cooldown: 2,
+        ShotInterval: 0.25,
+        FlightSeconds: 1,
+        Damage: 10,
+        BlastRadius: 40,
+        Spots: [new(0), new(1, -Math.PI / 6, 60), new(1, Math.PI / 6, 60), new(1)]);
+
+    /// <summary>The gunship's hull and engines with neither its gun nor its shield: it shells the ship with the <see cref="Salvo"/> from 300 px off.</summary>
+    public static readonly EnemyKind Mortar = Gunship with
+    {
+        Id = "mortar",
+        Name = "Test mortar",
+        Gun = null,
+        FrontShield = null,
+        Mortar = Salvo,
+        Phases = [new EnemyPhase("bombard", Bombard: new BombardPart(Distance: 300, Clearance: 20))],
+    };
+
+    /// <summary>The mortar at the origin at rest, nose along the heading.</summary>
+    public static Enemy MortarAtOrigin(double heading = 0, GunState gun = default)
+    {
+        return new Enemy(Mortar, new ShipState(Vec2.Zero, Vec2.Zero, heading), Mortar.HullPoints, gun);
+    }
+
     public static readonly EnemyCatalog Catalog = new([Fighter]);
 }

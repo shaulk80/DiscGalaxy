@@ -9,6 +9,8 @@ namespace DiscGalaxy.Core;
 /// pass through targets. A round that meets the ship strikes it (<see cref="Ship.Struck"/>), unless Reflect runs
 /// (decision 0035): then the round meets the shield's ring, raised or not, and flies back at its shooter as the ship's
 /// own (<see cref="ReflectParameters.Bounced"/>), and the ship takes nothing from it.
+/// The shells the targets' mortars lob are only handed on (<see cref="HostileFireResolved.Lobbed"/>); <see cref="MortarFire"/>
+/// flies them.
 /// </summary>
 public static class HostileFire
 {
@@ -19,26 +21,37 @@ public static class HostileFire
         var armed = new List<ITarget>();
         var flying = new List<Round>(rounds);
         var fired = new List<FiredShot>();
+        var lobbed = new List<MortarShell>();
         var bursts = new List<FightCue>();
         for (var index = 0; index < targets.Count; index++)
         {
             var shot = targets[index].Aimed(ship.Motion, deltaSeconds);
             armed.Add(shot.Target);
-            if (shot.Round is not { } fresh)
+            if (shot.Round is { } fresh)
             {
-                continue;
+                var round = fresh with { Source = shot.Target.Source(ShipAttack.Gun), Shooter = index };
+                flying.Add(round);
+                fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage));
+            }
+            else if (shot.Shell is { } shell)
+            {
+                lobbed.Add(shell with { Spot = Inside(shell.Spot, arena) });
+                fired.Add(new FiredShot(shell.From, shot.Direction, WeaponKind.Shell, index, shell.Weapon.Damage));
             }
 
-            var round = fresh with { Source = shot.Target.Source(ShipAttack.Gun), Shooter = index };
-            flying.Add(round);
-            fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage));
             if (shot.OpensBurst)
             {
-                bursts.Add(new FightCue(CueKind.Burst, round.Position, index));
+                bursts.Add(new FightCue(CueKind.Burst, fired[^1].Position, index));
             }
         }
 
-        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired, Bursts = bursts };
+        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired, Lobbed = lobbed, Bursts = bursts };
+    }
+
+    /// <summary>The spot pulled in to the wall, where a ship that flies at the wall stops.</summary>
+    private static Vec2 Inside(Vec2 spot, ArenaLayout arena)
+    {
+        return spot.Length <= arena.Radius ? spot : spot * (arena.Radius / spot.Length);
     }
 
     private static HostileFireResolved Fly(Ship ship, Vec2 shipMove, IReadOnlyList<ITarget> targets, IReadOnlyList<Round> rounds, ShipParameters parameters, ArenaLayout arena, double deltaSeconds)

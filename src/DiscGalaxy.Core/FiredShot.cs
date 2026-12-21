@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// </summary>
 /// <param name="Position">Where it left: the gun pod of the ship's slot, or the center of the target that fired it.</param>
 /// <param name="Direction">Unit vector of the gun's aim; the shooter's own velocity, which the round carries, is left out.</param>
-/// <param name="Kind">The weapon kind: <see cref="WeaponKind.Cannon"/> for every round, the targets' included; <see cref="WeaponKind.Beam"/> for a pulse.</param>
+/// <param name="Kind">The weapon kind: <see cref="WeaponKind.Cannon"/> for every round, the targets' included; <see cref="WeaponKind.Shell"/> for a target's mortar shell too; <see cref="WeaponKind.Beam"/> for a pulse.</param>
 /// <param name="Shooter">Index of the target that fired it in <see cref="Fight.Targets"/>; null for the player's ship.</param>
 /// <param name="Damage">
 /// Hull points its rounds together (all the pellets of a scatter shot), or its missiles' blasts, take from what they hit;

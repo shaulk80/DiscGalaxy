@@ -2,9 +2,9 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The sounds of a fight step, from what Core reports it did: every round, missile and shell fired and every mine laid (the ship's by the sound
-/// its weapon names in the data, the targets' light and heavy guns by the weight of their rounds), each held beam's loop and the afterburner from their start to their stop, the shield
+/// its weapon names in the data, the targets' light and heavy guns and mortars by the weight of their shots), each held beam's loop and the afterburner from their start to their stop, the shield
 /// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a gun's wind-up, light or heavy, and a raider's signal before its rush),
-/// the blasts of missiles, shells and mines, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
+/// the blasts of missiles, shells (a hostile mortar's too) and mines, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
 /// breaks off) and its jump. A held beam's hits sound through its loop, not one by one each step, a pulse beam's as a round's; a burst sounds through its rounds. The
@@ -183,7 +183,7 @@ public static class FightSounds
         };
     }
 
-    /// <summary>A gun's wind-up by the weight of its rounds, or a raider's signal for a target without a gun; nothing when the cue names no target.</summary>
+    /// <summary>The wind-up of a gun or mortar by the weight of its shots, or a raider's signal for a target without either; nothing when the cue names no target.</summary>
     private static SoundCue? SignalSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
     {
         if (cue.Source is not { } index || index < 0 || index >= targets.Count)
@@ -191,10 +191,10 @@ public static class FightSounds
             return null;
         }
 
-        var sound = targets[index].GunData switch
+        var sound = targets[index].ShotDamage switch
         {
             null => RaiderSignal,
-            var gun when IsHeavy(gun.Damage, heavyRoundDamage) => HeavyWindUp,
+            { } damage when IsHeavy(damage, heavyRoundDamage) => HeavyWindUp,
             _ => WindUp,
         };
         return new SoundCue(sound, cue.Position);

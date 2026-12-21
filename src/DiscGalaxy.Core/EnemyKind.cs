@@ -6,7 +6,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// One kind of enemy ship, an entry of the "enemies" list of game/data/enemies.json (decisions 0011, 0013, 0014, 0041): it
 /// flies with the player's flight model on its own values through its phases, has a hull outline and hull points, a
-/// fixed forward gun when a phase shoots, and may have a shield over its nose and self-repair. Shots, blasts and bumps
+/// fixed forward gun when a phase shoots or a mortar when one shells the ship, and may have a shield over its nose and self-repair. Shots, blasts and bumps
 /// meet its hull outline.
 /// </summary>
 /// <param name="Id">How game/data/fights.json names it, such as "pirate".</param>
@@ -22,6 +22,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Cost">What one of them takes from a random fight's budget (<see cref="RandomFight"/>); left out, no random fight brings it.</param>
 /// <param name="AimLead">How much of the ship's motion it aims ahead for, with its gun and in a rush, 0 to 1 (<see cref="EnemyPilot.MeetingPoint"/>): 1 meets a ship that flies straight on, 0 aims at where the ship is; left out, 1.</param>
 /// <param name="Levels">The values that differ at a difficulty level, by the level's name (<see cref="EnemyLevels"/>); left out, it fights the same at every level.</param>
+/// <param name="Mortar">Its mortar; needed when a phase fires it (<see cref="EnemyPhase.UsesMortar"/>), else left out. No enemy has both a gun and a mortar: it has one firing cycle.</param>
 public sealed record EnemyKind(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -35,7 +36,8 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("mass")] double? Mass = null,
     [property: JsonPropertyName("cost")] double? Cost = null,
     [property: JsonPropertyName("aimLead")] double AimLead = 1,
-    [property: JsonPropertyName("levels")] IReadOnlyDictionary<string, JsonElement>? Levels = null)
+    [property: JsonPropertyName("levels")] IReadOnlyDictionary<string, JsonElement>? Levels = null,
+    [property: JsonPropertyName("mortar")] MortarParameters? Mortar = null)
 {
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
     [JsonIgnore]
@@ -44,6 +46,10 @@ public sealed record EnemyKind(
     /// <summary>How it flies and when it may fire: its phases, run in order.</summary>
     [JsonIgnore]
     public PhaseRunner Behavior => new(Phases);
+
+    /// <summary>The timing of the weapon that warns before it fires, its gun or its mortar; null for a kind with neither.</summary>
+    [JsonIgnore]
+    public IFiringCycle? FiringCycle => Gun ?? (IFiringCycle?)Mortar;
 
     /// <summary>True for a kind that gathers with its mates (<see cref="Swarm"/>), so its goals need not keep off them.</summary>
     [JsonIgnore]
@@ -71,7 +77,10 @@ public sealed record EnemyKind(
             ?? (Flight is null ? DataChecks.Missing($"{name}.flight") : Flight.Error($"{name}.flight"))
             ?? Gun?.Error($"{name}.gun")
             ?? PhasesError($"{name}.phases")
-            ?? GunError($"{name}.gun")
+            ?? WeaponError($"{name}.gun", Gun is not null, phase => phase.UsesGun)
+            ?? Mortar?.Error($"{name}.mortar")
+            ?? WeaponError($"{name}.mortar", Mortar is not null, phase => phase.UsesMortar)
+            ?? (Gun is null || Mortar is null ? null : $"'{name}' must have only one of 'gun' and 'mortar'.")
             ?? FrontShield?.Error($"{name}.frontShield")
             ?? Repair?.Error($"{name}.repair")
             ?? (Mass is { } mass ? DataChecks.Positive($"{name}.mass", mass) : null)
@@ -98,15 +107,15 @@ public sealed record EnemyKind(
         return repeated is null ? null : $"'{name}' has more than one phase named '{repeated.Key}'.";
     }
 
-    /// <summary>A gun is needed when a phase fires it, and would only mislead when none does.</summary>
-    private string? GunError(string name)
+    /// <summary>A gun or a mortar is needed when a phase fires it, and would only mislead when none does.</summary>
+    private string? WeaponError(string name, bool hasWeapon, Func<EnemyPhase, bool> fires)
     {
-        var usesGun = Phases.Any(phase => phase.UsesGun);
-        if (usesGun == Gun is not null)
+        var isFired = Phases.Any(fires);
+        if (isFired == hasWeapon)
         {
             return null;
         }
 
-        return usesGun ? DataChecks.Missing(name) : $"'{name}' must be left out: no phase fires it.";
+        return isFired ? DataChecks.Missing(name) : $"'{name}' must be left out: no phase fires it.";
     }
 }

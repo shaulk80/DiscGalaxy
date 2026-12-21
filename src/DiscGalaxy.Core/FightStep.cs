@@ -5,8 +5,8 @@ namespace DiscGalaxy.Core;
 /// missiles that exploded and the strikes and hostile rounds that hit the player's ship.
 /// </summary>
 /// <param name="Beams">Each beam from the ship to where it stopped or its range ended; empty when no beam fired.</param>
-/// <param name="Blasts">The missiles and then the shells that exploded in the step, then the mines that blew up.</param>
-/// <param name="ShipHits">The strikes and the hostile rounds that hit the ship in the step.</param>
+/// <param name="Blasts">The missiles and then the shells that exploded in the step, then the mines that blew up, then the hostile mortars' shells that burst.</param>
+/// <param name="ShipHits">The strikes, the hostile rounds and the mortar bursts that hit the ship in the step.</param>
 public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOnlyList<BeamTrace> Beams, IReadOnlyList<Blast> Blasts, IReadOnlyList<ShipHit> ShipHits)
 {
     /// <summary>The indexes of the targets that struck the ship in the step (<see cref="ITarget.Strike"/>), in <see cref="Fight.Targets"/>.</summary>

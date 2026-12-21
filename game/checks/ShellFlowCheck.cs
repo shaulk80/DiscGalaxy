@@ -267,7 +267,7 @@ public partial class ShellFlowCheck : Node
     private static Fight TurretKills(Fight state)
     {
         var shield = DataFiles.LoadShip().Value?.Shield;
-        var turret = state.Targets.FirstOrDefault(target => target.GunData is not null);
+        var turret = state.Targets.FirstOrDefault(target => target.ShotDamage is not null);
         if (shield is null || turret is null)
         {
             GD.PushError("Lost fight: no ship data or no practice turret in the fight.");
