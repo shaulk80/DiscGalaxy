@@ -4,7 +4,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// A long dart with a notched tail and a dark rim, so its direction reads at a glance (owner: plain triangles did not
-/// show where they pointed); the arrows to things out of view (<see cref="EdgeArrows"/>, <see cref="PortalPointer"/>).
+/// show where they pointed); the arrows to things out of view (<see cref="EdgeArrows"/>, <see cref="PortalPointer"/>, <see cref="MissilePointers"/>).
 /// </summary>
 public static class Dart
 {
@@ -28,11 +28,12 @@ public static class Dart
     }
 
     /// <param name="along">Unit vector from the tail to the tip.</param>
-    public static void Draw(CanvasItem canvas, Vector2 tip, Vector2 along, Color color)
+    /// <param name="size">Its length in screen pixels.</param>
+    public static void Draw(CanvasItem canvas, Vector2 tip, Vector2 along, Color color, float size = Size)
     {
-        var side = along.Orthogonal() * (Size * HalfWidth);
-        var back = tip - (along * Size);
-        var notch = tip - (along * (Size * Notch));
+        var side = along.Orthogonal() * (size * HalfWidth);
+        var back = tip - (along * size);
+        var notch = tip - (along * (size * Notch));
         Vector2[] dart = [tip, back + side, notch, back - side];
         canvas.DrawColoredPolygon(dart, color);
         canvas.DrawPolyline([.. dart, tip], Rim, 1.5f, true);

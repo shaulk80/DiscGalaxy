@@ -89,7 +89,7 @@ public partial class EffectsCheck : Node
     private static bool ExhaustStartsBehindTheTailAndFades(MissileParameters weapon)
     {
         var effects = new ShotEffects();
-        effects.AddExhaust([new Missile(Vec2.Zero, 0, 1, null, weapon)], StepSeconds);
+        effects.AddExhaust([new Missile(Vec2.Zero, 0, 1, null, weapon)], [], StepSeconds);
         var puffs = effects.Puffs;
         var behind = puffs.Count > 1 && puffs.All(puff => puff.Position.X < -MissileArt.BodyLength / 2 && Mathf.IsZeroApprox(puff.Position.Y));
         effects.Advance(1);
@@ -108,7 +108,7 @@ public partial class EffectsCheck : Node
         for (var step = 0; step < TrailSteps; step++)
         {
             missile = missile with { Position = missile.Position + (missile.Velocity * StepSeconds), Heading = missile.Heading + 0.03 };
-            trail.AddExhaust([missile], StepSeconds);
+            trail.AddExhaust([missile], [], StepSeconds);
             trail.Advance(StepSeconds);
         }
 

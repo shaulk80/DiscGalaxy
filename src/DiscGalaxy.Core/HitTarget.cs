@@ -8,6 +8,9 @@ public enum HitTarget
 
     /// <summary>An enemy's shield (<see cref="FrontShieldParameters"/>), which takes no damage.</summary>
     Shield,
+
+    /// <summary>A target's missile in flight (<see cref="HostileMissile"/>), which a few hull points shoot down.</summary>
+    Missile,
     Asteroid,
     Wall,
 }

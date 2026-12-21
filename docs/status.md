@@ -17,14 +17,14 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: effects, explosions, hit feedback; no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors from the owner's playtest (0025 to 0028).
-- M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s; balance for M13, M14.
+- M7 hand test: war party 1:30, won 70%; single enemies 25 to 30 s.
 - M8 (hulls and weapons) closed 2026-12-18, PRs #70 to #85: `hulls.json` with slots and pods, heavy and fast hulls (0029 to 0032); signatures on F (0033 to 0035); cannon, missile and beam variants, mines (0036 to 0038); loadout screen with hull cards, picks kept per session (0039); siege cannon shell the pilot detonates (0040).
 - M9 (behavior parts, difficulty) closed 2026-12-20, PRs #86 to #93: enemies as named phases (0041), Easy, Normal and Hard (0042), reactions to missiles and the shield (0043, 0044). Hand test: the levels feel different.
 - Shield fix (0045) closed 2026-12-20, PR #95.
-- M10 (second ships): task 1, the Brakk mortar (0046): kept, retest ok (`docs/manual/M10.md`). Next: its pull request, task 2.
+- M10 (second ships): task 1, Brakk mortar (0046), PR #96; task 2, rocket boat (0047), retest ok. Next: task 3, mender.
 - Balance for M14: the heavy hull's siege cannon is too strong.
-- Bugs: check leaks at exit #51, flaky fled step #74.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, hide arena hint #60, first pirate pass #88 (M13); later: blast cover #16, saved loadout #19, fixed mounts #84.
+- Bugs: leaks at exit #51, flaky fled step #74.
+- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, rocket boat boss (0047), hide arena hint #60, first pirate pass #88 (M13); later: blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open
 

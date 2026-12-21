@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the ship's mines, the practice drones and turrets, the
-/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds, the hostile mortars' shells and marked spots, the muzzle flashes, the
+/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds and missiles, the hostile mortars' shells and marked spots, the muzzle flashes, the
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
 /// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
 /// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
@@ -58,8 +58,9 @@ public partial class CombatView : Node2D
 
         if (stepSeconds > 0)
         {
-            _shots.AddExhaust(step.Fight.Missiles, stepSeconds);
+            _shots.AddExhaust(step.Fight.Missiles, step.Fight.HostileMissiles, stepSeconds);
         }
+
         foreach (var hit in step.Hits)
         {
             _effects.Add(hit, step.Fight.Targets);
@@ -68,6 +69,11 @@ public partial class CombatView : Node2D
         foreach (var blast in step.Blasts)
         {
             _effects.Add(blast);
+        }
+
+        foreach (var missile in step.ShotDown)
+        {
+            _effects.AddShotDown(missile);
         }
 
         foreach (var ram in step.Rams)
@@ -216,6 +222,11 @@ public partial class CombatView : Node2D
             _painter.DrawMissile(this, missile.Position.ToGodot(), missile.Velocity.ToGodot(), ShotWeight.Of(missile.Weapon.Damage));
         }
 
+        foreach (var missile in fight.HostileMissiles)
+        {
+            _painter.DrawHostileMissile(this, missile);
+        }
+
         foreach (var shell in fight.Shells)
         {
             _painter.DrawShell(this, shell);
@@ -320,9 +331,9 @@ public partial class CombatView : Node2D
             }
         }
 
-        if (enemy.WindUpFraction > 0 && enemy.Kind.Mortar is not null)
+        if (enemy.WindUpFraction > 0 && enemy.Kind.Gun is null && enemy.Kind.FiringCycle is not null)
         {
-            _painter.DrawMortarGlow(this, center, radius, (float)enemy.WindUpFraction);
+            _painter.DrawHullGlow(this, center, radius, (float)enemy.WindUpFraction);
         }
         else if (enemy.WindUpFraction > 0)
         {

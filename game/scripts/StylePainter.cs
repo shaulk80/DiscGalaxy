@@ -107,11 +107,11 @@ public abstract class StylePainter
     public abstract void DrawNoseGlow(CanvasItem canvas, Vector2 nose, Vector2 forward, float size, float windUp, float? aimLine);
 
     /// <summary>
-    /// Draws the glow of an enemy's mortar in the middle of its hull while it winds up (<paramref name="windUp"/> from 0
-    /// to 1, 1 through the salvo). It has no line: the mortar lobs its shells to any side.
+    /// Draws the glow of an enemy's mortar or missile launcher in the middle of its hull while it winds up
+    /// (<paramref name="windUp"/> from 0 to 1, 1 through the salvo). It has no line: these fire to any side.
     /// </summary>
     /// <param name="size">Pixels from the enemy's center to its farthest corner.</param>
-    public abstract void DrawMortarGlow(CanvasItem canvas, Vector2 center, float size, float windUp);
+    public abstract void DrawHullGlow(CanvasItem canvas, Vector2 center, float size, float windUp);
 
     /// <summary>Draws the spot where a hostile mortar's shell will burst: as wide as its blast, with the time left.</summary>
     public abstract void DrawMortarMark(CanvasItem canvas, MortarShell shell);
@@ -135,6 +135,9 @@ public abstract class StylePainter
     /// <summary>Draws a blast missile at its position (its nose), pointing along its velocity.</summary>
     /// <param name="weight">How heavy it looks, from its blast damage (<see cref="ShotWeight"/>).</param>
     public abstract void DrawMissile(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight);
+
+    /// <summary>Draws a target's missile (decision 0047) at its position, pointing along its velocity, in the red of the targets' shots.</summary>
+    public abstract void DrawHostileMissile(CanvasItem canvas, HostileMissile missile);
 
     /// <summary>Draws one of the ship's mines, arming or armed and blinking (decision 0038).</summary>
     public abstract void DrawMine(CanvasItem canvas, MineLook mine);

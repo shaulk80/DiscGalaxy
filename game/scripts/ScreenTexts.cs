@@ -203,6 +203,7 @@ public static class ScreenTexts
         {
             ShipAttack.Strike => "discharge",
             ShipAttack.Mortar => "shells",
+            ShipAttack.Missile => "missiles",
             _ => "gun",
         };
         return $"{TargetName(source.Ship, source.Kind)}, {attack}";

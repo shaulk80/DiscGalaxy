@@ -1,6 +1,6 @@
 namespace DiscGalaxy.Core;
 
-/// <summary>A hostile round, a strike or a mortar's burst that hit the player's ship in the last step.</summary>
+/// <summary>A hostile round, a strike, a mortar's burst or a hostile missile's blast that hit the player's ship in the last step.</summary>
 /// <param name="Position">Where the round or the strike met the hull, or the shield's ring while the shield was up.</param>
 /// <param name="Damage">The round's or the strike's whole damage.</param>
 /// <param name="Absorbed">The part the raised shield took.</param>

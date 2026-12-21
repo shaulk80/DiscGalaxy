@@ -394,6 +394,7 @@ public class HullCatalogTests
     [InlineData("\"reflect\": {", "\"unused\": {")]
     [InlineData("\"damageFactor\": 2", "\"damageFactor\": 0")]
     [InlineData("\"speedFactor\": 1.5", "\"speedFactor\": -1")]
+    [InlineData("\"roundSeconds\": 1.2", "\"roundSeconds\": 1.2, \"missileTurnFactor\": 0")]
     [InlineData("\"roundSeconds\": 1.2", "\"roundSeconds\": 0")]
     [InlineData("\"cooldown\": 3", "\"cooldown\": 0.4")]
     public void Bad_or_missing_reflect_values_return_an_error_naming_the_hull_data(string validText, string badText)

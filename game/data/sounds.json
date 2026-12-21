@@ -7,7 +7,7 @@
     { "id": "heavy-autocannon", "volumeDb": -14, "pitchSpread": 0.05, "voices": 3 },
     { "id": "heavy-cannon", "volumeDb": -10, "pitchSpread": 0.05, "voices": 2 },
     { "id": "scatter-gun", "volumeDb": -12, "pitchSpread": 0.05, "voices": 2 },
-    { "id": "missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 2 },
+    { "id": "missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 3, "positional": true },
     { "id": "swarm-missile", "volumeDb": -11, "pitchSpread": 0.05, "voices": 2 },
     { "id": "mine", "volumeDb": -12, "pitchSpread": 0.06, "voices": 2 },
     { "id": "beam", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },

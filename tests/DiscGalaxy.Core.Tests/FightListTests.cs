@@ -42,7 +42,7 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
 
@@ -57,6 +57,18 @@ public class FightListTests
         """;
 
     private static readonly string Mortar = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", MortarAndPhase);
+
+    /// <summary>The fighter with a launcher in place of its gun, and the phase that fires it in place of its own.</summary>
+    private const string LauncherAndPhase = """
+        "launcher": {
+          "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 10, "blastRadius": 40, "speed": 300, "turnRate": 1.5, "flightSeconds": 4,
+          "missileHull": 5, "missileRadius": 12, "shots": 2, "shotInterval": 0.25, "spread": 1
+        },
+        "phases": [ { "name": "circle", "skirmish": { "distance": 300, "lead": 0.5, "clearance": 20, "turnSeconds": 0.4 } } ],
+        "other": [
+        """;
+
+    private static readonly string Boat = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", LauncherAndPhase);
 
     private static readonly ArenaLayout Arena = TestArenas.OneAsteroid with { Drones = [new DronePlacement(0, 300, 10, 20)] };
 
@@ -202,10 +214,48 @@ public class FightListTests
     [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 300, \"clearance\": -1", "'enemies[0].phases[0].bombard.clearance' must be zero or a positive number.")]
     [InlineData("\"mortar\": {", "\"unknown\": {", "'enemies[0].mortar' must be an object.")]
     [InlineData("\"bombard\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'enemies[0].mortar' must be left out: no phase fires it.")]
-    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "'enemies[0]' must have only one of 'gun' and 'mortar'.")]
+    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "'enemies[0]' must have only one of 'gun', 'mortar' and 'launcher'.")]
     public void A_mortar_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Mortar.Replace(good, bad)));
+
+        Assert.Equal($"Enemy data: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_launcher_and_its_phase()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Boat));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(new LauncherParameters(500, 0.5, 2, 10, 40, 300, 1.5, 4, 5, 12, 2, 0.25, 1), kind.Launcher);
+        Assert.Equal([new EnemyPhase("circle", Skirmish: new SkirmishPart(300, 0.5, 20, 0.4))], kind.Phases);
+    }
+
+    [Theory]
+    [InlineData("\"range\": 500", "\"range\": 0", "'enemies[0].launcher.range' must be a positive number.")]
+    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'enemies[0].launcher.windUp' must be a positive number.")]
+    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'enemies[0].launcher.cooldown' must be zero or a positive number.")]
+    [InlineData("\"damage\": 10", "\"damage\": 0", "'enemies[0].launcher.damage' must be a positive number.")]
+    [InlineData("\"blastRadius\": 40", "\"blastRadius\": 0", "'enemies[0].launcher.blastRadius' must be a positive number.")]
+    [InlineData("\"speed\": 300", "\"speed\": 0", "'enemies[0].launcher.speed' must be a positive number.")]
+    [InlineData("\"turnRate\": 1.5", "\"turnRate\": -1", "'enemies[0].launcher.turnRate' must be zero or a positive number.")]
+    [InlineData("\"flightSeconds\": 4", "\"flightSeconds\": 0", "'enemies[0].launcher.flightSeconds' must be a positive number.")]
+    [InlineData("\"missileHull\": 5", "\"missileHull\": 0", "'enemies[0].launcher.missileHull' must be a positive number.")]
+    [InlineData("\"missileRadius\": 12", "\"missileRadius\": 0", "'enemies[0].launcher.missileRadius' must be a positive number.")]
+    [InlineData("\"shots\": 2", "\"shots\": 0", "'enemies[0].launcher.shots' must be a number of at least 1.")]
+    [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'enemies[0].launcher.shotInterval' must be a positive number.")]
+    [InlineData("\"spread\": 1", "\"spread\": 4", "'enemies[0].launcher.spread' must be a number from 0 to 3.")]
+    [InlineData("\"distance\": 300, \"lead\"", "\"distance\": 0, \"lead\"", "'enemies[0].phases[0].skirmish.distance' must be a positive number.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 0", "'enemies[0].phases[0].skirmish.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 3.2", "'enemies[0].phases[0].skirmish.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"lead\": 0.5, \"clearance\": 20", "\"lead\": 0.5, \"clearance\": -1", "'enemies[0].phases[0].skirmish.clearance' must be zero or a positive number.")]
+    [InlineData("\"turnSeconds\": 0.4", "\"turnSeconds\": -1", "'enemies[0].phases[0].skirmish.turnSeconds' must be zero or a positive number.")]
+    [InlineData("\"launcher\": {", "\"unknown\": {", "'enemies[0].launcher' must be an object.")]
+    [InlineData("\"skirmish\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'enemies[0].launcher' must be left out: no phase fires it.")]
+    public void A_launcher_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Boat.Replace(good, bad)));
 
         Assert.Equal($"Enemy data: {message}", catalog.Error);
     }

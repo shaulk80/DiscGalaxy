@@ -14,4 +14,7 @@ public enum ShipAttack
 
     /// <summary>The burst of a mortar's shell (<see cref="MortarFire"/>).</summary>
     Mortar,
+
+    /// <summary>The blast of a launcher's missile (<see cref="HostileMissileFlight"/>).</summary>
+    Missile,
 }
