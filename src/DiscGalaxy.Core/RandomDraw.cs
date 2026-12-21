@@ -29,8 +29,8 @@ internal static class RandomDraw
     }
 
     /// <summary>
-    /// How many of each kind: one at a time, a kind picked evenly from those below their most whose cost fits what is
-    /// left of the budget, until none fits.
+    /// How many of each kind: one pack at a time (<see cref="RandomKind.Pack"/>), a kind picked evenly from those whose
+    /// next pack keeps to their most and fits what is left of the budget, until none fits.
     /// </summary>
     private static Dictionary<string, int> Counts(RandomFight fight, EnemyCatalog catalog, ref ulong state)
     {
@@ -38,22 +38,16 @@ internal static class RandomDraw
         var left = fight.Budget;
         while (true)
         {
-            var fitting = fight.Kinds.Where(kind => counts[kind.Enemy] < kind.Most && Cost(kind, catalog) <= left).ToList();
+            var fitting = fight.Kinds.Where(kind => counts[kind.Enemy] + kind.Pack <= kind.Most && kind.PackCost(catalog) <= left).ToList();
             if (fitting.Count == 0)
             {
                 return counts;
             }
 
             var pick = fitting[Math.Min((int)(SplitMix.NextUnit(ref state) * fitting.Count), fitting.Count - 1)];
-            counts[pick.Enemy]++;
-            left -= Cost(pick, catalog);
+            counts[pick.Enemy] += pick.Pack;
+            left -= pick.PackCost(catalog);
         }
-    }
-
-    /// <summary>The kind's cost; a kind without one (refused by the data checks) never fits.</summary>
-    private static double Cost(RandomKind kind, EnemyCatalog catalog)
-    {
-        return catalog.Find(kind.Enemy)?.Cost ?? double.PositiveInfinity;
     }
 
     /// <summary>A start for the group at a random spot that the data checks accept and that keeps clear of the groups placed before; null when no try found one.</summary>

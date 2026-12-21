@@ -69,6 +69,17 @@ public class RandomFightTests
         Assert.Equal(["fighter x1, gunship x1", "fighter x3"], mixes);
     }
 
+    /// <summary>With fighters in pairs, the 1 left beside the gunship buys no lone fighter, and a third one never comes.</summary>
+    [Fact]
+    public void A_kind_with_a_pack_comes_only_in_whole_packs()
+    {
+        var plan = Parse(Random.Replace("\"most\": 3", "\"most\": 3, \"pack\": 2", StringComparison.Ordinal));
+
+        var mixes = Enumerable.Range(0, 200).Select(seed => Mix(Draw(plan, seed, Arena, Catalog))).Distinct().Order().ToList();
+
+        Assert.Equal(["fighter x2", "gunship x1"], mixes);
+    }
+
     [Fact]
     public void Every_group_starts_between_nearest_and_farthest_and_apart_from_the_others()
     {
@@ -118,7 +129,10 @@ public class RandomFightTests
     [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [ { "enemy": "fighter", "most": 0 } ] }""", "'fights[0].random.kinds[0].most' must be a number of at least 1.")]
     [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [ { "enemy": "fighter", "most": 1 }, { "enemy": "fighter", "most": 2 } ] }""", "'fights[0].random.kinds' lists 'fighter' more than once.")]
     [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [] }""", "'fights[0].random.kinds' must be a list of at least one kind.")]
-    [InlineData("""{ "budget": 2, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [ { "enemy": "gunship", "most": 1 } ] }""", "'fights[0].random.budget' must pay for at least one enemy of its kinds.")]
+    [InlineData("""{ "budget": 2, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [ { "enemy": "gunship", "most": 1 } ] }""", "'fights[0].random.budget' must pay for at least one enemy of its kinds, or one pack.")]
+    [InlineData("""{ "budget": 1, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [ { "enemy": "fighter", "most": 2, "pack": 2 } ] }""", "'fights[0].random.budget' must pay for at least one enemy of its kinds, or one pack.")]
+    [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [ { "enemy": "fighter", "most": 2, "pack": 0 } ] }""", "'fights[0].random.kinds[0].pack' must be a number of at least 1.")]
+    [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 800, "apart": 300, "spread": 40, "kinds": [ { "enemy": "fighter", "most": 1, "pack": 2 } ] }""", "'fights[0].random.kinds[0].most' must be a number of at least 2.")]
     [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 1000, "apart": 300, "spread": 40, "kinds": [ { "enemy": "fighter", "most": 1 } ] }""", "'fights[0].random.farthest' must be less than the arena's radius.")]
     [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 300, "apart": 300, "spread": 40, "kinds": [ { "enemy": "fighter", "most": 1 } ] }""", "'fights[0].random.farthest' must be a number of at least 400.")]
     [InlineData("""{ "budget": 4, "nearest": 400, "farthest": 800, "apart": 300, "spread": 0, "kinds": [ { "enemy": "fighter", "most": 1 } ] }""", "'fights[0].random.spread' must be a positive number.")]
