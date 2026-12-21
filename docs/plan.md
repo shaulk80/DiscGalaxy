@@ -46,10 +46,10 @@ Tasks (one pull request each):
 3. Menders, playable. Done 2026-12-21, PR #100.
 
 Before task 4: two issues, each in a session and a pull request of its own; scope and "done when" are in the issue:
-- #97 first. Done 2026-12-21, hand test ok (decision 0049): art settings in `game/data/art/`, one file per effect, and F9 reloads them in the running fight, so the looks of task 4 are tuned without a rebuild. The shot colors and the mortar have moved; the menders' link (`MendArt.cs`) is a good third, in task 4.
+- #97 first. Done 2026-12-21, hand test ok (decision 0049): art settings in `game/data/art/`, one file per effect, and F9 reloads them in the running fight, so the looks of task 4 are tuned without a rebuild. The shot colors, the mortar and (task 4) the menders' link have moved.
 - #98 second. Done 2026-12-21 (decision 0050): `enemies.json` split into `game/data/enemies/`, one file per enemy, named by its id; no value changed.
 
-4. Looks and sounds of the kept ships: sprites from candidate outlines, effects, sounds (Stable Audio first); the owner picks. The menders' link has no sound yet.
+4. Looks and sounds of the kept ships: sprites from candidate outlines and five sounds, picked by the owner (decision 0051). Done 2026-12-21, hand test ok.
 5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list (9 to 15 entries) fits 1280 x 720 (full now: nine rows a column).
 6. Hand test and tuning: each new enemy at each level in mixed order, both ways to beat it, then the mixes with all three hulls; note whether the siege cannon still wins standing still (its balance stays in M14). Closes M10.
 
