@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The middle of the result screen: the fight's time and kills, a random fight's seed, on a loss the killing blow, then the damage the ship
+/// The middle of the result screen: the fight's time and kills, the seed of a random or custom fight, on a loss the killing blow, then the damage the ship
 /// took by source (enemy kind and attack), the most first, with the shield's part and the hull's.
 /// <see cref="Setup"/> comes before the panel enters the tree.
 /// </summary>
@@ -22,7 +22,7 @@ public partial class ResultPanel : VBoxContainer
 
     private FightReport? _report;
 
-    private int? _seed;
+    private string? _seedLine;
 
     /// <summary>The report on show, or null before <see cref="Setup"/>; read by the shell flow check.</summary>
     public FightReport? Report => _report;
@@ -30,11 +30,11 @@ public partial class ResultPanel : VBoxContainer
     /// <summary>The panel's texts, one per label, in order; read by the shell flow check.</summary>
     public IReadOnlyList<string> Lines => _lines;
 
-    /// <param name="seed">The seed that drew a random fight; null for other fights.</param>
-    public void Setup(FightReport report, int? seed = null)
+    /// <param name="seedLine">Names the seed of a fight with random starts (<see cref="ScreenTexts.Seed"/>); null for other fights.</param>
+    public void Setup(FightReport report, string? seedLine = null)
     {
         _report = report;
-        _seed = seed;
+        _seedLine = seedLine;
     }
 
     public override void _Ready()
@@ -48,9 +48,9 @@ public partial class ResultPanel : VBoxContainer
         }
 
         AddChild(CreateLabel(ScreenTexts.FightSummary(_report), HorizontalAlignment.Center));
-        if (_seed is { } seed)
+        if (_seedLine is not null)
         {
-            AddChild(CreateLabel(ScreenTexts.Seed(seed), HorizontalAlignment.Center));
+            AddChild(CreateLabel(_seedLine, HorizontalAlignment.Center));
         }
 
         if (_report.KillingBlow is { } blow)

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
@@ -7,10 +6,10 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
-/// It keeps the hangar (the hull picked and each hull's weapons, <see cref="Hangar"/>), the picked fight and the
-/// difficulty for the session: the hangar starts with the first hull of hulls.json and every hull at its starting
-/// weapons, the fight as the first the session screen lists, the difficulty as Easy; that screen changes them, every fight is set up with them, and Refit and Start
-/// come back to them. Each launch of a random fight draws a new seed, which the result screen shows with the report of
+/// It keeps the hangar (the hull picked and each hull's weapons, <see cref="Hangar"/>), the picked fight, the custom
+/// fight's enemies and the difficulty for the session: the hangar starts with the first hull of hulls.json and every hull at its starting
+/// weapons, the fight as the first the session screen lists, the custom fight's enemies as fights.json starts them, the difficulty as Easy; that screen changes them, every fight is set up with them, and Refit and Start
+/// come back to them. Each launch of a random or the custom fight draws a new seed, which the result screen shows with the report of
 /// the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
 /// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
 /// window is closed. Its music player fades to each screen's track (game/data/music.json).
@@ -22,7 +21,7 @@ public partial class ScreenRouter : Node
     /// <summary>Long enough for a few audio mixes after the music stops (see <see cref="MusicPlayer.StopAll"/>), too short to notice.</summary>
     private const double QuitDelaySeconds = 0.1;
 
-    /// <summary>Random fight seeds are below this, so they have at most six digits.</summary>
+    /// <summary>The seeds of random starts are below this, so they have at most six digits.</summary>
     private const int MaxSeed = 1_000_000;
 
     private FlowState _state = FlowState.Initial;
@@ -35,9 +34,12 @@ public partial class ScreenRouter : Node
 
     private Hangar? _hangar;
 
-    private IReadOnlyList<FightGroupPreview> _fightGroups = [];
+    private FightOffer _offer = FightOffer.None;
 
     private string? _fightId;
+
+    /// <summary>The enemies of the custom fight; null without one.</summary>
+    private Lineup? _lineup;
 
     private Difficulty _difficulty = Difficulty.Easy;
 
@@ -62,10 +64,13 @@ public partial class ScreenRouter : Node
     /// <summary>The id of the fight picked on the session screen, at first the first it lists; null when the fight data did not load. Read by the shell flow check.</summary>
     public string? FightId => _fightId;
 
+    /// <summary>The enemies picked for the custom fight; null when the fight data did not load. Read by the custom fight check.</summary>
+    public Lineup? Lineup => _lineup;
+
     /// <summary>The difficulty picked on the session screen; read by the loadout check.</summary>
     public Difficulty Difficulty => _difficulty;
 
-    /// <summary>The seed of the last random fight launched; null when the last fight launched was not random. Read by the shell flow check.</summary>
+    /// <summary>The seed of the last fight launched; null when it had no random starts. Read by the shell flow check.</summary>
     public int? Seed => _seed;
 
     /// <summary>Where the settings are loaded from and saved to; the shell flow check sets its own before the router enters the tree.</summary>
@@ -76,6 +81,14 @@ public partial class ScreenRouter : Node
 
     /// <summary>The music player, or null when the music data did not load; read by the shell flow check.</summary>
     public MusicPlayer? Music => _music;
+
+    private FightPlan? PickedFight => _offer.Find(_fightId)?.Fight;
+
+    /// <summary>True when the picked fight takes the player's lineup.</summary>
+    private bool IsCustom => PickedFight?.Custom is not null;
+
+    /// <summary>False while the custom fight is picked without a single ship.</summary>
+    private bool CanLaunch => !(IsCustom && _lineup is { IsEmpty: true });
 
     public override void _Ready()
     {
@@ -114,15 +127,16 @@ public partial class ScreenRouter : Node
         _hulls = hulls.Value;
         _catalog = catalog.Value;
         _hangar = Hangar.Starting(_hulls);
-        var fights = DataFiles.LoadFightPreview();
+        var fights = DataFiles.LoadFightOffer();
         if (fights.Value is null)
         {
             GD.PushError(fights.Error);
             return;
         }
 
-        _fightGroups = fights.Value;
-        _fightId = _fightGroups.SelectMany(group => group.Fights).FirstOrDefault()?.Fight.Id;
+        _offer = fights.Value;
+        _fightId = _offer.First?.Fight.Id;
+        _lineup = _offer.StartingLineup;
     }
 
     /// <summary>The music player; without the music data the game plays no music and the error is logged.</summary>
@@ -144,6 +158,21 @@ public partial class ScreenRouter : Node
     {
         _fightId = fightId;
         GD.Print($"DiscGalaxy: fight {fightId} picked.");
+        ShowIfLaunchable();
+    }
+
+    private void OnLineupChanged(Lineup lineup)
+    {
+        _lineup = lineup;
+        var picked = lineup.Entries.Where(entry => entry.Count > 0).Select(entry => $"{entry.Count} {entry.Kind.Id}");
+        GD.Print($"DiscGalaxy: custom fight with {(lineup.IsEmpty ? "no ships" : string.Join(", ", picked))}.");
+        ShowIfLaunchable();
+    }
+
+    /// <summary>Greys out Launch while there is nothing to fight.</summary>
+    private void ShowIfLaunchable()
+    {
+        (_current as MenuScreen)?.SetEnabled(FlowAction.Launch, CanLaunch);
     }
 
     private void OnDifficultyPicked(Difficulty difficulty)
@@ -226,6 +255,7 @@ public partial class ScreenRouter : Node
     {
         var menu = new MenuScreen();
         menu.Setup(ScreenTexts.MenuFor(state), CreateMenuExtra(state.Screen));
+        menu.SetEnabled(FlowAction.Launch, CanLaunch);
         return menu;
     }
 
@@ -243,7 +273,7 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new ResultPanel();
-        panel.Setup(_report, _seed);
+        panel.Setup(_report, _seed is { } seed ? ScreenTexts.Seed(seed, IsCustom) : null);
         return panel;
     }
 
@@ -263,9 +293,10 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new LoadoutPanel();
-        panel.Setup(_hulls, _catalog, _hangar, _fightGroups, _fightId, _difficulty);
+        panel.Setup(_hulls, _catalog, _hangar, _offer, _fightId, _lineup, _difficulty);
         panel.HangarChanged += OnHangarChanged;
         panel.FightPicked += OnFightPicked;
+        panel.LineupChanged += OnLineupChanged;
         panel.DifficultyPicked += OnDifficultyPicked;
         return panel;
     }
@@ -278,17 +309,12 @@ public partial class ScreenRouter : Node
             return Result<Node>.Fail($"Cannot load {ArenaScenePath} as an arena screen.");
         }
 
-        _seed = IsRandom(_fightId) ? NewSeed() : null;
-        arena.Setup(Loadout, _fightId, _seed ?? 0, _difficulty);
+        _seed = PickedFight is { HasRandomStarts: true } ? NewSeed() : null;
+        arena.Setup(Loadout, _fightId, _seed ?? 0, _difficulty, _lineup);
         _report = null;
         arena.FightEnded += report => _report = report;
 
         return Result<Node>.Ok(arena);
-    }
-
-    private bool IsRandom(string? fightId)
-    {
-        return _fightGroups.SelectMany(group => group.Fights).Any(preview => preview.Fight.Id == fightId && preview.Fight.Random is not null);
     }
 
     /// <summary>A seed of up to six digits, short enough to read off the result screen.</summary>

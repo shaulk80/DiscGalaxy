@@ -343,6 +343,8 @@ try {
     Invoke-Godot 'shell flow check' @('--headless', '--path', 'game', 'res://checks/ShellFlowCheck.tscn')
     # Checks the loadout screen's hull cards, that each slot offers only the weapons that fit it, that each hull keeps its picks, and that a fight gets the picked difficulty.
     Invoke-Godot 'loadout check' @('--headless', '--path', 'game', 'res://checks/LoadoutCheck.tscn')
+    # Presses the - and + of the custom fight: its limits hold, the lineup is kept for the session, and the arena holds exactly its ships.
+    Invoke-Godot 'custom fight check' @('--headless', '--path', 'game', 'res://checks/CustomFightCheck.tscn')
     # Moves the mouse and checks that the arena camera leads toward it, also after the old view keys F2 to F5.
     Invoke-Godot 'arena view check' @('--headless', '--path', 'game', 'res://checks/ArenaViewCheck.tscn')
     # Holds each flight key (W, S, A, D, Q, E, Ctrl) in a fresh arena and checks how the ship moved.

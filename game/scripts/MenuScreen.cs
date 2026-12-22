@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -6,7 +8,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// A menu built in code: title, text, optional extra controls (the session screen's fights and slots) and a column
-/// of buttons, centered. The first button has the focus.
+/// of buttons, centered. The first button that can be pressed has the focus.
 /// Arrow keys and Enter work through button focus; Esc picks the cancel action when there is one.
 /// </summary>
 public partial class MenuScreen : Control, IFlowScreen
@@ -19,6 +21,10 @@ public partial class MenuScreen : Control, IFlowScreen
 
     private Control? _extra;
 
+    private readonly Dictionary<FlowAction, Button> _buttons = [];
+
+    private readonly HashSet<FlowAction> _disabled = [];
+
     public event Action<FlowAction>? ActionRequested;
 
     /// <summary>Sets what the menu shows; call it before the menu enters the tree.</summary>
@@ -27,6 +33,24 @@ public partial class MenuScreen : Control, IFlowScreen
     {
         _content = content;
         _extra = extra;
+    }
+
+    /// <summary>Greys an action's button out, or makes it work again; it may be called before the menu enters the tree.</summary>
+    public void SetEnabled(FlowAction action, bool enabled)
+    {
+        if (enabled)
+        {
+            _disabled.Remove(action);
+        }
+        else
+        {
+            _disabled.Add(action);
+        }
+
+        if (_buttons.TryGetValue(action, out var button))
+        {
+            button.Disabled = !enabled;
+        }
     }
 
     public override void _Ready()
@@ -69,15 +93,15 @@ public partial class MenuScreen : Control, IFlowScreen
 
     private void AddButtons(VBoxContainer column, MenuContent content)
     {
-        Button? first = null;
         foreach (var action in content.Actions)
         {
-            var button = new Button { Text = ScreenTexts.ButtonLabel(action), CustomMinimumSize = ButtonSize };
+            var button = new Button { Text = ScreenTexts.ButtonLabel(action), CustomMinimumSize = ButtonSize, Disabled = _disabled.Contains(action) };
             button.Pressed += () => ActionRequested?.Invoke(action);
             column.AddChild(button);
-            first ??= button;
+            _buttons[action] = button;
         }
 
+        var first = content.Actions.Select(action => _buttons[action]).FirstOrDefault(button => !button.Disabled);
         first?.CallDeferred(Control.MethodName.GrabFocus);
     }
 

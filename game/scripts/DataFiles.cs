@@ -86,10 +86,10 @@ public static class DataFiles
         return LoadWithFights((fights, _, _) => fights);
     }
 
-    /// <summary>The fights by group with what each brings, for the session screen; the first error wins.</summary>
-    public static Result<IReadOnlyList<FightGroupPreview>> LoadFightPreview()
+    /// <summary>The fights by group with what each brings, and what the custom fight starts with, for the session screen; the first error wins.</summary>
+    public static Result<FightOffer> LoadFightOffer()
     {
-        return LoadWithFights((fights, arena, enemies) => fights.Preview(arena, enemies));
+        return LoadWithFights((fights, arena, enemies) => new FightOffer(fights.Preview(arena, enemies), fights.StartingLineup(enemies), fights.RandomBudget));
     }
 
     /// <summary>Reads arena, enemy and fight data, then makes what is asked from them; the first error wins.</summary>
