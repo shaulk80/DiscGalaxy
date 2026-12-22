@@ -2,30 +2,19 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Draws a random fight from a seed (<see cref="RandomFight.Draw"/>): first how many of each kind, then where each
-/// kind's group starts. The same seed and data always give the same fight.
+/// kind's group starts (<see cref="GroupPlacer"/>). The same seed and data always give the same fight.
 /// </summary>
 internal static class RandomDraw
 {
-    /// <summary>Random spots tried for a group before the draw gives up.</summary>
-    private const int Tries = 200;
-
     public static Result<IReadOnlyList<EnemyPlacement>> Enemies(RandomFight fight, int seed, ArenaLayout arena, EnemyCatalog catalog)
     {
         var state = SplitMix.Mix((ulong)seed);
         var counts = Counts(fight, catalog, ref state);
-        var placed = new List<EnemyPlacement>();
-        foreach (var kind in fight.Kinds.Where(kind => counts[kind.Enemy] > 0))
-        {
-            var placement = Place(fight, kind.Enemy, counts[kind.Enemy], placed, arena, catalog, ref state);
-            if (placement is null)
-            {
-                return Result<IReadOnlyList<EnemyPlacement>>.Fail($"seed {seed} found no clear start for {counts[kind.Enemy]} of '{kind.Enemy}' in {Tries} tries.");
-            }
-
-            placed.Add(placement);
-        }
-
-        return Result<IReadOnlyList<EnemyPlacement>>.Ok(placed);
+        var groups = fight.Kinds
+            .Where(kind => counts[kind.Enemy] > 0)
+            .Select(kind => new EnemyGroup(kind.Enemy, counts[kind.Enemy], fight.Spread));
+        var placed = GroupPlacer.Place(fight, groups, arena, catalog, ref state);
+        return placed.IsSuccess ? placed : Result<IReadOnlyList<EnemyPlacement>>.Fail($"seed {seed} {placed.Error}");
     }
 
     /// <summary>
@@ -48,36 +37,5 @@ internal static class RandomDraw
             counts[pick.Enemy] += pick.Pack;
             left -= pick.PackCost(catalog);
         }
-    }
-
-    /// <summary>A start for the group at a random spot that the data checks accept and that keeps clear of the groups placed before; null when no try found one.</summary>
-    private static EnemyPlacement? Place(RandomFight fight, string enemy, int count, IReadOnlyList<EnemyPlacement> placed, ArenaLayout arena, EnemyCatalog catalog, ref ulong state)
-    {
-        for (var attempt = 0; attempt < Tries; attempt++)
-        {
-            var direction = Vec2.FromAngle(SplitMix.NextUnit(ref state) * Math.Tau);
-            var distance = fight.Nearest + (SplitMix.NextUnit(ref state) * (fight.Farthest - fight.Nearest));
-            var middle = direction * distance;
-            var placement = new EnemyPlacement(enemy, middle.X, middle.Y, count, fight.Spread);
-            if (placement.Error("random", arena, catalog) is null && placed.All(other => KeepsApart(fight, placement, other, catalog)))
-            {
-                return placement;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>True when every start of the one group is at least <see cref="RandomFight.Apart"/> from every start of the other, and their hull circles do not touch.</summary>
-    private static bool KeepsApart(RandomFight fight, EnemyPlacement one, EnemyPlacement other, EnemyCatalog catalog)
-    {
-        var reaches = Reach(one, catalog) + Reach(other, catalog);
-        var least = Math.Max(fight.Apart, reaches);
-        return one.Starts.All(start => other.Starts.All(otherStart => (start - otherStart).Length >= least));
-    }
-
-    private static double Reach(EnemyPlacement placement, EnemyCatalog catalog)
-    {
-        return catalog.Find(placement.Enemy)?.HullShape.Reach ?? 0;
     }
 }

@@ -119,6 +119,24 @@
           { "enemy": "rustborn-mender", "most": 2, "pack": 2 }
         ]
       }
+    },
+    {
+      "id": "custom",
+      "name": "Custom",
+      "custom": {
+        "most": 8,
+        "nearest": 1200,
+        "farthest": 2000,
+        "apart": 800,
+        "kinds": [
+          { "enemy": "pirate", "most": 6, "spread": 100 },
+          { "enemy": "brakk-gunship", "most": 2, "start": 1, "spread": 260 },
+          { "enemy": "rustborn-raider", "most": 2, "spread": 200 },
+          { "enemy": "brakk-mortar", "most": 2, "start": 1, "spread": 260 },
+          { "enemy": "pirate-rocket-boat", "most": 2, "spread": 200 },
+          { "enemy": "rustborn-mender", "most": 4, "spread": 100 }
+        ]
+      }
     }
   ]
 }

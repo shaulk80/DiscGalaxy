@@ -12,6 +12,6 @@ public enum FightGroup
     /// <summary>Enemies of more than one kind.</summary>
     Mixed,
 
-    /// <summary>Enemies drawn at random for a budget (<see cref="RandomFight"/>).</summary>
+    /// <summary>Enemies with random starts: drawn for a budget (<see cref="RandomFight"/>) or picked by the player (<see cref="CustomFight"/>).</summary>
     Random,
 }
