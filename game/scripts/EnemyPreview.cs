@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DiscGalaxy.Core;
 using Godot;
@@ -6,8 +7,9 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// What the picked fight brings, on the session screen: one row per line of its roster, with the ship's icon, its name
-/// and how many. It shows who comes, not how to beat them. It is as wide for every fight, so the screen does not shift
-/// when another one is picked, and its rows are smaller when there are many, so it is never taller than the fight list.
+/// and how many; for the custom fight, the player sets how many (<see cref="LineupRows"/>). It shows who comes, not how
+/// to beat them. It is as wide for every fight, so the screen does not shift when another one is picked, and its rows are
+/// smaller when there are many, so it is never taller than the fight list.
 /// </summary>
 public partial class EnemyPreview : VBoxContainer
 {
@@ -21,37 +23,53 @@ public partial class EnemyPreview : VBoxContainer
 
     private const float SmallIcon = 40;
 
+    /// <summary>The custom fight has a line under its rows, so six of them are no taller than the fight list only at this size.</summary>
+    private const float LineupIcon = 36;
+
     private const int LargeRowSeparation = 12;
 
     private const int SmallRowSeparation = 4;
 
-    /// <summary>Pixels between a row's icon, name and count.</summary>
-    private const int CellSeparation = 12;
-
     private const float Width = 310;
 
-    private const float NameWidth = 160;
+    private FightPreview? _shown;
 
-    private readonly VBoxContainer _rows = new();
+    private VBoxContainer? _rows;
 
-    private IReadOnlyList<RosterLine> _shown = [];
+    private Lineup? _lineup;
+
+    private double? _randomBudget;
+
+    /// <summary>The custom fight's enemies after the player changed them.</summary>
+    public event Action<Lineup>? LineupChanged;
 
     /// <summary>The roster on show; read by the shell flow check.</summary>
-    public IReadOnlyList<RosterLine> Shown => _shown;
+    public IReadOnlyList<RosterLine> Shown => _shown?.Roster ?? [];
+
+    /// <summary>The custom fight's rows, or null while another fight is on show; read by the custom fight check.</summary>
+    public LineupRows? LineupRows => _rows as LineupRows;
+
+    /// <summary>Sets what the custom fight shows; call it before the preview enters the tree.</summary>
+    /// <param name="lineup">The enemies picked for the custom fight so far; null without one.</param>
+    /// <param name="randomBudget">What a random fight spends, or null when there is none to compare with.</param>
+    public void Setup(Lineup? lineup, double? randomBudget)
+    {
+        _lineup = lineup;
+        _randomBudget = randomBudget;
+    }
 
     public override void _Ready()
     {
         Name = NodeName;
         CustomMinimumSize = new Vector2(Width, 0);
         AddChild(new Label { Text = ScreenTexts.PreviewHeading });
-        AddChild(_rows);
         Fill();
     }
 
     /// <summary>Shows the fight's roster in place of the one before.</summary>
     public void Show(FightPreview preview)
     {
-        _shown = preview.Roster;
+        _shown = preview;
         if (IsInsideTree())
         {
             Fill();
@@ -60,28 +78,38 @@ public partial class EnemyPreview : VBoxContainer
 
     private void Fill()
     {
-        foreach (var row in _rows.GetChildren())
-        {
-            row.QueueFree();
-        }
-
-        var large = _shown.Count <= MaxLargeRows;
+        _rows?.QueueFree();
+        var custom = _shown?.Fight.Custom is not null;
+        var large = Shown.Count <= MaxLargeRows;
+        _rows = custom && _lineup is not null ? CreateLineupRows(_lineup) : CreateRosterRows(large ? LargeIcon : SmallIcon);
         _rows.AddThemeConstantOverride("separation", large ? LargeRowSeparation : SmallRowSeparation);
-        foreach (var line in _shown)
-        {
-            _rows.AddChild(CreateRow(line, large ? LargeIcon : SmallIcon));
-        }
+        AddChild(_rows);
     }
 
-    private static HBoxContainer CreateRow(RosterLine line, float iconSize)
+    private VBoxContainer CreateRosterRows(float iconSize)
     {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", CellSeparation);
-        var icon = new RosterIcon();
-        icon.Setup(line, iconSize);
-        row.AddChild(icon);
-        row.AddChild(new Label { Text = ScreenTexts.RosterName(line), VerticalAlignment = VerticalAlignment.Center, CustomMinimumSize = new Vector2(NameWidth, 0) });
-        row.AddChild(new Label { Text = ScreenTexts.RosterCount(line), VerticalAlignment = VerticalAlignment.Center });
-        return row;
+        var rows = new VBoxContainer();
+        foreach (var line in Shown)
+        {
+            var row = new RosterRow();
+            row.Setup(line, iconSize, new Label { Text = ScreenTexts.RosterCount(line), VerticalAlignment = VerticalAlignment.Center });
+            rows.AddChild(row);
+        }
+
+        return rows;
+    }
+
+    private LineupRows CreateLineupRows(Lineup lineup)
+    {
+        var rows = new LineupRows();
+        rows.Setup(lineup, _randomBudget, LineupIcon);
+        rows.LineupChanged += OnLineupChanged;
+        return rows;
+    }
+
+    private void OnLineupChanged(Lineup lineup)
+    {
+        _lineup = lineup;
+        LineupChanged?.Invoke(lineup);
     }
 }

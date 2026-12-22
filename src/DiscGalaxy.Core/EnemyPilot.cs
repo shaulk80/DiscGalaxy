@@ -137,6 +137,17 @@ public static class EnemyPilot
     }
 
     /// <summary>
+    /// Strafe input, -1 (left) to 1 (right), that slides an enemy sideways off its mates nearer than the
+    /// spacing (<see cref="Steering.Aside"/>, across the nose), so mates that hold do not stack into one sprite.
+    /// </summary>
+    internal static double SideStep(Enemy enemy, double spacing, Surroundings around)
+    {
+        var nose = Vec2.FromAngle(enemy.Motion.Heading);
+        var aside = Steering.Aside(enemy.Position, nose, Mates(enemy, around), spacing);
+        return Math.Clamp(aside.Dot(nose.Rotated(Math.PI / 2)), -1, 1);
+    }
+
+    /// <summary>
     /// The unit vector along the offset from an obstacle's center; for a point on the center, toward the enemy, or
     /// toward its tail when the enemy is there too.
     /// </summary>

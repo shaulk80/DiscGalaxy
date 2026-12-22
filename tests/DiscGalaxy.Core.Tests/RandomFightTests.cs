@@ -106,7 +106,7 @@ public class RandomFightTests
     {
         var arena = GameDataFiles.Arena();
         var catalog = GameDataFiles.Enemies();
-        var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Group == FightGroup.Random);
+        var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Random is not null);
         var rules = plan.Random!;
         var mixes = new HashSet<string>();
         var seen = new HashSet<string>();

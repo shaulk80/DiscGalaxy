@@ -13,7 +13,7 @@ namespace DiscGalaxy.Core;
 public sealed record RandomKind(
     [property: JsonPropertyName("enemy"), JsonRequired] string Enemy,
     [property: JsonPropertyName("most"), JsonRequired] int Most,
-    [property: JsonPropertyName("pack")] int Pack = 1)
+    [property: JsonPropertyName("pack")] int Pack = 1) : IDrawnKind
 {
     /// <summary>What one pack takes from the budget; a kind that is unknown or has no cost (refused by the data checks) can never be paid for.</summary>
     internal double PackCost(EnemyCatalog catalog)
@@ -22,21 +22,10 @@ public sealed record RandomKind(
     }
 
     /// <param name="name">How error messages name this entry, such as "fights[8].random.kinds[0]".</param>
-    internal string? Error(string name, EnemyCatalog catalog)
+    internal string? Error(string name)
     {
-        var error = DataChecks.Text($"{name}.enemy", Enemy)
+        return DataChecks.Text($"{name}.enemy", Enemy)
             ?? DataChecks.AtLeast($"{name}.pack", Pack, 1)
             ?? DataChecks.AtLeast($"{name}.most", Most, Pack);
-        if (error is not null)
-        {
-            return error;
-        }
-
-        if (catalog.Find(Enemy) is not { } kind)
-        {
-            return $"'{name}.enemy' names '{Enemy}', which enemy data does not have.";
-        }
-
-        return kind.Cost is null ? $"'{name}.enemy' names '{Enemy}', which has no 'cost' in enemy data." : null;
     }
 }

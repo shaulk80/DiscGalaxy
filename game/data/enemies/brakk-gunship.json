@@ -43,7 +43,8 @@
       "standoff": {
         "fireCone": 0.08,
         "keepDistance": 550,
-        "clearance": 60
+        "clearance": 60,
+        "spacing": 220
       }
     }
   ],

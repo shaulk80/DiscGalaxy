@@ -9,9 +9,10 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
     /// <summary>Reads hulls.json, arena.json, weapons.json, the enemy files and fights.json, arms the slots and sets up the fight with the enemies at the difficulty level; the first error wins.</summary>
     /// <param name="loadout">The hull and weapons picked on the loadout screen, or null for the first hull with its starting weapons.</param>
     /// <param name="fightId">The fight picked on the loadout screen, or null for the first in fights.json.</param>
-    /// <param name="seed">Decides a random fight's enemies and starts; other fights leave it unused.</param>
+    /// <param name="seed">Decides a random fight's enemies and starts, and the custom fight's starts; other fights leave it unused.</param>
     /// <param name="difficulty">The level picked on the loadout screen.</param>
-    public static Result<FightData> Load(Loadout? loadout = null, string? fightId = null, int seed = 0, Difficulty difficulty = Difficulty.Easy)
+    /// <param name="lineup">The custom fight's enemies picked on the loadout screen, or null for those it starts a session with.</param>
+    public static Result<FightData> Load(Loadout? loadout = null, string? fightId = null, int seed = 0, Difficulty difficulty = Difficulty.Easy, Lineup? lineup = null)
     {
         var hulls = DataFiles.LoadHulls();
         var arena = DataFiles.LoadArena();
@@ -47,7 +48,7 @@ public sealed record FightData(ShipParameters Ship, ArenaLayout Arena, IReadOnly
             return Result<FightData>.Fail(leveled.Error ?? "The enemies could not be set to the difficulty level.");
         }
 
-        var targets = fights.Value.Find(fightId).Targets(arena.Value, leveled.Value, seed);
+        var targets = fights.Value.Find(fightId).Targets(arena.Value, leveled.Value, seed, lineup);
         if (targets.Value is null)
         {
             return Result<FightData>.Fail(targets.Error ?? "The fight's targets could not be set up.");

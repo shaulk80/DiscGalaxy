@@ -12,7 +12,7 @@ namespace DiscGalaxy.Game.Checks;
 /// scene and opens the session screen; checks a card per hull of hulls.json, in order, with its name, hull points,
 /// speed, signature and slots by mount, the first hull's card pressed; picks each hull in turn and checks that each of
 /// its slots offers exactly the weapons that fit it, set to its starting weapon, with every button inside the view; picks
-/// each fight in turn, whose preview must lie inside the view too and leave every button where it was; then picks weapons for two hulls and
+/// each fight in turn, whose preview must lie inside the view too and leave every button outside it where it was; then picks weapons for two hulls and
 /// checks that each hull keeps its own, also after going back to the main menu and to the session screen again. The difficulty starts as Easy; the check picks
 /// Hard, finds it kept on the second visit, and launches an enemy fight, whose enemies must have their values at Hard.
 /// Exits with code 0 when every step passed, 1 otherwise.
@@ -216,18 +216,18 @@ public partial class LoadoutCheck : Node
         return CheckTools.Report(buttons.Count > 0 && outside.Count == 0, $"View: {buttons.Count} buttons with {when}, outside it: {(outside.Count == 0 ? "none" : string.Join(", ", outside))}.");
     }
 
-    /// <summary>Picks each fight: its preview lies whole in the view, and every button stays where it was with the first one picked.</summary>
+    /// <summary>Picks each fight: its preview lies whole in the view, and every button outside the preview stays where it was with the first one picked.</summary>
     private async Task<bool> ExpectEachFightInView()
     {
         var fights = DataFiles.LoadFightList().Value?.Fights ?? [];
-        var places = VisibleButtons().Select(button => button.GetGlobalRect()).ToList();
+        var places = ButtonPlaces();
         foreach (var fight in fights)
         {
             Panel()?.PickFight(fight.Id);
             await CheckTools.WaitFrames(this, FramesBetweenSteps);
             CheckTools.SaveShot(_screen!, $"fight-{fight.Id}");
             var preview = Panel()?.FindChild(EnemyPreview.NodeName, true, false) as EnemyPreview;
-            var stays = VisibleButtons().Select(button => button.GetGlobalRect()).SequenceEqual(places);
+            var stays = ButtonPlaces().SequenceEqual(places);
             var shows = CheckTools.Report(preview is not null && IsInView(preview) && stays, $"View: {fight.Id} picked, its preview of {preview?.Shown.Count} rows at {preview?.GetGlobalRect()}, the buttons stay in place: {stays}.");
             if (!shows || !ExpectTheButtonsInView($"{fight.Id} picked"))
             {
@@ -236,6 +236,13 @@ public partial class LoadoutCheck : Node
         }
 
         return CheckTools.Report(fights.Count > 0, $"View: {fights.Count} fights picked.");
+    }
+
+    /// <summary>Where the buttons are, without those of the preview: only the custom fight has some there.</summary>
+    private List<Rect2> ButtonPlaces()
+    {
+        var preview = Panel()?.FindChild(EnemyPreview.NodeName, true, false);
+        return [.. VisibleButtons().Where(button => preview is null || !preview.IsAncestorOf(button)).Select(button => button.GetGlobalRect())];
     }
 
     private List<BaseButton> VisibleButtons()

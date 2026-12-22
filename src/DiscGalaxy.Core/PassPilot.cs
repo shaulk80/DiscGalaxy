@@ -43,7 +43,7 @@ public static class PassPilot
             return EnemyPilot.Turned(enemy, Vec2.FromAngle(around.Ship.Heading), deltaSeconds) with
             {
                 Brake = closingSpeed > 0 ? 1 : 0,
-                Strafe = SideStep(enemy, spacing, around),
+                Strafe = EnemyPilot.SideStep(enemy, spacing, around),
             };
         }
 
@@ -91,16 +91,5 @@ public static class PassPilot
     internal static IEnumerable<Circle> ShipAndAsteroids(Enemy enemy, Surroundings around)
     {
         return EnemyPilot.Obstacles(enemy, around).Append(new Circle(around.Ship.Position, enemy.Kind.HullShape.Reach));
-    }
-
-    /// <summary>
-    /// Strafe input, -1 (left) to 1 (right), that slides a holding enemy sideways off its mates nearer than the
-    /// spacing (<see cref="Steering.Aside"/>, across the nose), so a gathered swarm does not stack into one sprite.
-    /// </summary>
-    private static double SideStep(Enemy enemy, double spacing, Surroundings around)
-    {
-        var nose = Vec2.FromAngle(enemy.Motion.Heading);
-        var aside = Steering.Aside(enemy.Position, nose, EnemyPilot.Mates(enemy, around), spacing);
-        return Math.Clamp(aside.Dot(nose.Rotated(Math.PI / 2)), -1, 1);
     }
 }

@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -8,7 +6,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The middle of the session screen: the fight list by group (<see cref="FightListView"/>) beside what the picked
-/// fight brings (<see cref="EnemyPreview"/>), a card per hull (<see cref="HullCards"/>), then the picked hull's slots
+/// fight brings (<see cref="EnemyPreview"/>, where the player also sets the custom fight's enemies), a card per hull (<see cref="HullCards"/>), then the picked hull's slots
 /// (<see cref="SlotRows"/>) beside the difficulty (<see cref="DifficultyRow"/>). Choosing a fight reports its id,
 /// choosing a difficulty its level; choosing a hull or a weapon reports the new hangar, in
 /// which each hull keeps the weapons picked for it (<see cref="Hangar"/>). <see cref="Setup"/> comes before the panel
@@ -44,9 +42,11 @@ public partial class LoadoutPanel : VBoxContainer
 
     private Hangar? _hangar;
 
-    private IReadOnlyList<FightGroupPreview> _groups = [];
+    private FightOffer _offer = FightOffer.None;
 
     private string? _fightId;
+
+    private Lineup? _lineup;
 
     private Difficulty _difficulty;
 
@@ -56,20 +56,25 @@ public partial class LoadoutPanel : VBoxContainer
     /// <summary>The id of the fight picked.</summary>
     public event Action<string>? FightPicked;
 
+    /// <summary>The custom fight's enemies after the player changed them.</summary>
+    public event Action<Lineup>? LineupChanged;
+
     /// <summary>The difficulty level picked.</summary>
     public event Action<Difficulty>? DifficultyPicked;
 
     /// <param name="hangar">The hull picked so far and the weapons picked for each hull.</param>
-    /// <param name="groups">The fights to offer by group; empty when the fight data did not load, and then the list and preview are left out.</param>
+    /// <param name="offer">The fights to offer; <see cref="FightOffer.None"/> when the fight data did not load, and then the list and preview are left out.</param>
     /// <param name="fightId">The fight picked so far.</param>
+    /// <param name="lineup">The enemies picked for the custom fight so far; null without one.</param>
     /// <param name="difficulty">The difficulty picked so far.</param>
-    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Hangar hangar, IReadOnlyList<FightGroupPreview> groups, string? fightId, Difficulty difficulty)
+    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Hangar hangar, FightOffer offer, string? fightId, Lineup? lineup, Difficulty difficulty)
     {
         _hulls = hulls;
         _weapons = weapons;
         _hangar = hangar;
-        _groups = groups;
+        _offer = offer;
         _fightId = fightId;
+        _lineup = lineup;
         _difficulty = difficulty;
     }
 
@@ -77,9 +82,9 @@ public partial class LoadoutPanel : VBoxContainer
     {
         Name = NodeName;
         AddThemeConstantOverride("separation", RowSeparation);
-        if (_groups.Count > 0)
+        if ((_offer.Find(_fightId) ?? _offer.First) is { } picked)
         {
-            AddChild(CreateFightRow());
+            AddChild(CreateFightRow(picked));
         }
 
         if (_hulls is not null && _hangar is not null)
@@ -121,16 +126,17 @@ public partial class LoadoutPanel : VBoxContainer
         }
     }
 
-    private HBoxContainer CreateFightRow()
+    private HBoxContainer CreateFightRow(FightPreview picked)
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", ColumnSeparation);
         _fightList = new FightListView();
-        _fightList.Setup(_groups, _fightId);
+        _fightList.Setup(_offer.Groups, _fightId);
         _fightList.FightPicked += OnFightPicked;
         _preview = new EnemyPreview();
-        var fights = _groups.SelectMany(group => group.Fights).ToList();
-        _preview.Show(fights.FirstOrDefault(preview => preview.Fight.Id == _fightId) ?? fights[0]);
+        _preview.Setup(_lineup, _offer.RandomBudget);
+        _preview.LineupChanged += lineup => LineupChanged?.Invoke(lineup);
+        _preview.Show(picked);
         row.AddChild(_fightList);
         row.AddChild(_preview);
         return row;

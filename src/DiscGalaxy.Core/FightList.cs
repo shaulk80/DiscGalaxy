@@ -22,6 +22,16 @@ public sealed record FightList(
         return Fights.FirstOrDefault(fight => fight.Id == id) ?? Fights.OrderBy(fight => fight.Group).First();
     }
 
+    /// <summary>What the first random fight spends, to compare a lineup's cost with (<see cref="Lineup.Cost"/>); null without a random fight.</summary>
+    [JsonIgnore]
+    public double? RandomBudget => Fights.Select(fight => fight.Random?.Budget).FirstOrDefault(budget => budget is not null);
+
+    /// <summary>The lineup the first custom fight starts a session with; null without a custom fight.</summary>
+    public Lineup? StartingLineup(EnemyCatalog catalog)
+    {
+        return Fights.FirstOrDefault(fight => fight.Custom is not null)?.Custom?.StartingLineup(catalog);
+    }
+
     /// <summary>
     /// The fights as the session screen lists them: by group in the order of <see cref="FightGroup"/>, each fight with
     /// what it brings; a group without fights is left out.

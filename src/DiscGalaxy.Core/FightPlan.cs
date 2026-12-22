@@ -4,23 +4,30 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// One fight the loadout screen offers, an entry of the "fights" list of game/data/fights.json (decision 0011): the
-/// practice drones of game/data/arena.json, enemies, or both, or enemies drawn at random (decision 0024). It must have
-/// at least one target, or it could never be won, and its enemies must start apart from each other.
+/// practice drones of game/data/arena.json, enemies, or both, enemies drawn at random (decision 0024), or
+/// the player's own lineup (decision 0053). It must have at least one target, or it could never be won, and its enemies
+/// must start apart from each other.
 /// </summary>
 /// <param name="Id">Its own id, such as "pirate".</param>
 /// <param name="Name">How the fight list shows it.</param>
 /// <param name="Drones">True to bring the practice drones and turrets of arena.json; left out, false.</param>
 /// <param name="Enemies">The enemies and where they start; left out, none.</param>
 /// <param name="Random">The rules of a random fight, which leaves out <paramref name="Drones"/> and <paramref name="Enemies"/>; left out, none.</param>
+/// <param name="Custom">The rules of the custom fight, which leaves out all the others; left out, none.</param>
 public sealed record FightPlan(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
     [property: JsonPropertyName("drones")] bool Drones = false,
     [property: JsonPropertyName("enemies")] IReadOnlyList<EnemyPlacement>? Enemies = null,
-    [property: JsonPropertyName("random")] RandomFight? Random = null)
+    [property: JsonPropertyName("random")] RandomFight? Random = null,
+    [property: JsonPropertyName("custom")] CustomFight? Custom = null)
 {
+    /// <summary>True when a seed decides where its enemies start, so each launch needs a new one.</summary>
+    [JsonIgnore]
+    public bool HasRandomStarts => Random is not null || Custom is not null;
+
     /// <summary>
-    /// Random for a random fight, training when it brings the practice drones; otherwise single enemy or mixed, by how
+    /// Random for a random fight and the custom fight, training when it brings the practice drones; otherwise single enemy or mixed, by how
     /// many kinds of enemy it brings.
     /// </summary>
     [JsonIgnore]
@@ -28,7 +35,7 @@ public sealed record FightPlan(
     {
         get
         {
-            if (Random is not null)
+            if (HasRandomStarts)
             {
                 return FightGroup.Random;
             }
@@ -45,14 +52,15 @@ public sealed record FightPlan(
 
     /// <summary>
     /// What the fight brings and how many, in the order of <see cref="Targets"/>: the practice drones, the practice
-    /// turrets, then each kind of enemy once, with the count of all its entries. A random fight lists each kind it may
-    /// bring, with its most.
+    /// turrets, then each kind of enemy once, with the count of all its entries. A random fight and the custom fight list
+    /// each kind they may bring, with its most.
     /// </summary>
     public IReadOnlyList<RosterLine> Roster(ArenaLayout arena, EnemyCatalog catalog)
     {
-        if (Random is not null)
+        IReadOnlyList<IDrawnKind>? drawn = Random is null ? Custom?.Kinds : Random.Kinds;
+        if (drawn is not null)
         {
-            return [.. Random.Kinds.Select(kind => new RosterLine(RosterShip.Enemy, kind.Most, catalog.Find(kind.Enemy), UpTo: true))];
+            return [.. drawn.Select(kind => new RosterLine(RosterShip.Enemy, kind.Most, catalog.Find(kind.Enemy), UpTo: true))];
         }
 
         var lines = new List<RosterLine>();
@@ -77,14 +85,17 @@ public sealed record FightPlan(
 
     /// <summary>
     /// The fight's targets at their start: the drones first, if it brings them, then the enemies in their order; for a
-    /// random fight, the enemies the seed draws, or an error when the draw found no clear start.
+    /// random fight, the enemies the seed draws, for the custom fight the lineup's at the starts the seed draws, or an
+    /// error when the draw found no clear start.
     /// </summary>
-    /// <param name="seed">Decides a random fight (<see cref="RandomFight.Draw"/>); other fights leave it unused.</param>
-    public Result<IReadOnlyList<ITarget>> Targets(ArenaLayout arena, EnemyCatalog catalog, int seed = 0)
+    /// <param name="seed">Decides a fight with random starts (<see cref="HasRandomStarts"/>); other fights leave it unused.</param>
+    /// <param name="lineup">The enemies picked for the custom fight, or null for those it starts a session with; other fights leave it unused.</param>
+    public Result<IReadOnlyList<ITarget>> Targets(ArenaLayout arena, EnemyCatalog catalog, int seed = 0, Lineup? lineup = null)
     {
-        if (Random is not null)
+        var drawn = Random?.Draw(seed, arena, catalog)
+            ?? Custom?.Draw(lineup ?? Custom.StartingLineup(catalog), seed, arena, catalog);
+        if (drawn is not null)
         {
-            var drawn = Random.Draw(seed, arena, catalog);
             return drawn.Value is null
                 ? Result<IReadOnlyList<ITarget>>.Fail($"Fight data: '{Id}' {drawn.Error}")
                 : Result<IReadOnlyList<ITarget>>.Ok(EnemyTargets(drawn.Value, catalog));
@@ -108,19 +119,25 @@ public sealed record FightPlan(
             return $"'{name}' must leave out 'drones' and 'enemies': a 'random' fight draws its enemies.";
         }
 
+        if (Custom is not null && (Drones || Enemies is not null || Random is not null))
+        {
+            return $"'{name}' must leave out 'drones', 'enemies' and 'random': the player picks the enemies of a 'custom' fight.";
+        }
+
         var error = DataChecks.Text($"{name}.id", Id)
             ?? DataChecks.Text($"{name}.name", Name)
             ?? Random?.Error($"{name}.random", arena, catalog)
+            ?? Custom?.Error($"{name}.custom", arena, catalog)
             ?? DataChecks.Entries($"{name}.enemies", Enemies ?? [], (placement, entry) => placement.Error(entry, arena, catalog));
         if (error is not null)
         {
             return error;
         }
 
-        var hasTargets = Random is not null || (Drones && arena.Drones.Count > 0) || (Enemies?.Count ?? 0) > 0;
+        var hasTargets = HasRandomStarts || (Drones && arena.Drones.Count > 0) || (Enemies?.Count ?? 0) > 0;
         if (!hasTargets)
         {
-            return $"'{name}' must have a target: practice drones ('drones': true, with drones in arena data), 'enemies' or 'random'.";
+            return $"'{name}' must have a target: practice drones ('drones': true, with drones in arena data), 'enemies', 'random' or 'custom'.";
         }
 
         return StartsApart(catalog) ? null : $"'{name}' must start its enemies apart: the circles around their hulls may not overlap.";

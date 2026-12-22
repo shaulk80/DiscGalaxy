@@ -159,7 +159,7 @@ public static class ScreenTexts
         {
             FightGroup.Training => "Training",
             FightGroup.Mixed => "Mixed fights",
-            FightGroup.Random => "Random",
+            FightGroup.Random => "Random and custom",
             _ => "One enemy type",
         };
     }
@@ -233,10 +233,27 @@ public static class ScreenTexts
         return line.UpTo ? $"up to {line.Count}" : $"x {line.Count}";
     }
 
-    /// <summary>The seed that drew a random fight, on its result screen.</summary>
-    public static string Seed(int seed)
+    /// <summary>On the custom fight's counters, for one ship less and one more.</summary>
+    public const string OneLess = "-";
+
+    public const string OneMore = "+";
+
+    /// <summary>The line under the custom fight's counters: "2 of 8 ships, cost 11 (random: 11)", or what an empty lineup needs.</summary>
+    public static string LineupSummary(Lineup lineup, double? randomBudget)
     {
-        return $"Random fight, seed {seed}";
+        if (lineup.IsEmpty)
+        {
+            return "Pick at least one ship to launch.";
+        }
+
+        var random = randomBudget is { } budget ? $" (random: {budget:0.#})" : string.Empty;
+        return $"{lineup.Ships} of {lineup.Most} ships, cost {lineup.Cost:0.#}{random}";
+    }
+
+    /// <summary>The seed that drew a random fight, or the starts of a custom one, on its result screen.</summary>
+    public static string Seed(int seed, bool custom = false)
+    {
+        return $"{(custom ? "Custom" : "Random")} fight, seed {seed}";
     }
 
     /// <summary>How the session screen names a weapon slot, counted from 0, and its mount: "Slot 1 (key 1), fixed".</summary>

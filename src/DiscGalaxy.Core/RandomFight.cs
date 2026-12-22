@@ -20,7 +20,7 @@ public sealed record RandomFight(
     [property: JsonPropertyName("farthest"), JsonRequired] double Farthest,
     [property: JsonPropertyName("apart"), JsonRequired] double Apart,
     [property: JsonPropertyName("spread"), JsonRequired] double Spread,
-    [property: JsonPropertyName("kinds"), JsonRequired] IReadOnlyList<RandomKind> Kinds)
+    [property: JsonPropertyName("kinds"), JsonRequired] IReadOnlyList<RandomKind> Kinds) : IGroupStarts
 {
     /// <summary>How many seeds the data check draws, so data that leaves no room for the groups is refused when read.</summary>
     private const int CheckedSeeds = 20;
@@ -35,10 +35,7 @@ public sealed record RandomFight(
     internal string? Error(string name, ArenaLayout arena, EnemyCatalog catalog)
     {
         var error = DataChecks.Positive($"{name}.budget", Budget)
-            ?? DataChecks.Positive($"{name}.nearest", Nearest)
-            ?? DataChecks.AtLeast($"{name}.farthest", Farthest, Nearest)
-            ?? (Farthest < arena.Radius ? null : $"'{name}.farthest' must be less than the arena's radius.")
-            ?? DataChecks.NonNegative($"{name}.apart", Apart)
+            ?? GroupPlacer.Error(name, this, arena)
             ?? DataChecks.Positive($"{name}.spread", Spread)
             ?? KindsError(name, catalog);
         if (error is not null)
@@ -52,22 +49,10 @@ public sealed record RandomFight(
 
     private string? KindsError(string name, EnemyCatalog catalog)
     {
-        // "kinds": null passes JsonRequired, so it can be null here despite its type.
-        if (Kinds is null || Kinds.Count == 0)
-        {
-            return $"'{name}.kinds' must be a list of at least one kind.";
-        }
-
-        var error = DataChecks.Entries($"{name}.kinds", Kinds, (kind, entry) => kind.Error(entry, catalog));
+        var error = DrawnKinds.Error($"{name}.kinds", Kinds, catalog, (kind, entry) => kind.Error(entry));
         if (error is not null)
         {
             return error;
-        }
-
-        var repeated = Kinds.GroupBy(kind => kind.Enemy).FirstOrDefault(group => group.Count() > 1);
-        if (repeated is not null)
-        {
-            return $"'{name}.kinds' lists '{repeated.Key}' more than once.";
         }
 
         var cheapest = Kinds.Min(kind => kind.PackCost(catalog));
