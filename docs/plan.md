@@ -51,7 +51,7 @@ Before task 4: two issues, each in a session and a pull request of its own; scop
 
 4. Looks and sounds of the kept ships: sprites from candidate outlines and five sounds, picked by the owner (decision 0051). Done 2026-12-21, hand test ok.
 5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list fits 1280 x 720 (decision 0052). Done 2026-12-21, PR #104, hand test ok.
-   - 5b. Custom fight (owner's idea, to test exact lineups such as gunship with mortar; a pull request of its own): "Custom" under "Random mix"; "In this fight" then has - and + per kind. Proposed limits, in `fights.json`: pirate 6, gunship, raider, mortar and rocket boat 2 each, mender 4 (one alone allowed), 1 to 8 ships in all. Random starts as in the random fight; the lineup is kept for the session; its total cost is shown beside the random budget, not as a limit. Not balanced for.
+   - 5b. Custom fight (owner's idea, to test exact lineups such as gunship with mortar; a pull request of its own): "Custom" under "Random mix", with - and + per kind in "In this fight"; limits, starts and cost in decision 0053; gunships keep off each other (0054). Not balanced for. Done 2026-12-22, PR #105, hand test ok.
 6. Hand test and tuning: each new enemy at each level in mixed order, both ways to beat it, then the mixes with all three hulls; note whether the siege cannon still wins standing still (its balance stays in M14). Closes M10.
 
 ### M11 Choir and Skarn

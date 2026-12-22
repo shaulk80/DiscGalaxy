@@ -10,3 +10,4 @@ Date: 2026-12-13. Proposed by Claude in M7 task 7, following the task text in `d
 - **Checks:** `SwarmFightTests` replaces the overlap limit of `MixedFightTests`: against a still ship no regroup waits out its phase time, and a swarm is stacked in at most 1 of 100 steps, still or circling. `MixedFightCheck` in `build.ps1` checks the same for the war party in the game.
 - **Rejected:** a smaller `spacing` with the old push (it still pushes back against the goal); a positional minimum distance between mates (a bump by another name, it would hold them up again); gathering slots around the point, one per mate (more state, and the sideways push already keeps them apart).
 - **Revisit when:** the hand test finds enemies that sit on each other at rest, mates that look like one ship, or the swarm too spread out to break with one missile.
+- **Changed by 0054 (M10 task 5b):** gunships that hold slide aside from each other, too.
