@@ -115,6 +115,30 @@ public class StandoffPilotTests
         Assert.Equal(turn, input.Turn, 9);
     }
 
+    /// <summary>
+    /// Holding with the ship 200 px ahead (decision 0054): a mate nearer than the spacing, to its right (south), makes it
+    /// strafe left with the brake off, one to its left the other way; beyond the spacing, or without one, it only brakes.
+    /// While it still comes in at 100 px/s it brakes as well.
+    /// </summary>
+    [Theory]
+    [InlineData(100, 50, 0, -1, 0)]
+    [InlineData(100, -50, 0, 1, 0)]
+    [InlineData(100, 150, 0, 0, 1)]
+    [InlineData(0, 50, 0, 0, 1)]
+    [InlineData(100, 50, 100, -1, 1)]
+    public void Holding_it_slides_aside_from_a_mate_nearer_than_the_spacing(double spacing, double mateY, double speed, int side, double brake)
+    {
+        var gunship = TestEnemies.GunshipAtOrigin(new Vec2(speed, 0));
+        var mate = gunship with { Motion = new ShipState(new Vec2(0, mateY), Vec2.Zero, 0) };
+        var around = new Surroundings(new ShipState(new Vec2(200, 0), Vec2.Zero, 0), [gunship, mate], 0, TestArenas.Open, 0);
+
+        var input = (TestEnemies.Standoff with { Spacing = spacing }).Steer(gunship, around, 0.1);
+
+        Assert.Equal(side, Math.Sign(input.Strafe));
+        Assert.Equal(brake, input.Brake);
+        Assert.Equal(0, input.Thrust);
+    }
+
     /// <summary>The gun may wind up with the ship in range (500) and within 0.1 rad of the nose, at any distance in range.</summary>
     [Theory]
     [InlineData(400, 0, true)]
