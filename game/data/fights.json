@@ -45,7 +45,7 @@
     },
     {
       "id": "gunship-escort",
-      "name": "Gunship with a pirate escort",
+      "name": "Gunship and pirates",
       "enemies": [
         { "enemy": "brakk-gunship", "x": 1200, "y": -900 },
         { "enemy": "pirate", "x": 0, "y": -1400, "count": 3, "spread": 100 }

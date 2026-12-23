@@ -35,7 +35,7 @@ public partial class HullCard : Button
         ToggleMode = true;
         ButtonGroup = group;
         CustomMinimumSize = CardSize;
-        HullCardStyles.Apply(this);
+        PickStyles.Apply(this);
         Lines = [hull.Name, ScreenTexts.HullNumbers(hull), ScreenTexts.SignatureLine(hull), ScreenTexts.MountsLine(hull)];
     }
 
