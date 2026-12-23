@@ -5,8 +5,8 @@ namespace DiscGalaxy.Core;
 /// missiles that exploded and the strikes and hostile rounds that hit the player's ship.
 /// </summary>
 /// <param name="Beams">Each beam from the ship to where it stopped or its range ended; empty when no beam fired.</param>
-/// <param name="Blasts">The missiles and then the shells that exploded in the step, then the mines that blew up, then the hostile mortars' shells that burst and the hostile missiles that exploded.</param>
-/// <param name="ShipHits">The strikes, the hostile rounds, the mortar bursts and the hostile missiles' blasts that hit the ship in the step.</param>
+/// <param name="Blasts">The missiles and then the shells that exploded in the step, then the mines that blew up, then the hostile mortars' shells that burst, the hostile missiles that exploded and the hostile mines that blew up.</param>
+/// <param name="ShipHits">The strikes, the hostile rounds, the mortar bursts, the hostile missiles' and the hostile mines' blasts that hit the ship in the step.</param>
 public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOnlyList<BeamTrace> Beams, IReadOnlyList<Blast> Blasts, IReadOnlyList<ShipHit> ShipHits)
 {
     /// <summary>The indexes of the targets that struck the ship in the step (<see cref="ITarget.Strike"/>), in <see cref="Fight.Targets"/>.</summary>
@@ -18,10 +18,10 @@ public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOn
     /// <summary>The hostile rounds, then the hostile missiles, the ship's reflecting shield sent back in the step (<see cref="HostileFire"/>, decision 0035; <see cref="HostileMissileFlight"/>, decision 0047).</summary>
     public IReadOnlyList<RoundReflected> Reflections { get; init; } = [];
 
-    /// <summary>The hostile missiles the ship's weapons shot down in the step (<see cref="MissileScreen"/>); they do no damage.</summary>
-    public IReadOnlyList<HostileMissile> ShotDown { get; init; } = [];
+    /// <summary>The hostile missiles and mines the ship's weapons shot in the step (<see cref="MissileScreen"/>); they do no damage.</summary>
+    public IReadOnlyList<IHostileOrdnance> ShotDown { get; init; } = [];
 
-    /// <summary>The rounds, missiles and shells fired in the step, the player's first, then the targets'.</summary>
+    /// <summary>The rounds, missiles and shells fired and the mines laid in the step, the player's first, then the targets'.</summary>
     public IReadOnlyList<FiredShot> Fired { get; init; } = [];
 
     /// <summary>The pickups the ship took in the step.</summary>

@@ -232,6 +232,49 @@ public static class TestEnemies
         return new HostileMissile(position, heading, secondsLeft, Rockets.MissileHull, Rockets, new DamageSource(RosterShip.Enemy, Boat, ShipAttack.Missile), 0);
     }
 
+    /// <summary>
+    /// The layer's mines: range 500 px, a wind-up of 0.5 s, then two mines 0.25 s apart, armed after 1 s, gone after 3 s,
+    /// that creep 20 px/s, are set off within 30 px and burst for 10 damage within 40 px; 5 hull points within 8 px shoot
+    /// one; at most 4 out; a cooldown of 2 s.
+    /// </summary>
+    public static readonly LayerParameters Mines = new(
+        Range: 500,
+        WindUp: 0.5,
+        Cooldown: 2,
+        Damage: 10,
+        BlastRadius: 40,
+        TriggerRadius: 30,
+        ArmSeconds: 1,
+        LifeSeconds: 3,
+        CreepSpeed: 20,
+        MineHull: 5,
+        MineRadius: 8,
+        Cap: 4,
+        Shots: 2,
+        ShotInterval: 0.25);
+
+    /// <summary>The agile fighter's hull and engines with a mine layer in place of its gun: it circles the ship 300 px off, half a radian ahead of itself.</summary>
+    public static readonly EnemyKind Minelayer = Agile with
+    {
+        Id = "minelayer",
+        Name = "Test minelayer",
+        Gun = null,
+        Layer = Mines,
+        Phases = [new EnemyPhase("lay", Lay: new LayPart(Distance: 300, Lead: 0.5, Clearance: 20))],
+    };
+
+    /// <summary>The minelayer at the position, nose along the heading.</summary>
+    public static Enemy MinelayerAt(Vec2 position, double heading = 0, Vec2 velocity = default, GunState gun = default)
+    {
+        return new Enemy(Minelayer, new ShipState(position, velocity, heading), Minelayer.HullPoints, gun);
+    }
+
+    /// <summary>A mine of the <see cref="Mines"/> at the position, armed unless its age says otherwise, laid by target 0.</summary>
+    public static HostileMine MineAt(Vec2 position, double age = 1.5)
+    {
+        return HostileMine.Laid(position, Mines, new DamageSource(RosterShip.Enemy, Minelayer, ShipAttack.Mine)) with { Age = age, Shooter = 0 };
+    }
+
     /// <summary>The mender's link: to its own kind and the raider, within 200 px, after 1 s without a hit; 10 hull points a second for 5 s at most, from 60 px beside the patient.</summary>
     public static readonly MendPart Mend = new(Kinds: ["mender", "raider"], Range: 200, Distance: 60, Delay: 1, PerSecond: 10, Clearance: 5, MaxSeconds: 5);
 

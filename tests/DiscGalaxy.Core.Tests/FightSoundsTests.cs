@@ -32,6 +32,7 @@ public class FightSoundsTests
     [InlineData(WeaponKind.Cannon, 0, 25, FightSounds.HeavyGun)]
     [InlineData(WeaponKind.Shell, 0, 25, FightSounds.HeavyGun)]
     [InlineData(WeaponKind.Missile, 0, 25, FightSounds.Missile)]
+    [InlineData(WeaponKind.Mine, 0, 25, FightSounds.Mine)]
     public void A_shot_whose_weapon_names_no_sound_sounds_by_its_kind_and_a_targets_round_by_its_weight(WeaponKind kind, int? shooter, double damage, string expected)
     {
         var step = StepWith([], [], new FiredShot(Here, new Vec2(1, 0), kind, shooter, damage));

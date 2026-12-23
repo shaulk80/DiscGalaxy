@@ -3,8 +3,8 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Something in a fight that the player's weapons hit and must break to win: a practice drone (<see cref="Drone"/>)
 /// or an enemy ship (<see cref="Enemy"/>). Rounds, beams, missile locks, blasts, bumps, pause marks and the fight's
-/// end treat every target by these rules; how it moves and shoots is its own. A target's missile in flight
-/// (<see cref="HostileMissile"/>) is one too for the ship's weapons alone; it need not be broken to win.
+/// end treat every target by these rules; how it moves and shoots is its own. A target's missile or mine
+/// (<see cref="IHostileOrdnance"/>) is one too for the ship's weapons alone; it need not be broken to win.
 /// </summary>
 public interface ITarget
 {
@@ -30,7 +30,7 @@ public interface ITarget
     /// <summary>How far its gun's signal before a shot has come, 0 to 1; 0 when it has no gun or the gun is idle.</summary>
     double WindUpFraction { get; }
 
-    /// <summary>Damage of one shot of its gun, mortar or launcher, or null when it has none (a plain drone, a raider), so its signal is not a wind-up.</summary>
+    /// <summary>Damage of one shot of its gun, mortar, launcher or mine layer, or null when it has none (a plain drone, a raider), so its signal is not a wind-up.</summary>
     double? ShotDamage { get; }
 
     /// <summary>The id of the sound its signal makes, when its weapon names one (<see cref="IFiringCycle.WindUpSound"/>); null for the sound of its weight.</summary>
@@ -75,7 +75,7 @@ public interface ITarget
     /// <param name="around">The player's ship after its own step, the other targets, the arena and the time.</param>
     ITarget Moved(Surroundings around, double deltaSeconds);
 
-    /// <summary>One step of its gun, mortar or launcher; a target without any, or a broken one, does not fire.</summary>
+    /// <summary>One step of its gun, mortar, launcher or mine layer; a target without any, or a broken one, does not fire.</summary>
     /// <param name="ship">The player's ship after its step, its weapons and the bumps.</param>
     TargetShot Aimed(ShipState ship, double deltaSeconds);
 }

@@ -10,7 +10,8 @@ namespace DiscGalaxy.Core;
 /// (decision 0035): then the round meets the shield's ring, raised or not, and flies back at its shooter as the ship's
 /// own (<see cref="ReflectParameters.Bounced"/>), and the ship takes nothing from it.
 /// The shells the targets' mortars lob are only handed on (<see cref="HostileFireResolved.Lobbed"/>); <see cref="MortarFire"/>
-/// flies them. So are the missiles their launchers launch (<see cref="HostileFireResolved.Launched"/>), for <see cref="HostileMissileFlight"/>.
+/// flies them. So are the missiles their launchers launch (<see cref="HostileFireResolved.Launched"/>), for <see cref="HostileMissileFlight"/>,
+/// and the mines their layers lay (<see cref="HostileFireResolved.Laid"/>), for <see cref="HostileMineField"/>.
 /// </summary>
 public static class HostileFire
 {
@@ -23,6 +24,7 @@ public static class HostileFire
         var fired = new List<FiredShot>();
         var lobbed = new List<MortarShell>();
         var launched = new List<HostileMissile>();
+        var laid = new List<HostileMine>();
         var bursts = new List<FightCue>();
         for (var index = 0; index < targets.Count; index++)
         {
@@ -44,6 +46,11 @@ public static class HostileFire
                 launched.Add(missile with { Shooter = index });
                 fired.Add(new FiredShot(missile.Position, shot.Direction, WeaponKind.Missile, index, missile.Launcher.Damage, Sound: missile.Launcher.Sound));
             }
+            else if (shot.Mine is { } mine)
+            {
+                laid.Add(mine with { Shooter = index });
+                fired.Add(new FiredShot(mine.Position, shot.Direction, WeaponKind.Mine, index, mine.Layer.Damage, Sound: mine.Layer.Sound));
+            }
 
             if (shot.OpensBurst)
             {
@@ -51,7 +58,7 @@ public static class HostileFire
             }
         }
 
-        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired, Lobbed = lobbed, Launched = launched, Bursts = bursts };
+        return Fly(ship, shipMove, armed, flying, parameters, arena, deltaSeconds) with { Fired = fired, Lobbed = lobbed, Launched = launched, Laid = laid, Bursts = bursts };
     }
 
     /// <summary>The spot pulled in to the wall, where a ship that flies at the wall stops.</summary>
