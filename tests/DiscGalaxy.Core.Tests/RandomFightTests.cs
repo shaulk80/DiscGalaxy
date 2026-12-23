@@ -99,7 +99,7 @@ public class RandomFightTests
     /// <summary>
     /// The game's random fight over many seeds: each draws, spends no more than the budget, keeps to each kind's most,
     /// brings at least two kinds and the menders only as a pair, starts every enemy at least the nearest distance less a
-    /// row's half width from the ship, and over all seeds brings every kind and many mixes.
+    /// row's half width from the ship, and over all seeds brings every kind with a cost and many mixes.
     /// </summary>
     [Fact]
     public void The_games_random_fight_draws_within_its_rules_for_every_seed()
@@ -123,7 +123,7 @@ public class RandomFightTests
             mixes.Add(Mix(enemies));
         }
 
-        Assert.Equal(catalog.Enemies.Select(kind => kind.Id).Order(), seen.Order());
+        Assert.Equal(catalog.Enemies.Where(kind => kind.Cost is not null).Select(kind => kind.Id).Order(), seen.Order());
         Assert.True(mixes.Count >= 10, $"only {string.Join("; ", mixes)}");
     }
 

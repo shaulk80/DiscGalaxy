@@ -5,8 +5,8 @@ namespace DiscGalaxy.Core;
 /// moves its phase on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
-/// A mortar (<see cref="EnemyKind.Mortar"/>) or a missile launcher (<see cref="EnemyKind.Launcher"/>) warns with the same
-/// glow and fires its salvo wherever the nose points.
+/// A mortar (<see cref="EnemyKind.Mortar"/>), a missile launcher (<see cref="EnemyKind.Launcher"/>) or a mine layer
+/// (<see cref="EnemyKind.Layer"/>) warns with the same glow and fires its salvo wherever the nose points.
 /// Shots, blasts and bumps meet its hull outline; a shield on the front of its hull (<see cref="EnemyKind.FrontShield"/>)
 /// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. In a rush it strikes
 /// the ship at point-blank range with a discharge (<see cref="Strike"/>), and it may repair itself
@@ -41,7 +41,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double FullHull => Kind.HullPoints;
 
-    public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage ?? Kind.Launcher?.Damage;
+    public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage ?? Kind.Launcher?.Damage ?? Kind.Layer?.Damage;
 
     public string? WindUpSound => Kind.FiringCycle?.WindUpSound;
 
@@ -52,7 +52,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double Condition => Math.Max(0, Hull) / Kind.HullPoints;
 
-    /// <summary>Its glow: the wind-up of its gun, mortar or launcher so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
+    /// <summary>Its glow: the wind-up of its gun, mortar, launcher or mine layer so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
     public double WindUpFraction
     {
         get
@@ -87,7 +87,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
     }
 
-    /// <summary>One step of the mortar, the launcher or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
+    /// <summary>One step of the mortar, the launcher, the mine layer or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {
         if (!IsBroken && Kind.Mortar is { } mortar)
@@ -98,6 +98,11 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         if (!IsBroken && Kind.Launcher is { } launcher)
         {
             return Launched(launcher, ship, deltaSeconds);
+        }
+
+        if (!IsBroken && Kind.Layer is { } layer)
+        {
+            return Laid(layer, ship, deltaSeconds);
         }
 
         if (IsBroken || Kind.Gun is not { } gun)
@@ -222,6 +227,22 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return new TargetShot(aimed with { Phase = Phase with { Fired = true } }, null, direction, step.OpensBurst)
         {
             Missile = HostileMissile.Launched(Position, direction, launcher, Source(ShipAttack.Missile)),
+        };
+    }
+
+    /// <summary>One step of the mine layer: a mine that is due stays where the enemy is now.</summary>
+    private TargetShot Laid(LayerParameters layer, ShipState ship, double deltaSeconds)
+    {
+        var step = Gun.Step(layer, Kind.Behavior.MayFire(this, ship), deltaSeconds);
+        var aimed = this with { Gun = step.Gun };
+        if (step.Shot is null)
+        {
+            return new TargetShot(aimed, null);
+        }
+
+        return new TargetShot(aimed with { Phase = Phase with { Fired = true } }, null, OpensBurst: step.OpensBurst)
+        {
+            Mine = HostileMine.Laid(Position, layer, Source(ShipAttack.Mine)),
         };
     }
 

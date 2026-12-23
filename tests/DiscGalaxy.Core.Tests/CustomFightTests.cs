@@ -91,7 +91,10 @@ public class CustomFightTests
         Assert.Null(list.RandomBudget);
     }
 
-    /// <summary>Every lineup the game's custom fight allows finds a start for all its ships, with no two of them overlapping.</summary>
+    /// <summary>
+    /// Every lineup the game's custom fight allows finds a start for all its ships, with no two of them overlapping. It
+    /// offers every kind with a cost; one without is new and joins the random and the custom fight together.
+    /// </summary>
     [Fact]
     public void Every_lineup_of_the_games_custom_fight_finds_its_starts()
     {
@@ -101,7 +104,7 @@ public class CustomFightTests
         var plan = fights.Fights.Single(fight => fight.Custom is not null);
         var lineups = AllLineups(fights.StartingLineup(catalog)!);
 
-        Assert.Equal(catalog.Enemies.Select(kind => kind.Id).Order(), plan.Custom!.Kinds.Select(kind => kind.Enemy).Order());
+        Assert.Equal(catalog.Enemies.Where(kind => kind.Cost is not null).Select(kind => kind.Id).Order(), plan.Custom!.Kinds.Select(kind => kind.Enemy).Order());
         Assert.Equal(11, fights.RandomBudget);
         Assert.True(lineups.Count > 1000, $"only {lineups.Count} lineups");
         foreach (var (lineup, index) in lineups.Select((lineup, index) => (lineup, index)))

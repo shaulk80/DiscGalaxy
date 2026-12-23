@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the ship's mines, the practice drones and turrets, the
-/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds and missiles, the hostile mortars' shells and marked spots, the muzzle flashes, the
+/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds and missiles, the hostile mortars' shells and marked spots, the hostile mines, the muzzle flashes, the
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
 /// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
 /// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
@@ -71,9 +71,9 @@ public partial class CombatView : Node2D
             _effects.Add(blast);
         }
 
-        foreach (var missile in step.ShotDown)
+        foreach (var shot in step.ShotDown)
         {
-            _effects.AddShotDown(missile);
+            _effects.AddShotDown(shot);
         }
 
         foreach (var ram in step.Rams)
@@ -140,6 +140,11 @@ public partial class CombatView : Node2D
         foreach (var mine in _fight.Mines)
         {
             _painter.DrawMine(this, MineLook.Of(mine));
+        }
+
+        foreach (var mine in _fight.HostileMines)
+        {
+            _painter.DrawHostileMine(this, MineLook.Of(mine));
         }
 
         // The marked spots lie on the ground of the arena, under the ships; the shells fly over everything.

@@ -19,6 +19,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Bombard">The part that shells the ship from afar with a mortar.</param>
 /// <param name="Skirmish">The part that circles the ship at a distance and launches missiles.</param>
 /// <param name="Mend">The part that repairs another enemy through a link.</param>
+/// <param name="Lay">The part that circles the ship and leaves mines behind.</param>
 /// <param name="OnSuccess">The phase that follows when the part succeeds; left out, this phase starts again.</param>
 /// <param name="OnMiss">The phase that follows when the part ends without success; left out, this phase starts again.</param>
 public sealed record EnemyPhase(
@@ -35,12 +36,13 @@ public sealed record EnemyPhase(
     [property: JsonPropertyName("bombard")] BombardPart? Bombard = null,
     [property: JsonPropertyName("skirmish")] SkirmishPart? Skirmish = null,
     [property: JsonPropertyName("mend")] MendPart? Mend = null,
+    [property: JsonPropertyName("lay")] LayPart? Lay = null,
     [property: JsonPropertyName("onSuccess")] string? OnSuccess = null,
     [property: JsonPropertyName("onMiss")] string? OnMiss = null)
 {
     /// <summary>The part it uses; null only for a phase the data checks would refuse, which then flies without input.</summary>
     [JsonIgnore]
-    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? Retreat ?? Bombard ?? Skirmish ?? (IPhasePart?)Mend;
+    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? Retreat ?? Bombard ?? Skirmish ?? Mend ?? (IPhasePart?)Lay;
 
     /// <summary>True for a part that may fire the gun, so the enemy needs one.</summary>
     [JsonIgnore]
@@ -53,6 +55,10 @@ public sealed record EnemyPhase(
     /// <summary>True for a part that fires the launcher, so the enemy needs one.</summary>
     [JsonIgnore]
     public bool UsesLauncher => Skirmish is not null;
+
+    /// <summary>True for a part that lays mines, so the enemy needs a layer.</summary>
+    [JsonIgnore]
+    public bool UsesLayer => Lay is not null;
 
     /// <param name="name">How error messages name this entry, such as "phases[0]".</param>
     /// <param name="phases">All phases of the enemy, which the following phases must be among.</param>
@@ -80,6 +86,7 @@ public sealed record EnemyPhase(
             new("bombard", Bombard),
             new("skirmish", Skirmish),
             new("mend", Mend),
+            new("lay", Lay),
         ];
         var used = parts.Where(entry => entry.Part is not null).ToList();
         if (used.Count != 1)

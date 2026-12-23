@@ -2,8 +2,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The timing of a weapon of the targets that warns before it fires: a wind-up, a burst of shots, a cooldown
-/// (<see cref="GunState"/>). Shared by guns (<see cref="GunParameters"/>), mortars (<see cref="MortarParameters"/>)
-/// and launchers (<see cref="LauncherParameters"/>).
+/// (<see cref="GunState"/>). Shared by guns (<see cref="GunParameters"/>), mortars (<see cref="MortarParameters"/>),
+/// launchers (<see cref="LauncherParameters"/>) and mine layers (<see cref="LayerParameters"/>).
 /// </summary>
 public interface IFiringCycle
 {

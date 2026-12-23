@@ -1,0 +1,65 @@
+{
+  "id": "choir-minelayer",
+  "name": "Choir minelayer",
+  "hull": [
+    { "x": 42, "y": 0 },
+    { "x": 30, "y": -9 },
+    { "x": 12, "y": -13 },
+    { "x": 0, "y": -28 },
+    { "x": -20, "y": -36 },
+    { "x": -14, "y": -20 },
+    { "x": -32, "y": -13 },
+    { "x": -32, "y": 13 },
+    { "x": -14, "y": 20 },
+    { "x": -20, "y": 36 },
+    { "x": 0, "y": 28 },
+    { "x": 12, "y": 13 },
+    { "x": 30, "y": 9 }
+  ],
+  "hullPoints": 130,
+  "flight": {
+    "acceleration": 500,
+    "brakeDeceleration": 500,
+    "strafeAcceleration": 300,
+    "maxSpeed": 500,
+    "turnRate": 3.0,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "layer": {
+    "range": 900,
+    "windUp": 0.5,
+    "cooldown": 1.6,
+    "damage": 18,
+    "blastRadius": 100,
+    "triggerRadius": 70,
+    "armSeconds": 0,
+    "lifeSeconds": 14,
+    "creepSpeed": 60,
+    "mineHull": 4,
+    "mineRadius": 15,
+    "cap": 9,
+    "shots": 3,
+    "shotInterval": 0.4
+  },
+  "phases": [
+    {
+      "name": "lay",
+      "lay": {
+        "distance": 420,
+        "lead": 0.7,
+        "clearance": 60
+      }
+    }
+  ],
+  "levels": {
+    "normal": {
+      "layer": { "cooldown": 1.2, "creepSpeed": 75, "cap": 12 }
+    },
+    "hard": {
+      "layer": { "cooldown": 0.8, "creepSpeed": 90, "cap": 15 }
+    }
+  }
+}

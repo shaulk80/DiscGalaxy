@@ -17,4 +17,7 @@ public enum ShipAttack
 
     /// <summary>The blast of a launcher's missile (<see cref="HostileMissileFlight"/>).</summary>
     Missile,
+
+    /// <summary>The blast of a layer's mine (<see cref="HostileMineField"/>).</summary>
+    Mine,
 }

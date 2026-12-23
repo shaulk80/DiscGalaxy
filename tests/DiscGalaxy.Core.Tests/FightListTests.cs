@@ -42,9 +42,21 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
+
+    /// <summary>A mine layer in place of the fighter's gun, and the phase that fires it in place of its own.</summary>
+    private const string LayerAndPhase = """
+        "layer": {
+          "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 10, "blastRadius": 40, "triggerRadius": 30, "armSeconds": 1, "lifeSeconds": 8,
+          "creepSpeed": 20, "mineHull": 5, "mineRadius": 12, "cap": 4, "shots": 2, "shotInterval": 0.25
+        },
+        "phases": [ { "name": "mine", "lay": { "distance": 300, "lead": 0.5, "clearance": 20 } } ],
+        "other": [
+        """;
+
+    private static readonly string Minelayer = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", LayerAndPhase);
 
     /// <summary>The fighter with a mortar in place of its gun, and the phase that fires it in place of its own.</summary>
     private const string MortarAndPhase = """
@@ -222,7 +234,7 @@ public class FightListTests
     [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 300, \"clearance\": -1", "'phases[0].bombard.clearance' must be zero or a positive number.")]
     [InlineData("\"mortar\": {", "\"unknown\": {", "'mortar' must be an object.")]
     [InlineData("\"bombard\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'mortar' must be left out: no phase fires it.")]
-    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "only one of 'gun', 'mortar', 'launcher' may be given.")]
+    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "only one of 'gun', 'mortar', 'launcher', 'layer' may be given.")]
     public void A_mortar_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Mortar.Replace(good, bad)));
@@ -264,6 +276,45 @@ public class FightListTests
     public void A_launcher_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Boat.Replace(good, bad)));
+
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_mine_layer_and_its_phase()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Minelayer));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(new LayerParameters(500, 0.5, 2, 10, 40, 30, 1, 8, 20, 5, 12, 4, 2, 0.25), kind.Layer);
+        Assert.Equal([new EnemyPhase("mine", Lay: new LayPart(300, 0.5, 20))], kind.Phases);
+    }
+
+    [Theory]
+    [InlineData("\"range\": 500", "\"range\": 0", "'layer.range' must be a positive number.")]
+    [InlineData("\"range\": 500", "\"range\": 500, \"sound\": \"\"", "'layer.sound' must be a text.")]
+    [InlineData("\"range\": 500", "\"range\": 500, \"windUpSound\": \"\"", "'layer.windUpSound' must be a text.")]
+    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'layer.windUp' must be a positive number.")]
+    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'layer.cooldown' must be zero or a positive number.")]
+    [InlineData("\"damage\": 10", "\"damage\": 0", "'layer.damage' must be a positive number.")]
+    [InlineData("\"triggerRadius\": 30", "\"triggerRadius\": 0", "'layer.triggerRadius' must be a positive number.")]
+    [InlineData("\"blastRadius\": 40", "\"blastRadius\": 29", "'layer.blastRadius' must be a number of at least 30.")]
+    [InlineData("\"armSeconds\": 1", "\"armSeconds\": -1", "'layer.armSeconds' must be zero or a positive number.")]
+    [InlineData("\"lifeSeconds\": 8", "\"lifeSeconds\": 1", "'layer.lifeSeconds' must be a number greater than 'armSeconds'.")]
+    [InlineData("\"creepSpeed\": 20", "\"creepSpeed\": -1", "'layer.creepSpeed' must be zero or a positive number.")]
+    [InlineData("\"mineHull\": 5", "\"mineHull\": 0", "'layer.mineHull' must be a positive number.")]
+    [InlineData("\"mineRadius\": 12", "\"mineRadius\": 0", "'layer.mineRadius' must be a positive number.")]
+    [InlineData("\"cap\": 4", "\"cap\": 1", "'layer.cap' must be a number of at least 2.")]
+    [InlineData("\"shots\": 2", "\"shots\": 0", "'layer.shots' must be a number of at least 1.")]
+    [InlineData("\"shotInterval\": 0.25", "\"shotInterval\": 0", "'layer.shotInterval' must be a positive number.")]
+    [InlineData("\"distance\": 300, \"lead\"", "\"distance\": 0, \"lead\"", "'phases[0].lay.distance' must be a positive number.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 3.2", "'phases[0].lay.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"lead\": 0.5, \"clearance\": 20", "\"lead\": 0.5, \"clearance\": -1", "'phases[0].lay.clearance' must be zero or a positive number.")]
+    [InlineData("\"layer\": {", "\"unknown\": {", "'layer' must be an object.")]
+    [InlineData("\"lay\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'layer' must be left out: no phase fires it.")]
+    public void A_mine_layer_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Minelayer.Replace(good, bad)));
 
         Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }

@@ -11,6 +11,9 @@ public enum HitTarget
 
     /// <summary>A target's missile in flight (<see cref="HostileMissile"/>), which a few hull points shoot down.</summary>
     Missile,
+
+    /// <summary>A mine a target laid (<see cref="HostileMine"/>), which a few hull points shoot too.</summary>
+    Mine,
     Asteroid,
     Wall,
 }

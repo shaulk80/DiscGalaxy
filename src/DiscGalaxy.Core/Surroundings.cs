@@ -13,6 +13,9 @@ public sealed record Surroundings(ShipState Ship, IReadOnlyList<ITarget> Targets
     /// <summary>The ship's missiles in flight at the start of the step (<see cref="Fight.Missiles"/>), which an enemy may react to (<see cref="MissileWatch"/>).</summary>
     public IReadOnlyList<Missile> Missiles { get; init; } = [];
 
+    /// <summary>The targets' mines out at the start of the step (<see cref="Fight.HostileMines"/>), which a layer counts against its cap (<see cref="LayPart"/>).</summary>
+    public IReadOnlyList<HostileMine> HostileMines { get; init; } = [];
+
     /// <summary>How long the ship's shield has been up (<see cref="Shield.UpSeconds"/>), which an enemy may wait out (<see cref="ShieldWaitParameters"/>); 0 while it is down.</summary>
     public double ShieldSeconds { get; init; }
 }

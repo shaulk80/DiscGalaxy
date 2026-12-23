@@ -10,7 +10,7 @@ namespace DiscGalaxy.Game.Checks;
 /// fireball), muzzle flashes
 /// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, a wide beam burning on
 /// two targets in its strip and one stopped by cover, a pulse as it fades, a missile with its exhaust trail, and a mine
-/// arming, then armed through a blink, and a shell in its blast ring, just fired and armed.
+/// arming, then armed through a blink, the same for a hostile mine, and a shell in its blast ring, just fired and armed.
 /// </summary>
 public partial class EffectsSheet : Node2D
 {
@@ -35,6 +35,15 @@ public partial class EffectsSheet : Node2D
         new(new Vector2(250, 670), 1, 1, 55),
         new(new Vector2(370, 670), 1, 0.4f, 55),
         new(new Vector2(460, 670), 1, 0, 55),
+    ];
+
+    /// <summary>A hostile mine just laid, arming halfway, armed at the height of a blink and dark between blinks; their trigger rings are smaller than in the enemy data so they fit the sheet.</summary>
+    private static readonly MineLook[] HostileMines =
+    [
+        new(new Vector2(700, 480), 0, 0, 45),
+        new(new Vector2(810, 480), 0.5f, 0, 45),
+        new(new Vector2(920, 480), 1, 1, 45),
+        new(new Vector2(1030, 480), 1, 0, 45),
     ];
 
     /// <summary>The siege cannon's shell just fired, and armed.</summary>
@@ -75,6 +84,11 @@ public partial class EffectsSheet : Node2D
         foreach (var mine in Mines)
         {
             painter.DrawMine(this, mine);
+        }
+
+        foreach (var mine in HostileMines)
+        {
+            painter.DrawHostileMine(this, mine);
         }
 
         foreach (var shell in Shells)

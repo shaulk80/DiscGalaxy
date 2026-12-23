@@ -84,10 +84,10 @@ public sealed class HitEffects
         _blasts.Add(new FadingMark(blast.Center.ToGodot(), (float)blast.Radius, 0, BlastArt.Seconds));
     }
 
-    /// <summary>A target's missile shot down: a small shockwave, far smaller than its blast, since it does no damage.</summary>
-    public void AddShotDown(HostileMissile missile)
+    /// <summary>A target's missile or mine shot down: a small shockwave, far smaller than its blast, since it does no damage.</summary>
+    public void AddShotDown(IHostileOrdnance shot)
     {
-        _blasts.Add(new FadingMark(missile.Position.ToGodot(), (float)missile.Launcher.MissileRadius, 0, BlastArt.Seconds));
+        _blasts.Add(new FadingMark(shot.Position.ToGodot(), (float)shot.Shape.Radius, 0, BlastArt.Seconds));
     }
 
     /// <param name="targets">The targets after the hit, for the place and size of a break-up and the heading of a shield.</param>

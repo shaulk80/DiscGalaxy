@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Where the targets' shots reach the player's ship, shared by rounds (<see cref="HostileFire"/>), missiles
-/// (<see cref="HostileMissileFlight"/>) and mortar bursts (<see cref="MortarFire"/>): at its raised shield's ring, or
+/// (<see cref="HostileMissileFlight"/>), mortar bursts (<see cref="MortarFire"/>) and mines (<see cref="HostileMineField"/>): at its raised shield's ring, or
 /// else at its hull. A destroyed ship is not reached any more.
 /// </summary>
 public static class ShipReach

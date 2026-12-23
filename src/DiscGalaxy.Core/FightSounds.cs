@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// The sounds of a fight step, from what Core reports it did: every round, missile and shell fired and every mine laid (the ship's by the sound
 /// its weapon names in the data, the targets' too where theirs names one, else by the weight of their shots), each held beam's loop and the afterburner from their start to their stop, the shield
 /// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a wind-up by the sound its weapon names, else light or heavy, and a raider's signal before its rush), a mender's link coming on,
-/// the blasts of missiles (the targets' too, and those shot down), shells (a hostile mortar's too) and mines, the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
+/// the blasts of missiles (the targets' too, and those shot down), shells (a hostile mortar's too) and mines (the targets' too, and those shot), the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
 /// breaks off) and its jump. A held beam's hits sound through its loop, not one by one each step, a pulse beam's as a round's; a burst sounds through its rounds. The
@@ -18,7 +18,7 @@ public static class FightSounds
     /// <summary>A launch of the ship's or a target's whose weapon names no sound of its own.</summary>
     public const string Missile = "missile";
 
-    /// <summary>A mine laid by a mine layer that names no sound of its own (decision 0038).</summary>
+    /// <summary>A mine laid by the ship's or a target's mine layer that names no sound of its own (decision 0038).</summary>
     public const string Mine = "mine";
 
     /// <summary>The loop of a held beam whose weapon names none of its own (<see cref="BeamShot.Loop"/>).</summary>
@@ -114,7 +114,7 @@ public static class FightSounds
 
     /// <summary>
     /// The sounds in the order the step reports what caused them: shots fired, the step's cues, the pickups taken,
-    /// blasts, hostile missiles shot down, hits on targets, the ram's hits, strikes, the rounds reflected, hits on the ship.
+    /// blasts, hostile missiles and mines shot, hits on targets, the ram's hits, strikes, the rounds reflected, hits on the ship.
     /// </summary>
     /// <param name="heavyRoundDamage">A target's round of this damage and up sounds as a heavy gun (<see cref="SoundCatalog.HeavyRoundDamage"/>).</param>
     public static IReadOnlyList<SoundCue> Of(FightStep step, double heavyRoundDamage)
@@ -131,7 +131,7 @@ public static class FightSounds
 
         cues.AddRange(step.Taken.Select(taken => new SoundCue(taken.Kind == PickupKind.Repair ? RepairPickup : EnergyPickup, taken.Position)));
         cues.AddRange(step.Blasts.Select(blast => new SoundCue(Blast, blast.Center)));
-        cues.AddRange(step.ShotDown.Select(missile => new SoundCue(Blast, missile.Position)));
+        cues.AddRange(step.ShotDown.Select(shot => new SoundCue(Blast, shot.Position)));
         foreach (var hit in step.Hits)
         {
             if (TargetHitSound(hit) is { } sound)
@@ -147,7 +147,7 @@ public static class FightSounds
         return cues;
     }
 
-    /// <summary>The sound the shot's weapon names; or else the ship's shot by its kind, a target's missile as a missile, its round or shell by its weight.</summary>
+    /// <summary>The sound the shot's weapon names; or else the ship's shot by its kind, a target's missile or mine as that, its round or shell by its weight.</summary>
     private static string ShotSound(FiredShot shot, double heavyRoundDamage)
     {
         if (shot.Sound is { } named)
@@ -189,7 +189,7 @@ public static class FightSounds
         };
     }
 
-    /// <summary>The wind-up of a gun, mortar or launcher by the sound it names, or else by the weight of its shots, or a raider's signal for a target without any; nothing when the cue names no target.</summary>
+    /// <summary>The wind-up of a gun, mortar, launcher or mine layer by the sound it names, or else by the weight of its shots, or a raider's signal for a target without any; nothing when the cue names no target.</summary>
     private static SoundCue? SignalSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
     {
         if (cue.Source is not { } index || index < 0 || index >= targets.Count)

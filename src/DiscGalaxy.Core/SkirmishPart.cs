@@ -4,10 +4,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Circling the ship at a distance: the "skirmish" part of a phase in game/data/enemies (the pirate rocket boat,
-/// decision 0047). The enemy flies at full thrust to a point <see cref="Distance"/> from the ship and <see cref="Lead"/>
-/// farther round it than it is now, on the way it already flies, so it circles a ship that stays and draws away from one
-/// that comes near. Its launcher (<see cref="EnemyKind.Launcher"/>) winds up whenever the ship is within its range,
-/// wherever the nose points; from the wind-up to the salvo's last missile it coasts straight on, the moment to hit it.
+/// decision 0047). The enemy circles the ship at full thrust (<see cref="Circling"/>). Its launcher
+/// (<see cref="EnemyKind.Launcher"/>) winds up whenever the ship is within its range, wherever the nose points; from the wind-up to the salvo's last missile it coasts straight on, the moment to hit it.
 /// Boats of one kind take turns (<see cref="TurnSeconds"/>), so their salvos arrive one after another and no single shield
 /// covers them all. The part never ends by itself.
 /// </summary>
@@ -39,7 +37,7 @@ public sealed record SkirmishPart(
             return ShipInput.None;
         }
 
-        return PassPilot.FlyTo(enemy, Goal(enemy, around), PassPilot.ShipAndAsteroids(enemy, around), Clearance, 0, around, deltaSeconds);
+        return Circling.Steer(enemy, Distance, Lead, Clearance, around, deltaSeconds);
     }
 
     public bool MayFire(Enemy enemy, ShipState ship)
@@ -50,7 +48,7 @@ public sealed record SkirmishPart(
     public string? Error(string name)
     {
         return DataChecks.Positive($"{name}.distance", Distance)
-            ?? LeadError(name)
+            ?? Circling.LeadError($"{name}.lead", Lead)
             ?? DataChecks.NonNegative($"{name}.clearance", Clearance)
             ?? DataChecks.NonNegative($"{name}.turnSeconds", TurnSeconds);
     }
@@ -91,25 +89,5 @@ public sealed record SkirmishPart(
         }
 
         return isFirst && Reaches(mate, ship);
-    }
-
-    /// <summary>The point ahead round the ship, kept inside the wall and off the asteroids and other enemies.</summary>
-    private Vec2 Goal(Enemy enemy, Surroundings around)
-    {
-        var fromShip = enemy.Position - around.Ship.Position;
-        var way = fromShip.Cross(enemy.Velocity) < 0 ? -1 : 1;
-        var bearing = fromShip.Angle + (way * Lead);
-        return EnemyPilot.Clear(enemy, Clearance, around.Ship.Position + (Vec2.FromAngle(bearing) * Distance), around);
-    }
-
-    /// <summary>Half a turn and more would send it across the ship to the other side.</summary>
-    private string? LeadError(string name)
-    {
-        if (double.IsFinite(Lead) && Lead > 0 && Lead < Math.PI)
-        {
-            return null;
-        }
-
-        return $"'{name}.lead' must be a number above 0 and below pi.";
     }
 }
