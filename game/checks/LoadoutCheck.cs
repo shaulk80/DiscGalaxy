@@ -12,7 +12,8 @@ namespace DiscGalaxy.Game.Checks;
 /// scene and opens the session screen; checks a card per hull of hulls.json, in order, with its name, hull points,
 /// speed, signature and slots by mount, the first hull's card pressed; picks each hull in turn and checks that each of
 /// its slots offers exactly the weapons that fit it, set to its starting weapon, with every button inside the view; picks
-/// each fight in turn, whose preview must lie inside the view too and leave every button outside it where it was; then picks weapons for two hulls and
+/// each fight in turn, whose group must be the only one on show with its button pressed, and whose preview must lie inside the view too and leave
+/// every button but the fights' where it was; presses the tab of each group, which must pick the fight picked last there; then picks weapons for two hulls and
 /// checks that each hull keeps its own, also after going back to the main menu and to the session screen again. The difficulty starts as Easy; the check picks
 /// Hard, finds it kept on the second visit, and launches an enemy fight, whose enemies must have their values at Hard.
 /// Exits with code 0 when every step passed, 1 otherwise.
@@ -28,6 +29,9 @@ public partial class LoadoutCheck : Node
 
     /// <summary>The fight launched at the picked difficulty (fights.json): it brings every kind of enemy.</summary>
     private const string EnemyFight = "war-party";
+
+    /// <summary>Pixels the screen keeps free at the window's left and right edge.</summary>
+    private const float SideMargin = 24;
 
     private const int FramesBetweenSteps = 3;
 
@@ -89,6 +93,7 @@ public partial class LoadoutCheck : Node
             && PickTheDifficulty(Difficulty.Hard)
             && await ExpectEachHullsSlots()
             && await ExpectEachFightInView()
+            && await ExpectEachTab()
             && MakePicks()
             && await ExpectPicksKept("on the same screen")
             && await Press(Key.Escape, Screen.MainMenu)
@@ -208,7 +213,7 @@ public partial class LoadoutCheck : Node
         return true;
     }
 
-    /// <summary>Every button of the screen lies whole in the view: a long fight list must not push the slots or Launch out of it.</summary>
+    /// <summary>Every button of the screen lies whole in the view, off its sides: a long fight list must not push the slots or Launch out of it.</summary>
     private bool ExpectTheButtonsInView(string when)
     {
         var buttons = VisibleButtons();
@@ -229,7 +234,7 @@ public partial class LoadoutCheck : Node
             var preview = Panel()?.FindChild(EnemyPreview.NodeName, true, false) as EnemyPreview;
             var stays = ButtonPlaces().SequenceEqual(places);
             var shows = CheckTools.Report(preview is not null && IsInView(preview) && stays, $"View: {fight.Id} picked, its preview of {preview?.Shown.Count} rows at {preview?.GetGlobalRect()}, the buttons stay in place: {stays}.");
-            if (!shows || !ExpectTheButtonsInView($"{fight.Id} picked"))
+            if (!shows || !ExpectTheGroupOf(fight) || !ExpectTheButtonsInView($"{fight.Id} picked"))
             {
                 return false;
             }
@@ -238,11 +243,48 @@ public partial class LoadoutCheck : Node
         return CheckTools.Report(fights.Count > 0, $"View: {fights.Count} fights picked.");
     }
 
-    /// <summary>Where the buttons are, without those of the preview: only the custom fight has some there.</summary>
+    /// <summary>Only the fight's group is on show, its tab and the fight's own button are pressed, and the router holds the fight.</summary>
+    private bool ExpectTheGroupOf(FightPlan fight)
+    {
+        var list = FightList();
+        var shown = list?.Pages.Where(page => page.Value.Visible).Select(page => page.Key).ToList() ?? [];
+        var tabs = list?.Tabs.Where(tab => tab.Value.ButtonPressed).Select(tab => tab.Key).ToList() ?? [];
+        var pressed = list?.Pages.Values.SelectMany(page => page.Pressed).ToList() ?? [];
+        var passed = shown.SequenceEqual([fight.Group]) && tabs.SequenceEqual([fight.Group]) && pressed.SequenceEqual([fight.Id]) && _router!.FightId == fight.Id;
+        return CheckTools.Report(passed, $"Fights: shown {string.Join(", ", shown)}, tab {string.Join(", ", tabs)}, pressed {string.Join(", ", pressed)}, the router holds {_router!.FightId}, expected {fight.Id}.");
+    }
+
+    /// <summary>Presses each group's tab by focus and Enter: every fight was picked before, so each tab picks the last of its group.</summary>
+    private async Task<bool> ExpectEachTab()
+    {
+        var fights = DataFiles.LoadFightList().Value?.Fights ?? [];
+        foreach (var (group, tab) in FightList()?.Tabs ?? new Dictionary<FightGroup, Button>())
+        {
+            tab.GrabFocus();
+            CheckTools.PressAndRelease(_screen!, Key.Enter);
+            await CheckTools.WaitFrames(this, 1);
+            if (!ExpectTheGroupOf(fights.Last(fight => fight.Group == group)))
+            {
+                return false;
+            }
+        }
+
+        // Enter on the next steps must launch, not press a tab.
+        VisibleButtons().OfType<Button>().FirstOrDefault(button => button.Text == ScreenTexts.ButtonLabel(FlowAction.Launch))?.GrabFocus();
+        return true;
+    }
+
+    /// <summary>Where the buttons are, without those of the preview (only the custom fight has some there) and the fights, which change with the group.</summary>
     private List<Rect2> ButtonPlaces()
     {
         var preview = Panel()?.FindChild(EnemyPreview.NodeName, true, false);
-        return [.. VisibleButtons().Where(button => preview is null || !preview.IsAncestorOf(button)).Select(button => button.GetGlobalRect())];
+        List<Node> changing = [.. FightList()?.Pages.Values ?? [], .. preview is null ? Array.Empty<Node>() : [preview]];
+        return [.. VisibleButtons().Where(button => !changing.Any(node => node.IsAncestorOf(button))).Select(button => button.GetGlobalRect())];
+    }
+
+    private FightListView? FightList()
+    {
+        return Panel()?.FindChild(FightListView.NodeName, true, false) as FightListView;
     }
 
     private List<BaseButton> VisibleButtons()
@@ -252,7 +294,7 @@ public partial class LoadoutCheck : Node
 
     private bool IsInView(Control control)
     {
-        return new Rect2(Vector2.Zero, _screen!.Size).Encloses(control.GetGlobalRect());
+        return new Rect2(SideMargin, 0, _screen!.Size.X - (2 * SideMargin), _screen.Size.Y).Encloses(control.GetGlobalRect());
     }
 
     private bool ExpectTheSlots(ShipParameters hull, IReadOnlyList<string> weaponIds)

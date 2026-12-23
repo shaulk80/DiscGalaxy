@@ -9,7 +9,7 @@ public partial class RosterRow : HBoxContainer
     /// <summary>Pixels between a row's icon, name and count.</summary>
     private const int CellSeparation = 12;
 
-    private const float NameWidth = 160;
+    private const float NameWidth = 150;
 
     /// <summary>Fills the row; call it before the row enters the tree.</summary>
     /// <param name="iconSize">The icon's width and height, in pixels.</param>

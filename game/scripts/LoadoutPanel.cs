@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The middle of the session screen: the fight list by group (<see cref="FightListView"/>) beside what the picked
+/// The middle of the session screen: the fight list, a group at a time (<see cref="FightListView"/>) beside what the picked
 /// fight brings (<see cref="EnemyPreview"/>, where the player also sets the custom fight's enemies), a card per hull (<see cref="HullCards"/>), then the picked hull's slots
 /// (<see cref="SlotRows"/>) beside the difficulty (<see cref="DifficultyRow"/>). Choosing a fight reports its id,
 /// choosing a difficulty its level; choosing a hull or a weapon reports the new hangar, in
@@ -20,10 +20,13 @@ public partial class LoadoutPanel : VBoxContainer
     /// <summary>The slot rows' node name, so the loadout check can find them.</summary>
     public const string SlotRowsName = "SlotRows";
 
-    private const int ColumnSeparation = 48;
+    private const int ColumnSeparation = 40;
 
-    /// <summary>Pixels between the fights, the hulls and the slots; as tight as it is so that nine rows of fights fit a 720-pixel-high window.</summary>
+    /// <summary>Pixels between the fights, the hulls and the slots.</summary>
     private const int RowSeparation = 12;
+
+    /// <summary>Room for a group's fights and for ten kinds in the preview, so what is below stays in place whatever fight is picked.</summary>
+    private const float FightRowHeight = 278;
 
     private FightListView? _fightList;
 
@@ -128,7 +131,7 @@ public partial class LoadoutPanel : VBoxContainer
 
     private HBoxContainer CreateFightRow(FightPreview picked)
     {
-        var row = new HBoxContainer();
+        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, FightRowHeight) };
         row.AddThemeConstantOverride("separation", ColumnSeparation);
         _fightList = new FightListView();
         _fightList.Setup(_offer.Groups, _fightId);

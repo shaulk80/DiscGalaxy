@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DiscGalaxy.Core;
 using Godot;
 
@@ -22,6 +23,10 @@ public partial class LineupRows : VBoxContainer
 
     private float _iconSize;
 
+    private int _maxRows;
+
+    private int _rowSeparation;
+
     /// <summary>The lineup after a button changed it.</summary>
     public event Action<Lineup>? LineupChanged;
 
@@ -33,8 +38,12 @@ public partial class LineupRows : VBoxContainer
 
     /// <param name="randomBudget">What a random fight spends, or null when there is none to compare with.</param>
     /// <param name="iconSize">The icons' width and height, in pixels.</param>
-    public void Setup(Lineup lineup, double? randomBudget, float iconSize)
+    /// <param name="maxRows">At most how many kinds a column holds (<see cref="CellColumns"/>).</param>
+    /// <param name="rowSeparation">Pixels between the rows of a column.</param>
+    public void Setup(Lineup lineup, double? randomBudget, float iconSize, int maxRows, int rowSeparation)
     {
+        _maxRows = maxRows;
+        _rowSeparation = rowSeparation;
         _lineup = lineup;
         _randomBudget = randomBudget;
         _iconSize = iconSize;
@@ -48,11 +57,9 @@ public partial class LineupRows : VBoxContainer
             return;
         }
 
-        foreach (var entry in _lineup.Entries)
-        {
-            AddChild(CreateRow(entry));
-        }
-
+        var columns = new CellColumns();
+        columns.Fill(_lineup.Entries.Select(CreateRow), _maxRows, _rowSeparation);
+        AddChild(columns);
         AddChild(_summary);
         ShowNumbers(_lineup);
     }

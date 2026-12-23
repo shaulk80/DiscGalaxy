@@ -7,131 +7,123 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The fight list of the session screen: each group's name, then a button per fight in it; one fight is picked at a
-/// time. Pressing a fight's button reports the fight. The groups fill up to three columns, so the list fits a
-/// 720-pixel-high window: whole groups in their order, split where the tallest column is shortest.
+/// The fight list of the session screen: a tab per group, and below them the fights of one group at a time
+/// (<see cref="FightPage"/>), so the list stays as large however many groups there are (decision 0055). A tab picks the
+/// fight picked last in its group, or its first, so the picked fight is always on show. It is as wide for every group.
 /// </summary>
-public partial class FightListView : HBoxContainer
+public partial class FightListView : VBoxContainer
 {
-    private const int ColumnSeparation = 24;
+    /// <summary>The node name, so the loadout check can find the list.</summary>
+    public const string NodeName = "FightListView";
 
-    private const int MaxColumns = 3;
+    private const int Separation = 8;
 
-    /// <summary>Just wide enough for the longest fight name, so three columns and the preview fit a 1280-pixel-wide window.</summary>
-    private static readonly Vector2 ButtonSize = new(230, 0);
+    /// <summary>Two columns of fights (<see cref="FightPage.ButtonWidth"/>), and a little more for the tabs.</summary>
+    private const float Width = 540;
 
-    private readonly ButtonGroup _picked = new();
+    private readonly ButtonGroup _shownTab = new();
 
-    private readonly Dictionary<string, Button> _buttons = [];
+    private readonly ButtonGroup _pickedFight = new();
+
+    private readonly Dictionary<FightGroup, Button> _tabs = [];
+
+    private readonly Dictionary<FightGroup, FightPage> _pages = [];
+
+    /// <summary>The fight each group's tab picks.</summary>
+    private readonly Dictionary<FightGroup, FightPreview> _lastPicked = [];
 
     private IReadOnlyList<FightGroupPreview> _groups = [];
 
     private string? _fightId;
 
     /// <summary>Sets the fights to list; call it before the list enters the tree.</summary>
-    /// <param name="fightId">The fight picked so far; its button starts pressed.</param>
+    /// <param name="fightId">The fight picked so far; its group is on show and its button starts pressed.</param>
     public void Setup(IReadOnlyList<FightGroupPreview> groups, string? fightId)
     {
         _groups = groups;
         _fightId = fightId;
     }
 
-    /// <summary>The fight whose button was pressed.</summary>
+    /// <summary>The fight picked, by its own button or by its group's tab.</summary>
     public event Action<FightPreview>? FightPicked;
+
+    /// <summary>The tab of each group; read by the loadout checks.</summary>
+    public IReadOnlyDictionary<FightGroup, Button> Tabs => _tabs;
+
+    /// <summary>The fights of each group; read by the loadout checks.</summary>
+    public IReadOnlyDictionary<FightGroup, FightPage> Pages => _pages;
 
     public override void _Ready()
     {
-        AddThemeConstantOverride("separation", ColumnSeparation);
-        foreach (var column in Columns())
-        {
-            FillColumn(column);
-        }
-    }
-
-    /// <summary>The groups of each column: at most <see cref="MaxColumns"/>, the tallest as short as it can be.</summary>
-    private List<List<FightGroupPreview>> Columns()
-    {
-        var maxRows = _groups.Select(Rows).DefaultIfEmpty().Max();
-        var columns = ColumnsOf(maxRows);
-        while (columns.Count > MaxColumns)
-        {
-            maxRows++;
-            columns = ColumnsOf(maxRows);
-        }
-
-        return columns;
-    }
-
-    /// <summary>As many columns as the groups need when none has more rows than that; no single group may have more.</summary>
-    private List<List<FightGroupPreview>> ColumnsOf(int maxRows)
-    {
-        var columns = new List<List<FightGroupPreview>>();
+        Name = NodeName;
+        CustomMinimumSize = new Vector2(Width, 0);
+        AddThemeConstantOverride("separation", Separation);
+        var tabs = new HBoxContainer();
+        AddChild(tabs);
         foreach (var group in _groups)
         {
-            if (columns.Count == 0 || columns[^1].Sum(Rows) + Rows(group) > maxRows)
-            {
-                columns.Add([]);
-            }
-
-            columns[^1].Add(group);
+            tabs.AddChild(CreateTab(group));
+            AddChild(CreatePage(group));
         }
 
-        return columns;
-    }
-
-    private void FillColumn(IEnumerable<FightGroupPreview> groups)
-    {
-        var column = new VBoxContainer();
-        AddChild(column);
-        foreach (var group in groups)
+        if ((Find(_fightId) ?? _groups.SelectMany(group => group.Fights).FirstOrDefault()) is { } picked)
         {
-            column.AddChild(new Label { Text = ScreenTexts.GroupName(group.Group) });
-            foreach (var preview in group.Fights)
-            {
-                column.AddChild(CreateButton(preview));
-            }
+            Show(picked);
         }
     }
 
-    /// <summary>Presses the fight's button as the player would; false, and nothing changes, for an id the list does not have.</summary>
+    /// <summary>Picks the fight as the player would; false, and nothing changes, for an id the list does not have.</summary>
     public bool Pick(string fightId)
     {
-        if (!_buttons.TryGetValue(fightId, out var button))
+        if (Find(fightId) is not { } preview)
         {
             return false;
         }
 
-        // Setting ButtonPressed lets go of the group's other button (SetPressedNoSignal would not); only a click emits Pressed.
-        button.ButtonPressed = true;
-        FightPicked?.Invoke(Find(fightId));
+        OnPicked(preview);
         return true;
     }
 
-    /// <summary>The rows a group takes: its name and a button per fight.</summary>
-    private static int Rows(FightGroupPreview group)
+    private Button CreateTab(FightGroupPreview group)
     {
-        return group.Fights.Count + 1;
+        _lastPicked[group.Group] = group.Fights[0];
+        var tab = new PickButton();
+        tab.Setup(ScreenTexts.GroupName(group.Group), _shownTab, [FightIcons.Of(group.Group)], iconsFirst: true);
+        tab.Pressed += () => OnPicked(_lastPicked[group.Group]);
+        _tabs[group.Group] = tab;
+        return tab;
     }
 
-    private Button CreateButton(FightPreview preview)
+    private FightPage CreatePage(FightGroupPreview group)
     {
-        var id = preview.Fight.Id;
-        var button = new Button
+        var page = new FightPage();
+        page.Setup(group.Fights, _pickedFight, _fightId);
+        page.FightPicked += OnPicked;
+        _pages[group.Group] = page;
+        return page;
+    }
+
+    private void OnPicked(FightPreview preview)
+    {
+        Show(preview);
+        FightPicked?.Invoke(preview);
+    }
+
+    /// <summary>Shows the fight's group with the fight picked; reports nothing.</summary>
+    private void Show(FightPreview preview)
+    {
+        var shown = preview.Fight.Group;
+        _lastPicked[shown] = preview;
+        _tabs[shown].ButtonPressed = true;
+        _pages[shown].Press(preview.Fight.Id);
+        foreach (var (group, page) in _pages)
         {
-            Text = preview.Fight.Name,
-            ToggleMode = true,
-            ButtonGroup = _picked,
-            ButtonPressed = id == _fightId,
-            Alignment = HorizontalAlignment.Left,
-            CustomMinimumSize = ButtonSize,
-        };
-        button.Pressed += () => FightPicked?.Invoke(preview);
-        _buttons[id] = button;
-        return button;
+            page.Visible = group == shown;
+        }
     }
 
-    private FightPreview Find(string fightId)
+    private FightPreview? Find(string? fightId)
     {
-        return _groups.SelectMany(group => group.Fights).First(preview => preview.Fight.Id == fightId);
+        return _groups.SelectMany(group => group.Fights).FirstOrDefault(preview => preview.Fight.Id == fightId);
     }
 }

@@ -66,6 +66,7 @@ public partial class DifficultyRow : VBoxContainer
             ButtonPressed = difficulty == _difficulty,
             CustomMinimumSize = ButtonSize,
         };
+        PickStyles.Apply(button);
         button.Pressed += () => DifficultyPicked?.Invoke(difficulty);
         return button;
     }

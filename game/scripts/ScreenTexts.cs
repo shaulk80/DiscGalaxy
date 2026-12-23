@@ -152,15 +152,15 @@ public static class ScreenTexts
         };
     }
 
-    /// <summary>The heading above the fight list's group.</summary>
+    /// <summary>The tab of a group in the fight list.</summary>
     public static string GroupName(FightGroup group)
     {
         return group switch
         {
             FightGroup.Training => "Training",
-            FightGroup.Mixed => "Mixed fights",
+            FightGroup.Mixed => "Mixed",
             FightGroup.Random => "Random and custom",
-            _ => "One enemy type",
+            _ => "One enemy",
         };
     }
 
