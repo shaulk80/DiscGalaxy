@@ -124,6 +124,11 @@ public abstract class RichLineArtPainter : LineArtPainter
         MineArt.Draw(canvas, mine);
     }
 
+    public override void DrawHostileMine(CanvasItem canvas, MineLook mine)
+    {
+        HostileMineArt.Draw(canvas, mine);
+    }
+
     public override void DrawShell(CanvasItem canvas, Shell shell)
     {
         ShellArt.Draw(canvas, shell);

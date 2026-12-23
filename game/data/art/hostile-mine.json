@@ -1,0 +1,12 @@
+{
+  "radius": 11,
+  "spikeLength": 7,
+  "body": [0.2, 0.09, 0.1],
+  "glowReach": 2.6,
+  "glowStrength": 0.5,
+  "fill": 0.05,
+  "ringWidth": 1.5,
+  "ringStrengthArming": 0.2,
+  "ringStrengthArmed": 0.45,
+  "ringStrengthBlink": 1
+}

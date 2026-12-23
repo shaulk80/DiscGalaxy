@@ -7,7 +7,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Colors">colors.json: what several effects share.</param>
 /// <param name="Mortar">mortar.json: a hostile mortar's shells and marked spots.</param>
 /// <param name="MendLink">mend-link.json: the link through which a mender repairs another enemy.</param>
-public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink)
+/// <param name="HostileMine">hostile-mine.json: a target's mine and its trigger ring.</param>
+public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink, HostileMineLook HostileMine)
 {
     private const string ColorsFile = "colors.json";
 
@@ -15,7 +16,9 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
 
     private const string MendLinkFile = "mend-link.json";
 
-    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile];
+    private const string HostileMineFile = "hostile-mine.json";
+
+    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile, HostileMineFile];
 
     /// <param name="files">Every file of the folder, in any order; one that no effect reads is refused, so a misspelled name does not go unnoticed.</param>
     public static Result<ArtCatalog> Parse(IReadOnlyList<DataFile> files)
@@ -29,12 +32,13 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
         var colors = ParseFile<ArtColors>(files, ColorsFile, data => data.Error());
         var mortar = ParseFile<MortarLook>(files, MortarFile, data => data.Error());
         var mendLink = ParseFile<MendLinkLook>(files, MendLinkFile, data => data.Error());
-        if (colors.Value is null || mortar.Value is null || mendLink.Value is null)
+        var hostileMine = ParseFile<HostileMineLook>(files, HostileMineFile, data => data.Error());
+        if (colors.Value is null || mortar.Value is null || mendLink.Value is null || hostileMine.Value is null)
         {
-            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? "Art data did not load.");
+            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? hostileMine.Error ?? "Art data did not load.");
         }
 
-        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value));
+        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value, hostileMine.Value));
     }
 
     private static Result<T> ParseFile<T>(IReadOnlyList<DataFile> files, string name, Func<T, string?> error)

@@ -146,6 +146,9 @@ public abstract class StylePainter
     /// <summary>Draws one of the ship's mines, arming or armed and blinking (decision 0038).</summary>
     public abstract void DrawMine(CanvasItem canvas, MineLook mine);
 
+    /// <summary>A mine a target laid, with the ring the ship must keep out of (decision 0056).</summary>
+    public abstract void DrawHostileMine(CanvasItem canvas, MineLook mine);
+
     /// <summary>Draws the siege cannon's shell in flight with a ring as wide as its blast (decision 0040).</summary>
     public abstract void DrawShell(CanvasItem canvas, Shell shell);
 

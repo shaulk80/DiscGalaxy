@@ -31,10 +31,17 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string HostileMine = """
+        {
+          "radius": 10, "spikeLength": 6, "body": [0.2, 0.1, 0.1], "glowReach": 2.5, "glowStrength": 0.5, "fill": 0.1,
+          "ringWidth": 2, "ringStrengthArming": 0.2, "ringStrengthArmed": 0.4, "ringStrengthBlink": 0.9
+        }
+        """;
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -47,6 +54,9 @@ public class ArtCatalogTests
         Assert.Equal(new MendLineLook(12, 0.2, 3, 0.9), parsed.Value.MendLink.Line);
         Assert.Equal(new MendBeadsLook(50, 200, 4, 2.5, 0.6), parsed.Value.MendLink.Beads);
         Assert.Equal(new MendSourceLook(6, 20, 0.7, 11, 2), parsed.Value.MendLink.Source);
+        var mine = parsed.Value.HostileMine;
+        Assert.Equal([0.2, 0.1, 0.1], mine.Body);
+        Assert.Equal(new HostileMineLook(10, 6, mine.Body, 2.5, 0.5, 0.1, 2, 0.2, 0.4, 0.9), mine);
     }
 
     [Fact]
@@ -102,6 +112,22 @@ public class ArtCatalogTests
     public void A_bad_value_of_the_menders_link_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", Changed(MendLink, good, bad))], "mend-link.json", expected);
+    }
+
+    [Theory]
+    [InlineData("\"radius\": 10", "\"radius\": 0", "'radius' must be a positive number")]
+    [InlineData("\"spikeLength\": 6", "\"spikeLength\": -6", "'spikeLength' must be zero or a positive number")]
+    [InlineData("[0.2, 0.1, 0.1]", "[0.2]", "'body' must be a color")]
+    [InlineData("\"glowReach\": 2.5", "\"glowReach\": 0", "'glowReach' must be a positive number")]
+    [InlineData("\"glowStrength\": 0.5", "\"glowStrength\": 5", "'glowStrength' must be a number from 0 to 1")]
+    [InlineData("\"fill\": 0.1", "\"fill\": -1", "'fill' must be a number from 0 to 1")]
+    [InlineData("\"ringWidth\": 2", "\"ringWidth\": 0", "'ringWidth' must be a positive number")]
+    [InlineData("\"ringStrengthArming\": 0.2", "\"ringStrengthArming\": 2", "'ringStrengthArming' must be a number from 0 to 1")]
+    [InlineData("\"ringStrengthArmed\": 0.4", "\"ringStrengthArmed\": 4", "'ringStrengthArmed' must be a number from 0 to 1")]
+    [InlineData("\"ringStrengthBlink\": 0.9", "\"ringStrengthBlink\": 9", "'ringStrengthBlink' must be a number from 0 to 1")]
+    public void A_bad_value_of_a_hostile_mine_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", Changed(HostileMine, good, bad))], "hostile-mine.json", expected);
     }
 
     [Theory]

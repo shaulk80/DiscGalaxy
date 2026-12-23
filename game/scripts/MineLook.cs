@@ -4,7 +4,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// How a mine looks now (decision 0038), from its age: while it arms, a dim light and an arc that closes around it;
+/// How a mine, the ship's or a target's, looks now (decisions 0038 and 0056), from its age: while it arms, a dim light and an arc that closes around it;
 /// once armed, a light that blinks, faster in its last seconds, each blink with a faint ring at its trigger radius.
 /// </summary>
 /// <param name="Arming">How far arming has come, 0 just laid to 1 armed.</param>
@@ -28,10 +28,20 @@ public readonly record struct MineLook(Vector2 Position, float Arming, float Bli
 
     public static MineLook Of(Mine mine)
     {
-        var weapon = mine.Weapon;
-        var arming = weapon.ArmSeconds > 0 ? Mathf.Clamp(mine.Age / weapon.ArmSeconds, 0, 1) : 1;
-        var blink = mine.IsArmed ? BlinkAt(mine.Age - weapon.ArmSeconds, mine.SecondsLeft) : 0;
-        return new MineLook(mine.Position.ToGodot(), (float)arming, (float)blink, (float)weapon.TriggerRadius);
+        return At(mine.Position, mine.Age - mine.Weapon.ArmSeconds, mine.Weapon.ArmSeconds, mine.SecondsLeft, mine.Weapon.TriggerRadius);
+    }
+
+    public static MineLook Of(HostileMine mine)
+    {
+        return At(mine.Position, mine.Age - mine.Layer.ArmSeconds, mine.Layer.ArmSeconds, mine.SecondsLeft, mine.Layer.TriggerRadius);
+    }
+
+    /// <param name="armedFor">Seconds since it armed; below 0 while it arms.</param>
+    private static MineLook At(Vec2 position, double armedFor, double armSeconds, double secondsLeft, double triggerRadius)
+    {
+        var arming = armedFor < 0 ? 1 + (armedFor / armSeconds) : 1;
+        var blink = armedFor < 0 ? 0 : BlinkAt(armedFor, secondsLeft);
+        return new MineLook(position.ToGodot(), (float)arming, (float)blink, (float)triggerRadius);
     }
 
     /// <summary>The light's strength <paramref name="armedFor"/> seconds after arming: a blink at once, then one a period.</summary>
