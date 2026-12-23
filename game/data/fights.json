@@ -44,6 +44,13 @@
       ]
     },
     {
+      "id": "choir-minelayer",
+      "name": "Choir minelayer",
+      "enemies": [
+        { "enemy": "choir-minelayer", "x": -1100, "y": 1000 }
+      ]
+    },
+    {
       "id": "gunship-escort",
       "name": "Gunship and pirates",
       "enemies": [
