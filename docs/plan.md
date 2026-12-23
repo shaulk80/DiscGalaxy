@@ -26,33 +26,7 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 - M8 Hulls and weapons: three hulls in data with a signature system each, slots that fire from their pods, weapon variants, mines, a siege cannon whose shell the pilot detonates, loadout screen with hull cards (decisions 0029 to 0040). Done 2026-12-18, PRs #70 to #73, #75 to #83, #85.
 - M9 Behavior parts and difficulty hooks: enemies as named phases with shared parts in data (decision 0041), Easy, Normal and Hard as overrides per enemy with a Difficulty row on the loadout screen (0042), enemies that react to a missile and to a raised shield (0043, 0044). Done 2026-12-20, PRs #86, #87, #89 to #93.
 - Shield fix before M10: up for 1.5 s at most, then a 2.5 s cooldown, no recharge while up (decision 0045). Done 2026-12-20, PR #95.
-
-### M10 Second ships for pirates, Brakk and Rustborn
-
-Goal: three new enemies that ask for something the first three do not.
-
-DoD: three new enemies, each beatable in at least two ways, each met alone and in mixed fights.
-
-Ships (agreed 2026-12-20; all three flown and kept by the owner, 2026-12-21; rules and values in the decisions):
-- Brakk mortar, denies space (0046): slow and armored, shells several marked spots one after another, so one shield does not cover them all. Beat it: stay close and keep moving, or keep changing direction at long range.
-- Pirate rocket boat, makes you deal with missiles (0047): fast, launches pairs of homing missiles. Beat it: shoot them down or lead them into an asteroid while closing in, or dodge and chase it.
-- Rustborn menders, make you choose targets (0048): a pair in gun passes; the one hurt less repairs the other through a link. Beat it: hit the one that mends, or catch both with one blast.
-
-Ground rules: each ship is first flown with a plain drawn hull and existing sounds; after that playtest the owner says keep, change or plan B (a pull request of its own, before task 4), and only a kept ship gets its sprite and sounds. New behavior is a part in Core with tests, the rest is data with Normal and Hard values. The three old enemies stay identical to `main` in scripted flights.
-
-Tasks (one pull request each):
-1. Mortar, playable. Done 2026-12-21, PR #96.
-2. Rocket boat, playable. Done 2026-12-21, PR #99.
-3. Menders, playable. Done 2026-12-21, PR #100.
-
-Before task 4: two issues, each in a session and a pull request of its own; scope and "done when" are in the issue:
-- #97 first. Done 2026-12-21, hand test ok (decision 0049): art settings in `game/data/art/`, one file per effect, and F9 reloads them in the running fight, so the looks of task 4 are tuned without a rebuild. The shot colors, the mortar and (task 4) the menders' link have moved.
-- #98 second. Done 2026-12-21 (decision 0050): `enemies.json` split into `game/data/enemies/`, one file per enemy, named by its id; no value changed.
-
-4. Looks and sounds of the kept ships: sprites from candidate outlines and five sounds, picked by the owner (decision 0051). Done 2026-12-21, hand test ok.
-5. Mixed and random fights: mortar with rocket boat, raider with menders, all three new ships; the new kinds in the random fight; the fight list fits 1280 x 720 (decision 0052). Done 2026-12-21, PR #104, hand test ok.
-   - 5b. Custom fight (owner's idea, to test exact lineups such as gunship with mortar; a pull request of its own): "Custom" under "Random mix", with - and + per kind in "In this fight"; limits, starts and cost in decision 0053; gunships keep off each other (0054). Not balanced for. Done 2026-12-22, PR #105, hand test ok.
-6. Hand test and tuning: each new enemy at each level in mixed order, both ways to beat it, then the mixes with all three hulls; note whether the siege cannon still wins standing still (its balance stays in M14). Closes M10.
+- M10 Second ships: Brakk mortar, pirate rocket boat and Rustborn menders, each alone, in mixed and in random fights (decisions 0046 to 0048, 0051, 0052); art settings reloaded with F9 (0049), a file per enemy (0050), a custom fight (0053, 0054). Done 2026-12-23, PRs #96, #99 to #105.
 
 ### M11 Choir and Skarn
 
@@ -72,10 +46,12 @@ Goal: Easy, Normal and Hard differ in how enemies fight.
 
 DoD: values for all enemies at three levels (aim lead, reaction, coordination, wind-up length); signals stay honest on every level; whether Hard enemies avoid mines or react to signature systems is decided (left out of M9); how many pirates fire on the first pass at each level is decided (#88); the owner plays each enemy at each level, not always from Easy up to Hard, because knowing the fight by then hides the difference (M9 hand test).
 
+TBD, to consider and not a task (owner, 2026-12-23: not sure there is an issue at all), from the M10 hand test (`docs/manual/M10.md`, task 6): the rocket boat's missiles were very hard to dodge on Normal, while shooting them down worked much better; one blast rarely catches both menders on Hard.
+
 ### M14 Playtest and tuning
 
 Goal: meet the brief's stage 1 "Done when" list.
 
 DoD: the criteria in `docs/brief.md` answered by the owner after about 30 fights; tuning changes recorded; `v0.1.0` released as a draft the owner publishes.
 
-Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beats every fight standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. The shield fix did not solve it (decision 0045).
+Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beat every fight of M9 standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. The shield fix did not solve it (decision 0045). M10's ships solve it in part: on Hard it lost to mortar with rocket boat and to the siege party in about 10 s, but still won raider with menders in 19 s.
