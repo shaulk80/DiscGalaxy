@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the ship's mines, the practice drones and turrets, the
-/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds and missiles, the hostile mortars' shells and marked spots, the hostile mines, the muzzle flashes, the
+/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds and missiles, the hostile mortars' shells and marked spots, the hostile mines, the beams between enemies, the muzzle flashes, the
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
 /// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
 /// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
@@ -24,6 +24,11 @@ public partial class CombatView : Node2D
     private Fight? _fight;
 
     private IReadOnlyList<BeamTrace> _beams = [];
+
+    private IReadOnlyList<Crossbeam> _crossbeams = [];
+
+    /// <summary>Where the ship burns in the beams between enemies.</summary>
+    private IReadOnlyList<Vector2> _burns = [];
 
     private IReadOnlyList<int> _lockPreview = [];
 
@@ -50,6 +55,8 @@ public partial class CombatView : Node2D
             _shots.AddPulse(pulse, step.Fight.Ship.Motion.Position);
         }
 
+        _crossbeams = step.Crossbeams;
+        _burns = [.. step.ShipHits.Where(hit => hit.Source is { Attack: ShipAttack.Crossbeam }).Select(hit => hit.Position.ToGodot())];
         _lockPreview = lockPreview;
         foreach (var shot in step.Fired)
         {
@@ -153,11 +160,22 @@ public partial class CombatView : Node2D
             _painter.DrawMortarMark(this, shell);
         }
 
+        // The beams between enemies lie under their hulls, so each hull shows where to hit.
+        foreach (var beam in _crossbeams)
+        {
+            _painter.DrawCrossbeam(this, beam);
+        }
+
         DrawTargets(_fight);
         DrawShots(_fight);
         foreach (var shell in _fight.HostileShells)
         {
             _painter.DrawMortarShell(this, shell);
+        }
+
+        foreach (var burn in _burns)
+        {
+            BeamArt.DrawBurn(this, burn, Vector2.Zero, 1);
         }
 
         // A burst covers its wreck while the hull turns into pieces, then clears to show them.
@@ -343,7 +361,9 @@ public partial class CombatView : Node2D
             }
         }
 
-        if (enemy.WindUpFraction > 0 && enemy.Kind.Gun is null && enemy.Kind.FiringCycle is not null)
+        // Only a gun, and a raider's rush, go where the nose points.
+        var hasNoAim = enemy.CurrentPhase.Crossbeam is not null || (enemy.Kind.Gun is null && enemy.Kind.FiringCycle is not null);
+        if (enemy.WindUpFraction > 0 && hasNoAim)
         {
             _painter.DrawHullGlow(this, enemy.MuzzlePoint.ToGodot(), radius, (float)enemy.WindUpFraction);
         }

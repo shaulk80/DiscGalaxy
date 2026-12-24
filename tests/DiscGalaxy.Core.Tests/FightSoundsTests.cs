@@ -202,4 +202,16 @@ public class FightSoundsTests
 
         Assert.Equal([new SoundCue(FightSounds.Strike, raiderAt), new SoundCue(FightSounds.ShipHullHit, Here)], FightSounds.Of(step, HeavyRoundDamage));
     }
+
+    /// <summary>A step of a burn that goes on is silent; only the ship breaking up in it sounds.</summary>
+    [Theory]
+    [InlineData(0, false, null)]
+    [InlineData(10, false, null)]
+    [InlineData(0, true, FightSounds.ShipBreakup)]
+    public void A_quiet_step_of_a_burn_sounds_only_as_the_break_up(double absorbed, bool destroyed, string? expected)
+    {
+        var step = StepWith([], [new ShipHit(Here, 10, absorbed, 10 - absorbed, destroyed) { Quiet = true }]);
+
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
 }

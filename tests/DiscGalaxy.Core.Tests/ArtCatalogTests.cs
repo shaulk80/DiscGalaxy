@@ -38,10 +38,18 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string Crossbeam = """
+        {
+          "warning": { "width": 2, "strengthAtStart": 0.3, "strengthAtBurn": 0.8 },
+          "beam": { "glowWidth": 40, "glowStrength": 0.4, "coreWidth": 8, "coreStrength": 0.9 },
+          "flicker": 0.1, "emitterRadius": 9
+        }
+        """;
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("mortar.json", Mortar), new DataFile("crossbeam.json", Crossbeam), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -51,12 +59,13 @@ public class ArtCatalogTests
         Assert.Equal(6, parsed.Value.Mortar.Shell.Radius);
         Assert.Equal([0.2, 0.1, 0.1], parsed.Value.Mortar.Shell.Body);
         Assert.Equal([0.5, 1, 0.4], parsed.Value.Colors.Repair);
-        Assert.Equal(new MendLineLook(12, 0.2, 3, 0.9), parsed.Value.MendLink.Line);
+        Assert.Equal(new GlowLineLook(12, 0.2, 3, 0.9), parsed.Value.MendLink.Line);
         Assert.Equal(new MendBeadsLook(50, 200, 4, 2.5, 0.6), parsed.Value.MendLink.Beads);
         Assert.Equal(new MendSourceLook(6, 20, 0.7, 11, 2), parsed.Value.MendLink.Source);
         var mine = parsed.Value.HostileMine;
         Assert.Equal([0.2, 0.1, 0.1], mine.Body);
         Assert.Equal(new HostileMineLook(10, 6, mine.Body, 2.5, 0.5, 0.1, 2, 0.2, 0.4, 0.9), mine);
+        Assert.Equal(new CrossbeamLook(new CrossbeamWarningLook(2, 0.3, 0.8), new GlowLineLook(40, 0.4, 8, 0.9), 0.1, 9), parsed.Value.Crossbeam);
     }
 
     [Fact]
@@ -128,6 +137,20 @@ public class ArtCatalogTests
     public void A_bad_value_of_a_hostile_mine_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", Changed(HostileMine, good, bad))], "hostile-mine.json", expected);
+    }
+
+    [Theory]
+    [InlineData("\"width\": 2", "\"width\": 0", "'warning.width' must be a positive number")]
+    [InlineData("\"strengthAtStart\": 0.3", "\"strengthAtStart\": 3", "'warning.strengthAtStart' must be a number from 0 to 1")]
+    [InlineData("\"strengthAtBurn\": 0.8", "\"strengthAtBurn\": 8", "'warning.strengthAtBurn' must be a number from 0 to 1")]
+    [InlineData("\"glowWidth\": 40", "\"glowWidth\": 0", "'beam.glowWidth' must be a positive number")]
+    [InlineData("\"flicker\": 0.1", "\"flicker\": 1.1", "'flicker' must be a number from 0 to 1")]
+    [InlineData("\"emitterRadius\": 9", "\"emitterRadius\": 0", "'emitterRadius' must be a positive number")]
+    [InlineData("{ \"width\": 2, \"strengthAtStart\": 0.3, \"strengthAtBurn\": 0.8 }", "null", "'warning' must be an object")]
+    [InlineData("{ \"glowWidth\": 40, \"glowStrength\": 0.4, \"coreWidth\": 8, \"coreStrength\": 0.9 }", "null", "'beam' must be an object")]
+    public void A_bad_value_of_a_beam_between_enemies_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("crossbeam.json", Changed(Crossbeam, good, bad))], "crossbeam.json", expected);
     }
 
     [Theory]

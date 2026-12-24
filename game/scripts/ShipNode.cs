@@ -79,20 +79,20 @@ public partial class ShipNode : Node2D
     }
 
     /// <param name="muzzles">Where each slot's gun sits and points, in world coordinates.</param>
-    /// <param name="hits">The turrets' rounds that hit the ship in the last step.</param>
+    /// <param name="hits">What hit the ship in the last step; the quiet steps of a burn (<see cref="ShipHit.Quiet"/>) show nothing.</param>
     /// <param name="reflections">The rounds Reflect sent back in the last step.</param>
     public void Show(Ship ship, IReadOnlyList<Muzzle> muzzles, IReadOnlyList<ShipHit> hits, IReadOnlyList<RoundReflected> reflections)
     {
         _ship = ship;
         _muzzles = muzzles;
-        var struck = hits.Where(hit => hit.IsShielded).Select(hit => hit.Position).Concat(reflections.Select(reflection => reflection.Position));
+        var struck = hits.Where(hit => hit.IsShielded && !hit.Quiet).Select(hit => hit.Position).Concat(reflections.Select(reflection => reflection.Position));
         foreach (var point in struck)
         {
             _shieldFlash = ShieldFlashSeconds;
             _ripples.Add(null, ship.Motion.Position.ToGodot(), (float)ship.Motion.Heading, point.ToGodot());
         }
 
-        if (hits.Any(hit => hit.Damage > hit.Absorbed))
+        if (hits.Any(hit => hit.Damage > hit.Absorbed && !hit.Quiet))
         {
             _hullFlash = HullFlashSeconds;
         }

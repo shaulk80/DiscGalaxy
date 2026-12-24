@@ -20,4 +20,7 @@ public enum ShipAttack
 
     /// <summary>The blast of a layer's mine (<see cref="HostileMineField"/>).</summary>
     Mine,
+
+    /// <summary>The beam between it and a partner (<see cref="CrossbeamFire"/>).</summary>
+    Crossbeam,
 }

@@ -1,0 +1,15 @@
+{
+  "warning": {
+    "width": 2,
+    "strengthAtStart": 0.25,
+    "strengthAtBurn": 0.8
+  },
+  "beam": {
+    "glowWidth": 40,
+    "glowStrength": 0.3,
+    "coreWidth": 8,
+    "coreStrength": 1
+  },
+  "flicker": 0.3,
+  "emitterRadius": 9
+}

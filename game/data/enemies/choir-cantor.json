@@ -1,0 +1,92 @@
+{
+  "id": "choir-cantor",
+  "name": "Choir cantor",
+  "hull": [
+    { "x": 34, "y": -8 },
+    { "x": 10, "y": -12 },
+    { "x": 16, "y": -30 },
+    { "x": -8, "y": -26 },
+    { "x": -26, "y": -12 },
+    { "x": -20, "y": 0 },
+    { "x": -26, "y": 12 },
+    { "x": -8, "y": 26 },
+    { "x": 16, "y": 30 },
+    { "x": 10, "y": 12 },
+    { "x": 34, "y": 8 },
+    { "x": 22, "y": 0 }
+  ],
+  "hullPoints": 100,
+  "flight": {
+    "acceleration": 550,
+    "brakeDeceleration": 550,
+    "strafeAcceleration": 350,
+    "maxSpeed": 620,
+    "turnRate": 3.5,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "gun": {
+    "range": 600,
+    "windUp": 0.7,
+    "cooldown": 1.8,
+    "damage": 5,
+    "roundSpeed": 700,
+    "shots": 2,
+    "shotInterval": 0.2
+  },
+  "phases": [
+    {
+      "name": "take-sides",
+      "sides": {
+        "distance": 300,
+        "tolerance": 150,
+        "sweep": 0.4,
+        "restSeconds": 2.2,
+        "clearance": 10
+      },
+      "onSuccess": "beam",
+      "onMiss": "alone"
+    },
+    {
+      "name": "beam",
+      "crossbeam": {
+        "distance": 300,
+        "follow": 0.4,
+        "sweep": 0.4,
+        "clearance": 10,
+        "warnSeconds": 1.0,
+        "burnSeconds": 2.5,
+        "damagePerSecond": 24,
+        "width": 12,
+        "sound": "wide-beam",
+        "windUpSound": "heavy-wind-up"
+      },
+      "onSuccess": "take-sides",
+      "onMiss": "alone"
+    },
+    {
+      "name": "alone",
+      "standoff": {
+        "fireCone": 0.15,
+        "keepDistance": 350,
+        "clearance": 60
+      }
+    }
+  ],
+  "levels": {
+    "normal": {
+      "phases": {
+        "take-sides": { "sides": { "restSeconds": 1.8 } },
+        "beam": { "crossbeam": { "follow": 0.55 } }
+      }
+    },
+    "hard": {
+      "phases": {
+        "take-sides": { "sides": { "restSeconds": 1.4 } },
+        "beam": { "crossbeam": { "follow": 0.7 } }
+      }
+    }
+  }
+}

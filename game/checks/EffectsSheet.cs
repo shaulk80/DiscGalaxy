@@ -10,7 +10,7 @@ namespace DiscGalaxy.Game.Checks;
 /// fireball), muzzle flashes
 /// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, a wide beam burning on
 /// two targets in its strip and one stopped by cover, a pulse as it fades, a missile with its exhaust trail, and a mine
-/// arming, then armed through a blink, the same for a hostile mine, and a shell in its blast ring, just fired and armed.
+/// arming, then armed through a blink, the same for a hostile mine, a beam between enemies warning, burning and put out by a rock, and a shell in its blast ring, just fired and armed.
 /// </summary>
 public partial class EffectsSheet : Node2D
 {
@@ -44,6 +44,16 @@ public partial class EffectsSheet : Node2D
         new(new Vector2(810, 480), 0.5f, 0, 45),
         new(new Vector2(920, 480), 1, 1, 45),
         new(new Vector2(1030, 480), 1, 0, 45),
+    ];
+
+    private static readonly CrossbeamPart CrossbeamValues = new(330, 0, 0, 0, 1, 2.5, 24, 12, FightSounds.Beam);
+
+    /// <summary>A beam between enemies halfway through its warning, burning, and put out by a rock.</summary>
+    private static readonly Crossbeam[] Crossbeams =
+    [
+        new(0, 1, new Segment(new Vec2(700, 330), new Vec2(840, 330)), 0.5, CrossbeamValues),
+        new(0, 1, new Segment(new Vec2(860, 330), new Vec2(1000, 330)), 1, CrossbeamValues),
+        new(0, 1, new Segment(new Vec2(1020, 330), new Vec2(1160, 330)), 1, CrossbeamValues, new Segment(new Vec2(1070, 330), new Vec2(1110, 330))),
     ];
 
     /// <summary>The siege cannon's shell just fired, and armed.</summary>
@@ -89,6 +99,11 @@ public partial class EffectsSheet : Node2D
         foreach (var mine in HostileMines)
         {
             painter.DrawHostileMine(this, mine);
+        }
+
+        foreach (var beam in Crossbeams)
+        {
+            painter.DrawCrossbeam(this, beam);
         }
 
         foreach (var shell in Shells)

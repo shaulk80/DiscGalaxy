@@ -123,6 +123,9 @@ public abstract class StylePainter
     /// <param name="seconds">The arena's clock, for what runs along the link; it stops in the tactical pause.</param>
     public abstract void DrawMendLink(CanvasItem canvas, Vector2 mender, Vector2 patient, float seconds);
 
+    /// <summary>Draws the beam between two enemies on opposite sides of the ship (decision 0057): its warning, its burn, or what an asteroid leaves of it.</summary>
+    public abstract void DrawCrossbeam(CanvasItem canvas, Crossbeam beam);
+
     /// <summary>
     /// Draws a raider's high-voltage strike: a white ring of the strike radius around its center that flashes and
     /// fades (<paramref name="progress"/> from 0 at the strike to 1).

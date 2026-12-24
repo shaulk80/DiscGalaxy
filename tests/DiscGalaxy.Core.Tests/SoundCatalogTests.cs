@@ -50,11 +50,25 @@ public class SoundCatalogTests
             $"'{weapon.Sound}' must be in the sound data and {(weapon.IsHeldBeam ? "loop" : "not loop")}."));
     }
 
+    private static IReadOnlyList<CrossbeamPart> Beams()
+    {
+        return [.. GameDataFiles.Enemies().Enemies.SelectMany(kind => kind.Phases).Select(phase => phase.Crossbeam).OfType<CrossbeamPart>()];
+    }
+
+    [Fact]
+    public void The_game_data_file_loops_the_sound_of_a_beam_between_enemies()
+    {
+        var catalog = GameDataFiles.Read("sounds.json", SoundCatalog.Parse);
+
+        Assert.NotEmpty(Beams());
+        Assert.All(Beams(), beam => Assert.True(catalog.Find(beam.Sound) is { Loop: true }, $"'{beam.Sound}' must be in the sound data and loop."));
+    }
+
     [Fact]
     public void The_game_data_file_has_every_sound_an_enemys_weapon_names_heard_from_where_it_is()
     {
         var catalog = GameDataFiles.Read("sounds.json", SoundCatalog.Parse);
-        var named = GameDataFiles.Enemies().Enemies.SelectMany(kind => new[] { kind.FiringCycle?.Sound, kind.FiringCycle?.WindUpSound }).OfType<string>().ToList();
+        var named = GameDataFiles.Enemies().Enemies.SelectMany(kind => new[] { kind.FiringCycle?.Sound, kind.FiringCycle?.WindUpSound }).Concat(Beams().Select(beam => beam.WindUpSound)).OfType<string>().ToList();
 
         Assert.NotEmpty(named);
         Assert.All(named, id => Assert.True(catalog.Find(id) is { Loop: false, Positional: true }, $"'{id}' must be in the sound data, positional and not loop."));

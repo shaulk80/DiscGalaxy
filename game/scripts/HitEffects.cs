@@ -61,13 +61,13 @@ public sealed class HitEffects
 
     /// <summary>
     /// A hostile round or a strike on the player's ship: sparks off the hull when it reached the hull, and a burst and
-    /// a break-up when it was the last hit.
+    /// a break-up when it was the last hit. A beam between enemies throws them only now and then (<see cref="ShipHit.Quiet"/>).
     /// </summary>
     /// <param name="ship">The ship after the hit.</param>
     /// <param name="hull">The ship's hull from the ship data: its outline and, by its id, its sprite.</param>
     public void Add(ShipHit hit, Ship ship, ShipParameters hull)
     {
-        if (hit.Damage > hit.Absorbed)
+        if (hit.Damage > hit.Absorbed && !hit.Quiet)
         {
             AddSparks(hit.Position.ToGodot(), Off(hit.Position, ship.Motion.Position), hit.Damage);
         }

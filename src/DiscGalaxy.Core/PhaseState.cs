@@ -18,7 +18,8 @@ namespace DiscGalaxy.Core;
 /// <param name="HeldBackSeconds">How long the attack that is due has been held back so far; it starts over with the next attack.</param>
 /// <param name="Patient">In a mend, the index in <see cref="Fight.Targets"/> of the enemy it mends (<see cref="Mending"/>); null in other phases and while it has none.</param>
 /// <param name="Linked">In a mend, true once its link was on in this phase; false in other phases.</param>
-public readonly record struct PhaseState(int Index, double Seconds, double Bearing = 0, bool Fired = false, double LosingSeconds = 0, bool Guarding = false, double? Scatter = null, bool HoldsBack = false, double HeldBackSeconds = 0, int? Patient = null, bool Linked = false)
+/// <param name="Partner">In a phase flown in pairs, the index in <see cref="Fight.Targets"/> of its partner (<see cref="Crossbeams"/>); null in other phases and while it has none.</param>
+public readonly record struct PhaseState(int Index, double Seconds, double Bearing = 0, bool Fired = false, double LosingSeconds = 0, bool Guarding = false, double? Scatter = null, bool HoldsBack = false, double HeldBackSeconds = 0, int? Patient = null, bool Linked = false, int? Partner = null)
 {
     /// <summary>The start of a phase.</summary>
     public static PhaseState Begin(int index, double bearing = 0)

@@ -119,6 +119,11 @@ public abstract class RichLineArtPainter : LineArtPainter
         MendArt.Draw(canvas, mender, patient, seconds);
     }
 
+    public override void DrawCrossbeam(CanvasItem canvas, Crossbeam beam)
+    {
+        CrossbeamArt.Draw(canvas, beam);
+    }
+
     public override void DrawMine(CanvasItem canvas, MineLook mine)
     {
         MineArt.Draw(canvas, mine);

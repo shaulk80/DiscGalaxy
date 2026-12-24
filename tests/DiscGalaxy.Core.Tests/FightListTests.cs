@@ -42,7 +42,7 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay', 'sides', 'crossbeam'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
 
@@ -57,6 +57,25 @@ public class FightListTests
         """;
 
     private static readonly string Minelayer = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", LayerAndPhase);
+
+    /// <summary>The phases of a pair with a beam between them, and the one of the last, in place of the fighter's own.</summary>
+    private const string CantorPhases = """
+        "phases": [
+          { "name": "a", "sides": { "distance": 200, "tolerance": 50, "sweep": 0.5, "restSeconds": 1, "clearance": 5 }, "onSuccess": "b", "onMiss": "c" },
+          {
+            "name": "b",
+            "crossbeam": {
+              "distance": 210, "follow": 0.6, "sweep": 0.4, "clearance": 6, "warnSeconds": 0.7, "burnSeconds": 2, "damagePerSecond": 20, "width": 4,
+              "sound": "loop", "windUpSound": "warning"
+            },
+            "onSuccess": "a", "onMiss": "c"
+          },
+          { "name": "c", "standoff": { "fireCone": 0.1, "keepDistance": 300, "clearance": 10 } }
+        ],
+        "other": [
+        """;
+
+    private static readonly string Cantor = Fighter.Replace("\"phases\": [", CantorPhases);
 
     /// <summary>The fighter with a mortar in place of its gun, and the phase that fires it in place of its own.</summary>
     private const string MortarAndPhase = """
@@ -315,6 +334,46 @@ public class FightListTests
     public void A_mine_layer_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Minelayer.Replace(good, bad)));
+
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_pair_with_a_beam_between_them()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Cantor));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(
+            [
+                new EnemyPhase("a", Sides: new SidesPart(200, 50, 0.5, 1, 5), OnSuccess: "b", OnMiss: "c"),
+                new EnemyPhase("b", Crossbeam: new CrossbeamPart(210, 0.6, 0.4, 6, 0.7, 2, 20, 4, "loop", "warning"), OnSuccess: "a", OnMiss: "c"),
+                new EnemyPhase("c", new StandoffPart(0.1, 300, 10)),
+            ],
+            kind.Phases);
+    }
+
+    [Theory]
+    [InlineData("\"distance\": 200", "\"distance\": 0", "'phases[0].sides.distance' must be a positive number.")]
+    [InlineData("\"tolerance\": 50", "\"tolerance\": 0", "'phases[0].sides.tolerance' must be a positive number.")]
+    [InlineData("\"sweep\": 0.5", "\"sweep\": -1", "'phases[0].sides.sweep' must be zero or a positive number.")]
+    [InlineData("\"restSeconds\": 1", "\"restSeconds\": -1", "'phases[0].sides.restSeconds' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 5", "\"clearance\": -1", "'phases[0].sides.clearance' must be zero or a positive number.")]
+    [InlineData("\"distance\": 210", "\"distance\": 0", "'phases[1].crossbeam.distance' must be a positive number.")]
+    [InlineData("\"follow\": 0.6", "\"follow\": 1.1", "'phases[1].crossbeam.follow' must be a number from 0 to 1.")]
+    [InlineData("\"sweep\": 0.4", "\"sweep\": -1", "'phases[1].crossbeam.sweep' must be zero or a positive number.")]
+    [InlineData("\"clearance\": 6", "\"clearance\": -1", "'phases[1].crossbeam.clearance' must be zero or a positive number.")]
+    [InlineData("\"warnSeconds\": 0.7", "\"warnSeconds\": 0", "'phases[1].crossbeam.warnSeconds' must be a positive number.")]
+    [InlineData("\"burnSeconds\": 2", "\"burnSeconds\": 0", "'phases[1].crossbeam.burnSeconds' must be a positive number.")]
+    [InlineData("\"damagePerSecond\": 20", "\"damagePerSecond\": 0", "'phases[1].crossbeam.damagePerSecond' must be a positive number.")]
+    [InlineData("\"width\": 4", "\"width\": 0", "'phases[1].crossbeam.width' must be a positive number.")]
+    [InlineData("\"sound\": \"loop\"", "\"sound\": \"\"", "'phases[1].crossbeam.sound' must be a text.")]
+    [InlineData("\"windUpSound\": \"warning\"", "\"windUpSound\": \"\"", "'phases[1].crossbeam.windUpSound' must be a text.")]
+    public void A_pair_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        Assert.Contains(good, Cantor);
+
+        var catalog = EnemyCatalog.Parse(Enemies(Cantor.Replace(good, bad)));
 
         Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }

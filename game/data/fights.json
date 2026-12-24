@@ -51,6 +51,13 @@
       ]
     },
     {
+      "id": "choir-cantors",
+      "name": "Choir cantors",
+      "enemies": [
+        { "enemy": "choir-cantor", "x": -1300, "y": -150, "count": 2, "spread": 200 }
+      ]
+    },
+    {
       "id": "gunship-escort",
       "name": "Gunship and pirates",
       "enemies": [

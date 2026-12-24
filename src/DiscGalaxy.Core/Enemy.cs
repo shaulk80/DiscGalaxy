@@ -11,6 +11,7 @@ namespace DiscGalaxy.Core;
 /// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. In a rush it strikes
 /// the ship at point-blank range with a discharge (<see cref="Strike"/>), and it may repair itself
 /// (<see cref="EnemyKind.Repair"/>) or be repaired by another through a link (<see cref="Mending"/>).
+/// It may also hold a beam to a partner across the ship (<see cref="Crossbeams"/>).
 /// </summary>
 /// <param name="Hull">Hull points left.</param>
 /// <param name="Repair">Its time since the last hit and the damage repairs cannot restore, for a kind that repairs.</param>
@@ -43,7 +44,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage ?? Kind.Launcher?.Damage ?? Kind.Layer?.Damage;
 
-    public string? WindUpSound => Kind.FiringCycle?.WindUpSound;
+    public string? WindUpSound => CurrentPhase.Crossbeam?.WindUpSound ?? Kind.FiringCycle?.WindUpSound;
 
     /// <summary>The phase it is in (<see cref="Phase"/>).</summary>
     public EnemyPhase CurrentPhase => Kind.Phases[Phase.Index];

@@ -304,5 +304,31 @@ public static class TestEnemies
         return new Enemy(Mender, new ShipState(position, Vec2.Zero, 0), Mender.HullPoints - damage, Repair: new RepairState(calm, damage / 2), Phase: state);
     }
 
+    /// <summary>The cantor's way to its side: 200 px off the ship, in place within 50 px, no turning round the ship, a rest of 1 s, 5 px from obstacles.</summary>
+    public static readonly SidesPart Sides = new(Distance: 200, Tolerance: 50, Sweep: 0, RestSeconds: 1, Clearance: 5);
+
+    /// <summary>The cantor's beam: from 200 px off, half of the ship's velocity followed, a warning of 0.5 s, then 1 s of 20 damage a second, 4 px wide.</summary>
+    public static readonly CrossbeamPart Beam = new(Distance: 200, Follow: 0.5, Sweep: 0, Clearance: 5, WarnSeconds: 0.5, BurnSeconds: 1, DamagePerSecond: 20, Width: 4, Sound: "beam");
+
+    /// <summary>The agile fighter that takes sides with a partner and holds a beam to it, and holds off with the fighter's gun once it is alone.</summary>
+    public static readonly EnemyKind Cantor = Agile with
+    {
+        Id = "cantor",
+        Name = "Test cantor",
+        Phases =
+        [
+            new EnemyPhase("sides", Sides: Sides, OnSuccess: "beam", OnMiss: "alone"),
+            new EnemyPhase("beam", Crossbeam: Beam, OnSuccess: "sides", OnMiss: "alone"),
+            new EnemyPhase("alone", Standoff),
+        ],
+    };
+
+    /// <summary>The cantor at the position at rest, so many seconds into the phase.</summary>
+    /// <param name="partner">Its partner's index in the fight; null for none yet.</param>
+    public static Enemy CantorAt(Vec2 position, string phase = "sides", double seconds = 0.1, int? partner = null)
+    {
+        return new Enemy(Cantor, new ShipState(position, Vec2.Zero, 0), Cantor.HullPoints, Phase: new PhaseState(IndexOf(Cantor, phase), seconds, Partner: partner));
+    }
+
     public static readonly EnemyCatalog Catalog = new([Fighter]);
 }

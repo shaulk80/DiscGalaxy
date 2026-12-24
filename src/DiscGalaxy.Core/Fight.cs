@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// as their behavior steers them; enemies pass through each other, decision 0025), lets a ramming ship hit the
 /// targets it meets (<see cref="Ramming"/>), bumps ship and targets, takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
 /// and the missiles and applies theirs (all of them may shoot the targets' missiles and mines too, <see cref="MissileScreen"/>), flies the ship's shells or detonates them (<see cref="ShellFlight"/>), sets off the mines a target came near or whose time ran out (<see cref="MineField"/>), lets the targets' guns fire and their rounds hit (or, while Reflect runs, fly
-/// back as the ship's own, decision 0035), their mortars' shells burst (<see cref="MortarFire"/>), their missiles home on the ship (<see cref="HostileMissileFlight"/>) and their mines creep to it (<see cref="HostileMineField"/>), then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
+/// back as the ship's own, decision 0035), their mortars' shells burst (<see cref="MortarFire"/>), their missiles home on the ship (<see cref="HostileMissileFlight"/>) and their mines creep to it (<see cref="HostileMineField"/>), burns the ship in the beams between them (<see cref="CrossbeamFire"/>), then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
 /// pause (<see cref="Paused"/>), which only lets the active weapons change.
 /// </summary>
 /// <param name="Targets">The drones and enemies, in the order the fight plan lists them (<see cref="FightPlan.Targets"/>).</param>
@@ -62,7 +62,8 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     public bool Paused { get; init; }
 
     /// <summary>
-    /// The loops of the ship's held beams that burned in the last step (<see cref="BeamShot.Loop"/>), each once, while
+    /// The loops of the ship's held beams (<see cref="BeamShot.Loop"/>) and of the beams between enemies
+    /// (<see cref="CrossbeamPart.Sound"/>) that burned in the last step, each once, while
     /// the fight goes on; the next step's beam cues follow them.
     /// </summary>
     public IReadOnlyList<string> BeamLoops { get; init; } = [];
@@ -81,6 +82,9 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
     /// <summary>The targets' mines out, in the order they were laid (<see cref="HostileMineField"/>, decision 0056); they are not among <see cref="Targets"/>.</summary>
     public IReadOnlyList<HostileMine> HostileMines { get; init; } = [];
+
+    /// <summary>How long the ship has burned in a beam between enemies without a break (<see cref="CrossbeamFire"/>, decision 0057); 0 while none touches it.</summary>
+    public double BurnSeconds { get; init; }
 
     /// <summary>The arena's energy and repair pickups, ready or on their way back (<see cref="PickupField"/>).</summary>
     public IReadOnlyList<Pickup> Pickups { get; init; } = [];
@@ -167,21 +171,23 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var mortars = MortarFire.Step(hostile.Ship, [.. HostileShells, .. hostile.Lobbed], ship, deltaSeconds);
         var homing = HostileMissileFlight.Step(mortars.Ship, shipMove, [.. screened.Missiles, .. hostile.Launched], hostile.Targets, ship, arena, deltaSeconds);
         var field = HostileMineField.Step(homing.Ship, [.. screened.Mines, .. hostile.Laid], ship, arena, deltaSeconds);
-        IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits, .. mortars.ShipHits, .. homing.ShipHits, .. field.ShipHits];
-        var portal = StepPortal(field.Ship, hostile.Targets, shipHits.Count > 0, arena.Portal, deltaSeconds);
-        var decided = new Fight(field.Ship, volley.Armament, hostile.Targets, [.. shots.Rounds, .. hostile.Reflected], [.. missiles.Missiles, .. homing.Reflected], hostile.Rounds, seconds)
+        var crossed = CrossbeamFire.Step(field.Ship, hostile.Targets, BurnSeconds, ship, arena, deltaSeconds);
+        IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits, .. mortars.ShipHits, .. homing.ShipHits, .. field.ShipHits, .. crossed.ShipHits];
+        var portal = StepPortal(crossed.Ship, hostile.Targets, shipHits.Count > 0, arena.Portal, deltaSeconds);
+        var decided = new Fight(crossed.Ship, volley.Armament, hostile.Targets, [.. shots.Rounds, .. hostile.Reflected], [.. missiles.Missiles, .. homing.Reflected], hostile.Rounds, seconds)
         {
             Mines = mines.Mines,
             Shells = shells.Shells,
             HostileShells = mortars.Shells,
             HostileMissiles = homing.Missiles,
             HostileMines = field.Mines,
+            BurnSeconds = crossed.BurnSeconds,
             Pickups = collected.Pickups,
             Damage = Damage.Add(shipHits),
             Portal = portal?.Portal,
         };
         // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
-        IReadOnlyList<string> loops = decided.Outcome is null ? [.. volley.Beams.Select(shot => shot.Loop).OfType<string>().Distinct()] : [];
+        IReadOnlyList<string> loops = decided.Outcome is null ? [.. volley.Beams.Select(shot => shot.Loop).OfType<string>().Concat(crossed.Loops).Distinct()] : [];
         var fight = decided with { BeamLoops = loops };
         var beam = FightCues.Beam(BeamLoops, fight.BeamLoops, fight.Ship.Motion.Position);
         var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null, ship.Signature?.Kind);
@@ -189,6 +195,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         return new FightStep(fight, [.. hits.Select(hit => MissileScreen.Hit(hit, mines.Targets, Targets.Count)), .. hostile.Hits], burned.Beams, [.. missiles.Blasts, .. shells.Blasts, .. mines.Blasts, .. mortars.Blasts, .. homing.Blasts, .. field.Blasts], shipHits)
         {
             Strikers = strikes.Strikers,
+            Crossbeams = crossed.Beams,
             Rams = ram.Hits,
             Reflections = [.. hostile.Reflections, .. homing.Reflections],
             ShotDown = screened.ShotDown,
