@@ -1,7 +1,7 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// Where a gun, a mortar, a launcher or a mine layer (<see cref="IFiringCycle"/>) is in its cycle: winding up (<see cref="WindUp"/> above 0), firing a
+/// Where a gun, a mortar, a launcher, a mine layer or a thrower (<see cref="IFiringCycle"/>) is in its cycle: winding up (<see cref="WindUp"/> above 0), firing a
 /// burst (<see cref="ShotsLeft"/> above 0), cooling down (<see cref="Cooldown"/> above 0), or ready, waiting for
 /// the ship to come within reach. A wind-up once begun ends in a burst, and a burst once begun is fired whole.
 /// </summary>

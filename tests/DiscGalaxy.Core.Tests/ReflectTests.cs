@@ -72,6 +72,25 @@ public class ReflectTests
         Assert.Equal(new RoundReflected(back.Position, 0, 20), Assert.Single(resolved.Reflections));
     }
 
+    /// <summary>A thrown branch, 20 px to its rim, comes to the ring (decision 0058): on its way out it turns home, on its way back it flies on; the ship takes nothing.</summary>
+    [Theory]
+    [InlineData(BranchLeg.Out, 90)]
+    [InlineData(BranchLeg.Hang, 30)]
+    [InlineData(BranchLeg.Back, 10)]
+    public void A_thrown_branch_that_meets_the_ring_flies_home_and_the_ship_takes_nothing(BranchLeg leg, double x)
+    {
+        var branch = TestEnemies.BranchAt(new Vec2(x, 0), new Vec2(-1, 0), leg, 0.1);
+
+        var resolved = HostileBranchFlight.Step(Reflecting, [branch], [TestEnemies.VergerAt(new Vec2(300, 0))], Reflector, TestArenas.Open, Step);
+
+        Assert.Empty(resolved.ShipHits);
+        Assert.Equal(Reflecting, resolved.Ship);
+        var met = Assert.Single(resolved.Reflections);
+        Assert.Equal(15, met.Position.X, 6);
+        Assert.Equal(new RoundReflected(met.Position, 0, 10), met);
+        Assert.Equal(BranchLeg.Back, Assert.Single(resolved.Branches).Leg);
+    }
+
     [Fact]
     public void Reflect_takes_nothing_from_the_bar_even_with_the_shield_raised()
     {

@@ -42,7 +42,7 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay', 'throw'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
 
@@ -55,6 +55,17 @@ public class FightListTests
         "phases": [ { "name": "mine", "lay": { "distance": 300, "lead": 0.5, "clearance": 20 } } ],
         "other": [
         """;
+
+    /// <summary>A thrower in place of the fighter's gun, and the phase that fires it in place of its own.</summary>
+    private const string ThrowerAndPhase = """
+        "thrower": {
+          "range": 300, "windUp": 0.5, "steady": 0.2, "cooldown": 2, "damage": 10, "radius": 20, "reach": 400, "outSeconds": 1, "hangSeconds": 0.25
+        },
+        "phases": [ { "name": "branch", "throw": { "distance": 200, "nearDistance": 80, "lead": 0.5, "slideSpeed": 30, "fireCone": 0.1, "clearance": 20 } } ],
+        "other": [
+        """;
+
+    private static readonly string Verger = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", ThrowerAndPhase);
 
     private static readonly string Minelayer = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", LayerAndPhase);
 
@@ -234,7 +245,7 @@ public class FightListTests
     [InlineData("\"distance\": 300, \"clearance\": 20", "\"distance\": 300, \"clearance\": -1", "'phases[0].bombard.clearance' must be zero or a positive number.")]
     [InlineData("\"mortar\": {", "\"unknown\": {", "'mortar' must be an object.")]
     [InlineData("\"bombard\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'mortar' must be left out: no phase fires it.")]
-    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "only one of 'gun', 'mortar', 'launcher', 'layer' may be given.")]
+    [InlineData("\"phases\": [", "\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500 }, \"phases\": [ { \"name\": \"gun\", \"standoff\": { \"fireCone\": 0.1, \"keepDistance\": 300, \"clearance\": 10 } },", "only one of 'gun', 'mortar', 'launcher', 'layer', 'thrower' may be given.")]
     public void A_mortar_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Mortar.Replace(good, bad)));
@@ -315,6 +326,46 @@ public class FightListTests
     public void A_mine_layer_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Minelayer.Replace(good, bad)));
+
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_thrower_and_its_phase()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Verger));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(new ThrowerParameters(300, 0.5, 0.2, 2, 10, 20, 400, 1, 0.25), kind.Thrower);
+        Assert.Equal([new EnemyPhase("branch", Throw: new ThrowPart(200, 80, 0.5, 30, 0.1, 20))], kind.Phases);
+    }
+
+    [Theory]
+    [InlineData("\"range\": 300", "\"range\": 0", "'thrower.range' must be a positive number.")]
+    [InlineData("\"range\": 300", "\"range\": 401", "'thrower.range' must be at most 'reach'.")]
+    [InlineData("\"range\": 300", "\"range\": 300, \"sound\": \"\"", "'thrower.sound' must be a text.")]
+    [InlineData("\"range\": 300", "\"range\": 300, \"windUpSound\": \"\"", "'thrower.windUpSound' must be a text.")]
+    [InlineData("\"windUp\": 0.5", "\"windUp\": 0", "'thrower.windUp' must be a positive number.")]
+    [InlineData("\"steady\": 0.2", "\"steady\": -1", "'thrower.steady' must be zero or a positive number.")]
+    [InlineData("\"steady\": 0.2", "\"steady\": 0.6", "'thrower.steady' must be at most 'windUp'.")]
+    [InlineData("\"cooldown\": 2", "\"cooldown\": -1", "'thrower.cooldown' must be zero or a positive number.")]
+    [InlineData("\"damage\": 10", "\"damage\": 0", "'thrower.damage' must be a positive number.")]
+    [InlineData("\"radius\": 20", "\"radius\": 0", "'thrower.radius' must be a positive number.")]
+    [InlineData("\"reach\": 400", "\"reach\": 0", "'thrower.reach' must be a positive number.")]
+    [InlineData("\"outSeconds\": 1", "\"outSeconds\": 0", "'thrower.outSeconds' must be a positive number.")]
+    [InlineData("\"hangSeconds\": 0.25", "\"hangSeconds\": -1", "'thrower.hangSeconds' must be zero or a positive number.")]
+    [InlineData("\"distance\": 200", "\"distance\": 0", "'phases[0].throw.distance' must be a positive number.")]
+    [InlineData("\"nearDistance\": 80", "\"nearDistance\": -1", "'phases[0].throw.nearDistance' must be zero or a positive number.")]
+    [InlineData("\"nearDistance\": 80", "\"nearDistance\": 200", "'phases[0].throw.nearDistance' must be below 'distance'.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 3.2", "'phases[0].throw.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"slideSpeed\": 30", "\"slideSpeed\": -1", "'phases[0].throw.slideSpeed' must be zero or a positive number.")]
+    [InlineData("\"fireCone\": 0.1", "\"fireCone\": 0", "'phases[0].throw.fireCone' must be a positive number.")]
+    [InlineData("\"fireCone\": 0.1, \"clearance\": 20", "\"fireCone\": 0.1, \"clearance\": -1", "'phases[0].throw.clearance' must be zero or a positive number.")]
+    [InlineData("\"thrower\": {", "\"unknown\": {", "'thrower' must be an object.")]
+    [InlineData("\"throw\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'thrower' must be left out: no phase fires it.")]
+    public void A_thrower_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Verger.Replace(good, bad)));
 
         Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }

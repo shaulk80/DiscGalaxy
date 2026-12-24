@@ -51,28 +51,11 @@ public readonly record struct HostileMine(Vec2 Position, double Age, double Hull
         }
 
         var step = Math.Min(Layer.CreepSpeed * deltaSeconds, distance);
-        return this with { Position = Outside(Position + (toShip * (step / distance)), arena) };
+        return this with { Position = arena.Outside(Position + (toShip * (step / distance)), Layer.MineRadius) };
     }
 
     DamageSource ITarget.Source(ShipAttack attack)
     {
         return Attacker;
-    }
-
-    /// <summary>The point pushed straight out of the asteroids the mine would lie on.</summary>
-    private Vec2 Outside(Vec2 point, ArenaLayout arena)
-    {
-        var free = point;
-        foreach (var asteroid in arena.Asteroids)
-        {
-            var offset = free - asteroid.Shape.Center;
-            var room = asteroid.Radius + Layer.MineRadius;
-            if (offset.Length > 0 && offset.Length < room)
-            {
-                free = asteroid.Shape.Center + (offset * (room / offset.Length));
-            }
-        }
-
-        return free;
     }
 }

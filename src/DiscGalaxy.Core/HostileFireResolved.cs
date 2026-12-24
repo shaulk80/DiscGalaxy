@@ -20,6 +20,9 @@ public sealed record HostileFireResolved(Ship Ship, IReadOnlyList<ITarget> Targe
     /// <summary>The mines the targets' layers laid in the step, for <see cref="HostileMineField"/> to age from this step on.</summary>
     public IReadOnlyList<HostileMine> Laid { get; init; } = [];
 
+    /// <summary>The branches the targets' throwers threw in the step, for <see cref="HostileBranchFlight"/> to fly from this step on.</summary>
+    public IReadOnlyList<HostileBranch> Thrown { get; init; } = [];
+
     /// <summary>The rounds Reflect sent back in the step (decision 0035), now the ship's own, to fly from the next step.</summary>
     public IReadOnlyList<Round> Reflected { get; init; } = [];
 

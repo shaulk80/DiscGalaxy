@@ -14,7 +14,7 @@ namespace DiscGalaxy.Core;
 /// <param name="LosingSeconds">In a rush, how long it has lost ground on the ship without a break (<see cref="RushPart"/>); 0 in other phases.</param>
 /// <param name="Guarding">In a stand-off, true while it turns its front to a missile instead of fighting (<see cref="StandoffPart.MissileReaction"/>); false in other phases.</param>
 /// <param name="Scatter">In a regroup, radians, the direction it dashes in while it scatters from a missile (<see cref="RegroupPart.Scatter"/>), kept until the missile is gone; else null.</param>
-/// <param name="HoldsBack">True while it starts no attack: because the player's shield is up (<see cref="ShieldWaitParameters"/>), a mate has the turn (<see cref="SkirmishPart"/>) or its mines are out (<see cref="LayPart"/>).</param>
+/// <param name="HoldsBack">True while it starts no attack: because the player's shield is up (<see cref="ShieldWaitParameters"/>), a mate has the turn (<see cref="SkirmishPart"/>), its mines are out (<see cref="LayPart"/>), or its branch is out or an asteroid in its way (<see cref="ThrowPart"/>).</param>
 /// <param name="HeldBackSeconds">How long the attack that is due has been held back so far; it starts over with the next attack.</param>
 /// <param name="Patient">In a mend, the index in <see cref="Fight.Targets"/> of the enemy it mends (<see cref="Mending"/>); null in other phases and while it has none.</param>
 /// <param name="Linked">In a mend, true once its link was on in this phase; false in other phases.</param>

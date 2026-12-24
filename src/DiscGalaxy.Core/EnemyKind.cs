@@ -6,7 +6,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// One kind of enemy ship, a file of game/data/enemies (decisions 0011, 0013, 0014, 0041, 0050): it
 /// flies with the player's flight model on its own values through its phases, has a hull outline and hull points, a
-/// fixed forward gun when a phase shoots, a mortar when one shells the ship, a launcher when one sends missiles or a mine layer when one lays mines, and may have a shield over its nose and self-repair. Shots, blasts and bumps
+/// fixed forward gun when a phase shoots, a mortar when one shells the ship, a launcher when one sends missiles, a mine layer when one lays mines or a thrower when one throws a branch, and may have a shield over its nose and self-repair. Shots, blasts and bumps
 /// meet its hull outline.
 /// </summary>
 /// <param name="Id">How game/data/fights.json names it, such as "pirate".</param>
@@ -24,7 +24,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Levels">The values that differ at a difficulty level, by the level's name (<see cref="EnemyLevels"/>); left out, it fights the same at every level.</param>
 /// <param name="Mortar">Its mortar; needed when a phase fires it (<see cref="EnemyPhase.UsesMortar"/>), else left out.</param>
 /// <param name="Launcher">Its missile launcher; needed when a phase fires it (<see cref="EnemyPhase.UsesLauncher"/>), else left out.</param>
-/// <param name="Layer">Its mine layer; needed when a phase fires it (<see cref="EnemyPhase.UsesLayer"/>), else left out. No enemy has more than one of gun, mortar, launcher and layer: it has one firing cycle.</param>
+/// <param name="Layer">Its mine layer; needed when a phase fires it (<see cref="EnemyPhase.UsesLayer"/>), else left out.</param>
+/// <param name="Thrower">Its thrower, along the nose; needed when a phase fires it (<see cref="EnemyPhase.UsesThrower"/>), else left out. No enemy has more than one of gun, mortar, launcher, layer and thrower: it has one firing cycle.</param>
 public sealed record EnemyKind(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -41,7 +42,8 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("levels")] IReadOnlyDictionary<string, JsonElement>? Levels = null,
     [property: JsonPropertyName("mortar")] MortarParameters? Mortar = null,
     [property: JsonPropertyName("launcher")] LauncherParameters? Launcher = null,
-    [property: JsonPropertyName("layer")] LayerParameters? Layer = null)
+    [property: JsonPropertyName("layer")] LayerParameters? Layer = null,
+    [property: JsonPropertyName("thrower")] ThrowerParameters? Thrower = null)
 {
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
     [JsonIgnore]
@@ -51,9 +53,13 @@ public sealed record EnemyKind(
     [JsonIgnore]
     public PhaseRunner Behavior => new(Phases);
 
-    /// <summary>The timing of the weapon that warns before it fires, its gun, its mortar, its launcher or its mine layer; null for a kind with none.</summary>
+    /// <summary>The timing of the weapon that warns before it fires, its gun, its mortar, its launcher, its mine layer or its thrower; null for a kind with none.</summary>
     [JsonIgnore]
-    public IFiringCycle? FiringCycle => Gun ?? Mortar ?? Launcher ?? (IFiringCycle?)Layer;
+    public IFiringCycle? FiringCycle => Gun ?? Mortar ?? Launcher ?? Layer ?? (IFiringCycle?)Thrower;
+
+    /// <summary>True for a kind whose weapon fires to any side, so its glow lies on its hull and has no line; false for a gun, a thrower and a rush, which go where the nose points.</summary>
+    [JsonIgnore]
+    public bool FiresToAnySide => Mortar is not null || Launcher is not null || Layer is not null;
 
     /// <summary>True for a kind that gathers with its mates (<see cref="Swarm"/>), so its goals need not keep off them.</summary>
     [JsonIgnore]
@@ -63,9 +69,9 @@ public sealed record EnemyKind(
     [JsonIgnore]
     public double LeadSpeed => Gun?.RoundSpeed ?? Flight.MaxSpeed;
 
-    /// <summary>Pixels of the dashed line along its nose while it warns of an attack: its gun's, or its first signal's (<see cref="SignalPart.AimLine"/>); null for the short one.</summary>
+    /// <summary>Pixels of the dashed line along its nose while it warns of an attack: its gun's, as far as its thrower's branch flies, or its first signal's (<see cref="SignalPart.AimLine"/>); null for the short one.</summary>
     [JsonIgnore]
-    public double? AimLine => Gun?.AimLine ?? Phases.Select(phase => phase.Signal?.AimLine).FirstOrDefault(line => line is not null);
+    public double? AimLine => Gun?.AimLine ?? Thrower?.Reach ?? Phases.Select(phase => phase.Signal?.AimLine).FirstOrDefault(line => line is not null);
 
     /// <summary>Pixels of the ring its strike flashes (<see cref="RushPart.StrikeRadius"/> of its first rush); null for a kind that does not strike.</summary>
     [JsonIgnore]
@@ -88,6 +94,8 @@ public sealed record EnemyKind(
             ?? WeaponError(DataChecks.Name(prefix, "launcher"), Launcher is not null, phase => phase.UsesLauncher)
             ?? Layer?.Error(DataChecks.Name(prefix, "layer"))
             ?? WeaponError(DataChecks.Name(prefix, "layer"), Layer is not null, phase => phase.UsesLayer)
+            ?? Thrower?.Error(DataChecks.Name(prefix, "thrower"))
+            ?? WeaponError(DataChecks.Name(prefix, "thrower"), Thrower is not null, phase => phase.UsesThrower)
             ?? OneWeaponError(prefix)
             ?? FrontShield?.Error(DataChecks.Name(prefix, "frontShield"))
             ?? RepairError(DataChecks.Name(prefix, "repair"))
@@ -122,14 +130,14 @@ public sealed record EnemyKind(
 
     private string? OneWeaponError(string prefix)
     {
-        IFiringCycle?[] weapons = [Gun, Mortar, Launcher, Layer];
-        string[] keys = ["gun", "mortar", "launcher", "layer"];
+        IFiringCycle?[] weapons = [Gun, Mortar, Launcher, Layer, Thrower];
+        string[] keys = ["gun", "mortar", "launcher", "layer", "thrower"];
         return weapons.Count(weapon => weapon is not null) > 1
             ? $"only one of {string.Join(", ", keys.Select(key => $"'{DataChecks.Name(prefix, key)}'"))} may be given."
             : null;
     }
 
-    /// <summary>A gun, a mortar, a launcher or a layer is needed when a phase fires it, and would only mislead when none does.</summary>
+    /// <summary>A gun, a mortar, a launcher, a layer or a thrower is needed when a phase fires it, and would only mislead when none does.</summary>
     private string? WeaponError(string name, bool hasWeapon, Func<EnemyPhase, bool> fires)
     {
         var isFired = Phases.Any(fires);
