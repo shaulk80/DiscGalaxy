@@ -62,10 +62,16 @@
   ],
   "levels": {
     "normal": {
-      "thrower": { "cooldown": 2.7 }
+      "thrower": { "cooldown": 2.7 },
+      "phases": {
+        "throw": { "throw": { "missileReaction": 0.6 } }
+      }
     },
     "hard": {
-      "thrower": { "cooldown": 2.0 }
+      "thrower": { "cooldown": 2.0 },
+      "phases": {
+        "throw": { "throw": { "missileReaction": 0.3 } }
+      }
     }
   }
 }
