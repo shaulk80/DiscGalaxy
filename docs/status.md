@@ -13,7 +13,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **Now: M11** (Choir and Skarn), planned 12-23. Tasks 1 (fight tabs, 0055) and 2 (minelayer, 0056) done; cantors (0057) flown and put aside (`design-bank.md`). Next: task 3a, the Choir verger's throw (read 0058 first), branch `feat/m11-verger`.
+- **Now: M11** (Choir and Skarn). Tasks 1 (fight tabs, 0055) and 2 (minelayer, 0056) done; cantors (0057) put aside (`design-bank.md`). Task 3a, the verger's throw (0058), is done. Next: 3b, its guard and mirror (read 0058 first).
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
