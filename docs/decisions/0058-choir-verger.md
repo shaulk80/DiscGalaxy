@@ -1,6 +1,6 @@
 # 0058: Choir verger: a spinning branch that strikes twice and reflects
 
-Date: 2026-12-24. M11 task 3, in place of the cantors (0057, `docs/design-bank.md`). The ship is the owner's idea; the owner agreed to the guard, the mirror rule and the name. The throw is built (task 3a, see "Built: the throw"), the guard and the mirror are not. The values are Claude's starting points, and the rules marked "proposed" were in the same proposal without a word against them: settle them in the playtest.
+Date: 2026-12-24. M11 task 3, in place of the cantors (0057, `docs/design-bank.md`). The ship is the owner's idea; the owner agreed to the guard, the mirror rule and the name. The throw (task 3a) and the guard with its mirror (task 3b) are built, see "Built" below. The values are Claude's starting points, and the rules marked "proposed" were in the same proposal without a word against them: settle them in the playtest.
 
 A verger is a church officer who carries a rod; the word comes from the Latin *virga*, "branch".
 
@@ -76,4 +76,49 @@ A pilot who stays at point blank and shoots still breaks it in 6 to 10 s and tak
 
 The retest on 2026-12-24 was ok on every row, a throw at point blank included: it is fair.
 
-**Revisit when:** the guard of 3b is flown. Watch for a dull stalemate when nobody comes close (throw range and speed first), and for too much likeness to the gunship, which also has a closed front (0026).
+## Built: the guard and the mirror (task 3b, 2026-12-24)
+
+The `thrower` object has a `mirror` (`MirrorParameters`: `rimAngle` 0.44, which is 25 degrees, and `roundSeconds` 1.3). `BranchScreen` is the branch as the ship's weapons meet it, thrown or held; `ShotImpacts` finds it like a target or an asteroid, so rounds, beams, missiles and shells share one rule. It is not in the target list as proposed: there it would have set off mines and taken blasts.
+
+- **The guard is the same circle at the nose** (42 px, 54 px ahead of the center) from the start of the fight, through the wind-up until the throw, and from the moment the branch is back. It covers shots at its center from up to about 50 degrees off the nose. Held, it is drawn dimmer (`heldStrength` in `hostile-branch.json`) and grows to full through the wind-up. Touching the held branch does no harm.
+- **The thrown branch does the same to shots.** Whoever shoots along the line of the throw meets it: step out of the line first, then the way to the verger is free while the branch is behind you.
+- **A reflected round flies 1.3 s more,** whatever it had left, so one shot from far off comes back too. It keeps its speed and damage. The result screen lists "Choir verger, your own rounds".
+- **A shot fired from inside the circle, away from its middle, leaves it,** so a pilot the branch passes over can shoot out of it.
+- **Mines:** the branch destroys one it touches, and the verger does not set off a mine that lies behind its branch. A mine at its flank goes off. Blasts pass the branch, a siege shell detonated beside it too. So does a ramming ship.
+- **Reflect:** a reflected round that Reflect returns grows neither faster nor stronger. The guard may send it back once more.
+- **Sounds are borrowed** until task 6: Reflect's for a round, the shield's for the rest.
+- **Its flight is unchanged.** It still turns away from a ship within 220 px right after a throw. By the time the branch is back that is over on Normal and Hard; on Easy its back stays open for about half a second more.
+
+Measured in Core with scripted pilots, all three hulls and levels, five starts each, with the autocannon alone:
+
+| Pilot | Result |
+| --- | --- |
+| Lies still, shoots all the time | Loses all 45 fights in 6 to 12 s; 36 to 60% of the reflected rounds hit it |
+| Flies away and shoots back | Wins 8 of 45 in 60 s, 6 of them in the heavy hull; the fast hull wins none |
+| Dodges, shoots only past the thrown branch | Wins 43 of 45, in 36 to 52 s on average |
+| Strafes from side to side, shoots all the time | Wins 43 of 45 in 19 to 35 s, for about a fifth to three fifths of its hull; 3 to 22% of the reflected rounds hit it |
+| Stays at point blank, shoots only past the branch | Wins 36 of 45 in 10 to 17 s, after two to four hits of the branch |
+
+Other weapons were flown on Normal only: the beam, the wide beam and the pulse beam win at point blank when they wait for the opening, and held down all the time only the pulse beam does.
+
+Open for the playtest: strafing with the trigger held is quicker than waiting for the opening. And swarm missiles fired while flying away won all five fights on Normal (31 s), the heavy autocannon four of five (41 s): the way out that sank the cantors (0057).
+
+## After the playtest of 3b (2026-12-24)
+
+The owner keeps the verger. The guard is not pointless against strafing: that works, but is easier said than done. On Hard its flank cannot be reached. Flying away with missiles is safe, as in many other fights; the owner suggested a smarter enemy on the harder levels that meets missiles with its branch. Built so:
+
+- **On Normal and Hard it turns the branch in its hand to a missile locked on it** (`missileReaction` of the `throw` part, 0.6 and 0.3 s after the launch, the gunship's values, 0043). Easy does not react. It flies on the same way meanwhile, and a throw that is due or winding up comes first, so one missile after another neither holds it off nor keeps it from throwing.
+- **It does not throw the branch at missiles.** More than nine in ten of the swarm missiles fired in flight hit while the branch was in its hand, about 120 degrees off the nose: they flew round the guard. A throw needs 0.8 s of wind-up, meets one of the four, and opens the guard to the rest.
+- **The counters:** missiles while the branch is out, as with every weapon; a launch from so near that it arrives before the verger notices; a missile without a lock.
+
+Scripted pilots again, fights won of five while flying away and firing, before and after:
+
+| Weapon and hull | Normal | Hard |
+| --- | --- | --- |
+| Swarm missiles, balanced | 5, now 2 | 5, now 1 |
+| Swarm missiles, heavy | 5, now 4 (20 s, now 43 s) | 5, now 2 |
+| Blast missile, balanced | 1, now 1 | 1, now 0 |
+
+A pilot who strafes and fires missiles still wins all of them, in 26 to 44 s. The heavy autocannon fired while flying away is unchanged.
+
+**Revisit when:** the mixes of task 7 pair it with the minelayer, or the owner finds the turn to a missile hard to see.
