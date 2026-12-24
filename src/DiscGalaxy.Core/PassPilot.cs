@@ -8,6 +8,9 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public static class PassPilot
 {
+    /// <summary>How quickly an enemy closes the gap to a place it keeps beside something: the share of the gap flown in a second.</summary>
+    internal const double CatchUpPerSecond = 2;
+
     /// <summary>At the gathering point it stops within this share of the arrive radius.</summary>
     private const double HoldShare = 0.5;
 
@@ -24,6 +27,19 @@ public static class PassPilot
     {
         var way = EnemyPilot.Way(enemy, goal - enemy.Position, obstacles, clearance, spacing, around);
         var flies = Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
+        return EnemyPilot.Turned(enemy, way, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
+    }
+
+    /// <summary>
+    /// Flies at the wanted velocity: the nose turns onto it, bent around the asteroids and the ship, and the engine thrusts
+    /// or brakes to its speed. For an enemy that keeps a place beside something that moves; add the gap to the place times
+    /// <see cref="CatchUpPerSecond"/> to what it keeps pace with.
+    /// </summary>
+    internal static ShipInput FlyAt(Enemy enemy, Vec2 wanted, double clearance, Surroundings around, double deltaSeconds)
+    {
+        var way = EnemyPilot.Way(enemy, wanted, ShipAndAsteroids(enemy, around), clearance, 0, around);
+        var faces = Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
+        var flies = faces && enemy.Velocity.Dot(way * (1 / way.Length)) < wanted.Length;
         return EnemyPilot.Turned(enemy, way, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
     }
 

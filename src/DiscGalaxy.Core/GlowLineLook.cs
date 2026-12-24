@@ -2,12 +2,12 @@ using System.Text.Json.Serialization;
 
 namespace DiscGalaxy.Core;
 
-/// <summary>The line of a mender's link: a bright core in a wider glow. Widths are pixels, strengths are opacities from 0 to 1.</summary>
+/// <summary>A glowing line: a bright core in a wider glow (a mender's link, a beam between enemies). Widths are pixels, strengths are opacities from 0 to 1.</summary>
 /// <param name="GlowWidth">The glow, from edge to edge.</param>
 /// <param name="GlowStrength">The glow in its middle.</param>
 /// <param name="CoreWidth">The core, from edge to edge.</param>
 /// <param name="CoreStrength">The core.</param>
-public sealed record MendLineLook(
+public sealed record GlowLineLook(
     [property: JsonPropertyName("glowWidth"), JsonRequired] double GlowWidth,
     [property: JsonPropertyName("glowStrength"), JsonRequired] double GlowStrength,
     [property: JsonPropertyName("coreWidth"), JsonRequired] double CoreWidth,

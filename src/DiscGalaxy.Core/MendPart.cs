@@ -26,9 +26,6 @@ public sealed record MendPart(
     [property: JsonPropertyName("clearance"), JsonRequired] double Clearance,
     [property: JsonPropertyName("maxSeconds"), JsonRequired] double MaxSeconds) : IPhasePart
 {
-    /// <summary>How quickly it closes the gap to its place beside the patient: the share of the gap flown in a second.</summary>
-    private const double CatchUpPerSecond = 2;
-
     /// <summary>Notes too whom it mends, and whether its link was on in this phase.</summary>
     public PhaseState Counted(Enemy enemy, Surroundings around, double deltaSeconds)
     {
@@ -53,10 +50,7 @@ public sealed record MendPart(
         return patient.Restorable <= 0 && patient.Repair.Calm >= Delay ? PhaseOutcome.Success : PhaseOutcome.Going;
     }
 
-    /// <summary>
-    /// Keeps pace with the patient and closes the gap to its place beside it: the nose turns onto the flight that does
-    /// both, bent around the asteroids and the ship, and the engine thrusts or brakes to its speed.
-    /// </summary>
+    /// <summary>Keeps pace with the patient and closes the gap to its place beside it (<see cref="PassPilot.FlyAt"/>).</summary>
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
         if (enemy.Phase.Patient is not { } index)
@@ -65,11 +59,8 @@ public sealed record MendPart(
         }
 
         var patient = around.Targets[index];
-        var wanted = patient.Velocity + ((Place(enemy, patient, around) - enemy.Position) * CatchUpPerSecond);
-        var way = EnemyPilot.Way(enemy, wanted, PassPilot.ShipAndAsteroids(enemy, around), Clearance, 0, around);
-        var faces = Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
-        var flies = faces && enemy.Velocity.Dot(way * (1 / way.Length)) < wanted.Length;
-        return EnemyPilot.Turned(enemy, way, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
+        var wanted = patient.Velocity + ((Place(enemy, patient, around) - enemy.Position) * PassPilot.CatchUpPerSecond);
+        return PassPilot.FlyAt(enemy, wanted, Clearance, around, deltaSeconds);
     }
 
     public bool MayFire(Enemy enemy, ShipState ship)

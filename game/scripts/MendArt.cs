@@ -28,7 +28,7 @@ public static class MendArt
         canvas.DrawArc(mender, (float)look.Source.RingRadius, 0, Mathf.Tau, RingSegments, Colors.White, (float)look.Source.RingWidth, true);
     }
 
-    private static void AddLine(TriangleBatch batch, MendLineLook look, Vector2 mender, Vector2 patient, Color color)
+    private static void AddLine(TriangleBatch batch, GlowLineLook look, Vector2 mender, Vector2 patient, Color color)
     {
         var glow = color with { A = (float)look.GlowStrength };
         var core = color with { A = (float)look.CoreStrength };

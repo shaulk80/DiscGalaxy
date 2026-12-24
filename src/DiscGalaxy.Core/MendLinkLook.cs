@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Beads">The beads that run along it from the mender to its patient.</param>
 /// <param name="Source">The mark on the mender's hull, which tells the pilot whom to hit.</param>
 public sealed record MendLinkLook(
-    [property: JsonPropertyName("line"), JsonRequired] MendLineLook Line,
+    [property: JsonPropertyName("line"), JsonRequired] GlowLineLook Line,
     [property: JsonPropertyName("beads"), JsonRequired] MendBeadsLook Beads,
     [property: JsonPropertyName("source"), JsonRequired] MendSourceLook Source)
 {
