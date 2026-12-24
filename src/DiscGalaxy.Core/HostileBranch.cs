@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The spinning branch a target threw (decision 0058), until it is back (<see cref="HostileBranchFlight"/>): it flies
 /// straight out, turns back at the end of its reach or where it meets an asteroid or the wall, and flies to where its
-/// thrower is then. It may hit the ship once on its way out and once on its way back.
+/// thrower is then. It may hit the ship once on its way out and once on its way back. The ship's shots meet it as a <see cref="BranchScreen"/>.
 /// </summary>
 /// <param name="Position">Its middle.</param>
 /// <param name="Direction">Unit vector it was thrown along.</param>

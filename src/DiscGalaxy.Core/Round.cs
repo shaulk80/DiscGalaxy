@@ -9,4 +9,11 @@ namespace DiscGalaxy.Core;
 /// Reflect sends it back as the ship's own (<see cref="ReflectParameters.Bounced"/>), whose shooter's shield then lets
 /// it through; null for the ship's own rounds.
 /// </param>
-public readonly record struct Round(Vec2 Position, Vec2 Velocity, double SecondsLeft, double Damage, DamageSource? Source = null, int? Shooter = null);
+public readonly record struct Round(Vec2 Position, Vec2 Velocity, double SecondsLeft, double Damage, DamageSource? Source = null, int? Shooter = null)
+{
+    /// <summary>
+    /// True once a target's branch sent it back (<see cref="BranchScreen.Mirrored"/>); Reflect then returns it as fast and
+    /// as strong as it is, so a round that flies between the two does not grow without end.
+    /// </summary>
+    public bool IsMirrored { get; init; }
+}

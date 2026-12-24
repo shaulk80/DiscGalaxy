@@ -137,6 +137,9 @@ public class FightSoundsTests
     [InlineData(HitTarget.Shield, 0, false, WeaponKind.Cannon, FightSounds.ShieldHit)]
     [InlineData(HitTarget.Shield, 0, false, WeaponKind.Missile, FightSounds.ShieldHit)]
     [InlineData(HitTarget.Shield, 0, false, WeaponKind.Beam, null)]
+    [InlineData(HitTarget.Branch, null, false, WeaponKind.Cannon, FightSounds.ReflectHit)]
+    [InlineData(HitTarget.Branch, null, false, WeaponKind.Missile, FightSounds.ShieldHit)]
+    [InlineData(HitTarget.Branch, null, false, WeaponKind.Beam, null)]
     [InlineData(HitTarget.Asteroid, null, false, WeaponKind.Cannon, null)]
     [InlineData(HitTarget.Wall, null, false, WeaponKind.Missile, null)]
     public void A_hit_on_a_target_sounds_a_hit_or_its_break_up(HitTarget target, int? index, bool broke, WeaponKind weapon, string? expected)

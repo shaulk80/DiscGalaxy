@@ -19,6 +19,7 @@ namespace DiscGalaxy.Core;
 /// <param name="HangSeconds">Seconds it hangs at the end of its reach before it flies back.</param>
 /// <param name="Sound">The id in game/data/sounds.json of the sound of the throw; left out, a light or a heavy gun's by its damage.</param>
 /// <param name="WindUpSound">The id of the sound its wind-up makes; left out, a light or a heavy gun's by its damage.</param>
+/// <param name="Mirror">How the branch meets the ship's shots, thrown or held before the enemy's nose between throws (<see cref="BranchScreen"/>); left out, they pass through it.</param>
 public sealed record ThrowerParameters(
     [property: JsonPropertyName("range"), JsonRequired] double Range,
     [property: JsonPropertyName("windUp"), JsonRequired] double WindUp,
@@ -30,7 +31,8 @@ public sealed record ThrowerParameters(
     [property: JsonPropertyName("outSeconds"), JsonRequired] double OutSeconds,
     [property: JsonPropertyName("hangSeconds"), JsonRequired] double HangSeconds,
     [property: JsonPropertyName("sound")] string? Sound = null,
-    [property: JsonPropertyName("windUpSound")] string? WindUpSound = null) : IFiringCycle
+    [property: JsonPropertyName("windUpSound")] string? WindUpSound = null,
+    [property: JsonPropertyName("mirror")] MirrorParameters? Mirror = null) : IFiringCycle
 {
     /// <summary>Rounds in which the aim closes in on the meeting point; more change it by less than a pixel or two.</summary>
     private const int AimRounds = 5;
@@ -114,6 +116,7 @@ public sealed record ThrowerParameters(
             ?? DataChecks.Positive($"{name}.outSeconds", OutSeconds)
             ?? DataChecks.NonNegative($"{name}.hangSeconds", HangSeconds)
             ?? (Sound is null ? null : DataChecks.Text($"{name}.sound", Sound))
-            ?? (WindUpSound is null ? null : DataChecks.Text($"{name}.windUpSound", WindUpSound));
+            ?? (WindUpSound is null ? null : DataChecks.Text($"{name}.windUpSound", WindUpSound))
+            ?? Mirror?.Error($"{name}.mirror");
     }
 }

@@ -41,7 +41,11 @@
     "radius": 42,
     "reach": 650,
     "outSeconds": 1.0,
-    "hangSeconds": 0.15
+    "hangSeconds": 0.15,
+    "mirror": {
+      "rimAngle": 0.44,
+      "roundSeconds": 1.3
+    }
   },
   "phases": [
     {

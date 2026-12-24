@@ -14,6 +14,9 @@ public enum HitTarget
 
     /// <summary>A mine a target laid (<see cref="HostileMine"/>), which a few hull points shoot too.</summary>
     Mine,
+
+    /// <summary>A target's spinning branch, thrown or held (<see cref="BranchScreen"/>), which takes no damage.</summary>
+    Branch,
     Asteroid,
     Wall,
 }

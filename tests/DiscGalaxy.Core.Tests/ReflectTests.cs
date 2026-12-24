@@ -72,6 +72,18 @@ public class ReflectTests
         Assert.Equal(new RoundReflected(back.Position, 0, 20), Assert.Single(resolved.Reflections));
     }
 
+    /// <summary>A round a target's branch sent back (decision 0058) is as fast and as strong as before, so it does not grow each time it flies between the two.</summary>
+    [Fact]
+    public void A_round_a_branch_sent_back_does_not_grow()
+    {
+        var back = Assert.Single(Fly(Reflecting, [EastDrone], FromEast() with { IsMirrored = true }).Reflected);
+
+        Assert.Equal(500, back.Velocity.X, 6);
+        Assert.Equal(10, back.Damage);
+        Assert.True(back.IsMirrored);
+        Assert.Null(back.Source);
+    }
+
     /// <summary>A thrown branch, 20 px to its rim, comes to the ring (decision 0058): on its way out it turns home, on its way back it flies on; the ship takes nothing.</summary>
     [Theory]
     [InlineData(BranchLeg.Out, 90)]

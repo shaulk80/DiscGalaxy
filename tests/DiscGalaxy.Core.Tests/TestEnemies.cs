@@ -313,6 +313,26 @@ public static class TestEnemies
         return HostileBranch.Thrown(position, direction, Branch, new DamageSource(RosterShip.Enemy, Verger, ShipAttack.Branch)) with { Leg = leg, LegSeconds = legSeconds, Shooter = 0 };
     }
 
+    /// <summary>The verger with a branch that guards it: it sends rounds back up to 0.4 rad off the way they came, for 2 s.</summary>
+    public static readonly EnemyKind Guard = Verger with
+    {
+        Id = "guard",
+        Name = "Test guard",
+        Thrower = Branch with { Mirror = new MirrorParameters(RimAngle: 0.4, RoundSeconds: 2) },
+    };
+
+    /// <summary>The guard at the position at rest, nose along the heading, just after a throw, so it does not throw again for a while.</summary>
+    public static Enemy GuardAt(Vec2 position, double heading)
+    {
+        return new Enemy(Guard, new ShipState(position, Vec2.Zero, heading), Guard.HullPoints, new GunState(0, Branch.Cooldown));
+    }
+
+    /// <summary>The guard's branch at the position on its leg, thrown along the direction by target 0.</summary>
+    public static HostileBranch GuardBranchAt(Vec2 position, Vec2 direction, BranchLeg leg = BranchLeg.Out)
+    {
+        return HostileBranch.Thrown(position, direction, Guard.Thrower!, new DamageSource(RosterShip.Enemy, Guard, ShipAttack.Branch)) with { Leg = leg, Shooter = 0 };
+    }
+
     /// <summary>The mender's link: to its own kind and the raider, within 200 px, after 1 s without a hit; 10 hull points a second for 5 s at most, from 60 px beside the patient.</summary>
     public static readonly MendPart Mend = new(Kinds: ["mender", "raider"], Range: 200, Distance: 60, Delay: 1, PerSecond: 10, Clearance: 5, MaxSeconds: 5);
 

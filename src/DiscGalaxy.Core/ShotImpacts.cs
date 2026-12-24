@@ -4,13 +4,14 @@ namespace DiscGalaxy.Core;
 /// What a shot's path runs into, shared by rounds (<see cref="RoundFlight"/>), beams (<see cref="BeamStrike"/>) and
 /// missiles (<see cref="MissileFlight"/>):
 /// the first target (drone or enemy) that is not yet broken, where its hull or its shield meets the path
-/// (<see cref="ITarget.Meets"/>), asteroid (cover) or the arena wall. A shield takes no damage. The player's shots
+/// (<see cref="ITarget.Meets"/>), a target's spinning branch (<see cref="BranchScreen"/>), asteroid (cover) or the arena wall. A shield takes no damage. The player's shots
 /// do not hit the player's ship; hostile rounds use it with no targets (<see cref="HostileFire"/>).
 /// </summary>
 public static class ShotImpacts
 {
     /// <summary>The first thing the path meets, or null when it is clear.</summary>
-    public static ShotImpact? First(Segment path, IReadOnlyList<ITarget> targets, ArenaLayout arena)
+    /// <param name="branches">The targets' branches, for the ship's shots; null for none.</param>
+    public static ShotImpact? First(Segment path, IReadOnlyList<ITarget> targets, ArenaLayout arena, IReadOnlyList<BranchScreen>? branches = null)
     {
         var impacts = new List<ShotImpact>();
         for (var index = 0; index < targets.Count; index++)
@@ -18,6 +19,14 @@ public static class ShotImpacts
             if (!targets[index].IsBroken && targets[index].Meets(path) is { } contact)
             {
                 impacts.Add(new ShotImpact(contact.Fraction, contact.Shielded ? HitTarget.Shield : HitTarget.Target, index));
+            }
+        }
+
+        foreach (var branch in branches ?? [])
+        {
+            if (branch.MeetsAt(path) is { } fraction)
+            {
+                impacts.Add(new ShotImpact(fraction, HitTarget.Branch, null, branch));
             }
         }
 

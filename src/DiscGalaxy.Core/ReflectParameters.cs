@@ -22,14 +22,16 @@ public sealed record ReflectParameters(
     /// The hostile round turned into the ship's own, leaving the point where it met the ring: aimed where its shooter
     /// will be when it gets there (the shooter's velocity times the flight time to it, once), or straight back the way
     /// it came when its shooter is unknown or broken. It keeps its shooter, whose shield lets it through
-    /// (<see cref="RoundFlight"/>), and loses its source: it no longer hurts the ship.
+    /// (<see cref="RoundFlight"/>), and loses its source: it no longer hurts the ship. One a target's branch sent back
+    /// (<see cref="Round.IsMirrored"/>) grows neither faster nor stronger.
     /// </summary>
     /// <param name="shooter">The target that fired it, as it is now; null when unknown.</param>
     public Round Bounced(Round round, Vec2 point, ITarget? shooter)
     {
-        var speed = round.Velocity.Length * SpeedFactor;
+        var speed = round.Velocity.Length * (round.IsMirrored ? 1 : SpeedFactor);
+        var damage = round.Damage * (round.IsMirrored ? 1 : DamageFactor);
         var direction = Direction(round, point, shooter, speed);
-        return new Round(point, direction * speed, RoundSeconds, round.Damage * DamageFactor, null, round.Shooter);
+        return round with { Position = point, Velocity = direction * speed, SecondsLeft = RoundSeconds, Damage = damage, Source = null };
     }
 
     /// <summary>
