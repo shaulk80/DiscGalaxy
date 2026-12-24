@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-23. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-24. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -9,11 +9,11 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M0 (skeleton, `v0.0.1`), M1 (screen flow, 0003), M2 (flight, 0004 to 0006), M3 (weapons, shield, pause, 0007 to 0009) closed 2026-12-02 to 12-05.
 - M4 (enemies) closed 2026-12-07, PRs #23 to #29: dash (0010), enemy and fight data (0011), pirates (0012), gunship (0013), raider (0014, 0015).
 
-`build.ps1` runs the headless UI checks in `game/checks/`, checks the exe's file properties and writes the notices (`game/tools/`). The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (0002); a Godot hang at exit is met with timeouts and retries (issue #2).
+`build.ps1` runs the headless UI checks in `game/checks/`. The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (0002); a Godot hang at exit is met with timeouts and retries (issue #2).
 
 ## Next
 
-- **Now: M11** (Choir and Skarn), planned 2026-12-23. Task 1 (fight tabs, 0055) done; task 2 (Choir minelayer, 0056) done, hand test ok (`docs/manual/M11.md`); next: task 3.
+- **Now: M11** (Choir and Skarn), planned 12-23. Tasks 1 (fight tabs, 0055) and 2 (minelayer, 0056) done; cantors (0057) flown and put aside (`design-bank.md`). Next: task 3a, the Choir verger's throw (read 0058 first), branch `feat/m11-verger`.
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
