@@ -22,7 +22,7 @@ public partial class StyleCheck : Node
     private const string TrainingFight = "training";
 
     /// <summary>Enemies still flown with a code-drawn hull: M11 gives a new ship its sprite in task 6, once the owner keeps it (docs/plan.md).</summary>
-    private static readonly string[] DrawnInCode = ["choir-minelayer"];
+    private static readonly string[] DrawnInCode = ["choir-minelayer", "choir-verger"];
 
     private const int WarmupFrames = 10;
 

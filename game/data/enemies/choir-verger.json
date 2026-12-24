@@ -1,0 +1,67 @@
+{
+  "id": "choir-verger",
+  "name": "Choir verger",
+  "hull": [
+    { "x": 54, "y": -4 },
+    { "x": 54, "y": 4 },
+    { "x": 28, "y": 12 },
+    { "x": 16, "y": 24 },
+    { "x": 24, "y": 40 },
+    { "x": 4, "y": 38 },
+    { "x": -10, "y": 22 },
+    { "x": -38, "y": 14 },
+    { "x": -30, "y": 0 },
+    { "x": -38, "y": -14 },
+    { "x": -10, "y": -22 },
+    { "x": 4, "y": -38 },
+    { "x": 24, "y": -40 },
+    { "x": 16, "y": -24 },
+    { "x": 28, "y": -12 }
+  ],
+  "hullPoints": 140,
+  "flight": {
+    "acceleration": 500,
+    "brakeDeceleration": 500,
+    "strafeAcceleration": 400,
+    "maxSpeed": 540,
+    "turnRate": 3.0,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "thrower": {
+    "sound": "rocket-launch",
+    "windUpSound": "heavy-wind-up",
+    "range": 600,
+    "windUp": 0.8,
+    "steady": 0.4,
+    "cooldown": 3.7,
+    "damage": 18,
+    "radius": 42,
+    "reach": 650,
+    "outSeconds": 1.0,
+    "hangSeconds": 0.15
+  },
+  "phases": [
+    {
+      "name": "throw",
+      "throw": {
+        "distance": 450,
+        "nearDistance": 220,
+        "lead": 0.6,
+        "slideSpeed": 100,
+        "fireCone": 0.15,
+        "clearance": 60
+      }
+    }
+  ],
+  "levels": {
+    "normal": {
+      "thrower": { "cooldown": 2.7 }
+    },
+    "hard": {
+      "thrower": { "cooldown": 2.0 }
+    }
+  }
+}

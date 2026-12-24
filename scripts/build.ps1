@@ -395,6 +395,8 @@ try {
     Invoke-Godot 'rocket boat check' @('--headless', '--path', 'game', 'res://checks/RocketBoatCheck.tscn')
     # Sets up the minelayer's fight: it lays a string of mines that creep to the still ship and hurt it, one laid beside the ship at once; the autocannon shoots one.
     Invoke-Godot 'minelayer check' @('--headless', '--path', 'game', 'res://checks/MinelayerCheck.tscn')
+    # Sets up the verger's fight: it throws its branch at the still ship and has it back; the raised shield takes a hit; an asteroid sends the branch home early.
+    Invoke-Godot 'verger check' @('--headless', '--path', 'game', 'res://checks/VergerCheck.tscn')
     # Sets up the menders' pair: one mends the other through a link, and a hit on it cuts the link.
     Invoke-Godot 'mender check' @('--headless', '--path', 'game', 'res://checks/MenderCheck.tscn')
     # Sets up the war party (gunship, raider, pirates), then the siege party (mortar, rocket boat, menders): all fly, at least two kinds hurt the still ship; the pirates gather without waiting out a regroup and never stack.
