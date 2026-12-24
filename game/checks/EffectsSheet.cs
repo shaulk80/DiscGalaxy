@@ -10,7 +10,7 @@ namespace DiscGalaxy.Game.Checks;
 /// fireball), muzzle flashes
 /// as they fade, a beam that burns on what stopped it and one that fades at the end of its range, a wide beam burning on
 /// two targets in its strip and one stopped by cover, a pulse as it fades, a missile with its exhaust trail, and a mine
-/// arming, then armed through a blink, the same for a hostile mine, and a shell in its blast ring, just fired and armed.
+/// arming, then armed through a blink, the same for a hostile mine, a hostile branch spinning up and in flight, and a shell in its blast ring, just fired and armed.
 /// </summary>
 public partial class EffectsSheet : Node2D
 {
@@ -45,6 +45,11 @@ public partial class EffectsSheet : Node2D
         new(new Vector2(920, 480), 1, 1, 45),
         new(new Vector2(1030, 480), 1, 0, 45),
     ];
+
+    /// <summary>A thrown branch halfway through its wind-up, then in flight at two moments of its spin.</summary>
+    private static readonly float[] BranchStrengths = [0.5f, 1, 1];
+
+    private const float BranchRadius = 42;
 
     /// <summary>The siege cannon's shell just fired, and armed.</summary>
     private static readonly Shell[] Shells = [ShellAt(new Vec2(1150, 110), 0), ShellAt(new Vec2(930, 110), 1)];
@@ -89,6 +94,11 @@ public partial class EffectsSheet : Node2D
         foreach (var mine in HostileMines)
         {
             painter.DrawHostileMine(this, mine);
+        }
+
+        for (var stage = 0; stage < BranchStrengths.Length; stage++)
+        {
+            painter.DrawHostileBranch(this, new Vector2(700 + (stage * 110), 335), BranchRadius, BranchStrengths[stage], stage * 0.11f);
         }
 
         foreach (var shell in Shells)

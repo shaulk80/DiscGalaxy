@@ -8,7 +8,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Mortar">mortar.json: a hostile mortar's shells and marked spots.</param>
 /// <param name="MendLink">mend-link.json: the link through which a mender repairs another enemy.</param>
 /// <param name="HostileMine">hostile-mine.json: a target's mine and its trigger ring.</param>
-public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink, HostileMineLook HostileMine)
+/// <param name="HostileBranch">hostile-branch.json: a target's spinning thrown branch.</param>
+public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink, HostileMineLook HostileMine, HostileBranchLook HostileBranch)
 {
     private const string ColorsFile = "colors.json";
 
@@ -18,7 +19,9 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
 
     private const string HostileMineFile = "hostile-mine.json";
 
-    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile, HostileMineFile];
+    private const string HostileBranchFile = "hostile-branch.json";
+
+    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile, HostileMineFile, HostileBranchFile];
 
     /// <param name="files">Every file of the folder, in any order; one that no effect reads is refused, so a misspelled name does not go unnoticed.</param>
     public static Result<ArtCatalog> Parse(IReadOnlyList<DataFile> files)
@@ -33,12 +36,13 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
         var mortar = ParseFile<MortarLook>(files, MortarFile, data => data.Error());
         var mendLink = ParseFile<MendLinkLook>(files, MendLinkFile, data => data.Error());
         var hostileMine = ParseFile<HostileMineLook>(files, HostileMineFile, data => data.Error());
-        if (colors.Value is null || mortar.Value is null || mendLink.Value is null || hostileMine.Value is null)
+        var hostileBranch = ParseFile<HostileBranchLook>(files, HostileBranchFile, data => data.Error());
+        if (colors.Value is null || mortar.Value is null || mendLink.Value is null || hostileMine.Value is null || hostileBranch.Value is null)
         {
-            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? hostileMine.Error ?? "Art data did not load.");
+            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? hostileMine.Error ?? hostileBranch.Error ?? "Art data did not load.");
         }
 
-        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value, hostileMine.Value));
+        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value, hostileMine.Value, hostileBranch.Value));
     }
 
     private static Result<T> ParseFile<T>(IReadOnlyList<DataFile> files, string name, Func<T, string?> error)

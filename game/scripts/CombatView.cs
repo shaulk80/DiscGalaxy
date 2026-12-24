@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the ship's mines, the practice drones and turrets, the
-/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds and missiles, the hostile mortars' shells and marked spots, the hostile mines, the muzzle flashes, the
+/// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds, missiles and thrown branches, the hostile mortars' shells and marked spots, the hostile mines, the muzzle flashes, the
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
 /// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
 /// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
@@ -232,6 +232,11 @@ public partial class CombatView : Node2D
             _painter.DrawHostileMissile(this, missile);
         }
 
+        foreach (var branch in fight.HostileBranches)
+        {
+            _painter.DrawHostileBranch(this, branch.Position.ToGodot(), (float)branch.Thrower.Radius, 1, (float)_clock);
+        }
+
         foreach (var shell in fight.Shells)
         {
             _painter.DrawShell(this, shell);
@@ -343,15 +348,19 @@ public partial class CombatView : Node2D
             }
         }
 
-        if (enemy.WindUpFraction > 0 && enemy.Kind.Gun is null && enemy.Kind.FiringCycle is not null)
+        if (enemy.WindUpFraction > 0 && enemy.Kind.FiresToAnySide)
         {
             _painter.DrawHullGlow(this, enemy.MuzzlePoint.ToGodot(), radius, (float)enemy.WindUpFraction);
         }
         else if (enemy.WindUpFraction > 0)
         {
-            var forward = Vector2.Right.Rotated(heading);
             var aimLine = (float?)enemy.Kind.AimLine;
-            _painter.DrawNoseGlow(this, center + (forward * radius), forward, radius, (float)enemy.WindUpFraction, aimLine);
+            _painter.DrawNoseGlow(this, enemy.NosePoint.ToGodot(), Vector2.Right.Rotated(heading), radius, (float)enemy.WindUpFraction, aimLine);
+        }
+
+        if (enemy.WindUpFraction > 0 && enemy.Kind.Thrower is { } thrower)
+        {
+            _painter.DrawHostileBranch(this, enemy.NosePoint.ToGodot(), (float)thrower.Radius, (float)enemy.WindUpFraction, (float)_clock);
         }
 
         if (_effects.DischargeProgress(index) is { } progress && enemy.Kind.StrikeRadius is { } strikeRadius)
