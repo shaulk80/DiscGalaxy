@@ -157,18 +157,113 @@ public class VergerTests
         var motion = fight.Ship.Motion;
         var verger = (Enemy)fight.Targets[0];
         var toVerger = verger.Position - motion.Position;
-        var gap = Math.IEEERemainder(toVerger.Angle - motion.Heading, Math.Tau);
         var closing = (motion.Velocity - verger.Velocity).Dot(toVerger) / toVerger.Length;
         var follows = toVerger.Length > Hold && closing < MaxClosing;
-        return ShipInput.None with
+        return Facing(fight, ship) with
         {
-            Turn = Math.Clamp(gap / (ship.TurnRate * Step), -1, 1),
             Thrust = follows ? 1 : 0,
             Brake = follows ? 0 : 1,
         };
     }
 
-    /// <summary>What warns the pilot and what a hit costs is the same at every level: only the time between throws differs.</summary>
+    /// <summary>Turning its nose onto the verger.</summary>
+    private static ShipInput Facing(Fight fight, ShipParameters ship)
+    {
+        var motion = fight.Ship.Motion;
+        var gap = Math.IEEERemainder((fight.Targets[0].Position - motion.Position).Angle - motion.Heading, Math.Tau);
+        return ShipInput.None with { Turn = Math.Clamp(gap / (ship.TurnRate * Step), -1, 1) };
+    }
+
+    /// <summary>
+    /// The guard's point (decision 0058): a pilot who lies still and shoots at it all the time loses, most of all by its own
+    /// rounds and the branch.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(HullsAndLevels))]
+    public void Lying_still_and_shooting_loses(string hullId, Difficulty difficulty)
+    {
+        var fight = Shooting(Hull(hullId), "autocannon", difficulty, 60, _ => ShipInput.None, _ => true);
+
+        Assert.Equal(FightOutcome.Lost, fight.Outcome);
+        Assert.Contains(fight.Damage.Entries, entry => entry.Source.Attack == ShipAttack.OwnRounds);
+    }
+
+    /// <summary>The answer: strafe from side to side and shoot only while the branch is out and not in the way; hardly a round comes back.</summary>
+    [Theory]
+    [MemberData(nameof(HullsAndLevels))]
+    public void Shooting_past_the_thrown_branch_breaks_it(string hullId, Difficulty difficulty)
+    {
+        const double Side = 1.2;
+        var ship = Hull(hullId);
+        var fight = Shooting(ship, "autocannon", difficulty, 90, state => Facing(state, ship) with { Strafe = (int)(state.Seconds / Side) % 2 == 0 ? 1 : -1 }, IsOpen);
+
+        Assert.Equal(FightOutcome.Won, fight.Outcome);
+    }
+
+    /// <summary>One missile after another from far off does not keep it away, however often it turns its branch to them: it comes in and throws.</summary>
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Normal)]
+    [InlineData(Difficulty.Hard)]
+    public void Missiles_do_not_hold_it_off(Difficulty difficulty)
+    {
+        var fight = Shooting(GameDataFiles.Ship(), "missile", difficulty, 30, _ => ShipInput.None, _ => true, new Vec2(-500, 200));
+
+        Assert.Equal(FightOutcome.Lost, fight.Outcome);
+    }
+
+    [Fact]
+    public void It_reacts_to_missiles_on_the_harder_levels_only()
+    {
+        double? Reaction(Difficulty difficulty) => VergerAt(difficulty).Phases[0].Throw!.MissileReaction;
+
+        Assert.Null(Reaction(Difficulty.Easy));
+        Assert.True(Reaction(Difficulty.Hard) < Reaction(Difficulty.Normal));
+    }
+
+    /// <summary>The verger's fight with one of the hull's starting weapons, the others silent, aimed where the verger will be.</summary>
+    /// <param name="start">Where the ship lies at first; the middle of the arena when left out.</param>
+    private static Fight Shooting(ShipParameters ship, string weaponId, Difficulty difficulty, double seconds, Func<Fight, ShipInput> input, Func<Fight, bool> fires, Vec2 start = default)
+    {
+        var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Id == Id);
+        var arena = GameDataFiles.Arena();
+        var weapons = GameDataFiles.Weapons().Arm(ship, ship.StartingWeapons).Value!;
+        var fight = Fight.Start(ship, weapons, plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!)
+            .SelectSlot(weapons.Index().First(weapon => weapon.Item.Id == weaponId).Index);
+        fight = fight with { Ship = fight.Ship with { Motion = fight.Ship.Motion with { Position = start } } };
+        while (fight.Seconds < seconds && fight.Outcome is null)
+        {
+            fight = fight.Step(input(fight), new WeaponInput(fires(fight), Lead(fight)), ship, arena, Step).Fight;
+        }
+
+        return fight;
+    }
+
+    private static bool IsOpen(Fight fight)
+    {
+        const double Margin = 20;
+        var line = new Segment(fight.Ship.Motion.Position, fight.Targets[0].Position);
+        return fight.HostileBranches.Count > 0
+            && BranchScreen.Of(fight.Targets, fight.HostileBranches).All(branch => (branch with { Shape = branch.Shape with { Radius = branch.Shape.Radius + Margin } }).MeetsAt(line) is null);
+    }
+
+    /// <summary>Where a round of the autocannon meets the verger when both fly straight on.</summary>
+    private static Vec2 Lead(Fight fight)
+    {
+        const double RoundSpeed = 1100;
+        var target = fight.Targets[0];
+        var drift = target.Velocity - fight.Ship.Motion.Velocity;
+        var aim = target.Position;
+        // The flight time depends on how far away the meeting point is, so each round corrects the last.
+        for (var round = 0; round < 4; round++)
+        {
+            aim = target.Position + (drift * ((aim - fight.Ship.Motion.Position).Length / RoundSpeed));
+        }
+
+        return aim;
+    }
+
+    /// <summary>What warns the pilot and what a hit costs is the same at every level: of the throw, only the time between throws differs.</summary>
     [Theory]
     [InlineData(Difficulty.Normal)]
     [InlineData(Difficulty.Hard)]
