@@ -10,7 +10,8 @@ namespace DiscGalaxy.Game.Checks;
 /// fight of fights.json, as the loadout screen's fight list does, and the ship waits at its start. The verger must come in,
 /// wind up, throw its branch, hit the still ship and have the branch back; its wind-up, the throw and the hit must ask for
 /// their sounds. Then it stands at a set place and throws again: the raised shield must take the hit without harm to the
-/// hull, and an asteroid put in the way must send the branch home before it reaches the ship. Exit code 0 on success. Not
+/// hull, and an asteroid put in the way must send the branch home before it reaches the ship. Between throws its branch
+/// must send a round of the ship back at it and destroy a missile without a blast. Exit code 0 on success. Not
 /// exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class VergerCheck : Node
@@ -22,6 +23,9 @@ public partial class VergerCheck : Node
 
     /// <summary>A throw from a set place and its way back: 3 s, less than the verger's shortest time to the next hit.</summary>
     private const int ThrowFrames = 180;
+
+    /// <summary>A shot from halfway to the held branch and back to the ship: 0.8 s, less than the verger's time to its next throw.</summary>
+    private const int GuardFrames = 48;
 
     /// <summary>Pixels from the ship to the verger put in its place.</summary>
     private const double Gap = 450;
@@ -51,7 +55,10 @@ public partial class VergerCheck : Node
         return await ItThrowsAtTheStillShip(check.Fight, thrower)
             && check.Sounds.Report("its wind-up, throw and hit", windUp, sound, FightSounds.ShipHullHit)
             && await TheRaisedShieldTakesTheHit(check.Fight)
-            && await AnAsteroidSendsTheBranchHome(check.Fight);
+            && await AnAsteroidSendsTheBranchHome(check.Fight)
+            && await TheHeldBranchSendsARoundBack(check.Fight)
+            && await TheHeldBranchDestroysAMissile(check.Fight)
+            && check.Sounds.Report("a round and a missile on its branch", FightSounds.ReflectHit, FightSounds.ShieldHit);
     }
 
     private async Task<bool> ItThrowsAtTheStillShip(FightNode fight, ThrowerParameters thrower)
@@ -110,16 +117,59 @@ public partial class VergerCheck : Node
         return CheckTools.Report(passed, $"A branch thrown at an asteroid: {bounced} bounce, {(gone ? "back" : "still out")}, ship hull {before:0} -> {fight.Current.Hull:0}.");
     }
 
-    /// <summary>Puts the ship at rest at the place and the verger to its right, its nose on the ship, at the end of its wind-up.</summary>
+    /// <summary>A round flies from the ship at the guarding verger: it must come back and take its damage off the ship's hull, under its own name.</summary>
+    private async Task<bool> TheHeldBranchSendsARoundBack(FightNode fight)
+    {
+        const double Damage = 7;
+        Guards(fight, Vec2.Zero);
+        fight.Change(state => state with { Rounds = [new Round(new Vec2(Gap / 2, 0), new Vec2(1100, 0), 1, Damage)] });
+        var ship = fight.Current.Hull;
+        var verger = fight.State!.Targets[0].Hull;
+        await CheckTools.WaitPhysicsFrames(this, GuardFrames / 4);
+        CheckTools.SaveShot(_screen!, "verger-guard");
+        await CheckTools.WaitPhysicsFrames(this, GuardFrames);
+        var named = fight.State!.Damage.Entries.Any(entry => entry.Source.Attack == ShipAttack.OwnRounds);
+        var passed = fight.Current.Hull == ship - Damage && named && fight.State.Targets[0].Hull == verger;
+        return CheckTools.Report(passed, $"A round of {Damage} at the held branch: ship hull {ship:0} -> {fight.Current.Hull:0}, {(named ? "counted as its own round" : "not counted as its own round")}, verger hull {verger:0} -> {fight.State.Targets[0].Hull:0}.");
+    }
+
+    private async Task<bool> TheHeldBranchDestroysAMissile(FightNode fight)
+    {
+        Guards(fight, Vec2.Zero);
+        var warhead = DataFiles.LoadWeapons().Value!.Weapons.First(weapon => weapon.Id == "missile").Missile!;
+        fight.Change(state => state with { Missiles = [new Missile(new Vec2(Gap / 2, 0), 0, 1, 0, warhead)] });
+        var verger = fight.State!.Targets[0].Hull;
+        var blasts = 0;
+        void Count(FightStep step) => blasts += step.Blasts.Count;
+        fight.Stepped += Count;
+        await CheckTools.WaitPhysicsFrames(this, GuardFrames);
+        fight.Stepped -= Count;
+        var gone = fight.State!.Missiles.Count == 0;
+        var passed = gone && blasts == 0 && fight.State.Targets[0].Hull == verger;
+        return CheckTools.Report(passed, $"A missile at the held branch: {(gone ? "gone" : "still in flight")}, {blasts} blasts, verger hull {verger:0} -> {fight.State.Targets[0].Hull:0}.");
+    }
+
+    /// <summary>As <see cref="Places"/>, at the end of its wind-up.</summary>
     private static void Throws(FightNode fight, Vec2 ship)
+    {
+        Places(fight, ship, verger => new GunState(verger.Kind.Thrower!.WindUp, 0));
+    }
+
+    /// <summary>As <see cref="Places"/>, with its branch in its hand and no throw for a while.</summary>
+    private static void Guards(FightNode fight, Vec2 ship)
+    {
+        Places(fight, ship, verger => new GunState(0, verger.Kind.Thrower!.Cooldown));
+    }
+
+    /// <summary>Puts the ship at rest at the place and the verger to its right, its nose on the ship, with no branch out.</summary>
+    private static void Places(FightNode fight, Vec2 ship, System.Func<Enemy, GunState> gun)
     {
         fight.Place(new ShipState(ship, Vec2.Zero, 0));
         fight.Change(state =>
         {
             var verger = (Enemy)state.Targets[0];
-            var windUp = verger.Kind.Thrower!.WindUp;
             var facing = new ShipState(ship + new Vec2(Gap, 0), Vec2.Zero, System.Math.PI);
-            return state with { Targets = [verger with { Motion = facing, Gun = new GunState(windUp, 0) }], HostileBranches = [] };
+            return state with { Targets = [verger with { Motion = facing, Gun = gun(verger) }], HostileBranches = [] };
         });
     }
 }

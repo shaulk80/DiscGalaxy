@@ -51,7 +51,7 @@ public static class FightSounds
     /// <summary>The ship's Reflect raising its reflecting shield.</summary>
     public const string Reflect = "reflect";
 
-    /// <summary>A hostile round bouncing off the ship's reflecting shield, back at its shooter.</summary>
+    /// <summary>A hostile round bouncing off the ship's reflecting shield, back at its shooter; or the ship's own off a target's branch.</summary>
     public const string ReflectHit = "reflect-hit";
 
     /// <summary>A round or missile on a target's hull.</summary>
@@ -208,10 +208,16 @@ public static class FightSounds
 
     /// <summary>
     /// A break-up for the hit that broke a target; a hit for a round, missile or pulse on its hull or its shield; nothing
-    /// for an asteroid, the wall or a held beam's step.
+    /// for an asteroid, the wall or a held beam's step. A target's branch sounds as Reflect when it sends a round back, and
+    /// as a shield when it stops anything else.
     /// </summary>
     private static string? TargetHitSound(ShotHit hit)
     {
+        if (hit.Target == HitTarget.Branch && !hit.IsBurn)
+        {
+            return hit.Weapon == WeaponKind.Cannon ? ReflectHit : ShieldHit;
+        }
+
         if (hit.TargetIndex is null)
         {
             return null;

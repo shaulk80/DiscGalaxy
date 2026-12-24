@@ -30,6 +30,11 @@ public class MissileReactionTests
         ],
     };
 
+    private static readonly EnemyKind Verger = TestEnemies.Guard with
+    {
+        Phases = [.. TestEnemies.Guard.Phases.Select(phase => phase with { Throw = phase.Throw! with { MissileReaction = Reaction } })],
+    };
+
     private static Missile MissileAt(double x, double y, int? target, double flown = 0.5)
     {
         var weapon = TestWeapons.Missile.Missile!;
@@ -94,6 +99,31 @@ public class MissileReactionTests
         var moved = Moved([gunship], 0, ShipAt(200, 0), MissileAt(0, -400, 0), MissileAt(0, 300, 0));
 
         Assert.Equal(0.05, moved.Motion.Heading, 9);
+    }
+
+    /// <summary>
+    /// A verger at the origin with its nose on the ship, a missile to its right (decision 0058): it turns to the missile by
+    /// its 0.4 rad a step, but only with its branch in its hand, and not when it can throw (within 300 px, cooled down) or
+    /// already winds up.
+    /// </summary>
+    [Theory]
+    [InlineData(200, 1, 0, 0.5, 0, false, true)]
+    [InlineData(400, 0, 0, 0.5, 0, false, true)]
+    [InlineData(200, 1, 0, 0.3, 0, false, false)]
+    [InlineData(200, 1, 0, 0.5, null, false, false)]
+    [InlineData(200, 1, 0, 0.5, 0, true, false)]
+    [InlineData(200, 0, 0, 0.5, 0, false, false)]
+    [InlineData(200, 0, 0.2, 0.5, 0, false, false)]
+    public void A_verger_turns_the_branch_in_its_hand_to_a_missile(double shipX, double cooldown, double windUp, double flown, int? target, bool isOut, bool guards)
+    {
+        var verger = new Enemy(Verger, new ShipState(Vec2.Zero, Vec2.Zero, 0), Verger.HullPoints, new GunState(windUp, cooldown));
+        HostileBranch[] branches = isOut ? [TestEnemies.GuardBranchAt(new Vec2(100, 0), new Vec2(1, 0))] : [];
+        var around = new Surroundings(ShipAt(shipX, 0), [verger], 0, TestArenas.Open, 0) { Missiles = [MissileAt(0, 300, target, flown)], HostileBranches = branches };
+
+        var moved = (Enemy)verger.Moved(around, Step);
+
+        Assert.Equal(guards, moved.Phase.Guarding);
+        Assert.Equal(guards ? 0.4 : 0, moved.Motion.Heading, 2);
     }
 
     /// <summary>

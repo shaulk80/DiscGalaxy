@@ -9,7 +9,8 @@ namespace DiscGalaxy.Core;
 public static class ShellFlight
 {
     /// <param name="detonated">The weapon slots whose shells the pilot detonates in this step.</param>
-    public static ShellsResolved Step(IReadOnlyList<Shell> shells, IReadOnlyList<ITarget> targets, ArenaLayout arena, IReadOnlyList<int> detonated, double deltaSeconds)
+    /// <param name="branches">The targets' branches, thrown and held; null for none.</param>
+    public static ShellsResolved Step(IReadOnlyList<Shell> shells, IReadOnlyList<ITarget> targets, ArenaLayout arena, IReadOnlyList<int> detonated, double deltaSeconds, IReadOnlyList<BranchScreen>? branches = null)
     {
         var struck = targets.ToArray();
         var flying = new List<Shell>();
@@ -19,8 +20,12 @@ public static class ShellFlight
         {
             var move = shell.IsArmed && detonated.Contains(shell.Slot)
                 ? new WarheadMove(shell.Position, true)
-                : WarheadFlight.Advance(shell.Position, shell.Velocity, shell.SecondsLeft, struck, arena, deltaSeconds);
-            if (move.Explodes)
+                : WarheadFlight.Advance(shell.Position, shell.Velocity, shell.SecondsLeft, struck, arena, deltaSeconds, branches);
+            if (move.Stopped)
+            {
+                hits.Add(new ShotHit(move.Position, HitTarget.Branch, null, false, WeaponKind.Shell, shell.Weapon.Damage));
+            }
+            else if (move.Explodes)
             {
                 blasts.Add(Blasting.Explode(struck, move.Position, shell.Weapon.Damage, shell.Weapon.BlastRadius, WeaponKind.Shell, hits));
             }

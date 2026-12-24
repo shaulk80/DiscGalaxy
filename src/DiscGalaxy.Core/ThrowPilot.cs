@@ -13,7 +13,8 @@ public static class ThrowPilot
     /// <summary>It turns from flying to sliding this share of its distance before it is there.</summary>
     private const double SlideShare = 1.0 / 3;
 
-    internal static ShipInput Steer(Enemy enemy, ThrowPart part, Surroundings around, double deltaSeconds)
+    /// <param name="missile">Where the missile is that it guards against (<see cref="ThrowPart.MissileReaction"/>): it flies the same way with its nose, and the branch there, on the missile; null for none.</param>
+    internal static ShipInput Steer(Enemy enemy, ThrowPart part, Vec2? missile, Surroundings around, double deltaSeconds)
     {
         if (enemy.Gun.Signaling)
         {
@@ -24,14 +25,16 @@ public static class ThrowPilot
         var toShip = around.Ship.Position - enemy.Position;
         var goal = Circling.Goal(enemy, part.Distance, part.Lead, part.Clearance, around);
         var obstacles = PassPilot.ShipAndAsteroids(enemy, around);
-        if (Flies(enemy, part, toShip.Length, around))
+        var flies = Flies(enemy, part, toShip.Length, around);
+        if (flies && missile is null)
         {
             return PassPilot.FlyTo(enemy, goal, obstacles, part.Clearance, 0, around, deltaSeconds);
         }
 
         var way = EnemyPilot.Way(enemy, goal - enemy.Position, obstacles, part.Clearance, 0, around);
+        var speed = flies ? enemy.Kind.Flight.MaxSpeed : part.SlideSpeed;
         var facing = enemy.Gun.Cooldown > 0 || enemy.Phase.HoldsBack ? toShip : Aim(enemy, around.Ship);
-        return Slid(enemy, Vec2.FromAngle(way.Angle) * part.SlideSpeed, facing, deltaSeconds);
+        return Slid(enemy, Vec2.FromAngle(way.Angle) * speed, missile - enemy.Position ?? facing, deltaSeconds);
     }
 
     /// <summary>True in the last part of the wind-up, when the enemy no longer turns (<see cref="ThrowerParameters.Steady"/>).</summary>

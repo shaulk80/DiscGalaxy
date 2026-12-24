@@ -7,7 +7,8 @@ namespace DiscGalaxy.Core;
 /// </summary>
 public static class MissileFlight
 {
-    public static MissilesResolved Step(IReadOnlyList<Missile> missiles, IReadOnlyList<ITarget> targets, ArenaLayout arena, double deltaSeconds)
+    /// <param name="branches">The targets' branches, thrown and held; null for none.</param>
+    public static MissilesResolved Step(IReadOnlyList<Missile> missiles, IReadOnlyList<ITarget> targets, ArenaLayout arena, double deltaSeconds, IReadOnlyList<BranchScreen>? branches = null)
     {
         var struck = targets.ToArray();
         var flying = new List<Missile>();
@@ -16,8 +17,12 @@ public static class MissileFlight
         foreach (var launched in missiles)
         {
             var missile = launched.Steered(struck, deltaSeconds);
-            var move = WarheadFlight.Advance(missile.Position, missile.Velocity, missile.SecondsLeft, struck, arena, deltaSeconds);
-            if (move.Explodes)
+            var move = WarheadFlight.Advance(missile.Position, missile.Velocity, missile.SecondsLeft, struck, arena, deltaSeconds, branches);
+            if (move.Stopped)
+            {
+                hits.Add(new ShotHit(move.Position, HitTarget.Branch, null, false, WeaponKind.Missile, missile.Weapon.Damage));
+            }
+            else if (move.Explodes)
             {
                 blasts.Add(Blasting.Explode(struck, move.Position, missile.Weapon.Damage, missile.Weapon.BlastRadius, WeaponKind.Missile, hits));
             }

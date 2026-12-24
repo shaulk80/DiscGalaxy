@@ -41,7 +41,7 @@ public class ArtCatalogTests
     private const string HostileBranch = """
         {
           "turnsPerSecond": 2, "coreWidth": 5, "glowWidth": 18, "glowStrength": 0.4, "trailStrength": 0.3, "fill": 0.1,
-          "rimWidth": 1.5, "rimStrength": 0.6
+          "rimWidth": 1.5, "rimStrength": 0.6, "heldStrength": 0.5
         }
         """;
 
@@ -64,7 +64,7 @@ public class ArtCatalogTests
         var mine = parsed.Value.HostileMine;
         Assert.Equal([0.2, 0.1, 0.1], mine.Body);
         Assert.Equal(new HostileMineLook(10, 6, mine.Body, 2.5, 0.5, 0.1, 2, 0.2, 0.4, 0.9), mine);
-        Assert.Equal(new HostileBranchLook(2, 5, 18, 0.4, 0.3, 0.1, 1.5, 0.6), parsed.Value.HostileBranch);
+        Assert.Equal(new HostileBranchLook(2, 5, 18, 0.4, 0.3, 0.1, 1.5, 0.6, 0.5), parsed.Value.HostileBranch);
     }
 
     [Fact]
@@ -147,6 +147,7 @@ public class ArtCatalogTests
     [InlineData("\"fill\": 0.1", "\"fill\": -1", "'fill' must be a number from 0 to 1")]
     [InlineData("\"rimWidth\": 1.5", "\"rimWidth\": 0", "'rimWidth' must be a positive number")]
     [InlineData("\"rimStrength\": 0.6", "\"rimStrength\": 6", "'rimStrength' must be a number from 0 to 1")]
+    [InlineData("\"heldStrength\": 0.5", "\"heldStrength\": 2", "'heldStrength' must be a number from 0 to 1")]
     public void A_bad_value_of_a_hostile_branch_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", Changed(HostileBranch, good, bad))], "hostile-branch.json", expected);

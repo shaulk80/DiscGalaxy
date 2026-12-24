@@ -6,5 +6,6 @@
   "trailStrength": 0.3,
   "fill": 0.08,
   "rimWidth": 1.5,
-  "rimStrength": 0.45
+  "rimStrength": 0.45,
+  "heldStrength": 0.55
 }

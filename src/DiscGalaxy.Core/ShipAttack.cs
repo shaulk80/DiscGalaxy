@@ -23,4 +23,7 @@ public enum ShipAttack
 
     /// <summary>A hit of a thrower's spinning branch (<see cref="HostileBranchFlight"/>).</summary>
     Branch,
+
+    /// <summary>A round of the ship's own that a thrower's branch sent back (<see cref="BranchScreen.Mirrored"/>).</summary>
+    OwnRounds,
 }

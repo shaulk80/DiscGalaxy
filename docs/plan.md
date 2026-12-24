@@ -46,7 +46,7 @@ Rules: a cloak lasts about 4 s and recovers for about 5 s; when it runs out the 
 Tasks (one pull request each; ground rules as in M10: first flown with a plain hull and existing sounds, then keep, change, drop or plan B; three levels from the start; the old enemies stay identical to `main`):
 1. Loadout screen: a tab per group, room for ten kinds in the previews (decision 0055). Done 2026-12-23, hand test ok.
 2. Minelayer: part `lay`, hostile mines in the fight step, shot down like missiles (decision 0056). Done 2026-12-23, hand test ok.
-3. Verger, two pull requests (0058): a) the ship, the throw and the return; b) the guard and the reflection. A playtest after each. The cantors flown first are on the branch `feat/m11-cantors`.
+3. Verger, two pull requests (0058): a) the ship, the throw and the return; b) the guard and the reflection. A playtest after each. a) done 2026-12-24; b) done 2026-12-24. Cantors: branch `feat/m11-cantors`.
 4. Stalker: a cloak any enemy can use, and a part `ambush`.
 5. Marksman: a part `teleport`; the gun and its aim line exist.
 6. Looks and sounds of the kept ships.

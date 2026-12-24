@@ -4,21 +4,30 @@ namespace DiscGalaxy.Core;
 /// Moves rounds for one step. Each round's path in the step is checked as a swept segment, so a fast round cannot
 /// pass through a thin target between two frames. The first thing on the path stops it (<see cref="ShotImpacts"/>):
 /// a target that is not yet broken (it loses the round's damage), an asteroid (cover) or the arena wall. A round
-/// Reflect sent back passes its own shooter's shield.
+/// Reflect sent back passes its own shooter's shield. A target's spinning branch sends a round back at the ship
+/// (<see cref="BranchScreen.Mirrored"/>).
 /// </summary>
 public static class RoundFlight
 {
-    public static ShotsResolved Step(IReadOnlyList<Round> rounds, IReadOnlyList<ITarget> targets, ArenaLayout arena, double deltaSeconds)
+    /// <param name="branches">The targets' branches, thrown and held; null for none.</param>
+    public static ShotsResolved Step(IReadOnlyList<Round> rounds, IReadOnlyList<ITarget> targets, ArenaLayout arena, double deltaSeconds, IReadOnlyList<BranchScreen>? branches = null)
     {
         var struck = targets.ToArray();
         var flying = new List<Round>();
         var hits = new List<ShotHit>();
+        var mirrored = new List<Round>();
         foreach (var round in rounds)
         {
             var path = new Segment(round.Position, round.Position + (round.Velocity * Math.Min(deltaSeconds, round.SecondsLeft)));
-            if (ShotImpacts.First(path, struck, arena) is { } impact)
+            if (ShotImpacts.First(path, struck, arena, branches) is { } impact)
             {
-                hits.Add(ShotImpacts.Strike(struck, ThroughOwnShield(impact, round), path.PointAt(impact.Fraction), round.Damage, WeaponKind.Cannon));
+                var point = path.PointAt(impact.Fraction);
+                hits.Add(ShotImpacts.Strike(struck, ThroughOwnShield(impact, round), point, round.Damage, WeaponKind.Cannon));
+                if (impact.Branch is { } branch)
+                {
+                    mirrored.Add(branch.Mirrored(round, point));
+                }
+
                 continue;
             }
 
@@ -29,7 +38,7 @@ public static class RoundFlight
             }
         }
 
-        return new ShotsResolved(flying, struck, hits);
+        return new ShotsResolved(flying, struck, hits) { Mirrored = mirrored };
     }
 
     /// <summary>
