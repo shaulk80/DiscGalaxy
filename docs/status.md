@@ -22,7 +22,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M9 (behavior parts, difficulty) closed 2026-12-20, PRs #86 to #93: enemies as named phases (0041), Easy, Normal and Hard (0042), reactions to missiles and the shield (0043, 0044). Shield fix (0045), PR #95.
 - M10 (second ships) closed 2026-12-23, PRs #96, #99 to #105: mortar (0046), rocket boat (0047), menders (0048), art settings and F9 (0049), a file per enemy (0050), looks and sounds (0051), mixes (0052), custom fight (0053, 0054).
 - Balance for M14: the heavy hull's siege cannon is too strong.
-- Bugs: leaks at exit #51, flaky fled step #74.
+- Bugs: leaks at exit #51. Flaky fled step #74 fixed 2026-12-24.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, rocket boat boss (0047), hide arena hint #60, first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open

@@ -9,13 +9,13 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the game shell, run headless by scripts/build.ps1: starts the real main scene, presses keys
 /// through every screen and path, checks the About text, the Settings screen (<see cref="SettingsSteps"/>) and each screen's music (<see cref="MusicSteps"/>), picks the beam for slot 1 on the first loadout screen and
-/// checks that every fight after it is armed with the picked loadout, picks the random fight on the fourth loadout
+/// checks that every fight after it is armed with the picked loadout, picks the random fight on the fifth loadout
 /// screen and checks that the fights before it hold no enemy and the ones after it do, that each loadout screen previews
 /// its fight's ships (the random fight's kinds "up to" their most) and that a Refit comes back with the picks kept, that
 /// the result of a random fight shows its seed, wins one fight, loses another and leaves a third
 /// through the exit portal by deciding it (every drone broken, a turret's hit for the whole hull, the ship put in the
 /// opened portal to charge), waits for the result screen and checks its report (time, kills, the killing blow and the
-/// damage by source), gives the fourth up with Esc and Enter after going back to it once with a second Esc, and exits with code 0 when each key led to the expected screen, 1 otherwise.
+/// damage by source), gives the two random fights up with Esc and Enter, the last one after going back to it once with a second Esc, and exits with code 0 when each key led to the expected screen, 1 otherwise.
 /// Run in a window with "-- --shots=&lt;folder&gt;", it saves each loadout screen there as loadout-&lt;visit&gt;.png and each result screen as result-&lt;outcome&gt;.png.
 /// Not exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -35,8 +35,12 @@ public partial class ShellFlowCheck : Node
     /// <summary>The fight the session screen lists first (fights.json), picked until the player picks another.</summary>
     private const string FirstFight = "training";
 
-    /// <summary>The visit to the loadout screen (counted from 1) on which the fight is picked; the visit after it comes from a Refit.</summary>
-    private const int FightPickVisit = 4;
+    /// <summary>
+    /// The visit to the loadout screen (counted from 1) on which the fight is picked; the visit after it comes from a Refit.
+    /// It comes after the last fight the check decides (<see cref="DecideTheFight"/>): the ship charges in the
+    /// portal for seconds, and the enemies of some random fights push it out or break it in that time (issue #74).
+    /// </summary>
+    private const int FightPickVisit = 5;
 
     /// <summary>Longest wait for a decided fight to show the result screen: the arena waits 1.5 s, after the portal's charge of 2 s.</summary>
     private const ulong MaxEndWaitMilliseconds = 5000;
@@ -72,6 +76,11 @@ public partial class ShellFlowCheck : Node
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
         new(Key.None, Screen.Result, FightOutcome.Fled),
+        new(Key.Escape, Screen.MainMenu),
+        new(Key.Enter, Screen.Loadout),
+        new(Key.Enter, Screen.Arena),
+        new(Key.Escape, Screen.Arena, AsksToGiveUp: true),
+        new(Key.Enter, Screen.Result, FightOutcome.GaveUp),
         new(Key.Enter, Screen.Loadout),
         new(Key.Enter, Screen.Arena),
         new(Key.Escape, Screen.Arena, AsksToGiveUp: true),
