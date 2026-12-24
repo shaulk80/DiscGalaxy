@@ -206,6 +206,7 @@ public static class ScreenTexts
             ShipAttack.Missile => "missiles",
             ShipAttack.Mine => "mines",
             ShipAttack.Branch => "branch",
+            ShipAttack.OwnRounds => "your own rounds",
             _ => "gun",
         };
         return $"{TargetName(source.Ship, source.Kind)}, {attack}";

@@ -15,6 +15,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Fill">How strong the red is within the circle it sweeps.</param>
 /// <param name="RimWidth">The circle it sweeps, whose touch hurts.</param>
 /// <param name="RimStrength">The circle it sweeps.</param>
+/// <param name="HeldStrength">How strong all of it is while its thrower holds it as a guard; it grows to 1 through the wind-up.</param>
 public sealed record HostileBranchLook(
     [property: JsonPropertyName("turnsPerSecond"), JsonRequired] double TurnsPerSecond,
     [property: JsonPropertyName("coreWidth"), JsonRequired] double CoreWidth,
@@ -23,7 +24,8 @@ public sealed record HostileBranchLook(
     [property: JsonPropertyName("trailStrength"), JsonRequired] double TrailStrength,
     [property: JsonPropertyName("fill"), JsonRequired] double Fill,
     [property: JsonPropertyName("rimWidth"), JsonRequired] double RimWidth,
-    [property: JsonPropertyName("rimStrength"), JsonRequired] double RimStrength)
+    [property: JsonPropertyName("rimStrength"), JsonRequired] double RimStrength,
+    [property: JsonPropertyName("heldStrength"), JsonRequired] double HeldStrength)
 {
     internal string? Error()
     {
@@ -34,6 +36,7 @@ public sealed record HostileBranchLook(
             ?? DataChecks.Fraction("trailStrength", TrailStrength)
             ?? DataChecks.Fraction("fill", Fill)
             ?? DataChecks.Positive("rimWidth", RimWidth)
-            ?? DataChecks.Fraction("rimStrength", RimStrength);
+            ?? DataChecks.Fraction("rimStrength", RimStrength)
+            ?? DataChecks.Fraction("heldStrength", HeldStrength);
     }
 }

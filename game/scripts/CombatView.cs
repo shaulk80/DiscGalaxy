@@ -307,7 +307,7 @@ public partial class CombatView : Node2D
             var radius = (float)target.Shape.Radius;
             if (target is Enemy enemy)
             {
-                DrawEnemy(enemy, center, radius, index, links.Any(link => link.Patient == index));
+                DrawEnemy(enemy, center, radius, index, links.Any(link => link.Patient == index), BranchScreen.Held(enemy, index, fight.HostileBranches));
             }
             else
             {
@@ -333,7 +333,8 @@ public partial class CombatView : Node2D
     }
 
     /// <param name="mended">A mender's link is on it.</param>
-    private void DrawEnemy(Enemy enemy, Vector2 center, float radius, int index, bool mended)
+    /// <param name="guard">The spinning branch it holds in front of it, which grows brighter through the wind-up; null for none.</param>
+    private void DrawEnemy(Enemy enemy, Vector2 center, float radius, int index, bool mended, BranchScreen? guard)
     {
         var heading = (float)enemy.Motion.Heading;
         var outline = enemy.Outline.Corners.Select(corner => corner.ToGodot()).ToArray();
@@ -358,9 +359,10 @@ public partial class CombatView : Node2D
             _painter.DrawNoseGlow(this, enemy.NosePoint.ToGodot(), Vector2.Right.Rotated(heading), radius, (float)enemy.WindUpFraction, aimLine);
         }
 
-        if (enemy.WindUpFraction > 0 && enemy.Kind.Thrower is { } thrower)
+        if (guard is { } held)
         {
-            _painter.DrawHostileBranch(this, enemy.NosePoint.ToGodot(), (float)thrower.Radius, (float)enemy.WindUpFraction, (float)_clock);
+            var strength = Mathf.Lerp((float)ArtStore.Current.HostileBranch.HeldStrength, 1, (float)enemy.WindUpFraction);
+            _painter.DrawHostileBranch(this, held.Shape.Center.ToGodot(), (float)held.Shape.Radius, strength, (float)_clock);
         }
 
         if (_effects.DischargeProgress(index) is { } progress && enemy.Kind.StrikeRadius is { } strikeRadius)
