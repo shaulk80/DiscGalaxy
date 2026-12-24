@@ -6,7 +6,8 @@ namespace DiscGalaxy.Core;
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
 /// A mortar (<see cref="EnemyKind.Mortar"/>), a missile launcher (<see cref="EnemyKind.Launcher"/>) or a mine layer
-/// (<see cref="EnemyKind.Layer"/>) warns with the same glow and fires its salvo wherever the nose points.
+/// (<see cref="EnemyKind.Layer"/>) warns with the same glow and fires its salvo wherever the nose points; a thrower
+/// (<see cref="EnemyKind.Thrower"/>) throws along the nose, as a gun fires.
 /// Shots, blasts and bumps meet its hull outline; a shield on the front of its hull (<see cref="EnemyKind.FrontShield"/>)
 /// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. In a rush it strikes
 /// the ship at point-blank range with a discharge (<see cref="Strike"/>), and it may repair itself
@@ -34,6 +35,9 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>Where its salvo leaves and its hull glows through the wind-up: its mortar's muzzle (<see cref="MortarParameters.Muzzle"/>) as the hull lies now, or its center.</summary>
     public Vec2 MuzzlePoint => Kind.Mortar?.Muzzle is { } muzzle ? Position + muzzle.Point.Rotated(Motion.Heading) : Position;
 
+    /// <summary>Straight ahead of its center on the circle around it: where its thrower's branch leaves.</summary>
+    public Vec2 NosePoint => Position + (Vec2.FromAngle(Motion.Heading) * Shape.Radius);
+
     /// <summary>The hull outline where it is now.</summary>
     public Polygon Outline => Kind.HullShape.Placed(Motion.Position, Motion.Heading);
 
@@ -41,7 +45,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double FullHull => Kind.HullPoints;
 
-    public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage ?? Kind.Launcher?.Damage ?? Kind.Layer?.Damage;
+    public double? ShotDamage => Kind.Gun?.Damage ?? Kind.Mortar?.Damage ?? Kind.Launcher?.Damage ?? Kind.Layer?.Damage ?? Kind.Thrower?.Damage;
 
     public string? WindUpSound => Kind.FiringCycle?.WindUpSound;
 
@@ -52,7 +56,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public double Condition => Math.Max(0, Hull) / Kind.HullPoints;
 
-    /// <summary>Its glow: the wind-up of its gun, mortar, launcher or mine layer so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
+    /// <summary>Its glow: the wind-up of its gun, mortar, launcher, mine layer or thrower so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
     public double WindUpFraction
     {
         get
@@ -87,7 +91,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
     }
 
-    /// <summary>One step of the mortar, the launcher, the mine layer or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
+    /// <summary>One step of the mortar, the launcher, the mine layer, the thrower or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {
         if (!IsBroken && Kind.Mortar is { } mortar)
@@ -103,6 +107,11 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         if (!IsBroken && Kind.Layer is { } layer)
         {
             return Laid(layer, ship, deltaSeconds);
+        }
+
+        if (!IsBroken && Kind.Thrower is { } thrower)
+        {
+            return Thrown(thrower, ship, deltaSeconds);
         }
 
         if (IsBroken || Kind.Gun is not { } gun)
@@ -243,6 +252,23 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return new TargetShot(aimed with { Phase = Phase with { Fired = true } }, null, OpensBurst: step.OpensBurst)
         {
             Mine = HostileMine.Laid(Position, layer, Source(ShipAttack.Mine)),
+        };
+    }
+
+    /// <summary>One step of the thrower: a branch that is due leaves the nose straight ahead.</summary>
+    private TargetShot Thrown(ThrowerParameters thrower, ShipState ship, double deltaSeconds)
+    {
+        var step = Gun.Step(thrower, Kind.Behavior.MayFire(this, ship), deltaSeconds);
+        var aimed = this with { Gun = step.Gun };
+        if (step.Shot is null)
+        {
+            return new TargetShot(aimed, null);
+        }
+
+        var forward = Vec2.FromAngle(Motion.Heading);
+        return new TargetShot(aimed with { Phase = Phase with { Fired = true } }, null, forward, step.OpensBurst)
+        {
+            Branch = HostileBranch.Thrown(NosePoint, forward, thrower, Source(ShipAttack.Branch)),
         };
     }
 

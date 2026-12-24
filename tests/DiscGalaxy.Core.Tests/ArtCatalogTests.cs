@@ -38,10 +38,17 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string HostileBranch = """
+        {
+          "turnsPerSecond": 2, "coreWidth": 5, "glowWidth": 18, "glowStrength": 0.4, "trailStrength": 0.3, "fill": 0.1,
+          "rimWidth": 1.5, "rimStrength": 0.6
+        }
+        """;
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -57,6 +64,7 @@ public class ArtCatalogTests
         var mine = parsed.Value.HostileMine;
         Assert.Equal([0.2, 0.1, 0.1], mine.Body);
         Assert.Equal(new HostileMineLook(10, 6, mine.Body, 2.5, 0.5, 0.1, 2, 0.2, 0.4, 0.9), mine);
+        Assert.Equal(new HostileBranchLook(2, 5, 18, 0.4, 0.3, 0.1, 1.5, 0.6), parsed.Value.HostileBranch);
     }
 
     [Fact]
@@ -128,6 +136,20 @@ public class ArtCatalogTests
     public void A_bad_value_of_a_hostile_mine_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", Changed(HostileMine, good, bad))], "hostile-mine.json", expected);
+    }
+
+    [Theory]
+    [InlineData("\"turnsPerSecond\": 2", "\"turnsPerSecond\": -2", "'turnsPerSecond' must be zero or a positive number")]
+    [InlineData("\"coreWidth\": 5", "\"coreWidth\": 0", "'coreWidth' must be a positive number")]
+    [InlineData("\"glowWidth\": 18", "\"glowWidth\": 0", "'glowWidth' must be a positive number")]
+    [InlineData("\"glowStrength\": 0.4", "\"glowStrength\": 4", "'glowStrength' must be a number from 0 to 1")]
+    [InlineData("\"trailStrength\": 0.3", "\"trailStrength\": 3", "'trailStrength' must be a number from 0 to 1")]
+    [InlineData("\"fill\": 0.1", "\"fill\": -1", "'fill' must be a number from 0 to 1")]
+    [InlineData("\"rimWidth\": 1.5", "\"rimWidth\": 0", "'rimWidth' must be a positive number")]
+    [InlineData("\"rimStrength\": 0.6", "\"rimStrength\": 6", "'rimStrength' must be a number from 0 to 1")]
+    public void A_bad_value_of_a_hostile_branch_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", Changed(HostileBranch, good, bad))], "hostile-branch.json", expected);
     }
 
     [Theory]

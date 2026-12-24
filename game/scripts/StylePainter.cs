@@ -149,6 +149,12 @@ public abstract class StylePainter
     /// <summary>A mine a target laid, with the ring the ship must keep out of (decision 0056).</summary>
     public abstract void DrawHostileMine(CanvasItem canvas, MineLook mine);
 
+    /// <summary>A target's spinning branch, thrown or spinning up in its hands (decision 0058).</summary>
+    /// <param name="radius">Pixels from its middle to the rim of the circle that hurts the ship.</param>
+    /// <param name="strength">1 in flight; from 0 to 1 while its thrower winds up.</param>
+    /// <param name="seconds">The arena's clock, for the spin; it stops in the tactical pause.</param>
+    public abstract void DrawHostileBranch(CanvasItem canvas, Vector2 center, float radius, float strength, float seconds);
+
     /// <summary>Draws the siege cannon's shell in flight with a ring as wide as its blast (decision 0040).</summary>
     public abstract void DrawShell(CanvasItem canvas, Shell shell);
 

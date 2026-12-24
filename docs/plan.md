@@ -1,6 +1,6 @@
 # DiscGalaxy: plan
 
-Scope: brief stage 0 (combat POC) and stage 1 (combat sandbox), split on 2026-12-07 (decision 0016). Later stages are planned after stage 1 has been played. Each milestone has a goal and a Definition of Done (DoD); task detail is written when the milestone starts. Each task is one pull request. Keep this file under 8 KB: when a milestone closes, move its text to `docs/history/plan-<milestones>.md` and leave the goal plus "done <date>, PRs #..." here.
+Scope: brief stage 0 (combat POC) and stage 1 (combat sandbox), split on 2026-12-07 (decision 0016). Later stages are planned after stage 1 has been played. Ship designs put aside: `docs/design-bank.md`. Each milestone has a goal and a Definition of Done (DoD); task detail is written when the milestone starts. Each task is one pull request. Keep this file under 8 KB: when a milestone closes, move its text to `docs/history/plan-<milestones>.md` and leave the goal plus "done <date>, PRs #..." here.
 
 ## Stage 0: Combat POC
 
@@ -21,10 +21,10 @@ Ground rules: art and feel come before new content, so each new ship, weapon and
 Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 
 - M5 Art direction: rendered sprites at 2x hull size (decision 0017), the art pipeline, ships and arena in style. Done 2026-12-08, PRs #33 to #40.
-- M6 Feel and sound: weapon effects, explosions and hit feedback, model-made sounds for every weapon, hit and signal (decision 0019), music per screen, saved volumes (0020); no screen shake, no hit-stop (0018). Done 2026-12-12, PRs #41 to #55.
-- M7 Session loop: fights by group with a preview, result screen with damage by source, pickups, exit portal, mixed and random fights (decisions 0021 to 0024); enemy behaviors from the owner's playtest (0025 to 0028). Done 2026-12-13, PRs #57 to #68.
-- M8 Hulls and weapons: three hulls in data with a signature system each, slots that fire from their pods, weapon variants, mines, a siege cannon whose shell the pilot detonates, loadout screen with hull cards (decisions 0029 to 0040). Done 2026-12-18, PRs #70 to #73, #75 to #83, #85.
-- M9 Behavior parts and difficulty hooks: enemies as named phases with shared parts in data (decision 0041), Easy, Normal and Hard as overrides per enemy with a Difficulty row on the loadout screen (0042), enemies that react to a missile and to a raised shield (0043, 0044). Done 2026-12-20, PRs #86, #87, #89 to #93.
+- M6 Feel and sound: weapon effects, hit feedback, model-made sounds (decision 0019), music, saved volumes (0020); no screen shake, no hit-stop (0018). Done 2026-12-12, PRs #41 to #55.
+- M7 Session loop: fight list, result screen, pickups, exit portal, mixed and random fights (decisions 0021 to 0024); enemy behaviors (0025 to 0028). Done 2026-12-13, PRs #57 to #68.
+- M8 Hulls and weapons: three hulls in data with a signature system each, weapon variants, mines, a siege cannon, loadout screen (decisions 0029 to 0040). Done 2026-12-18, PRs #70 to #73, #75 to #83, #85.
+- M9 Behavior parts and difficulty hooks: enemies as named phases with shared parts in data (decision 0041), Easy, Normal and Hard as overrides per enemy with a Difficulty row on the loadout screen (0042), enemies react to missiles and the shield (0043, 0044). Done 2026-12-20, PRs #86, #87, #89 to #93.
 - Shield fix before M10: up for 1.5 s at most, then a 2.5 s cooldown, no recharge while up (decision 0045). Done 2026-12-20, PR #95.
 - M10 Second ships: Brakk mortar, pirate rocket boat and Rustborn menders, each alone, in mixed and in random fights (decisions 0046 to 0048, 0051, 0052); art settings reloaded with F9 (0049), a file per enemy (0050), a custom fight (0053, 0054). Done 2026-12-23, PRs #96, #99 to #105.
 
@@ -36,7 +36,7 @@ DoD: two ships each; cloak, teleport and mines signaled so the player can read t
 
 Ships (agreed 2026-12-23; values are first guesses):
 - Choir minelayer: circles and leaves mines that blink, show their trigger ring and creep slowly toward the ship. Beat it: shoot the mines to clear a lane, or chase the layer, which has no other weapon.
-- Choir cantors: a pair on two sides of the ship with a damaging beam between them, warned by a thin line about 1 s before; it burns longer than one shield. Beat them: break one (the last has a weak gun), or keep an asteroid in the beam.
+- Choir verger (owner, 2026-12-24; rules and values in decision 0058): holds mid-range and throws a spinning branch that comes back, so it can hit twice; between throws the branch guards its front. It reflects cannon rounds by where they hit it, destroys missiles and mines, stops beams. Beat it: bait a throw, dodge or shield it and shoot while the branch is away, or get to its flank. Replaces the cantors (0057), which were flown and put aside.
 - Skarn stalker: cloaks, circles behind, uncloaks with a sound and a glow, fires a close burst, stays visible until the cloak recovers. Beat it: turn and hit it in the glow, or chase it while it cannot cloak; a hit on the shimmer breaks the cloak.
 - Skarn marksman: teleports to a spot marked about 0.8 s before, some 750 px off, holds an aim line, fires one heavy shot, then recharges. Beat it: missile or mines on the mark, or dodge (or take cover) and catch it recharging.
 - Plan B (owner): a Skarn ship with two false images, for the stalker or the marksman if its playtest fails; a pull request of its own before task 6.
@@ -46,11 +46,11 @@ Rules: a cloak lasts about 4 s and recovers for about 5 s; when it runs out the 
 Tasks (one pull request each; ground rules as in M10: first flown with a plain hull and existing sounds, then keep, change, drop or plan B; three levels from the start; the old enemies stay identical to `main`):
 1. Loadout screen: a tab per group, room for ten kinds in the previews (decision 0055). Done 2026-12-23, hand test ok.
 2. Minelayer: part `lay`, hostile mines in the fight step, shot down like missiles (decision 0056). Done 2026-12-23, hand test ok.
-3. Cantors: a part that flies the pair to two sides, and the beam between them.
+3. Verger, two pull requests (0058): a) the ship, the throw and the return; b) the guard and the reflection. A playtest after each. The cantors flown first are on the branch `feat/m11-cantors`.
 4. Stalker: a cloak any enemy can use, and a part `ambush`.
 5. Marksman: a part `teleport`; the gun and its aim line exist.
 6. Looks and sounds of the kept ships.
-7. Mixed, random and custom fights: minelayer with cantors, stalker with marksman, one mix with older ships.
+7. Mixed, random and custom fights: minelayer with verger, stalker with marksman, one mix with older ships.
 8. Hand test and tuning at each level, then the mixes with all three hulls. Closes M11.
 
 ### M12 Arenas

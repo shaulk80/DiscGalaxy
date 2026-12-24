@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Where the targets' shots reach the player's ship, shared by rounds (<see cref="HostileFire"/>), missiles
-/// (<see cref="HostileMissileFlight"/>), mortar bursts (<see cref="MortarFire"/>) and mines (<see cref="HostileMineField"/>): at its raised shield's ring, or
+/// (<see cref="HostileMissileFlight"/>), mortar bursts (<see cref="MortarFire"/>), mines (<see cref="HostileMineField"/>) and thrown branches (<see cref="HostileBranchFlight"/>): at its raised shield's ring, or
 /// else at its hull. A destroyed ship is not reached any more.
 /// </summary>
 public static class ShipReach
@@ -25,7 +25,8 @@ public static class ShipReach
 
     /// <summary>Where the blast reaches the ship: on its raised shield's ring, or at the hull point nearest the blast; null when it is out of reach.</summary>
     /// <param name="hull">The hull outline where the ship is now.</param>
-    public static Vec2? Blast(Ship ship, Blast blast, Polygon hull, ShieldParameters shield)
+    /// <param name="reflecting">True while Reflect runs, for what its ring meets too, such as a thrown branch; a real blast passes it.</param>
+    public static Vec2? Blast(Ship ship, Blast blast, Polygon hull, ShieldParameters shield, bool reflecting = false)
     {
         if (ship.IsDestroyed)
         {
@@ -33,7 +34,7 @@ public static class ShipReach
         }
 
         var center = ship.Motion.Position;
-        if (ship.Shield.On)
+        if (ship.Shield.On || reflecting)
         {
             var isInReach = (blast.Center - center).Length <= shield.Radius + blast.Radius;
             return isInReach ? shield.RingPoint(center, blast.Center) : null;

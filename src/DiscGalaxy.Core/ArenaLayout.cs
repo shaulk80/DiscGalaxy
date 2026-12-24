@@ -32,6 +32,24 @@ public sealed record ArenaLayout(
         return TuningData.Parse<ArenaLayout>(json, "Arena data", arena => arena.Error());
     }
 
+    /// <summary>The middle of something round, pushed straight out of the asteroids it would lie on; so what flies at one slides round it.</summary>
+    /// <param name="radius">Pixels from the middle to its rim.</param>
+    public Vec2 Outside(Vec2 point, double radius)
+    {
+        var free = point;
+        foreach (var asteroid in Asteroids)
+        {
+            var offset = free - asteroid.Shape.Center;
+            var room = asteroid.Radius + radius;
+            if (offset.Length > 0 && offset.Length < room)
+            {
+                free = asteroid.Shape.Center + (offset * (room / offset.Length));
+            }
+        }
+
+        return free;
+    }
+
     private string? Error()
     {
         return DataChecks.Positive("radius", Radius)

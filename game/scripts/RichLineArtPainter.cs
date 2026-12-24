@@ -129,6 +129,11 @@ public abstract class RichLineArtPainter : LineArtPainter
         HostileMineArt.Draw(canvas, mine);
     }
 
+    public override void DrawHostileBranch(CanvasItem canvas, Vector2 center, float radius, float strength, float seconds)
+    {
+        HostileBranchArt.Draw(canvas, center, radius, strength, seconds);
+    }
+
     public override void DrawShell(CanvasItem canvas, Shell shell)
     {
         ShellArt.Draw(canvas, shell);

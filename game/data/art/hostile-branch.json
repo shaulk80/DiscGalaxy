@@ -1,0 +1,10 @@
+{
+  "turnsPerSecond": 2.5,
+  "coreWidth": 5,
+  "glowWidth": 18,
+  "glowStrength": 0.35,
+  "trailStrength": 0.3,
+  "fill": 0.08,
+  "rimWidth": 1.5,
+  "rimStrength": 0.45
+}

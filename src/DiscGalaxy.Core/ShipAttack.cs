@@ -20,4 +20,7 @@ public enum ShipAttack
 
     /// <summary>The blast of a layer's mine (<see cref="HostileMineField"/>).</summary>
     Mine,
+
+    /// <summary>A hit of a thrower's spinning branch (<see cref="HostileBranchFlight"/>).</summary>
+    Branch,
 }

@@ -275,6 +275,44 @@ public static class TestEnemies
         return HostileMine.Laid(position, Mines, new DamageSource(RosterShip.Enemy, Minelayer, ShipAttack.Mine)) with { Age = age, Shooter = 0 };
     }
 
+    /// <summary>
+    /// The verger's branch: range 300 px, a wind-up of 0.5 s of which it holds steady for the last 0.2 s, 10 damage a hit,
+    /// 20 px to its rim; it flies out 400 px in 1 s (so it leaves at 800 px/s and loses 800 px/s each second), hangs 0.2 s
+    /// and flies back; a cooldown of 1 s.
+    /// </summary>
+    public static readonly ThrowerParameters Branch = new(
+        Range: 300,
+        WindUp: 0.5,
+        Steady: 0.2,
+        Cooldown: 1,
+        Damage: 10,
+        Radius: 20,
+        Reach: 400,
+        OutSeconds: 1,
+        HangSeconds: 0.2);
+
+    /// <summary>The agile fighter's hull and engines with a thrower in place of its gun: it slides round the ship 200 px off at 30 px/s, and turns away within 80 px.</summary>
+    public static readonly EnemyKind Verger = Agile with
+    {
+        Id = "verger",
+        Name = "Test verger",
+        Gun = null,
+        Thrower = Branch,
+        Phases = [new EnemyPhase("throw", Throw: new ThrowPart(Distance: 200, NearDistance: 80, Lead: 0.5, SlideSpeed: 30, FireCone: 0.2, Clearance: 20))],
+    };
+
+    /// <summary>The verger at the position, nose along the heading.</summary>
+    public static Enemy VergerAt(Vec2 position, double heading = 0, Vec2 velocity = default, GunState gun = default)
+    {
+        return new Enemy(Verger, new ShipState(position, velocity, heading), Verger.HullPoints, gun);
+    }
+
+    /// <summary>A branch of the <see cref="Branch"/> at the position on its leg, thrown along the direction by target 0.</summary>
+    public static HostileBranch BranchAt(Vec2 position, Vec2 direction, BranchLeg leg = BranchLeg.Out, double legSeconds = 0)
+    {
+        return HostileBranch.Thrown(position, direction, Branch, new DamageSource(RosterShip.Enemy, Verger, ShipAttack.Branch)) with { Leg = leg, LegSeconds = legSeconds, Shooter = 0 };
+    }
+
     /// <summary>The mender's link: to its own kind and the raider, within 200 px, after 1 s without a hit; 10 hull points a second for 5 s at most, from 60 px beside the patient.</summary>
     public static readonly MendPart Mend = new(Kinds: ["mender", "raider"], Range: 200, Distance: 60, Delay: 1, PerSecond: 10, Clearance: 5, MaxSeconds: 5);
 
