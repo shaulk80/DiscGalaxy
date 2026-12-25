@@ -134,12 +134,7 @@ public abstract class RichLineArtPainter : LineArtPainter
         HostileBranchArt.Draw(canvas, center, radius, strength, seconds);
     }
 
-    public override void DrawCloaked(CanvasItem canvas, Vector2[] outline, float flash, float seconds)
-    {
-        CloakArt.DrawShimmer(canvas, outline, flash, seconds);
-    }
-
-    public override void DrawUncloaking(CanvasItem canvas, Vector2[] outline, float flash)
+    public override void DrawCloakFlash(CanvasItem canvas, Vector2[] outline, float flash)
     {
         CloakArt.DrawFlash(canvas, outline, flash);
     }

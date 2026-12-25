@@ -494,6 +494,138 @@
       ]
     },
     {
+      "id": "mine-wind-up",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.7,
+      "prompts": [
+        "A heavy stone and bronze hatch sliding open on a temple machine, a low dull scrape ending in one soft deep bell-like knock, dry and close. Realistic cinematic sound design.",
+        "Three small bronze latches opening in quick order on a heavy container, muted metallic clacks with a low resonant hum underneath. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "hostile-mine",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.9,
+      "prompts": [
+        "A heavy bronze sphere released from a hatch, a hollow resonant metal thunk like a muted bell, a short low hum fading away. Realistic cinematic sound design.",
+        "A single low strike on a thick iron bowl, dark and muffled, followed by a faint unsteady electric buzz. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "branch-wind-up",
+      "pick": "stable-audio-3-p2-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.0,
+      "prompts": [
+        "A long energy staff starting to spin faster and faster, a rising rhythmic whooshing hum, whum whum whum, building tension. Realistic cinematic sound design.",
+        "A heavy rotor of electric plasma spinning up from slow to fast, deep pulsing swishes speeding up with a glassy resonant tone. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "branch-throw",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.3,
+      "prompts": [
+        "A large spinning blade thrown hard through the air, a strong whoosh followed by fast rhythmic whirring swishes flying away. Realistic cinematic sound design.",
+        "A spinning energy boomerang launched, a sharp electric snap, then a deep humming whirl of quick pulses moving into the distance. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "branch-reflect",
+      "pick": "stable-audio-3-p2-s1",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 2,
+      "keep": 0.6,
+      "prompts": [
+        "A bullet ricochets off a spinning energy blade, a bright sharp metallic ping with a quick glassy ringing tail. Realistic cinematic sound design.",
+        "A projectile deflected by a humming electric staff, one hard crystalline clang and a short zinging whine. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "cloak-on",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.2,
+      "prompts": [
+        "A machine fading out of sight, a soft airy shimmer sweeping down into silence, a quiet electric hum powering down. Realistic cinematic sound design.",
+        "A stealth field closing around a ship, a smooth reversed whoosh sucked inward and ending abruptly in a soft low thud. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "cloak-off",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.0,
+      "prompts": [
+        "A stealth field tearing open, a sharp crackling electric rip, then a harsh rising predatory hiss. Realistic cinematic sound design.",
+        "A hidden machine suddenly revealed, a quick glassy shatter of energy and an aggressive metallic snarl building up. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "teleport-mark",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 0.9,
+      "prompts": [
+        "Space bending at one point, a tight wavering electric tone rising steadily in pitch, thin and tense, growing louder. Realistic cinematic sound design.",
+        "A targeting field forming in the air, a quick pulsing sub bass throb with crackling static drawing inward. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "teleport-jump",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.0,
+      "prompts": [
+        "A spaceship snaps into place out of nowhere, a sharp deep thunderclap of displaced air with a short electric sizzle. Realistic cinematic sound design.",
+        "A teleport arrival, a very short reversed suck of air, then a hard punchy boom with a glassy crackle fading fast. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "marksman-wind-up",
+      "pick": "stable-audio-3-p1-s4",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.2,
+      "prompts": [
+        "A long magnetic rifle charging, a clean thin electric whine climbing steadily with a faint clicking coil, precise and cold. Realistic cinematic sound design.",
+        "A heavy sniper rail gun powering up, a mechanical bolt locking, then coils humming higher and higher. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "marksman-shot",
+      "pick": "stable-audio-3-p2-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.3,
+      "prompts": [
+        "A single shot from a powerful rail gun, an extremely sharp supersonic crack with a deep punch and a long thin tearing tail. Realistic cinematic sound design.",
+        "One huge sniper rifle shot in a wide open space, a hard dry crack, a heavy thump and a fading metallic whistle. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "menu-music",
       "pick": "ace-step-1.5-p2-s3",
       "models": ["ace-step-1.5"],

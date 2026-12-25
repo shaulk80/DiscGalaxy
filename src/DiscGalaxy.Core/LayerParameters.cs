@@ -23,6 +23,7 @@ namespace DiscGalaxy.Core;
 /// <param name="ShotInterval">Seconds between the mines of a string; needed when there is more than one.</param>
 /// <param name="Sound">The id in game/data/sounds.json of the sound each mine makes as it is laid; left out, the sound of the ship's own (<see cref="FightSounds.Mine"/>).</param>
 /// <param name="WindUpSound">The id of the sound its wind-up makes; left out, a light or a heavy gun's by the damage of its mines.</param>
+/// <param name="Muzzle">The middle of its hatch in the hull's frame, as its sprite shows it: the mines leave there and the wind-up glows there (<see cref="Enemy.MuzzlePoint"/>); left out, the hull's center.</param>
 public sealed record LayerParameters(
     [property: JsonPropertyName("range"), JsonRequired] double Range,
     [property: JsonPropertyName("windUp"), JsonRequired] double WindUp,
@@ -39,7 +40,8 @@ public sealed record LayerParameters(
     [property: JsonPropertyName("shots")] int Shots = 1,
     [property: JsonPropertyName("shotInterval")] double ShotInterval = 0,
     [property: JsonPropertyName("sound")] string? Sound = null,
-    [property: JsonPropertyName("windUpSound")] string? WindUpSound = null) : IFiringCycle
+    [property: JsonPropertyName("windUpSound")] string? WindUpSound = null,
+    [property: JsonPropertyName("muzzle")] HullPoint? Muzzle = null) : IFiringCycle
 {
     /// <summary>True when the layer may start a wind-up at a ship that far away.</summary>
     public bool Reaches(double distance)
@@ -72,7 +74,8 @@ public sealed record LayerParameters(
             ?? DataChecks.AtLeast($"{name}.cap", Cap, Shots)
             ?? (Shots > 1 ? DataChecks.Positive($"{name}.shotInterval", ShotInterval) : null)
             ?? (Sound is null ? null : DataChecks.Text($"{name}.sound", Sound))
-            ?? (WindUpSound is null ? null : DataChecks.Text($"{name}.windUpSound", WindUpSound));
+            ?? (WindUpSound is null ? null : DataChecks.Text($"{name}.windUpSound", WindUpSound))
+            ?? Muzzle?.Error($"{name}.muzzle");
     }
 
     private string? LifeError(string name)

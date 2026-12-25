@@ -48,8 +48,9 @@ The cut crops each hull render to the frame its blockout used, scales it to the 
 3. `.\scripts\bake.ps1 blockouts -Only <id>` and look at the blockout in `game/art/source/blockouts/`.
 4. `.\scripts\bake.ps1 render -Only <id>`, then `cut -Only <id>`. Look at the sprite; if the model ignored part of the outline, or the cut fails, try another seed or make the prompt clearer, and render again.
 5. Run the game once (or `godot --headless --path game --import`) so Godot writes the sprite's `.import` file. An enemy's or a player hull's sprite is drawn by its id with no code change (decision 0031); the practice drones use `drone` and the turret `turret`. Anything else needs a line in `SpritePainter`.
-6. Fly it: the bump should happen where the sprite's edge is.
-7. Commit the blockout, the render, the sprite and its `.import` file with the data change. `build.ps1` runs the fit check.
+6. For an enemy with a mortar or a mine layer: run `.\scripts\bake.ps1 check` and put the middle of the mouth it reports into the data as `muzzle`, or the wind-up glows beside the mouth (decisions 0051 and 0061).
+7. Fly it: the bump should happen where the sprite's edge is.
+8. Commit the blockout, the render, the sprite and its `.import` file with the data change. `build.ps1` runs the fit check.
 
 The drones are round: their hull is a 64-corner circle of the radius of the first drone in `arena.json` without a gun (`drone`) or with one (`turret`). The game scales the one sprite to each drone's radius. The turret's barrel is drawn in code on top, so it can turn toward the ship; its sprite is the platform only.
 
@@ -75,6 +76,7 @@ What was learned so far:
 - With the models partly out of memory a render takes about a minute on the RTX 3060; try one seed per outline before the rest.
 - Render a few seeds of each candidate: one seed can leave part of the hull unpainted (the cut fails) or paint exhaust flames at the nose. For the gunship's prow hull (decision 0027) four seeds of two outlines gave the owner enough to pick from.
 - Z-Image Turbo runs at cfg 1, so there is no negative prompt: naming what to avoid draws it in. Describe only what should be there. The backdrop tended to a Milky Way band; the kept render is drawn at 45% brightness so it stays behind ships and HUD.
+- When the model leaves a gap in a design that is otherwise right, paint the gap in the raw render and cut again; asking the model to redraw the repaired picture added noise all over it. Say so in the decision, since a new render brings the gap back (decision 0061).
 
 ## Candidate outlines
 

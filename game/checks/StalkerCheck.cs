@@ -85,18 +85,22 @@ public partial class StalkerCheck : Node
     private async Task<bool> ThePauseMarksItOnlyInPlainSight(FightNode fight, CloakParameters cloak)
     {
         var overlay = _screen!.GetChild(0).GetNode<PauseOverlay>("Hud/Pause");
+        var cloaks = _screen.GetChild(0).GetNode<CloakLayer>("Cloaks");
         Places(fight, new CloakState(cloak.Seconds / 2));
         await PressPause();
         var whileCloaked = overlay.Marked.Count;
+        var hazes = cloaks.Drawn;
         var shown = overlay.Visible;
         CheckTools.SaveShot(_screen, "stalker-pause-cloaked");
         await PressPause();
         Places(fight, new CloakState(0, cloak.Recover));
         await PressPause();
         var inSight = overlay.Marked.Count;
+        var hazesInSight = cloaks.Drawn;
         CheckTools.SaveShot(_screen, "stalker-pause");
         await PressPause();
-        return CheckTools.Report(shown && whileCloaked == 0 && inSight == 1, $"The pause marks {whileCloaked} targets while the stalker is cloaked (expected 0) and {inSight} in plain sight (expected 1).");
+        return CheckTools.Report(hazes == 1 && hazesInSight == 0, $"Hazes drawn: {hazes} while it is cloaked (expected 1), {hazesInSight} in plain sight (expected 0).")
+            & CheckTools.Report(shown && whileCloaked == 0 && inSight == 1, $"The pause marks {whileCloaked} targets while the stalker is cloaked (expected 0) and {inSight} in plain sight (expected 1).");
     }
 
     private async Task<bool> ARoundBreaksItsCloak(FightNode fight, CloakParameters cloak)

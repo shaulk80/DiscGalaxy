@@ -42,7 +42,7 @@ The cut, for a one-shot: silence trimmed at the start (5 ms kept before the firs
 
 ## A new sound
 
-1. Give it an id in `game/data/sounds.json` and a place where Core reports it (`FightSounds`); a weapon's shot sound, a mine layer's, or a held beam's loop, needs no code: the weapon names it in `game/data/weapons.json` (`"sound"`, decisions 0036 to 0038). Nor does the shot or the wind-up of an enemy's mortar or launcher: its file in `game/data/enemies/` names them (`"sound"`, `"windUpSound"`, decision 0051); these must be `positional`.
+1. Give it an id in `game/data/sounds.json` and a place where Core reports it (`FightSounds`); a weapon's shot sound, a mine layer's, or a held beam's loop, needs no code: the weapon names it in `game/data/weapons.json` (`"sound"`, decisions 0036 to 0038). Nor do the shot and the wind-up of an enemy's weapon, its cloak (`"sound"`, `"offSound"`) or its teleport (`"sound"`, `"jumpSound"`): its file in `game/data/enemies/` names them (`"sound"`, `"windUpSound"`, decisions 0051 and 0061); these must be `positional`.
 2. Add it to `subjects.json`: models, prompt, render length, `keep` or `loop`. Start with Stable Audio 3 alone (`"models": ["stable-audio-3"]`), two prompts and four seeds (`"seeds": [1, 2, 3, 4]`): it renders in about a second, while LTX-2.5 can take minutes per candidate when the GPU is short of memory.
 3. `render -Only <id>`, `listen -Only <id>`, open `game/sounds/source/candidates/index.html`, pick. Only for a sound the owner calls "none good enough", add `ltx-2.5` to its models (or a new prompt), render and listen again for that sound alone.
 4. Set `pick`, then `keep -Only <id>` and `cut -Only <id>`; run the game once (or `godot --headless --path game --import`) so Godot writes the `.import` file.

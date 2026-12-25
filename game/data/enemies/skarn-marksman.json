@@ -32,6 +32,8 @@
     "assistSteerRate": 2.5
   },
   "gun": {
+    "sound": "marksman-shot",
+    "windUpSound": "marksman-wind-up",
     "range": 1500,
     "windUp": 1.2,
     "cooldown": 0.5,
@@ -52,8 +54,8 @@
         "clearance": 60,
         "series": 2,
         "quickRecharge": 0.2,
-        "sound": "mend-link",
-        "jumpSound": "strike"
+        "sound": "teleport-mark",
+        "jumpSound": "teleport-jump"
       },
       "onSuccess": "snipe"
     },

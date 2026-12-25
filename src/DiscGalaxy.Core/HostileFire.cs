@@ -36,7 +36,7 @@ public static class HostileFire
             {
                 var round = fresh with { Source = shot.Target.Source(ShipAttack.Gun), Shooter = index };
                 flying.Add(round);
-                fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage));
+                fired.Add(new FiredShot(round.Position, shot.Direction, WeaponKind.Cannon, index, round.Damage, Sound: shot.Target.ShotSound));
             }
             else if (shot.Shell is { } shell)
             {

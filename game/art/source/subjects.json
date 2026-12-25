@@ -46,6 +46,26 @@
       "prompt": "Turn the flat grey silhouette into a small robotic repair machine spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Solid gunmetal grey mechanical armor plates with panel lines and patches of orange corrosion cover the whole silhouette to its edges, the wide sides are thick armored shoulders with exposed cables and hydraulic pistons set into the plates. A large round glowing green repair lens in the middle with green circuit lines running from it across the armor to the shoulders, no cockpit, two small violet glowing engines at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
     },
     {
+      "id": "choir-minelayer",
+      "seed": 3111,
+      "prompt": "Turn the flat grey silhouette into a solemn alien temple ship that lays space mines seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Pale ivory white ceremonial armor plates with fine engraved gold trim and thin gold ribs cover the whole silhouette to its edges, with a few narrow inlays of deep blue stained glass. In the center of the hull is a round closed mine hatch: a flat dark bronze disc with an engraved ring, dull and unlit. Heavy side pods with round vents, no cockpit window, two small pale gold engine exhausts on the back edge. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "choir-verger",
+      "seed": 3201,
+      "prompt": "Turn the flat grey silhouette into a solemn alien temple guardian spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Pale ivory white ceremonial armor plates with fine engraved gold trim and thin gold ribs cover the whole silhouette to its edges, with a few narrow inlays of deep blue stained glass. A long narrow prow like the head of a staff ends in a smooth rounded plain dull bronze cap, unlit. A smooth domed plate with an engraved sun pattern in the middle, no cockpit window, two small pale gold engine exhausts at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "skarn-stalker",
+      "seed": 4121,
+      "prompt": "Turn the flat grey silhouette into a sleek predatory alien stealth fighter spacecraft seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Overlapping smooth plum purple chitin armor plates, like the shell of a beetle, with sharp pale bone colored edges cover the whole silhouette to its edges, with thin ice blue glowing seams between the rear plates. A sharp plain dark snout, unlit, two hooked side blades like the claws of a mantis, a ridged spine along the middle, no cockpit window, two narrow dim engine slits at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "skarn-marksman",
+      "seed": 4201,
+      "prompt": "Turn the flat grey silhouette into a predatory alien sniper spacecraft built around one very long rifle barrel seen exactly from above, top-down orthographic view, nose pointing right. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Overlapping smooth plum purple chitin armor plates, like the shell of a beetle, with sharp pale bone colored edges cover the whole silhouette to its edges, with thin ice blue glowing seams between the rear plates. The long narrow nose is a slender dark steel rifle barrel with ring bands, its tip plain and unlit. Curved side fins, a ridged spine behind the barrel, no cockpit window, two narrow dim engine slits at the back. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
       "id": "drone",
       "seed": 7707,
       "prompt": "Turn the flat grey disc into a round practice target drone seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the disc and paint nothing outside it. Bright orange and white segmented armor panels in a ring, thin panel lines, a round dark sensor eye with a small amber glow in the center. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."

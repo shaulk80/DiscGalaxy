@@ -9,6 +9,24 @@ namespace DiscGalaxy.Core.Tests;
 /// </summary>
 public class HostileMineFieldTests
 {
+    /// <summary>A hatch 10 px ahead of the center and 4 px to its right, turned with the hull; without one, the center.</summary>
+    [Theory]
+    [InlineData(true, 0, 10, 4)]
+    [InlineData(true, Math.PI / 2, -4, 10)]
+    [InlineData(false, Math.PI / 2, 0, 0)]
+    public void A_mine_is_laid_at_the_hatch_where_the_hull_glows(bool hatch, double heading, double x, double y)
+    {
+        var minelayer = TestEnemies.MinelayerAt(Vec2.Zero, heading, gun: new GunState(0, 0, 1, 0.05));
+        var layer = TestEnemies.Mines with { Muzzle = hatch ? new HullPoint(10, 4) : null };
+        var due = minelayer with { Kind = minelayer.Kind with { Layer = layer } };
+
+        var mine = due.Aimed(new ShipState(new Vec2(400, 0), Vec2.Zero, 0), 0.1).Mine!.Value;
+
+        Assert.Equal(x, mine.Position.X, 6);
+        Assert.Equal(y, mine.Position.Y, 6);
+        Assert.Equal(due.MuzzlePoint, mine.Position);
+    }
+
     private const double Step = 0.1;
 
     private static readonly ShipParameters Parameters = TestShipParameters.Default;

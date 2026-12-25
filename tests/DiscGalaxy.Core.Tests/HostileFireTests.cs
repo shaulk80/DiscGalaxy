@@ -142,6 +142,18 @@ public class HostileFireTests
         Assert.Equal(new FightCue(CueKind.Burst, new Vec2(0, 200), 1), Assert.Single(firing.Bursts));
     }
 
+    [Theory]
+    [InlineData("marksman-shot")]
+    [InlineData(null)]
+    public void A_round_is_reported_with_the_sound_its_gun_names(string? named)
+    {
+        var turret = Drone.Start(new DronePlacement(200, 0, 10, 20, Gun: TestGuns.Gun with { WindUp = 0.05, Sound = named }));
+
+        var firing = HostileFire.Step(AtOrigin, Vec2.Zero, [turret], [], Parameters, TestArenas.Open, Step);
+
+        Assert.Equal(named, Assert.Single(firing.Fired).Sound);
+    }
+
     [Fact]
     public void A_burst_is_cued_at_its_first_round_only()
     {

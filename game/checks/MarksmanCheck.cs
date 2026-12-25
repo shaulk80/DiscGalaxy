@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the Skarn marksman's fight (decision 0060), run headless by scripts/build.ps1: the arena is set up with that
 /// fight of fights.json, as the loadout screen's fight list does, and the ship waits at its start. The marksman must mark a
-/// spot, land on it, warn and hit the still ship; the mark, the landing and the hit must ask for their sounds. Then it is
+/// spot, land on it, warn and hit the still ship; the mark, the landing, the warning, the shot and the hit must ask for their sounds. Then it is
 /// put beside the ship with a mark of its own choice: a dart at the screen's edge must point to a mark out of view, none to
 /// one in view, and none in the tactical pause. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
@@ -50,13 +50,13 @@ public partial class MarksmanCheck : Node
         var pointers = check?.Fight.GetParent()?.GetNodeOrNull<TeleportPointers>(PointersPath);
         var kind = check?.Fight.State?.Targets is [Enemy enemy] ? enemy.Kind : null;
         var teleport = kind?.Phases.Select(phase => phase.Teleport).FirstOrDefault(part => part is not null);
-        if (check is null || pointers is null || kind?.Gun is not { } gun || teleport is not { Sound: { } sound, JumpSound: { } jumpSound })
+        if (check is null || pointers is null || kind?.Gun is not { WindUpSound: { } windUp, Sound: { } shot } gun || teleport is not { Sound: { } sound, JumpSound: { } jumpSound })
         {
-            return CheckTools.Report(false, $"The {MarksmanFight} fight must hold one enemy with a gun and a teleport that names its sounds, and the arena {PointersPath}.");
+            return CheckTools.Report(false, $"The {MarksmanFight} fight must hold one enemy with a gun and a teleport that name their sounds, and the arena {PointersPath}.");
         }
 
         return await ItLandsOnItsMarkAndHits(check.Fight, gun)
-            && check.Sounds.Report("its mark, its landing and its hit", sound, jumpSound, FightSounds.ShipHullHit)
+            && check.Sounds.Report("its mark, its landing, its shot and its hit", sound, jumpSound, windUp, shot, FightSounds.ShipHullHit)
             && await AMarkOutOfViewHasADart(check.Fight, teleport, pointers);
     }
 

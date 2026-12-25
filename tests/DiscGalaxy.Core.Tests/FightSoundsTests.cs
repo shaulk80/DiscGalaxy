@@ -44,6 +44,7 @@ public class FightSoundsTests
     [InlineData(WeaponKind.Cannon, null, "heavy-cannon", "heavy-cannon")]
     [InlineData(WeaponKind.Missile, null, "swarm-missile", "swarm-missile")]
     [InlineData(WeaponKind.Shell, null, "heavy-cannon", "heavy-cannon")]
+    [InlineData(WeaponKind.Cannon, 2, "marksman-shot", "marksman-shot")]
     [InlineData(WeaponKind.Shell, 2, "mortar-fire", "mortar-fire")]
     [InlineData(WeaponKind.Missile, 2, "rocket-launch", "rocket-launch")]
     public void A_shot_sounds_as_its_weapon_names_in_the_data(WeaponKind kind, int? shooter, string sound, string expected)
@@ -154,7 +155,7 @@ public class FightSoundsTests
     [InlineData(HitTarget.Shield, 0, false, WeaponKind.Cannon, FightSounds.ShieldHit)]
     [InlineData(HitTarget.Shield, 0, false, WeaponKind.Missile, FightSounds.ShieldHit)]
     [InlineData(HitTarget.Shield, 0, false, WeaponKind.Beam, null)]
-    [InlineData(HitTarget.Branch, null, false, WeaponKind.Cannon, FightSounds.ReflectHit)]
+    [InlineData(HitTarget.Branch, null, false, WeaponKind.Cannon, FightSounds.BranchReflect)]
     [InlineData(HitTarget.Branch, null, false, WeaponKind.Missile, FightSounds.ShieldHit)]
     [InlineData(HitTarget.Branch, null, false, WeaponKind.Beam, null)]
     [InlineData(HitTarget.Asteroid, null, false, WeaponKind.Cannon, null)]

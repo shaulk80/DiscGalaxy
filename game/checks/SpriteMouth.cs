@@ -5,30 +5,19 @@ using Godot;
 
 namespace DiscGalaxy.Game.Checks;
 
-/// <summary>Finds the dark mouth painted in the middle of a mortar's sprite, so a check can compare it with the muzzle in the data.</summary>
+/// <summary>Finds the dark mouth or hatch painted in the middle of the sprite of a mortar or a mine layer, so a check can compare it with the muzzle in the data.</summary>
 public static class SpriteMouth
 {
-    /// <summary>A pixel whose red, green and blue add up to less than this belongs to the mouth; the steel ring around it is brighter.</summary>
-    private const float DarkBelow = 0.43f;
+    /// <summary>A pixel darker than this share of the hull's median brightness belongs to the mouth; the ring around it is brighter, on a dark hull as on a pale one.</summary>
+    private const float DarkShare = 0.6f;
 
     private static readonly Vector2I[] Neighbors = [Vector2I.Up, Vector2I.Down, Vector2I.Left, Vector2I.Right];
 
-    /// <summary>The middle of the mouth in the hull's frame (nose along +X); null when the sprite is missing or its middle is not dark.</summary>
+    /// <summary>The middle of the mouth in the hull's frame (nose along +X); null when its middle is not dark.</summary>
     /// <param name="hull">The hull outline the sprite was cut to.</param>
-    public static Vector2? Center(string spriteId, Polygon hull)
+    public static Vector2? Center(Image image, Polygon hull)
     {
-        var image = ArtSprites.Sprite(spriteId)?.GetImage();
-        if (image is null)
-        {
-            return null;
-        }
-
-        if (image.IsCompressed())
-        {
-            image.Decompress();
-        }
-
-        var mouth = DarkAround(image, image.GetSize() / 2);
+        var mouth = DarkAround(image, image.GetSize() / 2, MedianBrightness(image) * DarkShare);
         if (mouth.Count == 0)
         {
             return null;
@@ -41,14 +30,14 @@ public static class SpriteMouth
     }
 
     /// <summary>The dark pixels joined to the start; empty when the start is not dark.</summary>
-    private static HashSet<Vector2I> DarkAround(Image image, Vector2I start)
+    private static HashSet<Vector2I> DarkAround(Image image, Vector2I start, float darkBelow)
     {
         var area = new Rect2I(Vector2I.Zero, image.GetSize());
         var found = new HashSet<Vector2I>();
         var open = new Stack<Vector2I>([start]);
         while (open.TryPop(out var pixel))
         {
-            if (!area.HasPoint(pixel) || !IsDark(image.GetPixelv(pixel)) || !found.Add(pixel))
+            if (!area.HasPoint(pixel) || Brightness(image.GetPixelv(pixel)) >= darkBelow || !found.Add(pixel))
             {
                 continue;
             }
@@ -62,8 +51,28 @@ public static class SpriteMouth
         return found;
     }
 
-    private static bool IsDark(Color color)
+    /// <summary>The median over the painted pixels, those that are not clear.</summary>
+    private static float MedianBrightness(Image image)
     {
-        return color.R + color.G + color.B < DarkBelow;
+        var painted = new List<float>();
+        for (var y = 0; y < image.GetHeight(); y++)
+        {
+            for (var x = 0; x < image.GetWidth(); x++)
+            {
+                var color = image.GetPixel(x, y);
+                if (color.A > 0.5f)
+                {
+                    painted.Add(Brightness(color));
+                }
+            }
+        }
+
+        painted.Sort();
+        return painted.Count == 0 ? 0 : painted[painted.Count / 2];
+    }
+
+    private static float Brightness(Color color)
+    {
+        return color.R + color.G + color.B;
     }
 }

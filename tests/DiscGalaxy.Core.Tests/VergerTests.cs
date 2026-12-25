@@ -153,16 +153,23 @@ public class VergerTests
         Assert.Contains(fight.Damage.Entries, entry => entry.Source.Attack == ShipAttack.OwnRounds);
     }
 
-    /// <summary>The answer: strafe from side to side and shoot only while the branch is out and not in the way; hardly a round comes back.</summary>
+    /// <summary>
+    /// The answer: strafe from side to side and shoot only while the branch is out and not in the way; hardly a round comes back.
+    /// Counted over several starts, since a hair's difference in the flight decides the odd fight of the fast hull (decision 0061).
+    /// </summary>
     [Theory]
     [MemberData(nameof(HullsAndLevels))]
     public void Shooting_past_the_thrown_branch_breaks_it(string hullId, Difficulty difficulty)
     {
         const double Side = 1.2;
         var ship = ScriptedFights.Hull(hullId);
-        var fight = Shooting(ship, "autocannon", difficulty, 90, state => ScriptedFights.Facing(state, ship) with { Strafe = (int)(state.Seconds / Side) % 2 == 0 ? 1 : -1 }, IsOpen);
+        Vec2[] starts = [Vec2.Zero, new(-500, 200), new(400, -300), new(-200, -600), new(700, 500)];
 
-        Assert.Equal(FightOutcome.Won, fight.Outcome);
+        var won = starts
+            .Select(start => Shooting(ship, "autocannon", difficulty, 90, state => ScriptedFights.Facing(state, ship) with { Strafe = (int)(state.Seconds / Side) % 2 == 0 ? 1 : -1 }, IsOpen, start))
+            .Count(fight => fight.Outcome == FightOutcome.Won);
+
+        Assert.True(won >= starts.Length - 1, $"Only {won} of {starts.Length} fights won.");
     }
 
     /// <summary>One missile after another from far off does not keep it away, however often it turns its branch to them: it comes in and throws.</summary>

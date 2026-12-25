@@ -43,13 +43,13 @@ public partial class MinelayerCheck : Node
     private async Task<bool> RunSteps()
     {
         var check = await HullCheckFight.Start(this, _screen!, CheckTools.BalancedHull, fightId: MinelayerFight);
-        if (check?.Fight.State?.Targets is not [Enemy { Kind.Layer: { } layer }])
+        if (check?.Fight.State?.Targets is not [Enemy { Kind.Layer: { WindUpSound: { } windUp, Sound: { } sound } layer }])
         {
-            return CheckTools.Report(false, $"The {MinelayerFight} fight must hold one enemy with a mine layer.");
+            return CheckTools.Report(false, $"The {MinelayerFight} fight must hold one enemy with a mine layer that names its sounds.");
         }
 
         return await ItsMinesCreepToTheStillShip(check.Fight, layer)
-            && check.Sounds.Report("its wind-up, mines and blasts", FightSounds.WindUp, FightSounds.Mine, FightSounds.Blast, FightSounds.ShipHullHit)
+            && check.Sounds.Report("its wind-up, mines and blasts", windUp, sound, FightSounds.Blast, FightSounds.ShipHullHit)
             && await ARoundShootsAMine(check.Fight, layer)
             && await AMineLaidBesideTheShipGoesOffAtOnce(check.Fight, layer);
     }

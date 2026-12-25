@@ -42,6 +42,9 @@ public interface ITarget
     /// <summary>The id of the sound its signal makes, when its weapon names one (<see cref="IFiringCycle.WindUpSound"/>); null for the sound of its weight.</summary>
     string? WindUpSound => null;
 
+    /// <summary>The id of the sound each of its shots makes, when its weapon names one (<see cref="IFiringCycle.Sound"/>); null for the sound of its kind and weight.</summary>
+    string? ShotSound => null;
+
     /// <summary>Hull left, 0 to 1.</summary>
     double Condition { get; }
 
