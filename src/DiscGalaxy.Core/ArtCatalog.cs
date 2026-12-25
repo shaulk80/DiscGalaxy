@@ -10,7 +10,8 @@ namespace DiscGalaxy.Core;
 /// <param name="HostileMine">hostile-mine.json: a target's mine and its trigger ring.</param>
 /// <param name="HostileBranch">hostile-branch.json: a target's spinning thrown branch.</param>
 /// <param name="Cloak">cloak.json: the shimmer of a cloaked enemy.</param>
-public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink, HostileMineLook HostileMine, HostileBranchLook HostileBranch, CloakLook Cloak)
+/// <param name="Teleport">teleport.json: the mark of a teleport and its flashes.</param>
+public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink, HostileMineLook HostileMine, HostileBranchLook HostileBranch, CloakLook Cloak, TeleportLook Teleport)
 {
     private const string ColorsFile = "colors.json";
 
@@ -24,7 +25,9 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
 
     private const string CloakFile = "cloak.json";
 
-    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile, HostileMineFile, HostileBranchFile, CloakFile];
+    private const string TeleportFile = "teleport.json";
+
+    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile, HostileMineFile, HostileBranchFile, CloakFile, TeleportFile];
 
     /// <param name="files">Every file of the folder, in any order; one that no effect reads is refused, so a misspelled name does not go unnoticed.</param>
     public static Result<ArtCatalog> Parse(IReadOnlyList<DataFile> files)
@@ -41,12 +44,13 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
         var hostileMine = ParseFile<HostileMineLook>(files, HostileMineFile, data => data.Error());
         var hostileBranch = ParseFile<HostileBranchLook>(files, HostileBranchFile, data => data.Error());
         var cloak = ParseFile<CloakLook>(files, CloakFile, data => data.Error());
-        if (colors.Value is null || mortar.Value is null || mendLink.Value is null || hostileMine.Value is null || hostileBranch.Value is null || cloak.Value is null)
+        var teleport = ParseFile<TeleportLook>(files, TeleportFile, data => data.Error());
+        if (colors.Value is null || mortar.Value is null || mendLink.Value is null || hostileMine.Value is null || hostileBranch.Value is null || cloak.Value is null || teleport.Value is null)
         {
-            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? hostileMine.Error ?? hostileBranch.Error ?? cloak.Error ?? "Art data did not load.");
+            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? hostileMine.Error ?? hostileBranch.Error ?? cloak.Error ?? teleport.Error ?? "Art data did not load.");
         }
 
-        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value, hostileMine.Value, hostileBranch.Value, cloak.Value));
+        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value, hostileMine.Value, hostileBranch.Value, cloak.Value, teleport.Value));
     }
 
     private static Result<T> ParseFile<T>(IReadOnlyList<DataFile> files, string name, Func<T, string?> error)

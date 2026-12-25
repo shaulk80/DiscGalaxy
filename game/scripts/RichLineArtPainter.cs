@@ -144,6 +144,16 @@ public abstract class RichLineArtPainter : LineArtPainter
         CloakArt.DrawFlash(canvas, outline, flash);
     }
 
+    public override void DrawTeleportMark(CanvasItem canvas, TeleportMark mark)
+    {
+        TeleportArt.DrawMark(canvas, mark);
+    }
+
+    public override void DrawTeleportFlash(CanvasItem canvas, FadingMark flash)
+    {
+        TeleportArt.DrawFlash(canvas, flash);
+    }
+
     public override void DrawShell(CanvasItem canvas, Shell shell)
     {
         ShellArt.Draw(canvas, shell);

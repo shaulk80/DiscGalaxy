@@ -23,7 +23,8 @@ public sealed record ArenaNodes(
     PauseOverlay Pause,
     GiveUpPrompt GiveUp,
     PortalPointer Portal,
-    MissilePointers Missiles)
+    MissilePointers Missiles,
+    TeleportPointers Teleports)
 {
     public static Result<ArenaNodes> Find(Node root)
     {
@@ -46,7 +47,8 @@ public sealed record ArenaNodes(
             Get<PauseOverlay>(root, "Hud/Pause", missing),
             Get<GiveUpPrompt>(root, "Hud/GiveUp", missing),
             Get<PortalPointer>(root, "Hud/Portal", missing),
-            Get<MissilePointers>(root, "Hud/Missiles", missing));
+            Get<MissilePointers>(root, "Hud/Missiles", missing),
+            Get<TeleportPointers>(root, "Hud/Teleports", missing));
         if (missing.Count > 0)
         {
             return Result<ArenaNodes>.Fail($"Arena scene is missing nodes: {string.Join(", ", missing)}.");

@@ -11,7 +11,7 @@ namespace DiscGalaxy.Game;
 /// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
 /// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
 /// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
-/// one, the portal when the ship jumps out through it.
+/// one, the portal when the ship jumps out through it, and an enemy's teleport where it left and where it lands, on its marked spot.
 /// </summary>
 public partial class CombatView : Node2D
 {
@@ -28,6 +28,8 @@ public partial class CombatView : Node2D
     private IReadOnlyList<int> _lockPreview = [];
 
     private List<PickupFlash> _pickupFlashes = [];
+
+    private List<FadingMark> _teleportFlashes = [];
 
     /// <summary>Seconds since the ship jumped out through the portal; null before the jump and once its flash is gone.</summary>
     private double? _jumpAge;
@@ -100,6 +102,11 @@ public partial class CombatView : Node2D
             _pickupFlashes.Add(new PickupFlash(taken.Position.ToGodot(), radius, taken.Kind, 0));
         }
 
+        foreach (var cue in step.Cues.Where(cue => cue.Kind is CueKind.TeleportOut or CueKind.TeleportIn))
+        {
+            AddTeleportFlash(cue, step.Fight.Targets);
+        }
+
         if (step.Cues.Any(cue => cue.Kind == CueKind.PortalJump))
         {
             _jumpAge = 0;
@@ -112,7 +119,7 @@ public partial class CombatView : Node2D
     {
         _clock += delta;
         var pulsing = _fight is { Pickups.Count: > 0 } or { Portal: not null };
-        if (_effects.IsEmpty && _shots.IsEmpty && _pickupFlashes.Count == 0 && !pulsing)
+        if (_effects.IsEmpty && _shots.IsEmpty && _pickupFlashes.Count == 0 && _teleportFlashes.Count == 0 && !pulsing)
         {
             return;
         }
@@ -125,6 +132,7 @@ public partial class CombatView : Node2D
         _effects.Advance(delta);
         _shots.Advance(delta);
         _pickupFlashes = [.. _pickupFlashes.Select(flash => flash with { Age = flash.Age + delta }).Where(flash => flash.Age < PickupArt.FlashSeconds)];
+        _teleportFlashes = [.. _teleportFlashes.Select(flash => flash with { Age = flash.Age + delta }).Where(flash => flash.Progress < 1)];
         QueueRedraw();
     }
 
@@ -153,6 +161,16 @@ public partial class CombatView : Node2D
             _painter.DrawMortarMark(this, shell);
         }
 
+        foreach (var mark in TeleportMark.Of(_fight.Targets))
+        {
+            _painter.DrawTeleportMark(this, mark);
+        }
+
+        foreach (var flash in _teleportFlashes)
+        {
+            _painter.DrawTeleportFlash(this, flash);
+        }
+
         DrawTargets(_fight);
         DrawShots(_fight);
         foreach (var shell in _fight.HostileShells)
@@ -179,6 +197,15 @@ public partial class CombatView : Node2D
         foreach (var blast in _effects.Blasts)
         {
             _painter.DrawBlast(this, blast);
+        }
+    }
+
+    /// <summary>A flash as wide as the target that left the cue's place or landed there.</summary>
+    private void AddTeleportFlash(FightCue cue, IReadOnlyList<ITarget> targets)
+    {
+        if (cue.Source is { } index && index < targets.Count)
+        {
+            _teleportFlashes.Add(new FadingMark(cue.Position.ToGodot(), (float)targets[index].Shape.Radius, 0, ArtStore.Current.Teleport.FlashSeconds));
         }
     }
 

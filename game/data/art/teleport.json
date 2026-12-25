@@ -1,0 +1,13 @@
+{
+  "color": [0.6, 0.85, 1.3],
+  "fill": 0.06,
+  "ringWidth": 2,
+  "ringStrengthAtStart": 0.35,
+  "ringStrengthAtLanding": 1,
+  "closingReach": 3.5,
+  "closingWidth": 2.5,
+  "closingStrength": 0.8,
+  "flashReach": 2.2,
+  "flashStrength": 0.9,
+  "flashSeconds": 0.4
+}

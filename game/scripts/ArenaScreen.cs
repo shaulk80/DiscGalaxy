@@ -113,6 +113,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             var pointing = state.Outcome is null && !state.Paused;
             _nodes.Portal.Show(state.Portal, pointing);
             _nodes.Missiles.Show(state, pointing);
+            _nodes.Teleports.Show(state, pointing);
             WatchOutcome(state.Outcome, delta);
         }
     }
