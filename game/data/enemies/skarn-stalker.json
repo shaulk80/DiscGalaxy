@@ -1,0 +1,73 @@
+{
+  "id": "skarn-stalker",
+  "name": "Skarn stalker",
+  "hull": [
+    { "x": 46, "y": 0 },
+    { "x": 22, "y": -10 },
+    { "x": 10, "y": -17 },
+    { "x": 24, "y": -29 },
+    { "x": -4, "y": -33 },
+    { "x": -32, "y": -21 },
+    { "x": -24, "y": -8 },
+    { "x": -38, "y": 0 },
+    { "x": -24, "y": 8 },
+    { "x": -32, "y": 21 },
+    { "x": -4, "y": 33 },
+    { "x": 24, "y": 29 },
+    { "x": 10, "y": 17 },
+    { "x": 22, "y": 10 }
+  ],
+  "hullPoints": 130,
+  "flight": {
+    "acceleration": 800,
+    "brakeDeceleration": 700,
+    "strafeAcceleration": 400,
+    "maxSpeed": 620,
+    "turnRate": 3.5,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "gun": {
+    "range": 550,
+    "windUp": 0.8,
+    "cooldown": 1.0,
+    "damage": 8,
+    "roundSpeed": 900,
+    "shots": 5,
+    "shotInterval": 0.08,
+    "aimLine": 550
+  },
+  "cloak": {
+    "seconds": 4,
+    "recover": 6,
+    "settle": 0.6,
+    "speed": 860,
+    "sound": "mend-link",
+    "offSound": "raider-signal"
+  },
+  "phases": [
+    {
+      "name": "ambush",
+      "ambush": {
+        "distance": 450,
+        "cloakRange": 650,
+        "stalkSeconds": 2,
+        "strikeDistance": 320,
+        "lead": 0.8,
+        "fireCone": 0.15,
+        "steady": 0.2,
+        "clearance": 60
+      }
+    }
+  ],
+  "levels": {
+    "normal": {
+      "cloak": { "recover": 5, "evade": { "missileReaction": 0.6, "hullLost": 35, "cooldown": 8 } }
+    },
+    "hard": {
+      "cloak": { "recover": 4, "evade": { "missileReaction": 0.3, "hullLost": 25, "cooldown": 6 } }
+    }
+  }
+}

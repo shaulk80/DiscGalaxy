@@ -397,6 +397,8 @@ try {
     Invoke-Godot 'minelayer check' @('--headless', '--path', 'game', 'res://checks/MinelayerCheck.tscn')
     # Sets up the verger's fight: it throws its branch at the still ship and has it back; the raised shield takes a hit; an asteroid sends the branch home early; between throws the branch sends a round back and destroys a missile.
     Invoke-Godot 'verger check' @('--headless', '--path', 'game', 'res://checks/VergerCheck.tscn')
+    # Sets up the stalker's fight: it cloaks, shows itself before its burst and hits the still ship; the pause does not mark it while it is cloaked; a round breaks its cloak.
+    Invoke-Godot 'stalker check' @('--headless', '--path', 'game', 'res://checks/StalkerCheck.tscn')
     # Sets up the menders' pair: one mends the other through a link, and a hit on it cuts the link.
     Invoke-Godot 'mender check' @('--headless', '--path', 'game', 'res://checks/MenderCheck.tscn')
     # Sets up the war party (gunship, raider, pirates), then the siege party (mortar, rocket boat, menders): all fly, at least two kinds hurt the still ship; the pirates gather without waiting out a regroup and never stack.

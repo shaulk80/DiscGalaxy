@@ -51,10 +51,10 @@ public class SoundCatalogTests
     }
 
     [Fact]
-    public void The_game_data_file_has_every_sound_an_enemys_weapon_names_heard_from_where_it_is()
+    public void The_game_data_file_has_every_sound_an_enemys_weapon_or_cloak_names_heard_from_where_it_is()
     {
         var catalog = GameDataFiles.Read("sounds.json", SoundCatalog.Parse);
-        var named = GameDataFiles.Enemies().Enemies.SelectMany(kind => new[] { kind.FiringCycle?.Sound, kind.FiringCycle?.WindUpSound }).OfType<string>().ToList();
+        var named = GameDataFiles.Enemies().Enemies.SelectMany(kind => new[] { kind.FiringCycle?.Sound, kind.FiringCycle?.WindUpSound, kind.Cloak?.Sound, kind.Cloak?.OffSound }).OfType<string>().ToList();
 
         Assert.NotEmpty(named);
         Assert.All(named, id => Assert.True(catalog.Find(id) is { Loop: false, Positional: true }, $"'{id}' must be in the sound data, positional and not loop."));

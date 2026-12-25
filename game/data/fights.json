@@ -58,6 +58,13 @@
       ]
     },
     {
+      "id": "skarn-stalker",
+      "name": "Skarn stalker",
+      "enemies": [
+        { "enemy": "skarn-stalker", "x": 1250, "y": -600 }
+      ]
+    },
+    {
       "id": "gunship-escort",
       "name": "Gunship and pirates",
       "enemies": [
