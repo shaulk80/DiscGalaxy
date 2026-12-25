@@ -5,8 +5,6 @@ namespace DiscGalaxy.Core.Tests;
 /// <summary>The game's Choir verger against the game's hulls, with the values of game/data (decision 0058).</summary>
 public class VergerTests
 {
-    private const double Step = 1.0 / 60;
-
     private const string Id = "choir-verger";
 
     /// <summary>Seconds a pilot needs to see that the line stays where it is before the ship starts aside.</summary>
@@ -14,44 +12,19 @@ public class VergerTests
 
     public static TheoryData<string, Difficulty> HullsAndLevels()
     {
-        var data = new TheoryData<string, Difficulty>();
-        foreach (var hull in GameDataFiles.Hulls().Hulls)
-        {
-            foreach (var difficulty in Enum.GetValues<Difficulty>())
-            {
-                data.Add(hull.Id, difficulty);
-            }
-        }
-
-        return data;
-    }
-
-    private static ShipParameters Hull(string id)
-    {
-        return GameDataFiles.Hulls().Hulls.Single(hull => hull.Id == id);
+        return ScriptedFights.HullsAndLevels();
     }
 
     private static EnemyKind VergerAt(Difficulty difficulty)
     {
-        return GameDataFiles.Enemies().At(difficulty).Value!.Find(Id)!;
+        return ScriptedFights.EnemyAt(Id, difficulty);
     }
 
     /// <summary>The verger's own fight for some seconds, with the ship holding its fire; gives every step.</summary>
     /// <param name="start">Where the ship lies at first; the middle of the arena when left out.</param>
     private static List<FightStep> Flown(ShipParameters ship, Difficulty difficulty, double seconds, Func<Fight, ShipInput> input, Vec2 start = default)
     {
-        var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Id == Id);
-        var arena = GameDataFiles.Arena();
-        var fight = Fight.Start(ship, [GameDataFiles.Weapons().Weapons[0]], plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!);
-        fight = fight with { Ship = fight.Ship with { Motion = fight.Ship.Motion with { Position = start } } };
-        var steps = new List<FightStep>();
-        while (fight.Seconds < seconds && fight.Outcome is null)
-        {
-            steps.Add(fight.Step(input(fight), WeaponInput.None, ship, arena, Step));
-            fight = steps[^1].Fight;
-        }
-
-        return steps;
+        return ScriptedFights.Flown(Id, ship, difficulty, seconds, input, start: start);
     }
 
     /// <summary>Staying still is no answer, and the way back hurts it too: more hits than throws.</summary>
@@ -59,7 +32,7 @@ public class VergerTests
     [MemberData(nameof(HullsAndLevels))]
     public void It_breaks_a_still_ship_and_hits_it_on_the_way_back_too(string hullId, Difficulty difficulty)
     {
-        var steps = Flown(Hull(hullId), difficulty, 60, _ => ShipInput.None);
+        var steps = Flown(ScriptedFights.Hull(hullId), difficulty, 60, _ => ShipInput.None);
 
         var fight = steps[^1].Fight;
         Assert.Equal(FightOutcome.Lost, fight.Outcome);
@@ -75,7 +48,7 @@ public class VergerTests
     [MemberData(nameof(HullsAndLevels))]
     public void Every_hull_can_leave_the_line_in_time(string hullId, Difficulty difficulty)
     {
-        var ship = Hull(hullId);
+        var ship = ScriptedFights.Hull(hullId);
         var dash = ship.Dash.Speed * ship.Dash.Seconds;
         var kind = VergerAt(difficulty);
         var thrower = kind.Thrower!;
@@ -108,7 +81,7 @@ public class VergerTests
     public void It_keeps_throwing_at_a_ship_that_stays_at_point_blank(string hullId, Difficulty difficulty)
     {
         const double Seconds = 40;
-        var ship = Hull(hullId) with { HullPoints = 10_000 };
+        var ship = ScriptedFights.Hull(hullId) with { HullPoints = 10_000 };
         var cycle = VergerAt(difficulty).Thrower!;
 
         var throws = Flown(ship, difficulty, Seconds, fight => Chasing(fight, ship)).Count(step => step.Fired.Count > 0);
@@ -159,19 +132,11 @@ public class VergerTests
         var toVerger = verger.Position - motion.Position;
         var closing = (motion.Velocity - verger.Velocity).Dot(toVerger) / toVerger.Length;
         var follows = toVerger.Length > Hold && closing < MaxClosing;
-        return Facing(fight, ship) with
+        return ScriptedFights.Facing(fight, ship) with
         {
             Thrust = follows ? 1 : 0,
             Brake = follows ? 0 : 1,
         };
-    }
-
-    /// <summary>Turning its nose onto the verger.</summary>
-    private static ShipInput Facing(Fight fight, ShipParameters ship)
-    {
-        var motion = fight.Ship.Motion;
-        var gap = Math.IEEERemainder((fight.Targets[0].Position - motion.Position).Angle - motion.Heading, Math.Tau);
-        return ShipInput.None with { Turn = Math.Clamp(gap / (ship.TurnRate * Step), -1, 1) };
     }
 
     /// <summary>
@@ -182,7 +147,7 @@ public class VergerTests
     [MemberData(nameof(HullsAndLevels))]
     public void Lying_still_and_shooting_loses(string hullId, Difficulty difficulty)
     {
-        var fight = Shooting(Hull(hullId), "autocannon", difficulty, 60, _ => ShipInput.None, _ => true);
+        var fight = Shooting(ScriptedFights.Hull(hullId), "autocannon", difficulty, 60, _ => ShipInput.None, _ => true);
 
         Assert.Equal(FightOutcome.Lost, fight.Outcome);
         Assert.Contains(fight.Damage.Entries, entry => entry.Source.Attack == ShipAttack.OwnRounds);
@@ -194,8 +159,8 @@ public class VergerTests
     public void Shooting_past_the_thrown_branch_breaks_it(string hullId, Difficulty difficulty)
     {
         const double Side = 1.2;
-        var ship = Hull(hullId);
-        var fight = Shooting(ship, "autocannon", difficulty, 90, state => Facing(state, ship) with { Strafe = (int)(state.Seconds / Side) % 2 == 0 ? 1 : -1 }, IsOpen);
+        var ship = ScriptedFights.Hull(hullId);
+        var fight = Shooting(ship, "autocannon", difficulty, 90, state => ScriptedFights.Facing(state, ship) with { Strafe = (int)(state.Seconds / Side) % 2 == 0 ? 1 : -1 }, IsOpen);
 
         Assert.Equal(FightOutcome.Won, fight.Outcome);
     }
@@ -225,18 +190,7 @@ public class VergerTests
     /// <param name="start">Where the ship lies at first; the middle of the arena when left out.</param>
     private static Fight Shooting(ShipParameters ship, string weaponId, Difficulty difficulty, double seconds, Func<Fight, ShipInput> input, Func<Fight, bool> fires, Vec2 start = default)
     {
-        var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Id == Id);
-        var arena = GameDataFiles.Arena();
-        var weapons = GameDataFiles.Weapons().Arm(ship, ship.StartingWeapons).Value!;
-        var fight = Fight.Start(ship, weapons, plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!)
-            .SelectSlot(weapons.Index().First(weapon => weapon.Item.Id == weaponId).Index);
-        fight = fight with { Ship = fight.Ship with { Motion = fight.Ship.Motion with { Position = start } } };
-        while (fight.Seconds < seconds && fight.Outcome is null)
-        {
-            fight = fight.Step(input(fight), new WeaponInput(fires(fight), Lead(fight)), ship, arena, Step).Fight;
-        }
-
-        return fight;
+        return ScriptedFights.Flown(Id, ship, difficulty, seconds, input, fight => fires(fight) ? ScriptedFights.Lead(fight) : null, weaponId, start)[^1].Fight;
     }
 
     private static bool IsOpen(Fight fight)
@@ -245,22 +199,6 @@ public class VergerTests
         var line = new Segment(fight.Ship.Motion.Position, fight.Targets[0].Position);
         return fight.HostileBranches.Count > 0
             && BranchScreen.Of(fight.Targets, fight.HostileBranches).All(branch => (branch with { Shape = branch.Shape with { Radius = branch.Shape.Radius + Margin } }).MeetsAt(line) is null);
-    }
-
-    /// <summary>Where a round of the autocannon meets the verger when both fly straight on.</summary>
-    private static Vec2 Lead(Fight fight)
-    {
-        const double RoundSpeed = 1100;
-        var target = fight.Targets[0];
-        var drift = target.Velocity - fight.Ship.Motion.Velocity;
-        var aim = target.Position;
-        // The flight time depends on how far away the meeting point is, so each round corrects the last.
-        for (var round = 0; round < 4; round++)
-        {
-            aim = target.Position + (drift * ((aim - fight.Ship.Motion.Position).Length / RoundSpeed));
-        }
-
-        return aim;
     }
 
     /// <summary>What warns the pilot and what a hit costs is the same at every level: of the throw, only the time between throws differs.</summary>
