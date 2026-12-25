@@ -29,6 +29,8 @@
     "assistSteerRate": 2.5
   },
   "layer": {
+    "sound": "hostile-mine",
+    "windUpSound": "mine-wind-up",
     "range": 900,
     "windUp": 0.5,
     "cooldown": 1.6,

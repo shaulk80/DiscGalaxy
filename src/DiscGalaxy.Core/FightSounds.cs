@@ -51,8 +51,11 @@ public static class FightSounds
     /// <summary>The ship's Reflect raising its reflecting shield.</summary>
     public const string Reflect = "reflect";
 
-    /// <summary>A hostile round bouncing off the ship's reflecting shield, back at its shooter; or the ship's own off a target's branch.</summary>
+    /// <summary>A hostile round bouncing off the ship's reflecting shield, back at its shooter.</summary>
     public const string ReflectHit = "reflect-hit";
+
+    /// <summary>The ship's own round bouncing off a target's branch, back at the ship (decision 0058).</summary>
+    public const string BranchReflect = "branch-reflect";
 
     /// <summary>A round or missile on a target's hull.</summary>
     public const string Hit = "hit";
@@ -104,7 +107,7 @@ public static class FightSounds
     /// <summary>The ids <see cref="Of"/> asks for, for the data to be checked against.</summary>
     public static readonly IReadOnlyList<string> Ids =
     [
-        Autocannon, Missile, Mine, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, Hit, ShieldHit, Kill, Strike,
+        Autocannon, Missile, Mine, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, BranchReflect, Hit, ShieldHit, Kill, Strike,
         WindUp, HeavyWindUp, RaiderSignal, MendLink, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
         PortalOpen, PortalCharge, PortalJump,
     ];
@@ -209,14 +212,14 @@ public static class FightSounds
 
     /// <summary>
     /// A break-up for the hit that broke a target; a hit for a round, missile or pulse on its hull or its shield; nothing
-    /// for an asteroid, the wall or a held beam's step. A target's branch sounds as Reflect when it sends a round back, and
-    /// as a shield when it stops anything else.
+    /// for an asteroid, the wall or a held beam's step. A target's branch has a sound of its own when it sends a round
+    /// back, a warning to the pilot, and sounds as a shield when it stops anything else.
     /// </summary>
     private static string? TargetHitSound(ShotHit hit)
     {
         if (hit.Target == HitTarget.Branch && !hit.IsBurn)
         {
-            return hit.Weapon == WeaponKind.Cannon ? ReflectHit : ShieldHit;
+            return hit.Weapon == WeaponKind.Cannon ? BranchReflect : ShieldHit;
         }
 
         if (hit.TargetIndex is null)

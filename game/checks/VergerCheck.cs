@@ -58,7 +58,7 @@ public partial class VergerCheck : Node
             && await AnAsteroidSendsTheBranchHome(check.Fight)
             && await TheHeldBranchSendsARoundBack(check.Fight)
             && await TheHeldBranchDestroysAMissile(check.Fight)
-            && check.Sounds.Report("a round and a missile on its branch", FightSounds.ReflectHit, FightSounds.ShieldHit);
+            && check.Sounds.Report("a round and a missile on its branch", FightSounds.BranchReflect, FightSounds.ShieldHit);
     }
 
     private async Task<bool> ItThrowsAtTheStillShip(FightNode fight, ThrowerParameters thrower)

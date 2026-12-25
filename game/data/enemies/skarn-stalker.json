@@ -44,8 +44,8 @@
     "recover": 6,
     "settle": 0.6,
     "speed": 860,
-    "sound": "mend-link",
-    "offSound": "raider-signal"
+    "sound": "cloak-on",
+    "offSound": "cloak-off"
   },
   "phases": [
     {

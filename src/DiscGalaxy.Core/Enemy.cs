@@ -51,6 +51,8 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public string? WindUpSound => Kind.FiringCycle?.WindUpSound;
 
+    public string? ShotSound => Kind.FiringCycle?.Sound;
+
     /// <summary>The phase it is in (<see cref="Phase"/>).</summary>
     public EnemyPhase CurrentPhase => Kind.Phases[Phase.Index];
 

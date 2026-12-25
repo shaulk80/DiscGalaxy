@@ -31,8 +31,8 @@
     "assistSteerRate": 2.5
   },
   "thrower": {
-    "sound": "rocket-launch",
-    "windUpSound": "heavy-wind-up",
+    "sound": "branch-throw",
+    "windUpSound": "branch-wind-up",
     "range": 600,
     "windUp": 0.8,
     "steady": 0.4,

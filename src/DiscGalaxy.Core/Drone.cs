@@ -28,6 +28,10 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
 
     public double? ShotDamage => Placement.Gun?.Damage;
 
+    public string? WindUpSound => Placement.Gun?.WindUpSound;
+
+    public string? ShotSound => Placement.Gun?.Sound;
+
     /// <summary>One step of a turret's gun: within range it winds up, then fires one round at where the ship is.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {

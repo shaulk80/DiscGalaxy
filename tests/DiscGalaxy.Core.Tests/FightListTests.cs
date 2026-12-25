@@ -206,6 +206,8 @@ public class FightListTests
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"frontShield\": { \"halfAngle\": 3.2 }", "'frontShield.halfAngle' must be less than pi.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"mass\": 0", "'mass' must be a positive number.")]
     [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"aimLine\": -5", "'gun.aimLine' must be a positive number.")]
+    [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"sound\": \"\"", "'gun.sound' must be a text.")]
+    [InlineData("\"shotInterval\": 0.1", "\"shotInterval\": 0.1, \"windUpSound\": \"\"", "'gun.windUpSound' must be a text.")]
     [InlineData("\"gun\": { \"range\": 500, \"windUp\": 0.5, \"cooldown\": 2, \"damage\": 5, \"roundSpeed\": 500, \"shots\": 3, \"shotInterval\": 0.1 },", "", "'gun' must be an object.")]
     [InlineData("\"phases\": [", "\"phases\": [ { \"name\": \"a\", \"signal\": { \"seconds\": 1, \"aimLine\": 400 } } ], \"other\": [", "'gun' must be left out: no phase fires it.")]
     [InlineData("\"hullPoints\": 20", "\"hullPoints\": 20, \"repair\": { \"delay\": 1, \"perSecond\": 1, \"share\": 2 }", "'repair.share' must be a number from 0 to 1.")]
