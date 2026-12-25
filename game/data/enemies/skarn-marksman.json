@@ -1,0 +1,85 @@
+{
+  "id": "skarn-marksman",
+  "name": "Skarn marksman",
+  "hull": [
+    { "x": 56, "y": 0 },
+    { "x": 54, "y": -3 },
+    { "x": 18, "y": -7 },
+    { "x": 8, "y": -16 },
+    { "x": 20, "y": -29 },
+    { "x": -8, "y": -28 },
+    { "x": -24, "y": -15 },
+    { "x": -42, "y": -19 },
+    { "x": -34, "y": 0 },
+    { "x": -42, "y": 19 },
+    { "x": -24, "y": 15 },
+    { "x": -8, "y": 28 },
+    { "x": 20, "y": 29 },
+    { "x": 8, "y": 16 },
+    { "x": 18, "y": 7 },
+    { "x": 54, "y": 3 }
+  ],
+  "hullPoints": 200,
+  "flight": {
+    "acceleration": 300,
+    "brakeDeceleration": 400,
+    "strafeAcceleration": 200,
+    "maxSpeed": 260,
+    "turnRate": 2.2,
+    "assistDrag": 0.3,
+    "assistMode": "sideGrip",
+    "assistGrip": 3.0,
+    "assistSteerRate": 2.5
+  },
+  "gun": {
+    "range": 1500,
+    "windUp": 1.2,
+    "cooldown": 0.5,
+    "damage": 30,
+    "roundSpeed": 1600,
+    "aimLine": 1500
+  },
+  "phases": [
+    {
+      "name": "teleport",
+      "teleport": {
+        "distance": 640,
+        "verticalDistance": 360,
+        "recharge": 4.5,
+        "markSeconds": 0.8,
+        "shipRoom": 150,
+        "lead": 0.6,
+        "clearance": 60,
+        "series": 2,
+        "quickRecharge": 0.2,
+        "sound": "mend-link",
+        "jumpSound": "strike"
+      },
+      "onSuccess": "snipe"
+    },
+    {
+      "name": "snipe",
+      "snipe": {
+        "fireCone": 0.05,
+        "steady": 0.3,
+        "maxSeconds": 2.5
+      },
+      "onSuccess": "teleport",
+      "onMiss": "teleport"
+    }
+  ],
+  "levels": {
+    "normal": {
+      "gun": { "windUp": 1.0 },
+      "phases": {
+        "teleport": { "teleport": { "recharge": 3.5, "series": 3, "evade": { "missileReaction": 0.4, "markSeconds": 0.5, "cooldown": 8 } } }
+      }
+    },
+    "hard": {
+      "gun": { "windUp": 1.0 },
+      "phases": {
+        "teleport": { "teleport": { "recharge": 2.8, "series": 4, "evade": { "missileReaction": 0.2, "markSeconds": 0.5, "cooldown": 6 } } }
+      }
+    }
+  }
+}

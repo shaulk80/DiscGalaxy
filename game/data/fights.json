@@ -65,6 +65,13 @@
       ]
     },
     {
+      "id": "skarn-marksman",
+      "name": "Skarn marksman",
+      "enemies": [
+        { "enemy": "skarn-marksman", "x": -900, "y": -1300 }
+      ]
+    },
+    {
       "id": "gunship-escort",
       "name": "Gunship and pirates",
       "enemies": [
