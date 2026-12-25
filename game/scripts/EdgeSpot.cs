@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Where at the screen's edge a dart (<see cref="Dart"/>) points to something out of view: on the line from the
-/// middle of the screen toward it. Shared by the HUD's pointers (<see cref="PortalPointer"/>, <see cref="MissilePointers"/>).
+/// middle of the screen toward it. Shared by the HUD's pointers (<see cref="PortalPointer"/>, <see cref="MissilePointers"/>, <see cref="TeleportPointers"/>).
 /// </summary>
 /// <param name="Tip">The dart's tip, in screen pixels.</param>
 /// <param name="Along">Unit vector from the middle of the screen toward the thing.</param>

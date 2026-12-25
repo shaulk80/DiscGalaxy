@@ -58,7 +58,12 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public bool IsCloaked => Cloak.On && !IsBroken;
 
-    public bool ShakesLocks => IsCloaked && Kind.Cloak?.Evade is not null;
+    /// <summary>Where it is about to land, while it marks a spot to teleport to (<see cref="TeleportPart"/>); null otherwise and once it is broken.</summary>
+    public TeleportMark? Mark => !IsBroken && Phase.Jump is { Spot: { } spot } jump
+        ? new TeleportMark(new Circle(spot, Shape.Radius), Math.Clamp(Phase.Seconds / jump.MarkSeconds, 0, 1))
+        : null;
+
+    public bool ShakesLocks => Phase.Jump.Landed || (IsCloaked && Kind.Cloak?.Evade is not null);
 
     public double Condition => Math.Max(0, Hull) / Kind.HullPoints;
 

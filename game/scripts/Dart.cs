@@ -4,7 +4,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// A long dart with a notched tail and a dark rim, so its direction reads at a glance (owner: plain triangles did not
-/// show where they pointed); the arrows to things out of view (<see cref="EdgeArrows"/>, <see cref="PortalPointer"/>, <see cref="MissilePointers"/>).
+/// show where they pointed); the arrows to things out of view (<see cref="EdgeArrows"/>, <see cref="PortalPointer"/>, <see cref="MissilePointers"/>, <see cref="TeleportPointers"/>).
 /// </summary>
 public static class Dart
 {

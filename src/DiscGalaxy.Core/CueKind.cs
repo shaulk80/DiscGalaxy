@@ -24,6 +24,15 @@ public enum CueKind
     /// <summary>A target's cloak went off: it ran out, a hit broke it, or the target began to warn of an attack.</summary>
     CloakOff,
 
+    /// <summary>A target marked the spot it will teleport to (<see cref="TeleportPart"/>).</summary>
+    TeleportMark,
+
+    /// <summary>A target left its place by a teleport.</summary>
+    TeleportOut,
+
+    /// <summary>The target that left its place landed on its spot, in the same step.</summary>
+    TeleportIn,
+
     /// <summary>The ship's afterburner began to burn in this step.</summary>
     AfterburnerStart,
 

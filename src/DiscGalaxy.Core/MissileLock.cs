@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Which targets the missiles of a launch lock: those nearest the mouse, if they are near enough. The missiles of a
 /// swarm share them out, each its own as long as there are enough (decision 0036). A cloaked target cannot be locked, but
-/// a missile that locked it before keeps following it, unless the target shakes it off (<see cref="ITarget.ShakesLocks"/>, decision 0059).
+/// a missile that locked it before keeps following it, unless the target shakes it off (<see cref="ITarget.ShakesLocks"/>, decisions 0059 and 0060).
 /// </summary>
 public static class MissileLock
 {

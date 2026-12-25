@@ -52,10 +52,17 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string Teleport = """
+        {
+          "color": [0.6, 0.8, 1.3], "fill": 0.1, "ringWidth": 2, "ringStrengthAtStart": 0.3, "ringStrengthAtLanding": 0.9,
+          "closingReach": 3, "closingWidth": 2.5, "closingStrength": 0.8, "flashReach": 2.2, "flashStrength": 0.7, "flashSeconds": 0.4
+        }
+        """;
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -75,6 +82,9 @@ public class ArtCatalogTests
         var cloak = parsed.Value.Cloak;
         Assert.Equal([0.5, 0.8, 1], cloak.Color);
         Assert.Equal(new CloakLook(cloak.Color, 0.1, 2, 0.2, 0.3, 3, 0.5, 0.9, 0.4), cloak);
+        var teleport = parsed.Value.Teleport;
+        Assert.Equal([0.6, 0.8, 1.3], teleport.Color);
+        Assert.Equal(new TeleportLook(teleport.Color, 0.1, 2, 0.3, 0.9, 3, 2.5, 0.8, 2.2, 0.7, 0.4), teleport);
     }
 
     [Fact]
@@ -176,6 +186,23 @@ public class ArtCatalogTests
     public void A_bad_value_of_a_cloak_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Changed(Cloak, good, bad))], "cloak.json", expected);
+    }
+
+    [Theory]
+    [InlineData("[0.6, 0.8, 1.3]", "[0.6, 0.8]", "'color' must be a color")]
+    [InlineData("\"fill\": 0.1", "\"fill\": 2", "'fill' must be a number from 0 to 1")]
+    [InlineData("\"ringWidth\": 2", "\"ringWidth\": 0", "'ringWidth' must be a positive number")]
+    [InlineData("\"ringStrengthAtStart\": 0.3", "\"ringStrengthAtStart\": 2", "'ringStrengthAtStart' must be a number from 0 to 1")]
+    [InlineData("\"ringStrengthAtLanding\": 0.9", "\"ringStrengthAtLanding\": -1", "'ringStrengthAtLanding' must be a number from 0 to 1")]
+    [InlineData("\"closingReach\": 3", "\"closingReach\": 0.5", "'closingReach' must be a number of at least 1")]
+    [InlineData("\"closingWidth\": 2.5", "\"closingWidth\": 0", "'closingWidth' must be a positive number")]
+    [InlineData("\"closingStrength\": 0.8", "\"closingStrength\": 8", "'closingStrength' must be a number from 0 to 1")]
+    [InlineData("\"flashReach\": 2.2", "\"flashReach\": 0", "'flashReach' must be a positive number")]
+    [InlineData("\"flashStrength\": 0.7", "\"flashStrength\": 7", "'flashStrength' must be a number from 0 to 1")]
+    [InlineData("\"flashSeconds\": 0.4", "\"flashSeconds\": 0", "'flashSeconds' must be a positive number")]
+    public void A_bad_value_of_a_teleport_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Changed(Teleport, good, bad))], "teleport.json", expected);
     }
 
     [Theory]

@@ -22,6 +22,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Lay">The part that circles the ship and leaves mines behind.</param>
 /// <param name="Throw">The part that holds off at mid-range and throws a branch that comes back.</param>
 /// <param name="Ambush">The part that flies round the ship in a cloak and fires from behind it.</param>
+/// <param name="Teleport">The part that marks a spot near the ship and jumps to it.</param>
+/// <param name="Snipe">The part that fires one aimed burst from where it is.</param>
 /// <param name="OnSuccess">The phase that follows when the part succeeds; left out, this phase starts again.</param>
 /// <param name="OnMiss">The phase that follows when the part ends without success; left out, this phase starts again.</param>
 public sealed record EnemyPhase(
@@ -41,16 +43,18 @@ public sealed record EnemyPhase(
     [property: JsonPropertyName("lay")] LayPart? Lay = null,
     [property: JsonPropertyName("throw")] ThrowPart? Throw = null,
     [property: JsonPropertyName("ambush")] AmbushPart? Ambush = null,
+    [property: JsonPropertyName("teleport")] TeleportPart? Teleport = null,
+    [property: JsonPropertyName("snipe")] SnipePart? Snipe = null,
     [property: JsonPropertyName("onSuccess")] string? OnSuccess = null,
     [property: JsonPropertyName("onMiss")] string? OnMiss = null)
 {
     /// <summary>The part it uses; null only for a phase the data checks would refuse, which then flies without input.</summary>
     [JsonIgnore]
-    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? Retreat ?? Bombard ?? Skirmish ?? Mend ?? Lay ?? Throw ?? (IPhasePart?)Ambush;
+    public IPhasePart? Part => Standoff ?? RunIn ?? BreakAway ?? Regroup ?? Flank ?? Hold ?? Signal ?? Rush ?? Retreat ?? Bombard ?? Skirmish ?? Mend ?? Lay ?? Throw ?? Ambush ?? Teleport ?? (IPhasePart?)Snipe;
 
     /// <summary>True for a part that may fire the gun, so the enemy needs one.</summary>
     [JsonIgnore]
-    public bool UsesGun => Standoff is not null || RunIn is not null || Ambush is not null;
+    public bool UsesGun => Standoff is not null || RunIn is not null || Ambush is not null || Snipe is not null;
 
     /// <summary>True for a part that fires the mortar, so the enemy needs one.</summary>
     [JsonIgnore]
@@ -97,6 +101,8 @@ public sealed record EnemyPhase(
             new("lay", Lay),
             new("throw", Throw),
             new("ambush", Ambush),
+            new("teleport", Teleport),
+            new("snipe", Snipe),
         ];
         var used = parts.Where(entry => entry.Part is not null).ToList();
         if (used.Count != 1)

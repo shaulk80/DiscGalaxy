@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Finds the cues of a fight step (<see cref="FightCue"/>) that come from comparing the fight before and after it:
 /// a beam or an afterburner that began or stopped burning, a shield that came up, a dash that started, a target
-/// whose signal began or whose cloak came on or went off, and a mender whose link came on. The bursts come from the guns themselves (<see cref="HostileFireResolved.Bursts"/>).
+/// whose signal began or whose cloak came on or went off, a mender whose link came on, and a target that marked a spot or teleported to it. The bursts come from the guns themselves (<see cref="HostileFireResolved.Bursts"/>).
 /// </summary>
 public static class FightCues
 {
@@ -122,6 +122,37 @@ public static class FightCues
             if (before[index].IsCloaked != isOn && after[index] is Enemy { IsBroken: false, Kind.Cloak: { } cloak } enemy)
             {
                 cues.Add(new FightCue(isOn ? CueKind.CloakOn : CueKind.CloakOff, enemy.Position, index, isOn ? cloak.Sound : cloak.OffSound));
+            }
+        }
+
+        return cues;
+    }
+
+    /// <summary>
+    /// A cue at the spot for each target that marked one in the step, and for each that jumped one where it left and one where
+    /// it landed; the mark and the landing with the sounds its data names.
+    /// </summary>
+    /// <param name="before">The targets at the start of the step.</param>
+    /// <param name="after">The same targets, in the same order, at its end.</param>
+    public static IReadOnlyList<FightCue> Teleports(IReadOnlyList<ITarget> before, IReadOnlyList<ITarget> after)
+    {
+        var cues = new List<FightCue>();
+        for (var index = 0; index < Math.Min(before.Count, after.Count); index++)
+        {
+            if (before[index] is not Enemy from || after[index] is not Enemy to)
+            {
+                continue;
+            }
+
+            if (to.Mark is { } mark && to.Phase.Jump.Spot != from.Phase.Jump.Spot)
+            {
+                cues.Add(new FightCue(CueKind.TeleportMark, mark.Shape.Center, index, to.CurrentPhase.Teleport?.Sound));
+            }
+
+            if (from.Phase.Jump.Spot is { } spot && to.Phase.Jump.Landed)
+            {
+                cues.Add(new FightCue(CueKind.TeleportOut, from.Position, index));
+                cues.Add(new FightCue(CueKind.TeleportIn, spot, index, from.CurrentPhase.Teleport?.JumpSound));
             }
         }
 

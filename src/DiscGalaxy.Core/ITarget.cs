@@ -30,7 +30,7 @@ public interface ITarget
     /// <summary>True while a cloak hides it (<see cref="CloakParameters"/>): no missile locks on it and the pause does not mark it, but shots, blasts, mines and bumps meet it as ever.</summary>
     bool IsCloaked => false;
 
-    /// <summary>True while missiles that locked on it lose their lock (<see cref="EvadeParameters"/>).</summary>
+    /// <summary>True while missiles that locked on it lose their lock: in a cloak it gets away in (<see cref="EvadeParameters"/>), or as it lands from a teleport (<see cref="TeleportPart"/>).</summary>
     bool ShakesLocks => false;
 
     /// <summary>How far its gun's signal before a shot has come, 0 to 1; 0 when it has no gun or the gun is idle.</summary>

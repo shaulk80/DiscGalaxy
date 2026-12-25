@@ -13,6 +13,7 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases)
     {
         // An enemy is made without surroundings, so the first phase of a fight begins here.
         var begun = enemy.Phase == default ? Begun(enemy, 0, around) : enemy;
+        begun = begun with { Phase = begun.Phase with { Jump = begun.Phase.Jump with { Landed = false } } };
         if (Part(begun) is not { } part)
         {
             return begun;
@@ -47,16 +48,16 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases)
         var phase = Phases[current];
         return outcome switch
         {
-            PhaseOutcome.Success => Begun(enemy, Following(current, phase.OnSuccess), around),
+            PhaseOutcome.Success => Begun(enemy with { Motion = phase.Part?.Leaving(enemy, around) ?? enemy.Motion }, Following(current, phase.OnSuccess), around),
             PhaseOutcome.Miss => Begun(enemy, Following(current, phase.OnMiss), around),
             _ => enemy,
         };
     }
 
-    /// <summary>The enemy at the start of the phase, with the bearing the phase's part gives it.</summary>
+    /// <summary>The enemy at the start of the phase, with the bearing the phase's part gives it and its series of jumps so far.</summary>
     private Enemy Begun(Enemy enemy, int index, Surroundings around)
     {
-        return enemy with { Phase = PhaseState.Begin(index, Phases[index].Part?.Bearing(enemy, around) ?? 0) };
+        return enemy with { Phase = PhaseState.Begin(index, Phases[index].Part?.Bearing(enemy, around) ?? 0) with { Jump = enemy.Phase.Jump.Carried() } };
     }
 
     /// <summary>The place of the named phase, or of the same phase again when none is named.</summary>

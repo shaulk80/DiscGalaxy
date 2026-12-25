@@ -164,6 +164,13 @@ public abstract class StylePainter
     /// <param name="flash">From 1, just uncloaked, to 0 at its end.</param>
     public abstract void DrawUncloaking(CanvasItem canvas, Vector2[] outline, float flash);
 
+    /// <summary>Draws the spot where an enemy is about to land by a teleport (decision 0060), with the time left.</summary>
+    public abstract void DrawTeleportMark(CanvasItem canvas, TeleportMark mark);
+
+    /// <summary>Draws the flash where an enemy left by a teleport or landed, as it fades.</summary>
+    /// <param name="flash">Its size is the enemy's radius.</param>
+    public abstract void DrawTeleportFlash(CanvasItem canvas, FadingMark flash);
+
     /// <summary>Draws the siege cannon's shell in flight with a ring as wide as its blast (decision 0040).</summary>
     public abstract void DrawShell(CanvasItem canvas, Shell shell);
 

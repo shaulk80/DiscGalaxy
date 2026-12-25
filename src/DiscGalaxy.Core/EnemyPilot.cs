@@ -124,6 +124,13 @@ public static class EnemyPilot
         return ShipInput.None with { Turn = turn };
     }
 
+    /// <summary>True in the last part of the gun's wind-up and through its burst, when an enemy that warns with its line no longer turns.</summary>
+    /// <param name="steady">Seconds before the burst from which on it does not turn.</param>
+    internal static bool IsSteady(Enemy enemy, double steady)
+    {
+        return enemy.Gun.Firing || enemy.Gun.WindUp >= (enemy.Kind.Gun?.WindUp ?? 0) - steady;
+    }
+
     /// <summary>Radians from the nose to the direction, -pi to pi, positive clockwise on screen; 0 for no direction.</summary>
     internal static double Gap(Enemy enemy, Vec2 direction)
     {
