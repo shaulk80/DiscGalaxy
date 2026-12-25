@@ -10,6 +10,9 @@ namespace DiscGalaxy.Game;
 /// </summary>
 public static class SpriteFrame
 {
+    /// <summary>Sprite pixels per arena pixel, so a sprite stays sharp on a large window.</summary>
+    public const float TexelsPerPixel = 2;
+
     /// <summary>The bounding box of the corners.</summary>
     public static Rect2 Bounds(Vector2[] hull)
     {

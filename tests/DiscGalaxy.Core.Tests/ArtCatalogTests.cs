@@ -47,8 +47,8 @@ public class ArtCatalogTests
 
     private const string Cloak = """
         {
-          "color": [0.5, 0.8, 1], "fill": 0.1, "rimWidth": 2, "rimStrength": 0.2, "waveStrength": 0.3, "waves": 3, "waveTurnsPerSecond": 0.5,
-          "flashStrength": 0.9, "flashSeconds": 0.4
+          "color": [0.5, 0.8, 1], "tint": 0.1, "blur": 2, "bend": 3, "bendLength": 40, "bendSpeed": 0.5, "edge": 6,
+          "flashStrength": 0.9, "flashWidth": 2.5, "flashSeconds": 0.4
         }
         """;
 
@@ -81,7 +81,7 @@ public class ArtCatalogTests
         Assert.Equal(new HostileBranchLook(2, 5, 18, 0.4, 0.3, 0.1, 1.5, 0.6, 0.5), parsed.Value.HostileBranch);
         var cloak = parsed.Value.Cloak;
         Assert.Equal([0.5, 0.8, 1], cloak.Color);
-        Assert.Equal(new CloakLook(cloak.Color, 0.1, 2, 0.2, 0.3, 3, 0.5, 0.9, 0.4), cloak);
+        Assert.Equal(new CloakLook(cloak.Color, 0.1, 2, 3, 40, 0.5, 6, 0.9, 2.5, 0.4), cloak);
         var teleport = parsed.Value.Teleport;
         Assert.Equal([0.6, 0.8, 1.3], teleport.Color);
         Assert.Equal(new TeleportLook(teleport.Color, 0.1, 2, 0.3, 0.9, 3, 2.5, 0.8, 2.2, 0.7, 0.4), teleport);
@@ -175,12 +175,13 @@ public class ArtCatalogTests
 
     [Theory]
     [InlineData("[0.5, 0.8, 1]", "[0.5, 0.8]", "'color' must be a color")]
-    [InlineData("\"fill\": 0.1", "\"fill\": 2", "'fill' must be a number from 0 to 1")]
-    [InlineData("\"rimWidth\": 2", "\"rimWidth\": 0", "'rimWidth' must be a positive number")]
-    [InlineData("\"rimStrength\": 0.2", "\"rimStrength\": 2", "'rimStrength' must be a number from 0 to 1")]
-    [InlineData("\"waveStrength\": 0.3", "\"waveStrength\": -1", "'waveStrength' must be a number from 0 to 1")]
-    [InlineData("\"waves\": 3", "\"waves\": 0", "'waves' must be a number of at least 1")]
-    [InlineData("\"waveTurnsPerSecond\": 0.5", "\"waveTurnsPerSecond\": -1", "'waveTurnsPerSecond' must be zero or a positive number")]
+    [InlineData("\"tint\": 0.1", "\"tint\": 2", "'tint' must be a number from 0 to 1")]
+    [InlineData("\"blur\": 2", "\"blur\": -1", "'blur' must be zero or a positive number")]
+    [InlineData("\"bend\": 3", "\"bend\": -1", "'bend' must be zero or a positive number")]
+    [InlineData("\"bendLength\": 40", "\"bendLength\": 0", "'bendLength' must be a positive number")]
+    [InlineData("\"bendSpeed\": 0.5", "\"bendSpeed\": -1", "'bendSpeed' must be zero or a positive number")]
+    [InlineData("\"edge\": 6", "\"edge\": -1", "'edge' must be zero or a positive number")]
+    [InlineData("\"flashWidth\": 2.5", "\"flashWidth\": 0", "'flashWidth' must be a positive number")]
     [InlineData("\"flashStrength\": 0.9", "\"flashStrength\": 9", "'flashStrength' must be a number from 0 to 1")]
     [InlineData("\"flashSeconds\": 0.4", "\"flashSeconds\": 0", "'flashSeconds' must be a positive number")]
     public void A_bad_value_of_a_cloak_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)

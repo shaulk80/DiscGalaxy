@@ -1,11 +1,12 @@
 {
   "color": [0.55, 0.8, 1],
-  "fill": 0.03,
-  "rimWidth": 1.5,
-  "rimStrength": 0.1,
-  "waveStrength": 0.3,
-  "waves": 2,
-  "waveTurnsPerSecond": 0.5,
+  "tint": 0.04,
+  "blur": 2.5,
+  "bend": 6,
+  "bendLength": 40,
+  "bendSpeed": 0.5,
+  "edge": 5,
   "flashStrength": 0.9,
+  "flashWidth": 3,
   "flashSeconds": 0.35
 }

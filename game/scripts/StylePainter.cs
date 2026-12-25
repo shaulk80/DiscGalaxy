@@ -155,14 +155,9 @@ public abstract class StylePainter
     /// <param name="seconds">The arena's clock, for the spin; it stops in the tactical pause.</param>
     public abstract void DrawHostileBranch(CanvasItem canvas, Vector2 center, float radius, float strength, float seconds);
 
-    /// <summary>Draws the faint shimmer of a cloaked enemy in place of its hull (decision 0059), from its outline in canvas coordinates.</summary>
-    /// <param name="flash">From 1, just cloaked, to 0 once the cloak has settled.</param>
-    /// <param name="seconds">The arena's clock, for the waves along the outline; it stops in the tactical pause.</param>
-    public abstract void DrawCloaked(CanvasItem canvas, Vector2[] outline, float flash, float seconds);
-
-    /// <summary>Draws the flash over an enemy's hull that has just come out of its cloak.</summary>
-    /// <param name="flash">From 1, just uncloaked, to 0 at its end.</param>
-    public abstract void DrawUncloaking(CanvasItem canvas, Vector2[] outline, float flash);
+    /// <summary>Draws the flash of an enemy's outline as its cloak comes on or goes off (decision 0059), in canvas coordinates.</summary>
+    /// <param name="flash">From 1 at the change to 0 at its end.</param>
+    public abstract void DrawCloakFlash(CanvasItem canvas, Vector2[] outline, float flash);
 
     /// <summary>Draws the spot where an enemy is about to land by a teleport (decision 0060), with the time left.</summary>
     public abstract void DrawTeleportMark(CanvasItem canvas, TeleportMark mark);

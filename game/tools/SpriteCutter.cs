@@ -11,9 +11,6 @@ namespace DiscGalaxy.Game.Tools;
 /// </summary>
 public static class SpriteCutter
 {
-    /// <summary>Sprite pixels per arena pixel, so a sprite stays sharp on a large window.</summary>
-    private const float TexelsPerPixel = 2;
-
     /// <param name="path">Where the sprite is written, on the file system.</param>
     public static Result<string> CutHull(string id, Polygon hull, string path)
     {
@@ -36,7 +33,7 @@ public static class SpriteCutter
     /// <summary>The pixels of a hull's sprite, from the hull's bounding box in the data.</summary>
     public static Vector2I SpriteSize(Rect2 bounds)
     {
-        var pixels = bounds.Size * TexelsPerPixel;
+        var pixels = bounds.Size * SpriteFrame.TexelsPerPixel;
         return new Vector2I(Mathf.CeilToInt(pixels.X), Mathf.CeilToInt(pixels.Y));
     }
 

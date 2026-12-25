@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/ShipNode.cs" id="3_ship"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/HudBarView.cs" id="6_bar"]
 [ext_resource type="Script" path="res://scripts/ArenaField.cs" id="7_field"]
 [ext_resource type="Script" path="res://scripts/CombatView.cs" id="8_combat"]
+[ext_resource type="Script" path="res://scripts/CloakLayer.cs" id="19_cloaks"]
 [ext_resource type="Script" path="res://scripts/FightNode.cs" id="9_fight"]
 [ext_resource type="Script" path="res://scripts/WeaponsHudView.cs" id="10_weapons"]
 [ext_resource type="Script" path="res://scripts/PauseOverlay.cs" id="11_pause"]
@@ -49,6 +50,10 @@ script = ExtResource("7_field")
 [node name="Combat" type="Node2D" parent="."]
 process_mode = 1
 script = ExtResource("8_combat")
+
+[node name="Cloaks" type="Node2D" parent="."]
+process_mode = 1
+script = ExtResource("19_cloaks")
 
 [node name="Fight" type="Node" parent="."]
 script = ExtResource("9_fight")
