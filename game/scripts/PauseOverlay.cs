@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// The tactical pause on the HUD, shown only while the fight is paused: the world dims; a panel along the top, in
 /// place of the hint, names the keys and counts the targets left (left column) and lists the weapon slots (right
-/// column); every target in view that is not broken, and the player's ship (owner's hand test, 2026-12-09), gets a
+/// column); every target in view that is neither broken nor cloaked, and the player's ship (owner's hand test, 2026-12-09), gets a
 /// mark with its hull in the field between the panel and the HUD (<see cref="TargetMarks"/>); T adds arrows at the field's edge to those out of view (<see cref="EdgeArrows"/>).
 /// </summary>
 public partial class PauseOverlay : Control
@@ -66,6 +66,9 @@ public partial class PauseOverlay : Control
     /// <summary>The label of the ship's mark while the overlay shows, or null without one; read by the pause check.</summary>
     public string? ShipMark => Visible && _fight is not null && Ship is not null ? PauseTexts.ShipName(_fight.Ship.Hull, Ship.HullPoints) : null;
 
+    /// <summary>The targets the overlay may mark or point an arrow to while it shows: those neither broken nor cloaked; read by the stalker check.</summary>
+    public IReadOnlyList<ITarget> Marked => Visible && _fight is not null ? [.. _fight.Targets.Where(target => !target.IsBroken && !target.IsCloaked)] : [];
+
     public override void _UnhandledInput(InputEvent inputEvent)
     {
         if (!Visible || inputEvent is not InputEventKey { Pressed: true, Echo: false } key || key.PhysicalKeycode != OutOfViewKey)
@@ -122,7 +125,7 @@ public partial class PauseOverlay : Control
     }
 
     /// <summary>
-    /// The targets that are not broken, nearest first, so the nearest keep their labels in place; arrows to those out
+    /// The targets that are neither broken nor cloaked, nearest first, so the nearest keep their labels in place; arrows to those out
     /// of view only while <see cref="ShowsOutOfView"/>. Tells how many are out of view.
     /// </summary>
     private int DrawTargets(Fight fight, Rect2 field, Rect2 hud)
@@ -133,7 +136,7 @@ public partial class PauseOverlay : Control
         var marks = new TargetMarks(this, labels);
         var arrows = new EdgeArrows(this, field, hud, labels);
         var ship = fight.Ship.Motion.Position;
-        var standing = fight.Targets.Where(target => !target.IsBroken).OrderBy(target => (target.Position - ship).Length);
+        var standing = Marked.OrderBy(target => (target.Position - ship).Length);
         var inView = new List<ITarget>();
         var outOfView = 0;
         var shipCenter = toScreen * ship.ToGodot();
@@ -193,7 +196,7 @@ public partial class PauseOverlay : Control
             PauseTexts.ResumeKeys,
             PauseTexts.SlotKeys,
             PauseTexts.OutOfViewKey(ShowsOutOfView),
-            PauseTexts.TargetsLeft(fight.Targets.Count(target => !target.IsBroken), fight.Targets.Count, outOfView),
+            PauseTexts.TargetsLeft(fight.Targets.Count(target => !target.IsBroken), fight.Targets.Count, outOfView, fight.Targets.Count(target => target.IsCloaked)),
         ];
         foreach (var line in lines)
         {

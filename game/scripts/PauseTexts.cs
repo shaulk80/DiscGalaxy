@@ -43,10 +43,12 @@ public static class PauseTexts
         return shown ? "T: hide the targets out of view" : "T: show the targets out of view";
     }
 
-    /// <param name="outOfView">How many of those left are out of view.</param>
-    public static string TargetsLeft(int left, int all, int outOfView)
+    /// <param name="outOfView">How many of those left are out of view, the cloaked ones left out.</param>
+    /// <param name="cloaked">How many of those left are cloaked; wherever they are, the pause only counts them.</param>
+    public static string TargetsLeft(int left, int all, int outOfView, int cloaked)
     {
-        return $"Targets left: {left} of {all}, {outOfView} out of view";
+        var hidden = cloaked > 0 ? $", {cloaked} cloaked" : string.Empty;
+        return $"Targets left: {left} of {all}, {outOfView} out of view{hidden}";
     }
 
     /// <summary>A slot's first line: key, weapon, whether it fires, and its reload, or that all its mines are out or its shell is in flight.</summary>

@@ -155,6 +155,15 @@ public abstract class StylePainter
     /// <param name="seconds">The arena's clock, for the spin; it stops in the tactical pause.</param>
     public abstract void DrawHostileBranch(CanvasItem canvas, Vector2 center, float radius, float strength, float seconds);
 
+    /// <summary>Draws the faint shimmer of a cloaked enemy in place of its hull (decision 0059), from its outline in canvas coordinates.</summary>
+    /// <param name="flash">From 1, just cloaked, to 0 once the cloak has settled.</param>
+    /// <param name="seconds">The arena's clock, for the waves along the outline; it stops in the tactical pause.</param>
+    public abstract void DrawCloaked(CanvasItem canvas, Vector2[] outline, float flash, float seconds);
+
+    /// <summary>Draws the flash over an enemy's hull that has just come out of its cloak.</summary>
+    /// <param name="flash">From 1, just uncloaked, to 0 at its end.</param>
+    public abstract void DrawUncloaking(CanvasItem canvas, Vector2[] outline, float flash);
+
     /// <summary>Draws the siege cannon's shell in flight with a ring as wide as its blast (decision 0040).</summary>
     public abstract void DrawShell(CanvasItem canvas, Shell shell);
 
