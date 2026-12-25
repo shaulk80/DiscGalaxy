@@ -28,6 +28,12 @@ public interface IPhasePart
         return enemy.Motion;
     }
 
+    /// <summary>The enemy's motion as the phase ends in success, before the next phase begins; the same for a part that does not move it by itself.</summary>
+    ShipState Leaving(Enemy enemy, Surroundings around)
+    {
+        return enemy.Motion;
+    }
+
     /// <summary>The flight input of one step.</summary>
     ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds);
 

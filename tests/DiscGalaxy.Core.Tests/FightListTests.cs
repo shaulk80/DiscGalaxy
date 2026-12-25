@@ -42,7 +42,7 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay', 'throw', 'ambush'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay', 'throw', 'ambush', 'teleport', 'snipe'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
 
@@ -74,6 +74,21 @@ public class FightListTests
         } ],
         "other": [
         """;
+
+    /// <summary>The phases of a marksman in place of the fighter's, with its gun.</summary>
+    private const string TeleportAndSnipe = """
+        "phases": [
+          {
+            "name": "jump",
+            "teleport": { "distance": 300, "recharge": 3, "markSeconds": 0.8, "shipRoom": 100, "lead": 0.5, "clearance": 20, "verticalDistance": 200, "series": 3, "quickRecharge": 0.25, "evade": { "missileReaction": 0.7, "markSeconds": 0.6, "cooldown": 9 }, "sound": "mark", "jumpSound": "land" },
+            "onSuccess": "shot"
+          },
+          { "name": "shot", "snipe": { "fireCone": 0.1, "steady": 0.25, "maxSeconds": 2 }, "onSuccess": "jump", "onMiss": "jump" }
+        ],
+        "other": [
+        """;
+
+    private static readonly string Marksman = Fighter.Replace("\"phases\": [", TeleportAndSnipe);
 
     private static readonly string Stalker = Fighter.Replace("\"phases\": [", CloakAndPhase);
 
@@ -417,6 +432,51 @@ public class FightListTests
     public void A_cloak_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Stalker.Replace(good, bad)));
+
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_teleport_and_the_aimed_shot_after_it()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Marksman));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(
+            [
+                new EnemyPhase("jump", Teleport: new TeleportPart(300, 3, 0.8, 100, 0.5, 20, 200, 3, 0.25, new TeleportEvadeParameters(0.7, 0.6, 9), "mark", "land"), OnSuccess: "shot"),
+                new EnemyPhase("shot", Snipe: new SnipePart(0.1, 0.25, 2), OnSuccess: "jump", OnMiss: "jump"),
+            ],
+            kind.Phases);
+    }
+
+    [Theory]
+    [InlineData("\"distance\": 300", "\"distance\": 0", "'phases[0].teleport.distance' must be a positive number.")]
+    [InlineData("\"recharge\": 3", "\"recharge\": 0", "'phases[0].teleport.recharge' must be a positive number.")]
+    [InlineData("\"markSeconds\": 0.8", "\"markSeconds\": 0", "'phases[0].teleport.markSeconds' must be a positive number.")]
+    [InlineData("\"shipRoom\": 100", "\"shipRoom\": 0", "'phases[0].teleport.shipRoom' must be a positive number.")]
+    [InlineData("\"shipRoom\": 100", "\"shipRoom\": 300", "'phases[0].teleport.shipRoom' must be below 'distance'.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 0", "'phases[0].teleport.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"clearance\": 20", "\"clearance\": -1", "'phases[0].teleport.clearance' must be zero or a positive number.")]
+    [InlineData("\"verticalDistance\": 200", "\"verticalDistance\": 0", "'phases[0].teleport.verticalDistance' must be a positive number.")]
+    [InlineData("\"verticalDistance\": 200", "\"verticalDistance\": 100", "'phases[0].teleport.shipRoom' must be below 'verticalDistance'.")]
+    [InlineData("\"series\": 3", "\"series\": 0", "'phases[0].teleport.series' must be a number of at least 1.")]
+    [InlineData("\"quickRecharge\": 0.25", "\"quickRecharge\": -1", "'phases[0].teleport.quickRecharge' must be zero or a positive number.")]
+    [InlineData("\"missileReaction\": 0.7", "\"missileReaction\": -1", "'phases[0].teleport.evade.missileReaction' must be zero or a positive number.")]
+    [InlineData("\"markSeconds\": 0.6", "\"markSeconds\": 0", "'phases[0].teleport.evade.markSeconds' must be a positive number.")]
+    [InlineData("\"cooldown\": 9", "\"cooldown\": 0", "'phases[0].teleport.evade.cooldown' must be a positive number.")]
+    [InlineData("\"sound\": \"mark\"", "\"sound\": \"\"", "'phases[0].teleport.sound' must be a text.")]
+    [InlineData("\"jumpSound\": \"land\"", "\"jumpSound\": \"\"", "'phases[0].teleport.jumpSound' must be a text.")]
+    [InlineData("\"fireCone\": 0.1", "\"fireCone\": 0", "'phases[1].snipe.fireCone' must be a positive number.")]
+    [InlineData("\"steady\": 0.25", "\"steady\": -1", "'phases[1].snipe.steady' must be zero or a positive number.")]
+    [InlineData("\"maxSeconds\": 2", "\"maxSeconds\": 0", "'phases[1].snipe.maxSeconds' must be a positive number.")]
+    [InlineData(FighterGun, "", "'gun' must be an object.")]
+    public void A_teleport_or_an_aimed_shot_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        // The fighter's own phases, further on, hold some of the same values.
+        var place = Marksman.IndexOf(good, StringComparison.Ordinal);
+
+        var catalog = EnemyCatalog.Parse(Enemies(string.Concat(Marksman.AsSpan(0, place), bad, Marksman.AsSpan(place + good.Length))));
 
         Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }

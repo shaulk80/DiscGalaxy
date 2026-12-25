@@ -363,6 +363,35 @@ public static class TestEnemies
         return new Enemy(Stalker, new ShipState(position, Vec2.Zero, heading), Stalker.HullPoints, gun, Cloak: cloak);
     }
 
+    /// <summary>
+    /// The agile fighter that teleports: it recharges 1 s circling the ship 300 px off, marks a spot as far from it for 0.5 s
+    /// and lands there, unless the ship is within 50 px of it.
+    /// </summary>
+    public static readonly TeleportPart Teleport = new(Distance: 300, Recharge: 1, MarkSeconds: 0.5, ShipRoom: 50, Lead: 0.5, Clearance: 20, Sound: "mark", JumpSound: "jump");
+
+    /// <summary>
+    /// The agile fighter with one round to a burst and no more than its wind-up of 0.5 s to warn: it teleports, then fires
+    /// once from there, steady for the last 0.2 s, or gives up after 2 s.
+    /// </summary>
+    public static readonly EnemyKind Marksman = Agile with
+    {
+        Id = "marksman",
+        Name = "Test marksman",
+        Gun = new GunParameters(Range: 500, WindUp: 0.5, Cooldown: 0.5, Damage: 5, RoundSpeed: 500),
+        Phases =
+        [
+            new EnemyPhase("teleport", Teleport: Teleport, OnSuccess: "snipe"),
+            new EnemyPhase("snipe", Snipe: new SnipePart(FireCone: 0.1, Steady: 0.2, MaxSeconds: 2), OnSuccess: "teleport", OnMiss: "teleport"),
+        ],
+    };
+
+    /// <summary>The marksman at the position at rest, nose along the heading.</summary>
+    /// <param name="phase">Left out, the start of its recharge.</param>
+    public static Enemy MarksmanAt(Vec2 position, double heading = 0, PhaseState phase = default, GunState gun = default)
+    {
+        return new Enemy(Marksman, new ShipState(position, Vec2.Zero, heading), Marksman.HullPoints, gun, Phase: phase);
+    }
+
     /// <summary>The mender's link: to its own kind and the raider, within 200 px, after 1 s without a hit; 10 hull points a second for 5 s at most, from 60 px beside the patient.</summary>
     public static readonly MendPart Mend = new(Kinds: ["mender", "raider"], Range: 200, Distance: 60, Delay: 1, PerSecond: 10, Clearance: 5, MaxSeconds: 5);
 

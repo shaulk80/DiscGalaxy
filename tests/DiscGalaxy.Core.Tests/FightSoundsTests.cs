@@ -93,7 +93,12 @@ public class FightSoundsTests
     [InlineData(CueKind.CloakOff, "raider-signal", "raider-signal")]
     [InlineData(CueKind.CloakOn, null, null)]
     [InlineData(CueKind.CloakOff, null, null)]
-    public void A_cloak_sounds_as_its_data_names_or_not_at_all(CueKind kind, string? named, string? expected)
+    [InlineData(CueKind.TeleportMark, "mend-link", "mend-link")]
+    [InlineData(CueKind.TeleportIn, "strike", "strike")]
+    [InlineData(CueKind.TeleportMark, null, null)]
+    [InlineData(CueKind.TeleportIn, null, null)]
+    [InlineData(CueKind.TeleportOut, null, null)]
+    public void A_cloak_or_a_teleport_sounds_as_its_data_names_or_not_at_all(CueKind kind, string? named, string? expected)
     {
         var step = new FightStep(Fight, [], [], [], []) { Cues = [new FightCue(kind, Here, 0, named)] };
 
