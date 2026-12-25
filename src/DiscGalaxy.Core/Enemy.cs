@@ -34,8 +34,8 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>The circle through its farthest hull corner.</summary>
     public Circle Shape => new(Motion.Position, Kind.HullShape.Reach);
 
-    /// <summary>Where its salvo leaves and its hull glows through the wind-up: its mortar's muzzle (<see cref="MortarParameters.Muzzle"/>) as the hull lies now, or its center.</summary>
-    public Vec2 MuzzlePoint => Kind.Mortar?.Muzzle is { } muzzle ? Position + muzzle.Point.Rotated(Motion.Heading) : Position;
+    /// <summary>Where its salvo leaves and its hull glows through the wind-up: its mortar's or mine layer's muzzle (<see cref="IFiringCycle.Muzzle"/>) as the hull lies now, or its center.</summary>
+    public Vec2 MuzzlePoint => Kind.FiringCycle?.Muzzle is { } muzzle ? Position + muzzle.Point.Rotated(Motion.Heading) : Position;
 
     /// <summary>Straight ahead of its center on the circle around it: where its thrower's branch leaves.</summary>
     public Vec2 NosePoint => Position + (Vec2.FromAngle(Motion.Heading) * Shape.Radius);
@@ -260,7 +260,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         };
     }
 
-    /// <summary>One step of the mine layer: a mine that is due stays where the enemy is now.</summary>
+    /// <summary>One step of the mine layer: a mine that is due stays where its hatch is now.</summary>
     private TargetShot Laid(LayerParameters layer, ShipState ship, double deltaSeconds)
     {
         var step = Gun.Step(layer, Kind.Behavior.MayFire(this, ship), deltaSeconds);
@@ -272,7 +272,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
         return new TargetShot(aimed with { Phase = Phase with { Fired = true } }, null, OpensBurst: step.OpensBurst)
         {
-            Mine = HostileMine.Laid(Position, layer, Source(ShipAttack.Mine)),
+            Mine = HostileMine.Laid(MuzzlePoint, layer, Source(ShipAttack.Mine)),
         };
     }
 

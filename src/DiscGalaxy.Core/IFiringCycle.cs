@@ -24,4 +24,7 @@ public interface IFiringCycle
 
     /// <summary>The id of the sound its wind-up makes; null for the sound of its weight.</summary>
     string? WindUpSound => null;
+
+    /// <summary>The middle of its mouth in the hull's frame, for a weapon that fires out of the hull; null for the hull's center.</summary>
+    HullPoint? Muzzle => null;
 }
