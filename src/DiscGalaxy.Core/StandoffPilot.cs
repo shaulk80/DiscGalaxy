@@ -31,7 +31,7 @@ public static class StandoffPilot
         var toGoal = EnemyPilot.LeadPoint(enemy, around.Ship) - enemy.Position;
         var way = EnemyPilot.Way(enemy, toGoal, EnemyPilot.Obstacles(enemy, around), clearance, 0, around);
         var room = distance - keepDistance - EnemyPilot.StoppingDistance(enemy, closingSpeed);
-        var moving = room > 0 || Blocked(enemy.Position, around.Ship.Position, around.Arena);
+        var moving = room > 0 || around.Arena.Blocks(enemy.Position, around.Ship.Position);
         var flies = moving && Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
         var holding = enemy.Gun.Cooldown > 0 ? toShip : toGoal;
         var fighting = moving ? way : holding;
@@ -45,12 +45,5 @@ public static class StandoffPilot
     private static bool ComesIn(Enemy enemy, Vec2 toShip)
     {
         return enemy.Velocity.Dot(toShip) > MaxCreep * toShip.Length;
-    }
-
-    /// <summary>True when an asteroid lies on the straight line from the enemy to the ship, so its rounds would stop there.</summary>
-    private static bool Blocked(Vec2 enemy, Vec2 ship, ArenaLayout arena)
-    {
-        var line = new Segment(enemy, ship);
-        return arena.Asteroids.Any(asteroid => line.EntersAt(asteroid.Shape) is not null);
     }
 }

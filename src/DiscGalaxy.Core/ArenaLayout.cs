@@ -50,6 +50,13 @@ public sealed record ArenaLayout(
         return free;
     }
 
+    /// <summary>True when an asteroid lies on the straight line between the points, so a round from one to the other would stop there.</summary>
+    public bool Blocks(Vec2 from, Vec2 to)
+    {
+        var line = new Segment(from, to);
+        return Asteroids.Any(asteroid => line.EntersAt(asteroid.Shape) is not null);
+    }
+
     private string? Error()
     {
         return DataChecks.Positive("radius", Radius)

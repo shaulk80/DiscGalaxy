@@ -31,9 +31,7 @@ public sealed record AmbushPart(
     /// <summary>Notes too whether an asteroid lies between it and the ship, so it holds its fire.</summary>
     public PhaseState Counted(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        var line = new Segment(enemy.Position, around.Ship.Position);
-        var blocked = around.Arena.Asteroids.Any(asteroid => line.EntersAt(asteroid.Shape) is not null);
-        return enemy.Phase with { Seconds = enemy.Phase.Seconds + deltaSeconds, HoldsBack = blocked };
+        return enemy.Phase with { Seconds = enemy.Phase.Seconds + deltaSeconds, HoldsBack = around.Arena.Blocks(enemy.Position, around.Ship.Position) };
     }
 
     /// <summary>A success once it is cloaked again after its burst: the next ambush begins.</summary>

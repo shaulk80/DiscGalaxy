@@ -19,7 +19,7 @@ public static class AmbushPilot
     {
         if (enemy.Gun.Signaling)
         {
-            var steady = IsSteady(enemy, part);
+            var steady = EnemyPilot.IsSteady(enemy, part.Steady);
             return Facing(enemy, steady ? Vec2.FromAngle(enemy.Motion.Heading) : Aim(enemy, around.Ship), around, deltaSeconds);
         }
 
@@ -59,11 +59,5 @@ public static class AmbushPilot
     private static Vec2 Aim(Enemy enemy, ShipState ship)
     {
         return EnemyPilot.LeadPoint(enemy, ship) - enemy.Position;
-    }
-
-    /// <summary>True in the last part of the wind-up and through the burst, when it no longer turns.</summary>
-    private static bool IsSteady(Enemy enemy, AmbushPart part)
-    {
-        return enemy.Gun.Firing || enemy.Gun.WindUp >= (enemy.Kind.Gun?.WindUp ?? 0) - part.Steady;
     }
 }
