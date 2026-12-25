@@ -39,7 +39,7 @@ Ships (agreed 2026-12-23; values are first guesses):
 - Choir verger (owner, 2026-12-24; rules and values in decision 0058): holds mid-range and throws a spinning branch that comes back, so it can hit twice; between throws the branch guards its front. It reflects cannon rounds by where they hit it, destroys missiles and mines, stops beams. Beat it: bait a throw, dodge or shield it and shoot while the branch is away, or get to its flank. Replaces the cantors (0057), which were flown and put aside.
 - Skarn stalker (0059): cloaks, circles near, uncloaks on any side with a sound and a glow, fires a close burst, stays visible until the cloak recovers. Beat it: hit it in the glow, or chase it while it cannot cloak.
 - Skarn marksman (0060): jumps to a spot marked 0.8 s before, near the view's edge, fires one heavy shot along a line, does so 2 to 4 times, recharges. Beat it: missile on the mark, or dodge and catch it recharging.
-- Plan B (owner): a Skarn ship with two false images, for the stalker or the marksman if its playtest fails; a pull request of its own before task 6.
+- Plan B (owner), not needed: a Skarn ship with two false images.
 
 Rules: a cloak lasts about 4 s and recovers for about 5 s; when it runs out the ship uncloaks and attacks from where it is. A faint shimmer shows at every level, and no attack comes from a cloaked ship. No missile lock on a cloaked ship, but one already locked follows (not on the stalker's harder levels, nor after a teleport); shots, blasts and mines hit it; the pause screen only counts the cloaked. A teleport always has its mark and recharge, never lands on the ship or an asteroid, and is no answer to a hit. Choir mines hurt only the player, whose weapons can all shoot them.
 
@@ -49,7 +49,7 @@ Tasks (one pull request each; ground rules as in M10: first flown with a plain h
 3. Verger, two pull requests (0058): a) the ship, the throw and the return; b) the guard and the reflection. Both done 2026-12-24. Cantors: branch `feat/m11-cantors`.
 4. Stalker: a cloak any enemy can use, and a part `ambush`. Done 2026-12-25, hand test ok.
 5. Marksman: parts `teleport` and `snipe` (decision 0060). Done 2026-12-25, hand test ok.
-6. Looks and sounds of the kept ships.
+6. Looks and sounds (0061, 0062). Done 2026-12-25, hand test ok.
 7. Mixed, random and custom fights: minelayer with verger, stalker with marksman, one mix with older ships.
 8. Hand test and tuning at each level, then the mixes with all three hulls. Closes M11.
 
