@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-24. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-25. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -13,7 +13,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **Now: M11** (Choir and Skarn). Tasks 1 (fight tabs, 0055) and 2 (minelayer, 0056) done; cantors (0057) put aside (`design-bank.md`). Task 3, the verger (0058), is done. Next: 4, the stalker.
+- **Now: M11** (Choir and Skarn). Tasks 1 (fight tabs, 0055) and 2 (minelayer, 0056) done; cantors (0057) put aside (`design-bank.md`). Tasks 3, the verger (0058), and 4, the stalker and its cloak (0059), are done. Next: 5, the marksman.
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
@@ -22,7 +22,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M9 (behavior parts, difficulty) closed 2026-12-20, PRs #86 to #93: enemies as named phases (0041), Easy, Normal and Hard (0042), reactions to missiles and the shield (0043, 0044). Shield fix (0045), PR #95.
 - M10 (second ships) closed 2026-12-23, PRs #96, #99 to #105: mortar (0046), rocket boat (0047), menders (0048), art settings and F9 (0049), a file per enemy (0050), looks and sounds (0051), mixes (0052), custom fight (0053, 0054).
 - Balance for M14: the heavy hull's siege cannon is too strong.
-- Bugs: leaks at exit #51. Flaky fled step #74 fixed 2026-12-24.
+- Bugs: leaks at exit #51.
 - Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, rocket boat boss (0047), hide arena hint #60, first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open
