@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Finds the cues of a fight step (<see cref="FightCue"/>) that come from comparing the fight before and after it:
 /// a beam or an afterburner that began or stopped burning, a shield that came up, a dash that started, a target
-/// whose signal began, and a mender whose link came on. The bursts come from the guns themselves (<see cref="HostileFireResolved.Bursts"/>).
+/// whose signal began or whose cloak came on or went off, and a mender whose link came on. The bursts come from the guns themselves (<see cref="HostileFireResolved.Bursts"/>).
 /// </summary>
 public static class FightCues
 {
@@ -108,6 +108,24 @@ public static class FightCues
     {
         var started = Mending.Links(after).Except(Mending.Links(before));
         return [.. started.Select(link => new FightCue(CueKind.MendStart, after[link.Mender].Position, link.Mender))];
+    }
+
+    /// <summary>One cue, with the sound its data names, for each target whose cloak came on or went off in the step; none for one that broke up.</summary>
+    /// <param name="before">The targets at the start of the step.</param>
+    /// <param name="after">The same targets, in the same order, at its end.</param>
+    public static IReadOnlyList<FightCue> Cloaks(IReadOnlyList<ITarget> before, IReadOnlyList<ITarget> after)
+    {
+        var cues = new List<FightCue>();
+        for (var index = 0; index < Math.Min(before.Count, after.Count); index++)
+        {
+            var isOn = after[index].IsCloaked;
+            if (before[index].IsCloaked != isOn && after[index] is Enemy { IsBroken: false, Kind.Cloak: { } cloak } enemy)
+            {
+                cues.Add(new FightCue(isOn ? CueKind.CloakOn : CueKind.CloakOff, enemy.Position, index, isOn ? cloak.Sound : cloak.OffSound));
+            }
+        }
+
+        return cues;
     }
 
     /// <summary>A start cue for something of the ship that is on now and was off before, a stop cue for the other way round.</summary>

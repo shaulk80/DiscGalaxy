@@ -16,11 +16,11 @@ public readonly record struct Missile(Vec2 Position, double Heading, double Seco
 
     /// <summary>
     /// Turned toward its target by at most the weapon's turn rate for the step. A missile whose target broke up
-    /// loses its lock and flies straight on.
+    /// or shakes it off (<see cref="ITarget.ShakesLocks"/>) loses its lock and flies straight on.
     /// </summary>
     public Missile Steered(IReadOnlyList<ITarget> targets, double deltaSeconds)
     {
-        if (Target is not { } index || index >= targets.Count || targets[index].IsBroken)
+        if (Target is not { } index || index >= targets.Count || targets[index].IsBroken || targets[index].ShakesLocks)
         {
             return this with { Target = null };
         }

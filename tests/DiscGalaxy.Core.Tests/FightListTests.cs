@@ -42,7 +42,7 @@ public class FightListTests
         "other": [
         """;
 
-    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay', 'throw'.";
+    private const string PartNames = "'standoff', 'runIn', 'breakAway', 'regroup', 'flank', 'hold', 'signal', 'rush', 'retreat', 'bombard', 'skirmish', 'mend', 'lay', 'throw', 'ambush'.";
 
     private static readonly string Raider = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", RaidPhases);
 
@@ -64,6 +64,18 @@ public class FightListTests
         "phases": [ { "name": "branch", "throw": { "distance": 200, "nearDistance": 80, "lead": 0.5, "slideSpeed": 30, "fireCone": 0.1, "clearance": 20 } } ],
         "other": [
         """;
+
+    /// <summary>A cloak beside the fighter's gun, and the phase that strikes out of it in place of its own.</summary>
+    private const string CloakAndPhase = """
+        "cloak": { "seconds": 4, "recover": 5, "settle": 0.5, "speed": 300, "sound": "on", "offSound": "off", "evade": { "missileReaction": 0.7, "hullLost": 9, "cooldown": 8 } },
+        "phases": [ {
+          "name": "hunt",
+          "ambush": { "distance": 300, "cloakRange": 400, "stalkSeconds": 1, "strikeDistance": 150, "lead": 0.5, "fireCone": 0.1, "steady": 0.25, "clearance": 20 }
+        } ],
+        "other": [
+        """;
+
+    private static readonly string Stalker = Fighter.Replace("\"phases\": [", CloakAndPhase);
 
     private static readonly string Verger = Fighter.Replace(FighterGun, "").Replace("\"phases\": [", ThrowerAndPhase);
 
@@ -366,6 +378,45 @@ public class FightListTests
     public void A_thrower_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
     {
         var catalog = EnemyCatalog.Parse(Enemies(Verger.Replace(good, bad)));
+
+        Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
+    }
+
+    [Fact]
+    public void The_enemy_data_reads_a_cloak_and_the_phase_that_strikes_out_of_it()
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Stalker));
+
+        var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
+        Assert.Equal(new CloakParameters(4, 5, 0.5, 300, "on", "off", new EvadeParameters(0.7, 9, 8)), kind.Cloak);
+        Assert.Equal([new EnemyPhase("hunt", Ambush: new AmbushPart(300, 400, 1, 150, 0.5, 0.1, 0.25, 20))], kind.Phases);
+    }
+
+    /// <summary>The fighter's top speed is 200 px/s.</summary>
+    [Theory]
+    [InlineData("\"seconds\": 4", "\"seconds\": 0", "'cloak.seconds' must be a positive number.")]
+    [InlineData("\"recover\": 5", "\"recover\": 0", "'cloak.recover' must be a positive number.")]
+    [InlineData("\"settle\": 0.5", "\"settle\": -1", "'cloak.settle' must be zero or a positive number.")]
+    [InlineData("\"settle\": 0.5", "\"settle\": 4", "'cloak.settle' must be below 'seconds'.")]
+    [InlineData("\"speed\": 300", "\"speed\": 199", "'cloak.speed' must be a number of at least 200.")]
+    [InlineData("\"sound\": \"on\"", "\"sound\": \"\"", "'cloak.sound' must be a text.")]
+    [InlineData("\"offSound\": \"off\"", "\"offSound\": \"\"", "'cloak.offSound' must be a text.")]
+    [InlineData("\"distance\": 300", "\"distance\": 0", "'phases[0].ambush.distance' must be a positive number.")]
+    [InlineData("\"cloakRange\": 400", "\"cloakRange\": 300", "'phases[0].ambush.cloakRange' must be above 'distance'.")]
+    [InlineData("\"stalkSeconds\": 1", "\"stalkSeconds\": -1", "'phases[0].ambush.stalkSeconds' must be zero or a positive number.")]
+    [InlineData("\"strikeDistance\": 150", "\"strikeDistance\": 0", "'phases[0].ambush.strikeDistance' must be a positive number.")]
+    [InlineData("\"missileReaction\": 0.7", "\"missileReaction\": -1", "'cloak.evade.missileReaction' must be zero or a positive number.")]
+    [InlineData("\"hullLost\": 9", "\"hullLost\": 0", "'cloak.evade.hullLost' must be a positive number.")]
+    [InlineData("\"cooldown\": 8", "\"cooldown\": 0", "'cloak.evade.cooldown' must be a positive number.")]
+    [InlineData("\"lead\": 0.5", "\"lead\": 3.2", "'phases[0].ambush.lead' must be a number above 0 and below pi.")]
+    [InlineData("\"fireCone\": 0.1", "\"fireCone\": 0", "'phases[0].ambush.fireCone' must be a positive number.")]
+    [InlineData("\"steady\": 0.25", "\"steady\": -1", "'phases[0].ambush.steady' must be zero or a positive number.")]
+    [InlineData("\"steady\": 0.25, \"clearance\": 20", "\"steady\": 0.25, \"clearance\": -1", "'phases[0].ambush.clearance' must be zero or a positive number.")]
+    [InlineData("\"cloak\": {", "\"unknown\": {", "'cloak' must be an object.")]
+    [InlineData(FighterGun, "", "'gun' must be an object.")]
+    public void A_cloak_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
+    {
+        var catalog = EnemyCatalog.Parse(Enemies(Stalker.Replace(good, bad)));
 
         Assert.Equal($"Enemy file fighter.json: {message}", catalog.Error);
     }

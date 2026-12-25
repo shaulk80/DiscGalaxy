@@ -18,6 +18,12 @@ public enum CueKind
     /// <summary>A mender's link to its patient came on (<see cref="Mending"/>).</summary>
     MendStart,
 
+    /// <summary>A target's cloak came on (<see cref="CloakParameters"/>).</summary>
+    CloakOn,
+
+    /// <summary>A target's cloak went off: it ran out, a hit broke it, or the target began to warn of an attack.</summary>
+    CloakOff,
+
     /// <summary>The ship's afterburner began to burn in this step.</summary>
     AfterburnerStart,
 

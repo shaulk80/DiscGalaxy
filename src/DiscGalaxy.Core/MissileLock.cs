@@ -2,19 +2,20 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Which targets the missiles of a launch lock: those nearest the mouse, if they are near enough. The missiles of a
-/// swarm share them out, each its own as long as there are enough (decision 0036).
+/// swarm share them out, each its own as long as there are enough (decision 0036). A cloaked target cannot be locked, but
+/// a missile that locked it before keeps following it, unless the target shakes it off (<see cref="ITarget.ShakesLocks"/>, decision 0059).
 /// </summary>
 public static class MissileLock
 {
     /// <summary>
-    /// The indexes of at most <paramref name="count"/> targets that are not yet broken and whose centers are at most
+    /// The indexes of at most <paramref name="count"/> targets that are neither broken nor cloaked and whose centers are at most
     /// <paramref name="lockRadius"/> from the aim point, nearest first; empty when there is none (a missile then flies
     /// straight).
     /// </summary>
     public static IReadOnlyList<int> Targets(IReadOnlyList<ITarget> targets, Vec2 aim, double lockRadius, int count)
     {
         return [.. Enumerable.Range(0, targets.Count)
-            .Where(index => !targets[index].IsBroken && Distance(targets[index], aim) <= lockRadius)
+            .Where(index => !targets[index].IsBroken && !targets[index].IsCloaked && Distance(targets[index], aim) <= lockRadius)
             .OrderBy(index => Distance(targets[index], aim))
             .Take(count)];
     }

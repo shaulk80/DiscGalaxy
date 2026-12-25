@@ -333,6 +333,36 @@ public static class TestEnemies
         return HostileBranch.Thrown(position, direction, Guard.Thrower!, new DamageSource(RosterShip.Enemy, Guard, ShipAttack.Branch)) with { Leg = leg, Shooter = 0 };
     }
 
+    /// <summary>A cloak of 2 s that settles in 0.5 s, lets its enemy fly 400 px/s and recovers in 3 s.</summary>
+    public static readonly CloakParameters Cloak = new(Seconds: 2, Recover: 3, Settle: 0.5, Speed: 400, Sound: "cloak-on", OffSound: "cloak-off");
+
+    /// <summary>
+    /// The agile fighter with its gun and a cloak: it circles the ship 300 px off, cloaks within 400 px, and after 1 s in the
+    /// cloak strikes from within 150 px; it holds steady for the last 0.2 s of its wind-up of 0.5 s.
+    /// </summary>
+    public static readonly EnemyKind Stalker = Agile with
+    {
+        Id = "stalker",
+        Name = "Test stalker",
+        Cloak = Cloak,
+        Phases = [new EnemyPhase("ambush", Ambush: new AmbushPart(Distance: 300, CloakRange: 400, StalkSeconds: 1, StrikeDistance: 150, Lead: 0.5, FireCone: 0.2, Steady: 0.2, Clearance: 20))],
+    };
+
+    /// <summary>The stalker that also gets away in its cloak: from a missile 0.5 s after its launch, or once it lost 8 hull points in plain sight; again after 6 s.</summary>
+    public static readonly EnemyKind Evader = Stalker with
+    {
+        Id = "evader",
+        Name = "Test evader",
+        Cloak = Cloak with { Evade = new EvadeParameters(MissileReaction: 0.5, HullLost: 8, Cooldown: 6) },
+    };
+
+    /// <summary>The stalker at the position, nose along the heading.</summary>
+    /// <param name="cloak">Left out, ready.</param>
+    public static Enemy StalkerAt(Vec2 position, double heading = 0, CloakState cloak = default, GunState gun = default)
+    {
+        return new Enemy(Stalker, new ShipState(position, Vec2.Zero, heading), Stalker.HullPoints, gun, Cloak: cloak);
+    }
+
     /// <summary>The mender's link: to its own kind and the raider, within 200 px, after 1 s without a hit; 10 hull points a second for 5 s at most, from 60 px beside the patient.</summary>
     public static readonly MendPart Mend = new(Kinds: ["mender", "raider"], Range: 200, Distance: 60, Delay: 1, PerSecond: 10, Clearance: 5, MaxSeconds: 5);
 

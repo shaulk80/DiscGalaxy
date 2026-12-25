@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// The sounds of a fight step, from what Core reports it did: every round, missile and shell fired and every mine laid (the ship's by the sound
 /// its weapon names in the data, the targets' too where theirs names one, else by the weight of their shots), each held beam's loop and the afterburner from their start to their stop, the shield
-/// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a wind-up by the sound its weapon names, else light or heavy, and a raider's signal before its rush), a mender's link coming on,
+/// coming up, a dash, Overcharge's start and end, Ram's start and its hits on targets, Reflect's start and each round it sends back, the targets' signals (a wind-up by the sound its weapon names, else light or heavy, and a raider's signal before its rush), a mender's link coming on, a target's cloak coming on and going off by the sounds its data names,
 /// the blasts of missiles (the targets' too, and those shot down), shells (a hostile mortar's too) and mines (the targets' too, and those shot), the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
@@ -164,7 +164,7 @@ public static class FightSounds
         };
     }
 
-    /// <summary>The loops' starts and stops, the shield, the dash, the targets' signals, the menders' links and the portal's; nothing for a burst, whose rounds sound.</summary>
+    /// <summary>The loops' starts and stops, the shield, the dash, the targets' signals, the menders' links, the cloaks that name a sound and the portal's; nothing for a burst, whose rounds sound.</summary>
     private static SoundCue? CueSound(FightCue cue, IReadOnlyList<ITarget> targets, double heavyRoundDamage)
     {
         return cue.Kind switch
@@ -185,6 +185,7 @@ public static class FightSounds
             CueKind.PortalJump => new SoundCue(PortalJump, cue.Position),
             CueKind.WindUp => SignalSound(cue, targets, heavyRoundDamage),
             CueKind.MendStart => new SoundCue(MendLink, cue.Position),
+            CueKind.CloakOn or CueKind.CloakOff when cue.Sound is { } named => new SoundCue(named, cue.Position),
             _ => null,
         };
     }

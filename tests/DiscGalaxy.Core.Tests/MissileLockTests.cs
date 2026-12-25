@@ -26,6 +26,17 @@ public class MissileLockTests
         Assert.Equal(expectedLock, MissileLock.Targets(Drones, new Vec2(aimX, 0), lockRadius, 1));
     }
 
+    /// <summary>A cloaked enemy nearer the aim than a drone is passed over, by the launch and by the mark of what it would lock.</summary>
+    [Theory]
+    [InlineData(1.0, 0)]
+    [InlineData(0.0, 1)]
+    public void A_cloaked_enemy_cannot_be_locked(double cloakLeft, int expected)
+    {
+        IReadOnlyList<ITarget> targets = [Drones[0], TestEnemies.StalkerAt(new Vec2(50, 0), cloak: new CloakState(cloakLeft))];
+
+        Assert.Equal([expected], MissileLock.Targets(targets, new Vec2(50, 0), 100, 1));
+    }
+
     [Theory]
     [InlineData(1, new[] { 0 })]
     [InlineData(2, new[] { 0, 1 })]

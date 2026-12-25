@@ -6,7 +6,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// One kind of enemy ship, a file of game/data/enemies (decisions 0011, 0013, 0014, 0041, 0050): it
 /// flies with the player's flight model on its own values through its phases, has a hull outline and hull points, a
-/// fixed forward gun when a phase shoots, a mortar when one shells the ship, a launcher when one sends missiles, a mine layer when one lays mines or a thrower when one throws a branch, and may have a shield over its nose and self-repair. Shots, blasts and bumps
+/// fixed forward gun when a phase shoots, a mortar when one shells the ship, a launcher when one sends missiles, a mine layer when one lays mines or a thrower when one throws a branch, and may have a shield over its nose, self-repair and a cloak. Shots, blasts and bumps
 /// meet its hull outline.
 /// </summary>
 /// <param name="Id">How game/data/fights.json names it, such as "pirate".</param>
@@ -26,6 +26,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Launcher">Its missile launcher; needed when a phase fires it (<see cref="EnemyPhase.UsesLauncher"/>), else left out.</param>
 /// <param name="Layer">Its mine layer; needed when a phase fires it (<see cref="EnemyPhase.UsesLayer"/>), else left out.</param>
 /// <param name="Thrower">Its thrower, along the nose; needed when a phase fires it (<see cref="EnemyPhase.UsesThrower"/>), else left out. No enemy has more than one of gun, mortar, launcher, layer and thrower: it has one firing cycle.</param>
+/// <param name="Cloak">A cloak that hides it between attacks; needed when a phase strikes out of one (<see cref="EnemyPhase.Ambush"/>); left out, none.</param>
 public sealed record EnemyKind(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -43,7 +44,8 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("mortar")] MortarParameters? Mortar = null,
     [property: JsonPropertyName("launcher")] LauncherParameters? Launcher = null,
     [property: JsonPropertyName("layer")] LayerParameters? Layer = null,
-    [property: JsonPropertyName("thrower")] ThrowerParameters? Thrower = null)
+    [property: JsonPropertyName("thrower")] ThrowerParameters? Thrower = null,
+    [property: JsonPropertyName("cloak")] CloakParameters? Cloak = null)
 {
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
     [JsonIgnore]
@@ -99,6 +101,7 @@ public sealed record EnemyKind(
             ?? OneWeaponError(prefix)
             ?? FrontShield?.Error(DataChecks.Name(prefix, "frontShield"))
             ?? RepairError(DataChecks.Name(prefix, "repair"))
+            ?? CloakError(DataChecks.Name(prefix, "cloak"))
             ?? (Mass is { } mass ? DataChecks.Positive(DataChecks.Name(prefix, "mass"), mass) : null)
             ?? (Cost is { } cost ? DataChecks.Positive(DataChecks.Name(prefix, "cost"), cost) : null)
             ?? DataChecks.Fraction(DataChecks.Name(prefix, "aimLead"), AimLead)
@@ -126,6 +129,11 @@ public sealed record EnemyKind(
     private string? RepairError(string name)
     {
         return Repair is null && Phases.Any(phase => phase.Mend is not null) ? DataChecks.Missing(name) : Repair?.Error(name);
+    }
+
+    private string? CloakError(string name)
+    {
+        return Cloak is null && Phases.Any(phase => phase.Ambush is not null) ? DataChecks.Missing(name) : Cloak?.Error(name, Flight.MaxSpeed);
     }
 
     private string? OneWeaponError(string prefix)

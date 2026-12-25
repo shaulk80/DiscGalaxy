@@ -11,12 +11,14 @@ namespace DiscGalaxy.Core;
 /// Shots, blasts and bumps meet its hull outline; a shield on the front of its hull (<see cref="EnemyKind.FrontShield"/>)
 /// takes the shots that meet the hull there and the blasts whose nearest hull point lies there. In a rush it strikes
 /// the ship at point-blank range with a discharge (<see cref="Strike"/>), and it may repair itself
-/// (<see cref="EnemyKind.Repair"/>) or be repaired by another through a link (<see cref="Mending"/>).
+/// (<see cref="EnemyKind.Repair"/>) or be repaired by another through a link (<see cref="Mending"/>). A cloak
+/// (<see cref="EnemyKind.Cloak"/>) may hide it between its attacks.
 /// </summary>
 /// <param name="Hull">Hull points left.</param>
 /// <param name="Repair">Its time since the last hit and the damage repairs cannot restore, for a kind that repairs.</param>
 /// <param name="Phase">Where it is in its phases; a fight starts in the first.</param>
-public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, RepairState Repair = default, PhaseState Phase = default) : ITarget
+/// <param name="Cloak">Its cloak, for a kind that has one; a fight starts with it off and ready.</param>
+public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, RepairState Repair = default, PhaseState Phase = default, CloakState Cloak = default) : ITarget
 {
     /// <summary>At rest at the position, nose toward the arena center, where the player's ship starts.</summary>
     public static Enemy Start(EnemyKind kind, Vec2 position)
@@ -54,6 +56,10 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public bool IsBroken => Hull <= 0;
 
+    public bool IsCloaked => Cloak.On && !IsBroken;
+
+    public bool ShakesLocks => IsCloaked && Kind.Cloak?.Evade is not null;
+
     public double Condition => Math.Max(0, Hull) / Kind.HullPoints;
 
     /// <summary>Its glow: the wind-up of its gun, mortar, launcher, mine layer or thrower so far, and full while the burst is fired; or its phase's own warning (<see cref="IPhasePart.Glow"/>).</summary>
@@ -85,14 +91,21 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         }
 
         var behavior = Kind.Behavior;
-        var advanced = behavior.Advanced(Mending.Restored(Repaired(deltaSeconds), around, deltaSeconds), around, deltaSeconds);
+        var advanced = behavior.Advanced(Mending.Restored(Repaired(deltaSeconds), around, deltaSeconds), around, deltaSeconds).CloakStepped(around, deltaSeconds);
         var input = behavior.Steer(advanced, around, deltaSeconds);
-        var flown = ShipMotion.Step(behavior.Kicked(advanced, around), input, false, Kind.Flight, deltaSeconds);
+        var flown = ShipMotion.Step(behavior.Kicked(advanced, around), input, advanced.IsCloaked && input.Thrust > 0, Kind.Cloak?.Boosted(Kind.Flight) ?? Kind.Flight, deltaSeconds);
         return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
     }
 
-    /// <summary>One step of the mortar, the launcher, the mine layer, the thrower or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
+    /// <summary>One step of its weapon, if it has one; the start of a wind-up puts its cloak out, so the whole warning shows.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
+    {
+        var shot = WeaponStepped(ship, deltaSeconds);
+        return IsCloaked && shot.Target is Enemy stepped ? shot with { Target = stepped.Uncloaked() } : shot;
+    }
+
+    /// <summary>One step of the mortar, the launcher, the mine layer, the thrower or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
+    private TargetShot WeaponStepped(ShipState ship, double deltaSeconds)
     {
         if (!IsBroken && Kind.Mortar is { } mortar)
         {
@@ -130,12 +143,13 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return new TargetShot(aimed, step.Round, muzzle.Direction, step.OpensBurst);
     }
 
-    /// <summary>Takes the damage off the hull; for a kind that repairs, the calm starts again and part of the damage stays for good.</summary>
+    /// <summary>Takes the damage off the hull, which breaks its cloak (<see cref="CloakState.Hit"/>); for a kind that repairs, the calm starts again and part of the damage stays for good.</summary>
     public ITarget Damaged(double damage)
     {
         var hull = Math.Max(0, Hull - damage);
         var repair = Kind.Repair is { } parameters ? Repair.Hit(Hull - hull, parameters) : Repair;
-        return this with { Hull = hull, Repair = repair };
+        var cloak = Kind.Cloak is { } worn && hull < Hull ? Cloak.Hit(worn, Hull - hull) : Cloak;
+        return this with { Hull = hull, Repair = repair, Cloak = cloak };
     }
 
     public DamageSource Source(ShipAttack attack)
@@ -277,6 +291,32 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     {
         var offset = point - Position;
         return offset.Length > 0 ? offset * (1 / offset.Length) : Vec2.FromAngle(Motion.Heading);
+    }
+
+    /// <summary>One step of its cloak, for a kind with one; it neither starts nor stays on while the enemy warns of an attack.</summary>
+    private Enemy CloakStepped(Surroundings around, double deltaSeconds)
+    {
+        if (Kind.Cloak is not { } cloak)
+        {
+            return this;
+        }
+
+        var warns = WindUpFraction > 0;
+        var mayStart = !warns && (CurrentPhase.Part?.MayCloak(this, around) ?? true);
+        var evades = !warns && cloak.Evade is { } evade && IsPressed(evade, around);
+        return (this with { Cloak = Cloak.Step(cloak, mayStart, evades, deltaSeconds) }).Uncloaked();
+    }
+
+    /// <summary>True when it has reason to get away: it noticed a missile locked on it, or it lost enough hull points in plain sight.</summary>
+    private bool IsPressed(EvadeParameters evade, Surroundings around)
+    {
+        return Cloak.HullLost >= evade.HullLost || MissileWatch.AtSelf(this, around, evade.MissileReaction) is not null;
+    }
+
+    /// <summary>The enemy with its cloak off if it warns of an attack or fires; else the same.</summary>
+    private Enemy Uncloaked()
+    {
+        return Kind.Cloak is { } cloak && WindUpFraction > 0 ? this with { Cloak = Cloak.Off(cloak) } : this;
     }
 
     /// <summary>One step of self-repair, for a kind that repairs: the calm grows, and once it lasted the delay the hull comes back.</summary>
