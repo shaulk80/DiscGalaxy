@@ -45,10 +45,17 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string Cloak = """
+        {
+          "color": [0.5, 0.8, 1], "fill": 0.1, "rimWidth": 2, "rimStrength": 0.2, "waveStrength": 0.3, "waves": 3, "waveTurnsPerSecond": 0.5,
+          "flashStrength": 0.9, "flashSeconds": 0.4
+        }
+        """;
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -65,6 +72,9 @@ public class ArtCatalogTests
         Assert.Equal([0.2, 0.1, 0.1], mine.Body);
         Assert.Equal(new HostileMineLook(10, 6, mine.Body, 2.5, 0.5, 0.1, 2, 0.2, 0.4, 0.9), mine);
         Assert.Equal(new HostileBranchLook(2, 5, 18, 0.4, 0.3, 0.1, 1.5, 0.6, 0.5), parsed.Value.HostileBranch);
+        var cloak = parsed.Value.Cloak;
+        Assert.Equal([0.5, 0.8, 1], cloak.Color);
+        Assert.Equal(new CloakLook(cloak.Color, 0.1, 2, 0.2, 0.3, 3, 0.5, 0.9, 0.4), cloak);
     }
 
     [Fact]
@@ -151,6 +161,21 @@ public class ArtCatalogTests
     public void A_bad_value_of_a_hostile_branch_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", Changed(HostileBranch, good, bad))], "hostile-branch.json", expected);
+    }
+
+    [Theory]
+    [InlineData("[0.5, 0.8, 1]", "[0.5, 0.8]", "'color' must be a color")]
+    [InlineData("\"fill\": 0.1", "\"fill\": 2", "'fill' must be a number from 0 to 1")]
+    [InlineData("\"rimWidth\": 2", "\"rimWidth\": 0", "'rimWidth' must be a positive number")]
+    [InlineData("\"rimStrength\": 0.2", "\"rimStrength\": 2", "'rimStrength' must be a number from 0 to 1")]
+    [InlineData("\"waveStrength\": 0.3", "\"waveStrength\": -1", "'waveStrength' must be a number from 0 to 1")]
+    [InlineData("\"waves\": 3", "\"waves\": 0", "'waves' must be a number of at least 1")]
+    [InlineData("\"waveTurnsPerSecond\": 0.5", "\"waveTurnsPerSecond\": -1", "'waveTurnsPerSecond' must be zero or a positive number")]
+    [InlineData("\"flashStrength\": 0.9", "\"flashStrength\": 9", "'flashStrength' must be a number from 0 to 1")]
+    [InlineData("\"flashSeconds\": 0.4", "\"flashSeconds\": 0", "'flashSeconds' must be a positive number")]
+    public void A_bad_value_of_a_cloak_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Changed(Cloak, good, bad))], "cloak.json", expected);
     }
 
     [Theory]

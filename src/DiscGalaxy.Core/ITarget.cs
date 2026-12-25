@@ -27,6 +27,12 @@ public interface ITarget
 
     bool IsBroken { get; }
 
+    /// <summary>True while a cloak hides it (<see cref="CloakParameters"/>): no missile locks on it and the pause does not mark it, but shots, blasts, mines and bumps meet it as ever.</summary>
+    bool IsCloaked => false;
+
+    /// <summary>True while missiles that locked on it lose their lock (<see cref="EvadeParameters"/>).</summary>
+    bool ShakesLocks => false;
+
     /// <summary>How far its gun's signal before a shot has come, 0 to 1; 0 when it has no gun or the gun is idle.</summary>
     double WindUpFraction { get; }
 

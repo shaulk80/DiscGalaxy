@@ -320,7 +320,8 @@ public partial class CombatView : Node2D
                 _painter.DrawGun(this, center, radius, aim, (float)target.WindUpFraction);
             }
 
-            if (locked.Contains(index) || _lockPreview.Contains(index))
+            // A mark would give a cloaked enemy away; the missile that follows it still shows the way.
+            if (!target.IsCloaked && (locked.Contains(index) || _lockPreview.Contains(index)))
             {
                 _painter.DrawLock(this, center, radius, locked.Contains(index));
             }
@@ -332,13 +333,26 @@ public partial class CombatView : Node2D
         }
     }
 
+    /// <summary>A cloaked enemy is only its shimmer, any other its hull with what it carries and warns of.</summary>
     /// <param name="mended">A mender's link is on it.</param>
     /// <param name="guard">The spinning branch it holds in front of it, which grows brighter through the wind-up; null for none.</param>
     private void DrawEnemy(Enemy enemy, Vector2 center, float radius, int index, bool mended, BranchScreen? guard)
     {
         var heading = (float)enemy.Motion.Heading;
         var outline = enemy.Outline.Corners.Select(corner => corner.ToGodot()).ToArray();
+        var cloakAge = enemy.Kind.Cloak is { } cloak ? enemy.Cloak.SecondsSinceChange(cloak) : null;
+        if (enemy.IsCloaked)
+        {
+            _painter.DrawCloaked(this, outline, Fading(cloakAge, enemy.Kind.Cloak?.Settle), (float)_clock);
+            return;
+        }
+
         _painter.DrawEnemy(this, enemy.Kind.Id, outline, center, heading, radius, (float)enemy.Condition, _effects.IsFlashing(index), enemy.Repairing || mended);
+        if (Fading(cloakAge, ArtStore.Current.Cloak.FlashSeconds) is var flash and > 0)
+        {
+            _painter.DrawUncloaking(this, outline, flash);
+        }
+
         if (enemy.Kind.FrontShield is { } shield)
         {
             var hullShield = new HullShield(center, heading, (float)shield.HalfAngle, enemy.Kind.HullShape);
@@ -369,5 +383,11 @@ public partial class CombatView : Node2D
         {
             _painter.DrawDischarge(this, center, (float)strikeRadius, progress);
         }
+    }
+
+    /// <summary>From 1 at an age of 0 to 0 once it is as long as the duration; 0 without an age or a duration.</summary>
+    private static float Fading(double? age, double? duration)
+    {
+        return age is { } seconds && duration is { } whole and > 0 ? Mathf.Clamp(1 - (float)(seconds / whole), 0, 1) : 0;
     }
 }

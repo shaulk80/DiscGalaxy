@@ -34,6 +34,12 @@ public interface IPhasePart
     /// <summary>True when the enemy's gun may start a wind-up at the ship.</summary>
     bool MayFire(Enemy enemy, ShipState ship);
 
+    /// <summary>True when an enemy with a cloak that has recovered may put it on now (<see cref="CloakParameters"/>); it never does while it warns of an attack, whatever the part says.</summary>
+    bool MayCloak(Enemy enemy, Surroundings around)
+    {
+        return true;
+    }
+
     /// <summary>How bright the nose glows to warn of an attack other than the gun's, 0 to 1; 0 for a part without one.</summary>
     double Glow(PhaseState phase)
     {

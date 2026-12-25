@@ -88,6 +88,18 @@ public class FightSoundsTests
         Assert.Equal(Expected("wide-beam", stops), FightSounds.Of(step, HeavyRoundDamage));
     }
 
+    [Theory]
+    [InlineData(CueKind.CloakOn, "raider-signal", "raider-signal")]
+    [InlineData(CueKind.CloakOff, "raider-signal", "raider-signal")]
+    [InlineData(CueKind.CloakOn, null, null)]
+    [InlineData(CueKind.CloakOff, null, null)]
+    public void A_cloak_sounds_as_its_data_names_or_not_at_all(CueKind kind, string? named, string? expected)
+    {
+        var step = new FightStep(Fight, [], [], [], []) { Cues = [new FightCue(kind, Here, 0, named)] };
+
+        Assert.Equal(Expected(expected), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
     /// <summary>Targets 0 to 3: a fighter with a light gun (5 damage), a gunship with a heavy one, a raider with none, a heavy mortar; 4 is past the list.</summary>
     [Theory]
     [InlineData(0, FightSounds.WindUp)]

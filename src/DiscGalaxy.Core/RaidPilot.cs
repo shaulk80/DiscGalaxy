@@ -89,7 +89,7 @@ public static class RaidPilot
     /// The turn, with thrust while the ship draws away and the nose points its way, and the brake while it closes in or
     /// while the nose still points away from it.
     /// </summary>
-    private static ShipInput Paced(ShipInput turned, Enemy enemy, ShipState ship)
+    internal static ShipInput Paced(ShipInput turned, Enemy enemy, ShipState ship)
     {
         var closingSpeed = ClosingSpeed(enemy, ship);
         var facing = Math.Abs(EnemyPilot.Gap(enemy, ship.Position - enemy.Position)) < EnemyPilot.ThrustCone;
