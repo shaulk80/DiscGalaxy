@@ -73,7 +73,6 @@ public sealed class SpritePainter : RichLineArtPainter
         canvas.DrawSetTransform(center, heading, Vector2.One);
         HullSprite.Draw(canvas, hull, sprite, Scorches(kindId, hull), new SpriteLook(condition, Flash(flashing), repairing));
         canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        DrawCondition(canvas, center, radius, condition, repairing ? RepairRing : EnemyRing);
     }
 
     public override void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing, bool armed)
@@ -89,7 +88,6 @@ public sealed class SpritePainter : RichLineArtPainter
         canvas.DrawSetTransform(center, 0, Vector2.One * radius);
         HullSprite.Draw(canvas, UnitDrone, sprite, Scorches(id, UnitDrone), new SpriteLook(condition, Flash(flashing), false));
         canvas.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-        DrawCondition(canvas, center, radius, condition, DroneLine);
     }
 
     public override void DrawWreck(CanvasItem canvas, Wreck wreck)

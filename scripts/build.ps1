@@ -377,6 +377,8 @@ try {
     Invoke-Godot 'portal check' @('--headless', '--path', 'game', 'res://checks/PortalCheck.tscn')
     # Space pauses the fight: nothing moves with W and fire held, 2 and Alt+1 still work, Esc resumes without leaving.
     Invoke-Godot 'pause check' @('--headless', '--path', 'game', 'res://checks/PauseCheck.tscn')
+    # F1 shows and hides the legend, whose reminder goes by itself; a damaged drone and the damaged ship get hull bars; the pause hides both.
+    Invoke-Godot 'fight HUD check' @('--headless', '--path', 'game', 'res://checks/FightHudCheck.tscn')
     # Sets up the pirate fight: the fighter flies in, its nose glows and it fires; then autocannon rounds held on it break it and win.
     Invoke-Godot 'enemy check' @('--headless', '--path', 'game', 'res://checks/EnemyCheck.tscn')
     # Sets up the gunship fight: it comes in, winds up and fires; autocannon rounds into its front stop on its shield.

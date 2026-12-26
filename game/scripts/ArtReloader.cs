@@ -16,7 +16,7 @@ public partial class ArtReloader : Label
     /// <summary>Seconds the message of a good reload stays.</summary>
     private const double MessageSeconds = 2;
 
-    /// <summary>Below the arena's hint and status lines.</summary>
+    /// <summary>Below the arena's portal line and legend.</summary>
     private static readonly Vector2 Corner = new(16, 184);
 
     /// <summary>Pixels an error may take in a line before it wraps.</summary>

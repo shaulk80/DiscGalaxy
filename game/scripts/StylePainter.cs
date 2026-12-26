@@ -85,14 +85,14 @@ public abstract class StylePainter
 
     /// <summary>
     /// Draws a practice drone around its center; an armed one is a turret, whose gun <see cref="DrawGun"/> draws on it.
-    /// A damaged one shows the hull it has left (<paramref name="condition"/>, 0 to 1); a flashing one was just hit.
+    /// A damaged one shows burn marks by the hull it has left (<paramref name="condition"/>, 0 to 1; its bar is the <see cref="HullBarLayer"/>'s); a flashing one was just hit.
     /// </summary>
     public abstract void DrawDrone(CanvasItem canvas, Vector2 center, float radius, float condition, bool flashing, bool armed);
 
     /// <summary>
-    /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows the hull
-    /// it has left around its center (<paramref name="condition"/>, 0 to 1), in another color while it is repaired;
-    /// a flashing one was just hit. Its nose points along <paramref name="heading"/> (radians). The kind's id
+    /// Draws an enemy ship from its hull outline, a closed polygon in canvas coordinates. A damaged one shows burn marks
+    /// by the hull it has left (<paramref name="condition"/>, 0 to 1; its bar is the <see cref="HullBarLayer"/>'s) and
+    /// pulses while it is repaired; a flashing one was just hit. Its nose points along <paramref name="heading"/> (radians). The kind's id
     /// (data/enemies) lets a style draw each kind its own way.
     /// </summary>
     public abstract void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing);

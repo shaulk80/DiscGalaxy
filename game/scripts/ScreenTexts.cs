@@ -4,14 +4,17 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>The texts of the shell screens: the menus, the session screen, the arena's hints and status line, the settings.</summary>
+/// <summary>The texts of the shell screens: the menus, the session screen, the arena's legend and status lines, the settings.</summary>
 public static class ScreenTexts
 {
-    public const string ArenaHint =
+    /// <summary>Shown for a while as a fight starts, in place of the hidden legend.</summary>
+    public const string LegendPrompt = "F1: controls";
+
+    public const string ArenaLegend =
         "Arena: a red wall rings it, asteroids stop ships and shots, drones are targets (the grey one shoots back); cyan orbs give energy, green ones repair.\n" +
         "Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
         "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
-        "Hold the right button for the shield as a shot comes; it is short. F: signature. Space: pause. Esc: give up. Break every target, or leave by the portal.";
+        "Hold the right button for the shield as a shot comes; it is short. F: signature. Space: pause. Esc: give up. F1: hide this. Break every target, or leave by the portal.";
 
     public const string GiveUpTitle = "Give up the fight?";
 
@@ -26,8 +29,7 @@ public static class ScreenTexts
         var ship = fight.Current;
         var afterburner = HeldSystemName(ship.Afterburner, "burning", "Shift");
         var shield = fight.Shield is { } parameters ? ShieldStatus(ship.Shield, parameters) : "ready";
-        var status = $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {afterburner}    Shield: {shield}    Dash: {DashName(ship.Dash)}";
-        return fight.State?.Portal is { } portal ? $"{status}\n{PortalStatus(portal)}" : status;
+        return $"Speed {ship.Motion.Velocity.Length:0}{limit}    Flight assist: {assist}    Afterburner: {afterburner}    Shield: {shield}    Dash: {DashName(ship.Dash)}";
     }
 
     /// <summary>The exit portal on the HUD: its countdown, then how to leave, then the charge left.</summary>

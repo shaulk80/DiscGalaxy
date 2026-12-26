@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/ShipNode.cs" id="3_ship"]
@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://scripts/GiveUpPrompt.cs" id="14_give_up"]
 [ext_resource type="Script" path="res://scripts/SignatureHudView.cs" id="15_signature"]
 [ext_resource type="Script" path="res://scripts/ShieldHudView.cs" id="16_shield"]
+[ext_resource type="Script" path="res://scripts/LegendView.cs" id="20_legend"]
+[ext_resource type="Script" path="res://scripts/HullBarLayer.cs" id="21_hull_bars"]
 
 [node name="Arena" type="Node2D"]
 process_mode = 3
@@ -65,19 +67,28 @@ script = ExtResource("3_ship")
 [node name="Camera" type="Camera2D" parent="Ship"]
 script = ExtResource("5_camera")
 
+[node name="HullBars" type="Node2D" parent="."]
+process_mode = 1
+script = ExtResource("21_hull_bars")
+
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Hint" type="Label" parent="Hud"]
+[node name="PortalStatus" type="Label" parent="Hud"]
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 816.0
-offset_bottom = 116.0
+offset_bottom = 35.0
 
-[node name="Status" type="Label" parent="Hud"]
+[node name="Legend" type="Control" parent="Hud"]
+process_mode = 1
+layout_mode = 3
+anchors_preset = 0
 offset_left = 16.0
-offset_top = 120.0
+offset_top = 40.0
 offset_right = 1016.0
-offset_bottom = 172.0
+offset_bottom = 176.0
+mouse_filter = 2
+script = ExtResource("20_legend")
 
 [node name="Energy" type="Control" parent="Hud"]
 layout_mode = 3

@@ -40,15 +40,9 @@ public abstract class RichLineArtPainter : LineArtPainter
 
     private static readonly Color DroneFill = new(0.25f, 0.14f, 0.05f);
 
-    /// <summary>A drone's outline, and its hull ring in every style.</summary>
-    protected static readonly Color DroneLine = new(1.4f, 0.85f, 0.3f);
+    private static readonly Color DroneLine = new(1.4f, 0.85f, 0.3f);
 
     private static readonly Color DroneCore = new(2f, 1.2f, 0.4f);
-
-    protected static readonly Color EnemyRing = new(1f, 0.4f, 0.55f);
-
-    /// <summary>The hull ring of an enemy that is repaired, in the color of repairs (game/data/art/colors.json).</summary>
-    protected static Color RepairRing => ArtStore.Current.Repair;
 
     public override Color Background => new(0.01f, 0.012f, 0.03f);
 
@@ -85,7 +79,6 @@ public abstract class RichLineArtPainter : LineArtPainter
     public override void DrawEnemy(CanvasItem canvas, string kindId, Vector2[] outline, Vector2 center, float heading, float radius, float condition, bool flashing, bool repairing)
     {
         HullArt.Draw(canvas, outline, Vector2.Right.Rotated(heading), EnemyHull, flashing);
-        DrawCondition(canvas, center, radius, condition, repairing ? RepairRing : EnemyRing);
     }
 
     public override void DrawRound(CanvasItem canvas, Vector2 position, Vector2 velocity, float weight)
@@ -245,6 +238,5 @@ public abstract class RichLineArtPainter : LineArtPainter
         canvas.DrawArc(center, radius * 0.6f, 0, Mathf.Tau, 24, DroneLine with { A = 0.5f }, 1, true);
         canvas.DrawCircle(center, radius * 0.25f, DroneCore);
         canvas.DrawPolyline([.. corners, corners[0]], DroneLine, 1.5f, true);
-        DrawCondition(canvas, center, radius, condition, DroneLine);
     }
 }

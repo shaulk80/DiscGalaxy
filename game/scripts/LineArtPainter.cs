@@ -74,18 +74,9 @@ public abstract class LineArtPainter : StylePainter
         canvas.DrawPolyline(arc, FlashColor with { A = 0.8f * fade }, 2, true);
     }
 
-    /// <summary>The hull left, as a ring that shrinks clockwise from the top; none while the target is whole.</summary>
-    protected static void DrawCondition(CanvasItem canvas, Vector2 center, float radius, float condition, Color color)
-    {
-        if (condition < 1)
-        {
-            canvas.DrawArc(center, radius + 5, -Mathf.Pi / 2, (-Mathf.Pi / 2) + (Mathf.Tau * condition), 24, color with { A = 0.7f }, 2, true);
-        }
-    }
-
     public override void DrawLock(CanvasItem canvas, Vector2 center, float radius, bool locked)
     {
-        // Four short arcs around the target, outside its hull ring.
+        // Four short arcs around the target; the lower two leave room for its hull bar between them.
         var color = MissileColor with { A = locked ? 1f : 0.45f };
         var reach = radius + 11;
         for (var corner = 0; corner < LockCorners; corner++)
