@@ -6,14 +6,13 @@ Updated: 2026-12-26. Keep this file under 3 KB; history belongs in git, pull req
 
 Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan text in `docs/history/plan-M0.md` to `plan-M4.md`, hand tests in `docs/manual/`.
 
-- M0 (skeleton, `v0.0.1`), M1 (screen flow, 0003), M2 (flight, 0004 to 0006), M3 (weapons, shield, pause, 0007 to 0009) closed 2026-12-02 to 12-05.
-- M4 (enemies) closed 2026-12-07, PRs #23 to #29: dash (0010), enemy and fight data (0011), pirates (0012), gunship (0013), raider (0014, 0015).
+- M0 (skeleton, `v0.0.1`), M1 (screen flow, 0003), M2 (flight, 0004 to 0006), M3 (weapons, shield, pause, 0007 to 0009), M4 (dash and enemies, 0010 to 0015) closed 2026-12-02 to 12-07.
 
 `build.ps1` runs the headless UI checks in `game/checks/`. The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (0002); a Godot hang at exit is met with timeouts and retries (issue #2).
 
 ## Next
 
-- **Next: HUD and gameplay settings**, two pull requests before M12 (`docs/plan.md`): 1. hull bars instead of the ring, legend on F1; 2. gameplay options in Settings.
+- **HUD and gameplay settings**, two pull requests before M12 (`docs/plan.md`). 1, hull bars instead of the ring and the legend on F1 (0064), is done (`docs/manual/hud-settings.md`). **Next: 2, gameplay options in Settings.**
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
