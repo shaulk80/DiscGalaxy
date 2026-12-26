@@ -20,6 +20,7 @@
     { "x": 54, "y": 3 }
   ],
   "hullPoints": 200,
+  "cost": 5,
   "flight": {
     "acceleration": 300,
     "brakeDeceleration": 400,

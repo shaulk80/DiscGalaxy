@@ -124,7 +124,7 @@ public class RandomFightTests
         }
 
         Assert.Equal(catalog.Enemies.Where(kind => kind.Cost is not null).Select(kind => kind.Id).Order(), seen.Order());
-        Assert.True(mixes.Count >= 10, $"only {string.Join("; ", mixes)}");
+        Assert.True(mixes.Count >= 30, $"only {string.Join("; ", mixes)}");
     }
 
     [Theory]

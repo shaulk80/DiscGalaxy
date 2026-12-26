@@ -4,7 +4,7 @@ using DiscGalaxy.Core;
 namespace DiscGalaxy.Core.Tests;
 
 /// <summary>
-/// The mixed fights of game/data/fights.json (decisions 0023 and 0052) and lineups only its custom fight brings (0053), with the game's values, the ship's hull made too
+/// The mixed fights of game/data/fights.json (decisions 0023, 0052 and 0063) and lineups only its custom fight brings (0053), with the game's values, the ship's hull made too
 /// large to lose and its guns silent; how their swarms fly is in <see cref="SwarmFightTests"/>.
 /// </summary>
 public class MixedFightTests
@@ -51,12 +51,14 @@ public class MixedFightTests
         ExpectEveryKindHurtsTheShip(Started(id, difficulty));
     }
 
-    /// <summary>Lineups no other fight has: two heavy ships, pairs of each large kind, a full swarm, menders with nobody else, and one ship alone.</summary>
+    /// <summary>Lineups no other fight has: two heavy ships, pairs of each large kind, a full swarm, menders with nobody else, the Choir and the Skarn together, and one ship alone.</summary>
     [Theory]
     [InlineData("brakk-gunship 1, brakk-mortar 1")]
     [InlineData("brakk-gunship 2, brakk-mortar 2, rustborn-raider 2, pirate-rocket-boat 2")]
     [InlineData("pirate 6, pirate-rocket-boat 2")]
     [InlineData("rustborn-mender 4")]
+    [InlineData("choir-minelayer 2, choir-verger 2, skarn-stalker 2, skarn-marksman 2")]
+    [InlineData("choir-verger 1, skarn-marksman 1, rustborn-mender 2")]
     [InlineData("rustborn-mender 1")]
     [InlineData("pirate 1")]
     public void Every_kind_of_a_custom_lineup_hurts_a_still_ship(string picks)
