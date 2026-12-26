@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/ArenaScreen.cs" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/ShipNode.cs" id="3_ship"]
@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/SignatureHudView.cs" id="15_signature"]
 [ext_resource type="Script" path="res://scripts/ShieldHudView.cs" id="16_shield"]
 [ext_resource type="Script" path="res://scripts/LegendView.cs" id="20_legend"]
+[ext_resource type="Script" path="res://scripts/HullBarLayer.cs" id="21_hull_bars"]
 
 [node name="Arena" type="Node2D"]
 process_mode = 3
@@ -65,6 +66,10 @@ script = ExtResource("3_ship")
 
 [node name="Camera" type="Camera2D" parent="Ship"]
 script = ExtResource("5_camera")
+
+[node name="HullBars" type="Node2D" parent="."]
+process_mode = 1
+script = ExtResource("21_hull_bars")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 

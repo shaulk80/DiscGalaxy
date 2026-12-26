@@ -105,6 +105,8 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             _nodes.Weapons.SetArmament(state.Armament, state.Mines, combinedFireFactor);
             _nodes.Cloaks.Show(state);
             _nodes.Pause.Show(state, combinedFireFactor);
+            _nodes.HullBars.Show(state);
+
             // The pause panel lies where these lines are.
             _nodes.Legend.Visible = !state.Paused;
             _nodes.PortalStatus.Visible = !state.Paused;
@@ -278,6 +280,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         nodes.Fight.ShipStruck += hit => FlashBars(nodes, hit);
         nodes.Fight.Stepped += step => FlashFilledBars(nodes, step);
         nodes.Pause.Ship = data.Value.Ship;
+        nodes.HullBars.Ship = data.Value.Ship;
         nodes.Fight.Begin(data.Value, nodes.Ship, nodes.Combat, nodes.Camera);
         GD.Print("DiscGalaxy: fight data loaded.");
     }
