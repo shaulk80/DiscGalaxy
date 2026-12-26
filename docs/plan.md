@@ -27,31 +27,17 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 - M9 Behavior parts and difficulty hooks: enemies as named phases with shared parts in data (decision 0041), Easy, Normal and Hard as overrides per enemy with a Difficulty row on the loadout screen (0042), enemies react to missiles and the shield (0043, 0044). Done 2026-12-20, PRs #86, #87, #89 to #93.
 - Shield fix before M10: up for 1.5 s at most, then a 2.5 s cooldown, no recharge while up (decision 0045). Done 2026-12-20, PR #95.
 - M10 Second ships: Brakk mortar, pirate rocket boat and Rustborn menders, each alone, in mixed and in random fights (decisions 0046 to 0048, 0051, 0052); art settings reloaded with F9 (0049), a file per enemy (0050), a custom fight (0053, 0054). Done 2026-12-23, PRs #96, #99 to #105.
+- M11 Choir and Skarn: minelayer, verger, stalker and marksman (decisions 0056, 0058 to 0060) with looks and sounds (0061, 0062), three mixes, random and custom fights (0063), a tab per fight group (0055); cantors (0057) put aside. Done 2026-12-26, PRs #107 to #110, #112 to #115.
 
-### M11 Choir and Skarn
+### HUD and gameplay settings (between M11 and M12)
 
-Goal: two new enemy factions: Choir (mines and area control) and Skarn (cloak and strike).
+Goal: a fight that is easier to read, and the first gameplay options on the Settings screen (owner, 2026-12-26, `docs/manual/M11.md`, task 8).
 
-DoD: two ships each; cloak, teleport and mines signaled so the player can read them; each beatable in at least two ways.
+Tasks (one pull request each):
+1. Hull bars and legend (#44, #60). A thin, half-transparent hull bar below each enemy and the player's ship replaces the ring; none while a ship is whole or cloaked; it shows when an enemy is being repaired, as the ring's color did. The legend and the status line are hidden, F1 shows both; the portal's countdown always stays, and a short "F1: controls" shows as a fight starts.
+2. "Gameplay" on the Settings screen, saved with the volumes: drift by hold (default) or toggle, with a sign on the HUD while drifting (#7); hull bars for all, enemies, the player or none; legend shown at the start; camera lead on or off (#12).
 
-Ships (agreed 2026-12-23; values are first guesses):
-- Choir minelayer: circles and leaves mines that blink, show their trigger ring and creep slowly toward the ship. Beat it: shoot the mines to clear a lane, or chase the layer, which has no other weapon.
-- Choir verger (owner, 2026-12-24; rules and values in decision 0058): holds mid-range and throws a spinning branch that comes back, so it can hit twice; between throws the branch guards its front. It reflects cannon rounds by where they hit it, destroys missiles and mines, stops beams. Beat it: bait a throw, dodge or shield it and shoot while the branch is away, or get to its flank. Replaces the cantors (0057), which were flown and put aside.
-- Skarn stalker (0059): cloaks, circles near, uncloaks on any side with a sound and a glow, fires a close burst, stays visible until the cloak recovers. Beat it: hit it in the glow, or chase it while it cannot cloak.
-- Skarn marksman (0060): jumps to a spot marked 0.8 s before, near the view's edge, fires one heavy shot along a line, does so 2 to 4 times, recharges. Beat it: missile on the mark, or dodge and catch it recharging.
-- Plan B (owner), not needed: a Skarn ship with two false images.
-
-Rules: a cloak lasts about 4 s and recovers for about 5 s; when it runs out the ship uncloaks and attacks from where it is. A faint shimmer shows at every level, and no attack comes from a cloaked ship. No missile lock on a cloaked ship, but one already locked follows (not on the stalker's harder levels, nor after a teleport); shots, blasts and mines hit it; the pause screen only counts the cloaked. A teleport always has its mark and recharge, never lands on the ship or an asteroid, and is no answer to a hit. Choir mines hurt only the player, whose weapons can all shoot them.
-
-Tasks (one pull request each; ground rules as in M10: first flown with a plain hull and existing sounds, then keep, change, drop or plan B; three levels from the start; the old enemies stay identical to `main`):
-1. Loadout screen: a tab per group, room for ten kinds in the previews (decision 0055). Done 2026-12-23, hand test ok.
-2. Minelayer: part `lay`, hostile mines in the fight step, shot down like missiles (decision 0056). Done 2026-12-23, hand test ok.
-3. Verger, two pull requests (0058): a) the ship, the throw and the return; b) the guard and the reflection. Both done 2026-12-24. Cantors: branch `feat/m11-cantors`.
-4. Stalker: a cloak any enemy can use, and a part `ambush`. Done 2026-12-25, hand test ok.
-5. Marksman: parts `teleport` and `snipe` (decision 0060). Done 2026-12-25, hand test ok.
-6. Looks and sounds (0061, 0062). Done 2026-12-25, hand test ok.
-7. Mixes (0063): minelayer with verger, stalker with marksman, ambush party; random and custom. Done 2026-12-26, hand test ok.
-8. Hand test and tuning at each level, then the mixes with all three hulls. Closes M11.
+Zoom levels (#32) are decided with M12: they change how far one sees, and the marksman lands by today's view.
 
 ### M12 Arenas
 
@@ -73,4 +59,6 @@ Goal: meet the brief's stage 1 "Done when" list.
 
 DoD: the criteria in `docs/brief.md` answered by the owner after about 30 fights; tuning changes recorded; `v0.1.0` released as a draft the owner publishes.
 
-Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beat every fight of M9 standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. The shield fix did not solve it (decision 0045). M10's ships solve it in part: on Hard it lost to mortar with rocket boat and to the siege party in about 10 s, but still won raider with menders in 19 s.
+Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beat every fight of M9 standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. The shield fix did not solve it (decision 0045). M10's ships solve it in part: on Hard it lost to mortar with rocket boat and to the siege party in about 10 s, but still won raider with menders in 19 s. M11 (`docs/manual/M11.md`, task 8), on Hard: it lost to minelayer with verger, won stalker with marksman after five tries and the ambush party by luck, both with 20 hull left.
+
+Minelayer (M11 hand test): shooting its mines does not pay off, going for the layer does. An idea: a mine shot down sets off those near it, so one round opens a lane.

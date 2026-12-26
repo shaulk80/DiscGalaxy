@@ -13,7 +13,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **Now: M11** (Choir and Skarn). Tasks 1 to 7 done: fight tabs (0055), minelayer (0056), verger (0058), stalker (0059), marksman (0060), looks and sounds (0061, 0062), the mixes (0063); cantors (0057) put aside. Next: 8, hand test and tuning, closes M11.
+- **Next: HUD and gameplay settings**, two pull requests before M12 (`docs/plan.md`): 1. hull bars instead of the ring, legend on F1; 2. gameplay options in Settings.
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
@@ -21,9 +21,10 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M8 (hulls and weapons) closed 2026-12-18, PRs #70 to #85: `hulls.json` with slots and pods, heavy and fast hulls (0029 to 0032); signatures on F (0033 to 0035); cannon, missile and beam variants, mines (0036 to 0038); loadout screen (0039); siege cannon (0040).
 - M9 (behavior parts, difficulty) closed 2026-12-20, PRs #86 to #93: enemies as named phases (0041), Easy, Normal and Hard (0042), reactions to missiles and the shield (0043, 0044). Shield fix (0045), PR #95.
 - M10 (second ships) closed 2026-12-23, PRs #96, #99 to #105: mortar (0046), rocket boat (0047), menders (0048), art settings and F9 (0049), a file per enemy (0050), looks and sounds (0051), mixes (0052), custom fight (0053, 0054).
-- Balance for M14: the heavy hull's siege cannon is too strong.
+- M11 (Choir and Skarn) closed 2026-12-26, PRs #107 to #115: fight tabs (0055), minelayer (0056), verger (0058), stalker (0059), marksman (0060), looks and sounds (0061, 0062), mixes (0063).
+- Balance for M14: the heavy hull's siege cannon, the minelayer's mines.
 - Bugs: leaks at exit #51.
-- Backlog: drift toggle #7, camera lead #12, zoom levels #32, hull bars by ships #44 (stage 1 settings), random arena music #54, rocket boat boss (0047), hide arena hint #60, first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
+- Backlog: zoom levels #32 (M12), random arena music #54, rocket boat boss (0047), first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open
 
