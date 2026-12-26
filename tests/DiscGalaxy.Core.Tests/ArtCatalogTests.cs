@@ -59,10 +59,17 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string HullBar = """
+        {
+          "target": [1, 0.4, 0.5], "player": [0.4, 1, 0.7], "playerLow": [1, 0.3, 0.2], "strength": 0.6, "lostStrength": 0.4,
+          "width": 1.5, "maxLength": 90, "height": 3, "gap": 10
+        }
+        """;
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -85,6 +92,11 @@ public class ArtCatalogTests
         var teleport = parsed.Value.Teleport;
         Assert.Equal([0.6, 0.8, 1.3], teleport.Color);
         Assert.Equal(new TeleportLook(teleport.Color, 0.1, 2, 0.3, 0.9, 3, 2.5, 0.8, 2.2, 0.7, 0.4), teleport);
+        var hullBar = parsed.Value.HullBar;
+        Assert.Equal([1, 0.4, 0.5], hullBar.Target);
+        Assert.Equal([0.4, 1, 0.7], hullBar.Player);
+        Assert.Equal([1, 0.3, 0.2], hullBar.PlayerLow);
+        Assert.Equal(new HullBarLook(hullBar.Target, hullBar.Player, hullBar.PlayerLow, 0.6, 0.4, 1.5, 90, 3, 10), hullBar);
     }
 
     [Fact]
@@ -204,6 +216,21 @@ public class ArtCatalogTests
     public void A_bad_value_of_a_teleport_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Changed(Teleport, good, bad))], "teleport.json", expected);
+    }
+
+    [Theory]
+    [InlineData("[1, 0.4, 0.5]", "[1, 0.4]", "'target' must be a color")]
+    [InlineData("[0.4, 1, 0.7]", "null", "'player' must be a color")]
+    [InlineData("[1, 0.3, 0.2]", "[]", "'playerLow' must be a color")]
+    [InlineData("\"strength\": 0.6", "\"strength\": 6", "'strength' must be a number from 0 to 1")]
+    [InlineData("\"lostStrength\": 0.4", "\"lostStrength\": -1", "'lostStrength' must be a number from 0 to 1")]
+    [InlineData("\"width\": 1.5", "\"width\": 0", "'width' must be a positive number")]
+    [InlineData("\"maxLength\": 90", "\"maxLength\": 0", "'maxLength' must be a positive number")]
+    [InlineData("\"height\": 3", "\"height\": 0", "'height' must be a positive number")]
+    [InlineData("\"gap\": 10", "\"gap\": -1", "'gap' must be zero or a positive number")]
+    public void A_bad_value_of_the_hull_bars_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", Changed(HullBar, good, bad))], "hull-bar.json", expected);
     }
 
     [Theory]
