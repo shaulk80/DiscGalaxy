@@ -95,7 +95,7 @@ public class TeleportPartTests
     }
 
     [Fact]
-    public void The_same_fight_gives_the_same_spot_and_two_enemies_mark_different_ones()
+    public void The_same_fight_gives_the_same_spot()
     {
         var enemy = TestEnemies.MarksmanAt(new Vec2(300, 0), phase: new PhaseState(0, 1));
         var around = new Surroundings(StillShip, [enemy, enemy], 0, TestArenas.Open, 7);
@@ -104,7 +104,21 @@ public class TeleportPartTests
 
         Assert.NotNull(first);
         Assert.Equal(first, ((Enemy)enemy.Moved(around, Step)).Phase.Jump.Spot);
-        Assert.NotEqual(first, ((Enemy)enemy.Moved(around with { Self = 1 }, Step)).Phase.Jump.Spot);
+    }
+
+    /// <summary>Two that recharge in step mark in the same step: neighbors in the fight's list look for a spot from opposite sides of the ship, so whatever the time their spots lie far apart.</summary>
+    [Fact]
+    public void Two_enemies_that_mark_in_one_step_mark_spots_far_apart()
+    {
+        var enemy = TestEnemies.MarksmanAt(new Vec2(300, 0), phase: new PhaseState(0, 1));
+
+        Assert.All(Enumerable.Range(0, 60), second =>
+        {
+            var around = new Surroundings(StillShip, [enemy, enemy], 0, TestArenas.Open, second);
+            var first = ((Enemy)enemy.Moved(around, Step)).Phase.Jump.Spot!.Value;
+            var other = ((Enemy)enemy.Moved(around with { Self = 1 }, Step)).Phase.Jump.Spot!.Value;
+            Assert.True((first - other).Length > 200, $"At {second} s: {first} and {other}.");
+        });
     }
 
     /// <summary>With the ship within 50 px of the spot at the landing it stays where it is and marks another one, for the whole time again.</summary>

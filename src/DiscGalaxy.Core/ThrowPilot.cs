@@ -28,10 +28,10 @@ public static class ThrowPilot
         var flies = Flies(enemy, part, toShip.Length, around);
         if (flies && missile is null)
         {
-            return PassPilot.FlyTo(enemy, goal, obstacles, part.Clearance, 0, around, deltaSeconds);
+            return PassPilot.FlyTo(enemy, goal, obstacles, part.Clearance, part.Spacing, around, deltaSeconds);
         }
 
-        var way = EnemyPilot.Way(enemy, goal - enemy.Position, obstacles, part.Clearance, 0, around);
+        var way = EnemyPilot.Way(enemy, goal - enemy.Position, obstacles, part.Clearance, part.Spacing, around);
         var speed = flies ? enemy.Kind.Flight.MaxSpeed : part.SlideSpeed;
         var facing = enemy.Gun.Cooldown > 0 || enemy.Phase.HoldsBack ? toShip : Aim(enemy, around.Ship);
         return Slid(enemy, Vec2.FromAngle(way.Angle) * speed, missile - enemy.Position ?? facing, deltaSeconds);

@@ -57,7 +57,8 @@
       "lay": {
         "distance": 420,
         "lead": 0.7,
-        "clearance": 60
+        "clearance": 60,
+        "spacing": 200
       }
     }
   ],

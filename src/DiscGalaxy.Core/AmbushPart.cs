@@ -18,6 +18,7 @@ namespace DiscGalaxy.Core;
 /// <param name="FireCone">Radians the point it aims at may be off the nose for a wind-up to start (half the cone).</param>
 /// <param name="Steady">Seconds before the burst from which on it no longer turns, so the pilot can leave the line that warns of it.</param>
 /// <param name="Clearance">Pixels it keeps from asteroids and the ship; its goal keeps it from other enemies too.</param>
+/// <param name="Spacing">Pixels between its center and that of another of its kind below which it flies aside, so two do not fly as one; left out, it does not.</param>
 public sealed record AmbushPart(
     [property: JsonPropertyName("distance"), JsonRequired] double Distance,
     [property: JsonPropertyName("cloakRange"), JsonRequired] double CloakRange,
@@ -26,7 +27,8 @@ public sealed record AmbushPart(
     [property: JsonPropertyName("lead"), JsonRequired] double Lead,
     [property: JsonPropertyName("fireCone"), JsonRequired] double FireCone,
     [property: JsonPropertyName("steady"), JsonRequired] double Steady,
-    [property: JsonPropertyName("clearance"), JsonRequired] double Clearance) : IPhasePart
+    [property: JsonPropertyName("clearance"), JsonRequired] double Clearance,
+    [property: JsonPropertyName("spacing")] double Spacing = 0) : IPhasePart
 {
     /// <summary>Notes too whether an asteroid lies between it and the ship, so it holds its fire.</summary>
     public PhaseState Counted(Enemy enemy, Surroundings around, double deltaSeconds)
@@ -71,7 +73,8 @@ public sealed record AmbushPart(
             ?? Circling.LeadError($"{name}.lead", Lead)
             ?? DataChecks.Positive($"{name}.fireCone", FireCone)
             ?? DataChecks.NonNegative($"{name}.steady", Steady)
-            ?? DataChecks.NonNegative($"{name}.clearance", Clearance);
+            ?? DataChecks.NonNegative($"{name}.clearance", Clearance)
+            ?? DataChecks.NonNegative($"{name}.spacing", Spacing);
     }
 
     /// <summary>True when the cloak ran out or broke and the burst is still to come.</summary>

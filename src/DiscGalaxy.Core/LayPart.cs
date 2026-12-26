@@ -11,10 +11,12 @@ namespace DiscGalaxy.Core;
 /// <param name="Distance">Pixels from the ship it circles at.</param>
 /// <param name="Lead">Radians round the ship that the point it flies to lies ahead of it.</param>
 /// <param name="Clearance">Pixels it keeps from asteroids and the ship; its goal keeps it from other enemies too.</param>
+/// <param name="Spacing">Pixels between its center and that of another of its kind below which it flies aside, so two do not fly as one; left out, it does not.</param>
 public sealed record LayPart(
     [property: JsonPropertyName("distance"), JsonRequired] double Distance,
     [property: JsonPropertyName("lead"), JsonRequired] double Lead,
-    [property: JsonPropertyName("clearance"), JsonRequired] double Clearance) : IPhasePart
+    [property: JsonPropertyName("clearance"), JsonRequired] double Clearance,
+    [property: JsonPropertyName("spacing")] double Spacing = 0) : IPhasePart
 {
     /// <summary>Notes too whether its mines out leave no room for another string.</summary>
     public PhaseState Counted(Enemy enemy, Surroundings around, double deltaSeconds)
@@ -30,7 +32,7 @@ public sealed record LayPart(
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        return Circling.Steer(enemy, Distance, Lead, Clearance, around, deltaSeconds);
+        return Circling.Steer(enemy, Distance, Lead, Clearance, Spacing, around, deltaSeconds);
     }
 
     public bool MayFire(Enemy enemy, ShipState ship)
@@ -42,6 +44,7 @@ public sealed record LayPart(
     {
         return DataChecks.Positive($"{name}.distance", Distance)
             ?? Circling.LeadError($"{name}.lead", Lead)
-            ?? DataChecks.NonNegative($"{name}.clearance", Clearance);
+            ?? DataChecks.NonNegative($"{name}.clearance", Clearance)
+            ?? DataChecks.NonNegative($"{name}.spacing", Spacing);
     }
 }

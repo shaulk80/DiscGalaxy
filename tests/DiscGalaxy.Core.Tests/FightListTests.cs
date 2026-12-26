@@ -52,7 +52,7 @@ public class FightListTests
           "range": 500, "windUp": 0.5, "cooldown": 2, "damage": 10, "blastRadius": 40, "triggerRadius": 30, "armSeconds": 1, "lifeSeconds": 8,
           "creepSpeed": 20, "mineHull": 5, "mineRadius": 12, "cap": 4, "shots": 2, "shotInterval": 0.25
         },
-        "phases": [ { "name": "mine", "lay": { "distance": 300, "lead": 0.5, "clearance": 20 } } ],
+        "phases": [ { "name": "mine", "lay": { "distance": 300, "lead": 0.5, "clearance": 20, "spacing": 44 } } ],
         "other": [
         """;
 
@@ -61,7 +61,7 @@ public class FightListTests
         "thrower": {
           "range": 300, "windUp": 0.5, "steady": 0.2, "cooldown": 2, "damage": 10, "radius": 20, "reach": 400, "outSeconds": 1, "hangSeconds": 0.25
         },
-        "phases": [ { "name": "branch", "throw": { "distance": 200, "nearDistance": 80, "lead": 0.5, "slideSpeed": 30, "fireCone": 0.1, "clearance": 20 } } ],
+        "phases": [ { "name": "branch", "throw": { "distance": 200, "nearDistance": 80, "lead": 0.5, "slideSpeed": 30, "fireCone": 0.1, "clearance": 20, "spacing": 45 } } ],
         "other": [
         """;
 
@@ -70,7 +70,7 @@ public class FightListTests
         "cloak": { "seconds": 4, "recover": 5, "settle": 0.5, "speed": 300, "sound": "on", "offSound": "off", "evade": { "missileReaction": 0.7, "hullLost": 9, "cooldown": 8 } },
         "phases": [ {
           "name": "hunt",
-          "ambush": { "distance": 300, "cloakRange": 400, "stalkSeconds": 1, "strikeDistance": 150, "lead": 0.5, "fireCone": 0.1, "steady": 0.25, "clearance": 20 }
+          "ambush": { "distance": 300, "cloakRange": 400, "stalkSeconds": 1, "strikeDistance": 150, "lead": 0.5, "fireCone": 0.1, "steady": 0.25, "clearance": 20, "spacing": 46 }
         } ],
         "other": [
         """;
@@ -327,7 +327,7 @@ public class FightListTests
 
         var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
         Assert.Equal(new LayerParameters(500, 0.5, 2, 10, 40, 30, 1, 8, 20, 5, 12, 4, 2, 0.25), kind.Layer);
-        Assert.Equal([new EnemyPhase("mine", Lay: new LayPart(300, 0.5, 20))], kind.Phases);
+        Assert.Equal([new EnemyPhase("mine", Lay: new LayPart(300, 0.5, 20, 44))], kind.Phases);
     }
 
     [Theory]
@@ -350,6 +350,7 @@ public class FightListTests
     [InlineData("\"distance\": 300, \"lead\"", "\"distance\": 0, \"lead\"", "'phases[0].lay.distance' must be a positive number.")]
     [InlineData("\"lead\": 0.5", "\"lead\": 3.2", "'phases[0].lay.lead' must be a number above 0 and below pi.")]
     [InlineData("\"lead\": 0.5, \"clearance\": 20", "\"lead\": 0.5, \"clearance\": -1", "'phases[0].lay.clearance' must be zero or a positive number.")]
+    [InlineData("\"spacing\": 44", "\"spacing\": -1", "'phases[0].lay.spacing' must be zero or a positive number.")]
     [InlineData("\"layer\": {", "\"unknown\": {", "'layer' must be an object.")]
     [InlineData("\"lay\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'layer' must be left out: no phase fires it.")]
     public void A_mine_layer_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
@@ -366,7 +367,7 @@ public class FightListTests
 
         var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
         Assert.Equal(new ThrowerParameters(300, 0.5, 0.2, 2, 10, 20, 400, 1, 0.25), kind.Thrower);
-        Assert.Equal([new EnemyPhase("branch", Throw: new ThrowPart(200, 80, 0.5, 30, 0.1, 20))], kind.Phases);
+        Assert.Equal([new EnemyPhase("branch", Throw: new ThrowPart(200, 80, 0.5, 30, 0.1, 20, Spacing: 45))], kind.Phases);
     }
 
     [Theory]
@@ -390,6 +391,7 @@ public class FightListTests
     [InlineData("\"slideSpeed\": 30", "\"slideSpeed\": -1", "'phases[0].throw.slideSpeed' must be zero or a positive number.")]
     [InlineData("\"fireCone\": 0.1", "\"fireCone\": 0", "'phases[0].throw.fireCone' must be a positive number.")]
     [InlineData("\"fireCone\": 0.1, \"clearance\": 20", "\"fireCone\": 0.1, \"clearance\": -1", "'phases[0].throw.clearance' must be zero or a positive number.")]
+    [InlineData("\"spacing\": 45", "\"spacing\": -1", "'phases[0].throw.spacing' must be zero or a positive number.")]
     [InlineData("\"thrower\": {", "\"unknown\": {", "'thrower' must be an object.")]
     [InlineData("\"throw\": {", "\"signal\": { \"seconds\": 1, \"aimLine\": 400 }, \"unknown\": {", "'thrower' must be left out: no phase fires it.")]
     public void A_thrower_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)
@@ -406,7 +408,7 @@ public class FightListTests
 
         var kind = Assert.IsType<EnemyKind>(catalog.Value?.Find("fighter"));
         Assert.Equal(new CloakParameters(4, 5, 0.5, 300, "on", "off", new EvadeParameters(0.7, 9, 8)), kind.Cloak);
-        Assert.Equal([new EnemyPhase("hunt", Ambush: new AmbushPart(300, 400, 1, 150, 0.5, 0.1, 0.25, 20))], kind.Phases);
+        Assert.Equal([new EnemyPhase("hunt", Ambush: new AmbushPart(300, 400, 1, 150, 0.5, 0.1, 0.25, 20, 46))], kind.Phases);
     }
 
     /// <summary>The fighter's top speed is 200 px/s.</summary>
@@ -429,6 +431,7 @@ public class FightListTests
     [InlineData("\"fireCone\": 0.1", "\"fireCone\": 0", "'phases[0].ambush.fireCone' must be a positive number.")]
     [InlineData("\"steady\": 0.25", "\"steady\": -1", "'phases[0].ambush.steady' must be zero or a positive number.")]
     [InlineData("\"steady\": 0.25, \"clearance\": 20", "\"steady\": 0.25, \"clearance\": -1", "'phases[0].ambush.clearance' must be zero or a positive number.")]
+    [InlineData("\"spacing\": 46", "\"spacing\": -1", "'phases[0].ambush.spacing' must be zero or a positive number.")]
     [InlineData("\"cloak\": {", "\"unknown\": {", "'cloak' must be an object.")]
     [InlineData(FighterGun, "", "'gun' must be an object.")]
     public void A_cloak_with_a_bad_value_is_refused_with_its_name(string good, string bad, string message)

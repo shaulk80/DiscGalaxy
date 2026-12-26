@@ -63,7 +63,8 @@
         "lead": 0.8,
         "fireCone": 0.15,
         "steady": 0.2,
-        "clearance": 60
+        "clearance": 60,
+        "spacing": 200
       }
     }
   ],
