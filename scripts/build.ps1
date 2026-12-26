@@ -343,7 +343,7 @@ try {
     Invoke-Godot 'shell flow check' @('--headless', '--path', 'game', 'res://checks/ShellFlowCheck.tscn')
     # Checks the loadout screen's hull cards, that each slot offers only the weapons that fit it, that each hull keeps its picks, and that a fight gets the picked difficulty.
     Invoke-Godot 'loadout check' @('--headless', '--path', 'game', 'res://checks/LoadoutCheck.tscn')
-    # Shows the loadout screen with ten kinds of enemy and twelve fights in a group, more than the game has: all must fit the view.
+    # Shows the loadout screen with ten kinds of enemy and twelve fights in a group, as many as there is room for: all must fit the view.
     Invoke-Godot 'loadout room check' @('--headless', '--path', 'game', 'res://checks/LoadoutRoomCheck.tscn')
     # Presses the - and + of the custom fight: its limits hold, the lineup is kept for the session, and the arena holds exactly its ships.
     Invoke-Godot 'custom fight check' @('--headless', '--path', 'game', 'res://checks/CustomFightCheck.tscn')
@@ -403,7 +403,7 @@ try {
     Invoke-Godot 'marksman check' @('--headless', '--path', 'game', 'res://checks/MarksmanCheck.tscn')
     # Sets up the menders' pair: one mends the other through a link, and a hit on it cuts the link.
     Invoke-Godot 'mender check' @('--headless', '--path', 'game', 'res://checks/MenderCheck.tscn')
-    # Sets up the war party (gunship, raider, pirates), then the siege party (mortar, rocket boat, menders): all fly, at least two kinds hurt the still ship; the pirates gather without waiting out a regroup and never stack.
+    # Sets up the war party (gunship, raider, pirates), then the siege party (mortar, rocket boat, menders) and the ambush party (raider, minelayer, stalker): all fly, at least two kinds hurt the still ship; the pirates gather without waiting out a regroup and never stack.
     Invoke-Godot 'mixed fight check' @('--headless', '--path', 'game', 'res://checks/MixedFightCheck.tscn')
     # The art style (decision 0017): the sprites load, and the training and gunship fights start drawn by the sprite painter.
     Invoke-Godot 'style check' @('--headless', '--path', 'game', 'res://checks/StyleCheck.tscn')

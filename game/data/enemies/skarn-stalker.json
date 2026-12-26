@@ -22,6 +22,7 @@
     { "x": 20, "y": 9 }
   ],
   "hullPoints": 130,
+  "cost": 4,
   "flight": {
     "acceleration": 800,
     "brakeDeceleration": 700,
@@ -62,7 +63,8 @@
         "lead": 0.8,
         "fireCone": 0.15,
         "steady": 0.2,
-        "clearance": 60
+        "clearance": 60,
+        "spacing": 200
       }
     }
   ],

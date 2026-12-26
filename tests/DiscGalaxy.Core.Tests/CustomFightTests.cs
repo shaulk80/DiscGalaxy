@@ -106,7 +106,7 @@ public class CustomFightTests
 
         Assert.Equal(catalog.Enemies.Where(kind => kind.Cost is not null).Select(kind => kind.Id).Order(), plan.Custom!.Kinds.Select(kind => kind.Enemy).Order());
         Assert.Equal(11, fights.RandomBudget);
-        Assert.True(lineups.Count > 1000, $"only {lineups.Count} lineups");
+        Assert.True(lineups.Count > 20_000, $"only {lineups.Count} lineups");
         foreach (var (lineup, index) in lineups.Select((lineup, index) => (lineup, index)))
         {
             foreach (var seed in Enumerable.Range(index * SeedsPerLineup, SeedsPerLineup))
@@ -120,7 +120,7 @@ public class CustomFightTests
         }
     }
 
-    private const int SeedsPerLineup = 5;
+    private const int SeedsPerLineup = 1;
 
     [Theory]
     [InlineData("""{ "most": 0, "nearest": 400, "farthest": 800, "apart": 300, "kinds": [ { "enemy": "fighter", "most": 1, "start": 1 } ] }""", "'fights[0].custom.most' must be a number of at least 1.")]
@@ -161,10 +161,11 @@ public class CustomFightTests
         IEnumerable<IReadOnlyList<LineupEntry>> picks = [[]];
         foreach (var entry in start.Entries)
         {
-            picks = picks.SelectMany(pick => Enumerable.Range(0, entry.Most + 1).Select(count => (IReadOnlyList<LineupEntry>)[.. pick, entry with { Count = count }]));
+            picks = picks.SelectMany(pick => Enumerable.Range(0, entry.Most + 1).Select(count => (IReadOnlyList<LineupEntry>)[.. pick, entry with { Count = count }]))
+                .Where(pick => pick.Sum(picked => picked.Count) <= start.Most);
         }
 
-        return [.. picks.Select(entries => start with { Entries = entries }).Where(lineup => lineup.Ships >= 1 && lineup.Ships <= lineup.Most)];
+        return [.. picks.Select(entries => start with { Entries = entries }).Where(lineup => !lineup.IsEmpty)];
     }
 
     private static bool AnyOverlap(List<Enemy> enemies)

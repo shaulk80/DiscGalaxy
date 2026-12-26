@@ -12,3 +12,4 @@ Date: 2026-12-22. M10 task 5b, the owner's idea of 2026-12-21 (`docs/manual/M10.
 - **Not balanced for:** a custom fight may be hopeless or dull; that is what it is for.
 - **Rejected:** a group of its own (one more heading for one button); the cost as a limit (it would forbid the lineups to test); choosing the starts (more controls, not asked for); saving the lineup to the settings (the loadout is not saved either, #19).
 - **Revisit when:** M11 adds kinds: the preview is full at six rows (its icons are 36 px here, 40 in the random fight), so more kinds need another layout.
+- **Changed by 0063 (M11 task 7):** ten kinds, 21,292 lineups.

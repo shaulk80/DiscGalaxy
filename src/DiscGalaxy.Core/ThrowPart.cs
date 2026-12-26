@@ -18,6 +18,7 @@ namespace DiscGalaxy.Core;
 /// <param name="FireCone">Radians the point it aims at may be off the nose for a wind-up to start (half the cone).</param>
 /// <param name="Clearance">Pixels it keeps from asteroids and the ship; its goal keeps it from other enemies too.</param>
 /// <param name="MissileReaction">Seconds after the launch of a missile locked on it that it turns to the missile (<see cref="MissileWatch"/>); left out, it does not react.</param>
+/// <param name="Spacing">Pixels between its center and that of another of its kind below which it slides aside, so two do not fly as one; left out, it does not.</param>
 public sealed record ThrowPart(
     [property: JsonPropertyName("distance"), JsonRequired] double Distance,
     [property: JsonPropertyName("nearDistance"), JsonRequired] double NearDistance,
@@ -25,7 +26,8 @@ public sealed record ThrowPart(
     [property: JsonPropertyName("slideSpeed"), JsonRequired] double SlideSpeed,
     [property: JsonPropertyName("fireCone"), JsonRequired] double FireCone,
     [property: JsonPropertyName("clearance"), JsonRequired] double Clearance,
-    [property: JsonPropertyName("missileReaction")] double? MissileReaction = null) : IPhasePart
+    [property: JsonPropertyName("missileReaction")] double? MissileReaction = null,
+    [property: JsonPropertyName("spacing")] double Spacing = 0) : IPhasePart
 {
     /// <summary>
     /// Notes too whether it cannot throw (its branch is out, or an asteroid is in the way to the ship or to the point it aims
@@ -71,6 +73,7 @@ public sealed record ThrowPart(
             ?? DataChecks.NonNegative($"{name}.slideSpeed", SlideSpeed)
             ?? DataChecks.Positive($"{name}.fireCone", FireCone)
             ?? DataChecks.NonNegative($"{name}.clearance", Clearance)
-            ?? DataChecks.NonNegative($"{name}.missileReaction", MissileReaction ?? 0);
+            ?? DataChecks.NonNegative($"{name}.missileReaction", MissileReaction ?? 0)
+            ?? DataChecks.NonNegative($"{name}.spacing", Spacing);
     }
 }

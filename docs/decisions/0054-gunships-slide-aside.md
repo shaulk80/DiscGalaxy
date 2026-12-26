@@ -15,3 +15,4 @@ Date: 2026-12-22. From the owner's hand test of the custom fight (M10 task 5b, `
 - **Mortars are left as they are:** two of them rest on each other 0.2 / 1.1 / 10% of the time, never longer than 2.6 s, the 10% only behind a ship that circles without a break. Raiders, rocket boats and gunship with mortar are at 1% or less.
 - **Rejected:** bumps between enemies (taken out by 0025, they hold each other up); keeping off every other enemy (pirates flying past would push the gunship about, and the old mixed fights would change); a wider start (they come together on the way in).
 - **Revisit when:** mortars are found joined after all, or M11 adds a kind with a `standoff` that comes in numbers.
+- **Changed by 0063 (M11 task 7):** the minelayer, the verger and the stalker have a `spacing` too.

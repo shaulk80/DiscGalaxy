@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the largest mixed fights, run headless by scripts/build.ps1: the arena is set up with the war party of
-/// fights.json (a gunship, a raider and pirates), then with the siege party (a mortar, a rocket boat and menders), as the
+/// fights.json (a gunship, a raider and pirates), then with the siege party (a mortar, a rocket boat and menders) and the ambush party (a raider, a minelayer and a stalker), as the
 /// loadout screen's fight list does, and the ship waits at its start. Each fight must hold enemies of three kinds; within 20 s, or until the ship is lost, every enemy must have
 /// flown off its start, at least two kinds must have hurt the ship, no regroup of the pirates may have waited out its
 /// phase time for a mate held up, and two pirates' centers may come nearer than 10 px in at most 1 of 100 frames
@@ -20,7 +20,7 @@ public partial class MixedFightCheck : Node
 {
     private const string ArenaScenePath = "res://scenes/Arena.tscn";
 
-    private static readonly string[] MixedFights = ["war-party", "siege-party"];
+    private static readonly string[] MixedFights = ["war-party", "siege-party", "ambush-party"];
 
     private const int WarmupFrames = 10;
 

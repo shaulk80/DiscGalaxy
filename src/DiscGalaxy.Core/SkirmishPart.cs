@@ -37,7 +37,7 @@ public sealed record SkirmishPart(
             return ShipInput.None;
         }
 
-        return Circling.Steer(enemy, Distance, Lead, Clearance, around, deltaSeconds);
+        return Circling.Steer(enemy, Distance, Lead, Clearance, 0, around, deltaSeconds);
     }
 
     public bool MayFire(Enemy enemy, ShipState ship)

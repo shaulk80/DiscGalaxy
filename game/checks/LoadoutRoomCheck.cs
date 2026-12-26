@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the loadout screen's room (M11 task 1, decision 0055), run headless by scripts/build.ps1: shows the
-/// session screen with more than the game has yet, ten kinds of enemy (those of data/enemies, repeated under other ids)
+/// session screen with as much as it has room for, ten kinds of enemy (those of data/enemies; with fewer, some repeated under other ids)
 /// and twelve fights in a group. The full group, the random and the custom fight are picked in turn: every button and the
 /// preview must lie inside the view, both drawn fights must show ten kinds, and nothing below the fights may move.
 /// Exits with code 0 when every step passed, 1 otherwise.

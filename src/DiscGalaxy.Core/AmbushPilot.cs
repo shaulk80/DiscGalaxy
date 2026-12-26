@@ -30,7 +30,7 @@ public static class AmbushPilot
 
         return AmbushPart.IsDue(enemy)
             ? CloseIn(enemy, part, around, deltaSeconds)
-            : Circling.Steer(enemy, part.Distance, part.Lead, part.Clearance, around, deltaSeconds);
+            : Circling.Steer(enemy, part.Distance, part.Lead, part.Clearance, part.Spacing, around, deltaSeconds);
     }
 
     /// <summary>Close round the ship until it may strike; then, nose on the ship, waiting for the aim.</summary>
@@ -38,7 +38,7 @@ public static class AmbushPilot
     {
         return part.IsInPlace(enemy, around.Ship) && !enemy.Phase.HoldsBack
             ? Facing(enemy, Aim(enemy, around.Ship), around, deltaSeconds)
-            : Circling.Steer(enemy, part.StrikeDistance * StrikeShare, part.Lead, part.Clearance, around, deltaSeconds);
+            : Circling.Steer(enemy, part.StrikeDistance * StrikeShare, part.Lead, part.Clearance, part.Spacing, around, deltaSeconds);
     }
 
     /// <summary>Straight at the ship, round asteroids, until it is well in range with a clear line; there, nose on the ship.</summary>
@@ -47,7 +47,7 @@ public static class AmbushPilot
         var inRange = enemy.Kind.Gun is { } gun && (around.Ship.Position - enemy.Position).Length <= gun.Range * RangeShare;
         return inRange && !enemy.Phase.HoldsBack
             ? Facing(enemy, Aim(enemy, around.Ship), around, deltaSeconds)
-            : PassPilot.FlyTo(enemy, around.Ship.Position, EnemyPilot.Obstacles(enemy, around), part.Clearance, 0, around, deltaSeconds);
+            : PassPilot.FlyTo(enemy, around.Ship.Position, EnemyPilot.Obstacles(enemy, around), part.Clearance, part.Spacing, around, deltaSeconds);
     }
 
     private static ShipInput Facing(Enemy enemy, Vec2 facing, Surroundings around, double deltaSeconds)

@@ -130,6 +130,31 @@
       ]
     },
     {
+      "id": "minelayer-verger",
+      "name": "Minelayer and verger",
+      "enemies": [
+        { "enemy": "choir-minelayer", "x": -1100, "y": 1000 },
+        { "enemy": "choir-verger", "x": 1000, "y": 1000 }
+      ]
+    },
+    {
+      "id": "stalker-marksman",
+      "name": "Stalker and marksman",
+      "enemies": [
+        { "enemy": "skarn-stalker", "x": 1250, "y": -600 },
+        { "enemy": "skarn-marksman", "x": -900, "y": -1300 }
+      ]
+    },
+    {
+      "id": "ambush-party",
+      "name": "Ambush party",
+      "enemies": [
+        { "enemy": "rustborn-raider", "x": -1200, "y": -900 },
+        { "enemy": "choir-minelayer", "x": -1100, "y": 1000 },
+        { "enemy": "skarn-stalker", "x": 1250, "y": -600 }
+      ]
+    },
+    {
       "id": "random",
       "name": "Random mix",
       "random": {
@@ -144,7 +169,11 @@
           { "enemy": "rustborn-raider", "most": 1 },
           { "enemy": "brakk-mortar", "most": 1 },
           { "enemy": "pirate-rocket-boat", "most": 1 },
-          { "enemy": "rustborn-mender", "most": 2, "pack": 2 }
+          { "enemy": "rustborn-mender", "most": 2, "pack": 2 },
+          { "enemy": "choir-minelayer", "most": 1 },
+          { "enemy": "choir-verger", "most": 1 },
+          { "enemy": "skarn-stalker", "most": 1 },
+          { "enemy": "skarn-marksman", "most": 1 }
         ]
       }
     },
@@ -162,7 +191,11 @@
           { "enemy": "rustborn-raider", "most": 2, "spread": 200 },
           { "enemy": "brakk-mortar", "most": 2, "start": 1, "spread": 260 },
           { "enemy": "pirate-rocket-boat", "most": 2, "spread": 200 },
-          { "enemy": "rustborn-mender", "most": 4, "spread": 100 }
+          { "enemy": "rustborn-mender", "most": 4, "spread": 100 },
+          { "enemy": "choir-minelayer", "most": 2, "spread": 200 },
+          { "enemy": "choir-verger", "most": 2, "spread": 200 },
+          { "enemy": "skarn-stalker", "most": 2, "spread": 200 },
+          { "enemy": "skarn-marksman", "most": 2, "spread": 200 }
         ]
       }
     }

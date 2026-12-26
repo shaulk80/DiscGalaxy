@@ -11,10 +11,11 @@ internal static class Circling
     /// <param name="distance">Pixels from the ship it circles at.</param>
     /// <param name="lead">Radians round the ship that the point it flies to lies ahead of it.</param>
     /// <param name="clearance">Pixels it keeps from asteroids and the ship; its goal keeps it from other enemies too.</param>
-    public static ShipInput Steer(Enemy enemy, double distance, double lead, double clearance, Surroundings around, double deltaSeconds)
+    /// <param name="spacing">Pixels to another of its kind below which it flies aside; 0 for none.</param>
+    public static ShipInput Steer(Enemy enemy, double distance, double lead, double clearance, double spacing, Surroundings around, double deltaSeconds)
     {
         var goal = Goal(enemy, distance, lead, clearance, around);
-        return PassPilot.FlyTo(enemy, goal, PassPilot.ShipAndAsteroids(enemy, around), clearance, 0, around, deltaSeconds);
+        return PassPilot.FlyTo(enemy, goal, PassPilot.ShipAndAsteroids(enemy, around), clearance, spacing, around, deltaSeconds);
     }
 
     /// <summary>The point it flies to: at the distance from the ship, the lead farther round it on the way it already flies.</summary>

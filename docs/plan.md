@@ -50,7 +50,7 @@ Tasks (one pull request each; ground rules as in M10: first flown with a plain h
 4. Stalker: a cloak any enemy can use, and a part `ambush`. Done 2026-12-25, hand test ok.
 5. Marksman: parts `teleport` and `snipe` (decision 0060). Done 2026-12-25, hand test ok.
 6. Looks and sounds (0061, 0062). Done 2026-12-25, hand test ok.
-7. Mixed, random and custom fights: minelayer with verger, stalker with marksman, one mix with older ships.
+7. Mixes (0063): minelayer with verger, stalker with marksman, ambush party; random and custom. Done 2026-12-26, hand test ok.
 8. Hand test and tuning at each level, then the mixes with all three hulls. Closes M11.
 
 ### M12 Arenas

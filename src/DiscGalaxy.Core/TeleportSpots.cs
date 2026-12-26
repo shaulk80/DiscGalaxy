@@ -57,16 +57,19 @@ internal static class TeleportSpots
         return Math.Abs(Math.IEEERemainder(to.Angle - from.Angle, Math.Tau)) >= LeastTurn;
     }
 
-    /// <summary>Radians, the side tried first; it differs between two enemies that mark their spots in one step.</summary>
+    /// <summary>
+    /// Radians, the side tried first. Two enemies that recharge in step mark their spots in the same step, so
+    /// neighbors in the fight's list start on opposite sides of the ship and do not land on one spot.
+    /// </summary>
     private static double Side(Surroundings around)
     {
-        var state = (ulong)around.Self;
+        var state = 0UL;
         double[] parts = [around.Ship.Position.X, around.Ship.Position.Y, around.Seconds];
         foreach (var part in parts)
         {
             state = SplitMix.Mix(state ^ BitConverter.DoubleToUInt64Bits(part));
         }
 
-        return SplitMix.NextUnit(ref state) * Math.Tau;
+        return (SplitMix.NextUnit(ref state) * Math.Tau) + (around.Self * Math.PI);
     }
 }

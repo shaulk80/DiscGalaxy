@@ -72,7 +72,7 @@ public sealed record TeleportPart(
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
         return enemy.Phase.Jump.Spot is null
-            ? Circling.Steer(enemy, Distance, Lead, Clearance, around, deltaSeconds)
+            ? Circling.Steer(enemy, Distance, Lead, Clearance, 0, around, deltaSeconds)
             : EnemyPilot.Turned(enemy, around.Ship.Position - enemy.Position, deltaSeconds) with { Brake = 1 };
     }
 
