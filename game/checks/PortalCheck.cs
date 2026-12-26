@@ -6,7 +6,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the exit portal, run headless by scripts/build.ps1, in the training fight: at the start the portal is
-/// closed with its countdown, out of view, so the HUD points to it and the status line counts down. With its wait cut
+/// closed with its countdown, out of view, so the HUD points to it and the portal line counts down. With its wait cut
 /// short it opens and its sound is asked for. The ship put at rest in it starts to charge; moved out, the charge starts
 /// again from nothing. Put back, it leaves after the charge: the fight is fled, the ship is no longer drawn, the
 /// charge and jump sounds were asked for and the arena ends the fight as Fled. With "-- --shots=&lt;folder&gt;" it saves
@@ -52,11 +52,11 @@ public partial class PortalCheck : Node
         var arena = GD.Load<PackedScene>(ArenaScenePath)?.Instantiate<ArenaScreen>();
         var fight = arena?.GetNodeOrNull<FightNode>("Fight");
         var pointer = arena?.GetNodeOrNull<PortalPointer>("Hud/Portal");
-        var status = arena?.GetNodeOrNull<Label>("Hud/Status");
+        var status = arena?.GetNodeOrNull<Label>("Hud/PortalStatus");
         var ship = arena?.GetNodeOrNull<ShipNode>("Ship");
         if (arena is null || fight is null || pointer is null || status is null || ship is null || DataFiles.LoadArena().Value?.Portal is null)
         {
-            GD.PushError($"{ArenaScenePath} did not load with the Fight, Ship, Hud/Portal and Hud/Status nodes, or arena.json has no portal.");
+            GD.PushError($"{ArenaScenePath} did not load with the Fight, Ship, Hud/Portal and Hud/PortalStatus nodes, or arena.json has no portal.");
             return false;
         }
 
@@ -81,7 +81,7 @@ public partial class PortalCheck : Node
         var counting = status.Text.Contains("Exit portal: opens in", System.StringComparison.Ordinal);
         return CheckTools.Report(
             !portal.IsOpen && portal.Wait > 0 && pointer.Pointing && counting,
-            $"At the start the portal is {(portal.IsOpen ? "open" : $"closed for {portal.Wait:0.0} s")}, the HUD {(pointer.Pointing ? "points to it" : "does not point to it")}, the status line says '{status.Text.Split('\n')[^1]}'.");
+            $"At the start the portal is {(portal.IsOpen ? "open" : $"closed for {portal.Wait:0.0} s")}, the HUD {(pointer.Pointing ? "points to it" : "does not point to it")}, the portal line says '{status.Text}'.");
     }
 
     private async Task<bool> Opens(FightNode fight)

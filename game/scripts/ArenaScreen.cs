@@ -16,9 +16,6 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     /// <summary>Seconds between the outcome and the result screen.</summary>
     private const double EndDelaySeconds = 1.5;
 
-    /// <summary>Below this share of the hull the hull bar turns red.</summary>
-    private const double LowHull = 0.3;
-
     private ArenaNodes? _nodes;
 
     /// <summary>Seconds since the fight had its outcome; 0 while it goes on.</summary>
@@ -68,7 +65,6 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         _nodes = found.Value;
-        _nodes.Hint.Text = ScreenTexts.ArenaHint;
         _nodes.Background.Color = StylePainters.Current.Background;
         if (StylePainters.Current.Glows)
         {
@@ -96,11 +92,11 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         var fight = _nodes.Fight;
-        _nodes.Status.Text = ScreenTexts.ArenaStatus(fight);
+        _nodes.Legend.SetStatus(ScreenTexts.ArenaStatus(fight));
         var ship = fight.Current;
         _nodes.Energy.SetLevel(ship.Energy.Amount, ship.Energy.Fraction, ship.Afterburner.LockedOut, EnergyTint(fight.Signature, ship));
         var hull = fight.HullPoints is > 0 ? ship.Hull / fight.HullPoints.Value : 0;
-        _nodes.Hull.SetLevel(ship.Hull, hull, hull < LowHull);
+        _nodes.Hull.SetLevel(ship.Hull, hull, hull < HullBar.LowHull);
         _nodes.Signature.SetSignature(fight.Signature, ship.Signature);
         _nodes.Shield.SetShield(fight.Shield, ship.Shield);
         if (fight.State is { } state)
@@ -109,8 +105,10 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             _nodes.Weapons.SetArmament(state.Armament, state.Mines, combinedFireFactor);
             _nodes.Cloaks.Show(state);
             _nodes.Pause.Show(state, combinedFireFactor);
-            _nodes.Hint.Visible = !state.Paused;
-            _nodes.Status.Visible = !state.Paused;
+            // The pause panel lies where these lines are.
+            _nodes.Legend.Visible = !state.Paused;
+            _nodes.PortalStatus.Visible = !state.Paused;
+            _nodes.PortalStatus.Text = state.Portal is { } portal ? ScreenTexts.PortalStatus(portal) : string.Empty;
             var pointing = state.Outcome is null && !state.Paused;
             _nodes.Portal.Show(state.Portal, pointing);
             _nodes.Missiles.Show(state, pointing);
@@ -263,7 +261,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         var reloader = new ArtReloader { Name = "ArtReloader" };
-        nodes.Hint.GetParent().AddChild(reloader);
+        nodes.Legend.GetParent().AddChild(reloader);
         reloader.Reloaded += () => nodes.Combat.QueueRedraw();
     }
 

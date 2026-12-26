@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The tactical pause on the HUD, shown only while the fight is paused: the world dims; a panel along the top, in
-/// place of the hint, names the keys and counts the targets left (left column) and lists the weapon slots (right
+/// place of the portal line and the legend, names the keys and counts the targets left (left column) and lists the weapon slots (right
 /// column); every target in view that is neither broken nor cloaked, and the player's ship (owner's hand test, 2026-12-09), gets a
 /// mark with its hull in the field between the panel and the HUD (<see cref="TargetMarks"/>); T adds arrows at the field's edge to those out of view (<see cref="EdgeArrows"/>).
 /// </summary>
