@@ -59,3 +59,5 @@ Scripted pilots in Core with the autocannon and perfect aim, so a real one does 
 - Mines are of no use against it (owner: "too hard to predict").
 
 **Not yet in the mixes:** without a `cost` it is in no random or custom fight; that is task 7.
+
+**Changed by 0063 (M11 task 7):** two marksmen that mark in the same step look for their spots from opposite sides of the ship.
