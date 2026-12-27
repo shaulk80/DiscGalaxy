@@ -206,7 +206,7 @@ public partial class ShellFlowCheck : Node
                 return false;
             }
 
-            if (step.Expected == Screen.Arena && !(ExpectArmedWithTheLoadout() && ExpectThePickedFight()))
+            if (step.Expected == Screen.Arena && !(ExpectArmedWithTheLoadout() && ExpectThePickedFight() && _settings.ExpectInTheFight()))
             {
                 return false;
             }

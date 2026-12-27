@@ -4,7 +4,7 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>The texts of the shell screens: the menus, the session screen, the arena's legend and status lines, the settings.</summary>
+/// <summary>The texts of the shell screens: the menus, the session screen, the arena's legend and status lines. The Settings screen has its own (<see cref="SettingsTexts"/>).</summary>
 public static class ScreenTexts
 {
     /// <summary>Shown for a while as a fight starts, in place of the hidden legend.</summary>
@@ -128,25 +128,6 @@ public static class ScreenTexts
                 actions,
                 FlowAction.ToMainMenu),
         };
-    }
-
-    public const string SettingsTitle = "Settings";
-
-    public const string SettingsBody = "Up and Down pick a volume, Left and Right change it. Saved when you leave this screen.";
-
-    public static string VolumeName(VolumeChannel channel)
-    {
-        return channel switch
-        {
-            VolumeChannel.Effects => "Effects",
-            VolumeChannel.Music => "Music",
-            _ => "Master",
-        };
-    }
-
-    public static string Percent(int percent)
-    {
-        return $"{percent} %";
     }
 
     public static string ButtonLabel(FlowAction action)
