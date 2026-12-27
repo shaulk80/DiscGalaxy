@@ -31,6 +31,12 @@ public partial class ArenaField : Node2D
         }
     }
 
+    /// <summary>Draws the wall again for a view that changed while the arena is paused; the asteroids are drawn whole.</summary>
+    public void RedrawWall()
+    {
+        _wall.QueueRedraw();
+    }
+
     public override void _Ready()
     {
         // A style may fill asteroids with a texture that repeats (RockSprite).

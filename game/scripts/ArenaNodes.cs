@@ -7,6 +7,7 @@ namespace DiscGalaxy.Game;
 /// <summary>The nodes of the arena scene that the arena screen drives, found by their paths in Arena.tscn.</summary>
 public sealed record ArenaNodes(
     ColorRect Background,
+    BackdropLayer Backdrop,
     DustLayer Dust,
     ArenaField Field,
     CombatView Combat,
@@ -34,6 +35,7 @@ public sealed record ArenaNodes(
         var missing = new List<string>();
         var nodes = new ArenaNodes(
             Get<ColorRect>(root, "Background/Fill", missing),
+            Get<BackdropLayer>(root, "Backdrop", missing),
             Get<DustLayer>(root, "Dust", missing),
             Get<ArenaField>(root, "Field", missing),
             Get<CombatView>(root, "Combat", missing),

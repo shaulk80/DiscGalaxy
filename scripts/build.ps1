@@ -349,6 +349,8 @@ try {
     Invoke-Godot 'custom fight check' @('--headless', '--path', 'game', 'res://checks/CustomFightCheck.tscn')
     # Moves the mouse and checks that the arena camera leads toward it, also after the old view keys F2 to F5.
     Invoke-Godot 'arena view check' @('--headless', '--path', 'game', 'res://checks/ArenaViewCheck.tscn')
+    # Turns the mouse wheel through every zoom level and past both ends, also in the tactical pause: the ship keeps its place on the screen.
+    Invoke-Godot 'zoom check' @('--headless', '--path', 'game', 'res://checks/ZoomCheck.tscn')
     # Holds each flight key (W, S, A, D, Q, E, Ctrl) in a fresh arena and checks how the ship moved.
     Invoke-Godot 'flight check' @('--headless', '--path', 'game', 'res://checks/FlightCheck.tscn')
     # Keeps the mouse on a practice drone, holds the left button and checks that the autocannon breaks it.

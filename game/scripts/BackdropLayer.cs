@@ -4,7 +4,8 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Draws the style's backdrop around the camera, behind the grid, dust and arena (<see cref="StylePainter.DrawBackdrop"/>);
-/// for a style without one it draws nothing and never redraws.
+/// for a style without one it draws nothing and never redraws. The sky is too far away for the zoom to change it, so it
+/// keeps its size on the screen (decision 0066).
 /// </summary>
 public partial class BackdropLayer : Node2D
 {
@@ -32,7 +33,9 @@ public partial class BackdropLayer : Node2D
             return;
         }
 
-        var halfSize = GetViewportRect().Size.Length() / 2 / camera.Zoom.X;
-        _painter.DrawBackdrop(this, camera.GetScreenCenterPosition(), halfSize);
+        var center = camera.GetScreenCenterPosition();
+        var unzoomed = 1 / camera.Zoom.X;
+        DrawSetTransform(center * (1 - unzoomed), 0, Vector2.One * unzoomed);
+        _painter.DrawBackdrop(this, center, GetViewportRect().Size.Length() / 2);
     }
 }
