@@ -379,6 +379,8 @@ try {
     Invoke-Godot 'pause check' @('--headless', '--path', 'game', 'res://checks/PauseCheck.tscn')
     # F1 shows and hides the legend, whose reminder goes by itself; a damaged drone and the damaged ship get hull bars; the pause hides both.
     Invoke-Godot 'fight HUD check' @('--headless', '--path', 'game', 'res://checks/FightHudCheck.tscn')
+    # Starts a fight with every gameplay option changed (Ctrl toggles the drift, the player's hull bar only, the legend shown, no camera lead), then one with the defaults: the drift lasts while Ctrl is held.
+    Invoke-Godot 'gameplay settings check' @('--headless', '--path', 'game', 'res://checks/GameplaySettingsCheck.tscn')
     # Sets up the pirate fight: the fighter flies in, its nose glows and it fires; then autocannon rounds held on it break it and win.
     Invoke-Godot 'enemy check' @('--headless', '--path', 'game', 'res://checks/EnemyCheck.tscn')
     # Sets up the gunship fight: it comes in, winds up and fires; autocannon rounds into its front stop on its shield.

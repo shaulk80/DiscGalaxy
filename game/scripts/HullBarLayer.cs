@@ -17,9 +17,12 @@ public partial class HullBarLayer : Node2D
     /// <summary>The data of the player's hull, for its reach and full hull points. Set by the arena screen; no bars show without it.</summary>
     public ShipParameters? Ship { get; set; }
 
+    /// <summary>Which ships' bars the player wants to see; set by the arena screen.</summary>
+    public HullBarChoice Choice { get; set; } = HullBarChoice.All;
+
     public void Show(Fight fight)
     {
-        Shown = fight.Paused || Ship is null ? [] : HullBar.Of(fight, Ship);
+        Shown = fight.Paused || Ship is null ? [] : HullBar.Of(fight, Ship, Choice);
         QueueRedraw();
     }
 

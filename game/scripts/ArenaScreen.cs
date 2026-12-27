@@ -38,6 +38,9 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     /// <summary>Raised just before the fight ends (<see cref="ActionRequested"/>), with its numbers for the result screen; not raised when the fight never began.</summary>
     public event Action<FightReport>? FightEnded;
 
+    /// <summary>The player's settings, whose gameplay options the fight runs with; set before the arena enters the tree.</summary>
+    public PlayerSettings Settings { get; set; } = PlayerSettings.Defaults;
+
     /// <summary>
     /// The hull, weapons, fight and difficulty picked on the loadout screen; call it before the arena enters the tree. Without it
     /// the first hull of hulls.json carries its starting weapons into the first fight of fights.json.
@@ -71,6 +74,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             AddChild(new GlowEnvironment());
         }
 
+        ApplySettings(_nodes, Settings);
         LoadFight(_nodes, LoadData());
         AddArtReloader(_nodes);
         AddSounds(_nodes.Fight);
@@ -99,6 +103,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         _nodes.Hull.SetLevel(ship.Hull, hull, hull < HullBar.LowHull);
         _nodes.Signature.SetSignature(fight.Signature, ship.Signature);
         _nodes.Shield.SetShield(fight.Shield, ship.Shield);
+        _nodes.Drift.SetDrift(fight.Drifting, fight.DriftToggles);
         if (fight.State is { } state)
         {
             var combinedFireFactor = fight.CombinedFireFactor ?? 1;
@@ -265,6 +270,15 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         var reloader = new ArtReloader { Name = "ArtReloader" };
         nodes.Legend.GetParent().AddChild(reloader);
         reloader.Reloaded += () => nodes.Combat.QueueRedraw();
+    }
+
+    /// <summary>Puts the gameplay options of the Settings screen into effect for this fight (decision 0065).</summary>
+    private static void ApplySettings(ArenaNodes nodes, PlayerSettings settings)
+    {
+        nodes.Fight.DriftToggles = settings.DriftToggle;
+        nodes.HullBars.Choice = settings.HullBars;
+        nodes.Legend.Start(settings);
+        nodes.Camera.Mode = settings.CameraLead ? CameraMode.NorthUpLead : CameraMode.NorthUp;
     }
 
     /// <summary>Starts the fight and draws the arena; without the data nothing moves and the error is logged.</summary>

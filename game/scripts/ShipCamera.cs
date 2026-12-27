@@ -28,7 +28,7 @@ public partial class ShipCamera : Camera2D
     /// <summary>Where the mouse last moved to, in viewport pixels, or null before it first moved; it also aims the turrets.</summary>
     public Vector2? Mouse => _mouse;
 
-    /// <summary>Lead on or off; a later settings screen may switch it (issue #12).</summary>
+    /// <summary>Lead on or off, as the player set it (<see cref="PlayerSettings.CameraLead"/>); set by the arena screen.</summary>
     public CameraMode Mode { get; set; } = CameraMode.NorthUpLead;
 
     public override void _Ready()

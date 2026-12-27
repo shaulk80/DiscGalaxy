@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// Reads the flight keys of the brief: W thrust, S brake, A and D turn, Q and E strafe (a double tap dashes, which
-/// Core spots from the strafe axis, <see cref="Dash"/>), Ctrl (hold) drift,
+/// Core spots from the strafe axis, <see cref="Dash"/>), Ctrl drift (held, or a press when it is a toggle, <see cref="DriftKey"/>),
 /// Shift (hold) afterburner, the right mouse button (hold) for the shield, and F for the hull's signature system
 /// (Core starts it on the press, <see cref="Signature"/>). Physical keys, so the layout stays in place on any keyboard language.
 /// </summary>
