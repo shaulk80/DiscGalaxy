@@ -12,7 +12,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **HUD and gameplay settings**, done 2026-12-27 (`docs/manual/hud-settings.md`): hull bars and legend (0064), gameplay options in Settings (0065). **Next: M12, arenas** (`docs/plan.md`): split it into tasks.
+- **M12, arenas**: planned 2026-12-27 (`docs/plan.md`), seven tasks. Task 1, zoom on the mouse wheel (#32, 0066), done 2026-12-27. **Next: task 2, a file per arena.** Then combat music (#54), M13.
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
@@ -21,9 +21,10 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M9 (behavior parts, difficulty) closed 2026-12-20, PRs #86 to #93: enemies as named phases (0041), Easy, Normal and Hard (0042), reactions to missiles and the shield (0043, 0044). Shield fix (0045), PR #95.
 - M10 (second ships) closed 2026-12-23, PRs #96, #99 to #105: mortar (0046), rocket boat (0047), menders (0048), art settings and F9 (0049), a file per enemy (0050), looks and sounds (0051), mixes (0052), custom fight (0053, 0054).
 - M11 (Choir and Skarn) closed 2026-12-26, PRs #107 to #115: fight tabs (0055), minelayer (0056), verger (0058), stalker (0059), marksman (0060), looks and sounds (0061, 0062), mixes (0063).
+- HUD and gameplay settings: 0064, 0065.
 - Balance for M14: the heavy hull's siege cannon, the minelayer's mines.
 - Bugs: leaks at exit #51.
-- Backlog: zoom levels #32 (M12), random arena music #54, rocket boat boss (0047), first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
+- Backlog: rocket boat boss (0047), first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open
 

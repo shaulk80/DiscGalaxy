@@ -66,10 +66,12 @@ public class ArtCatalogTests
         }
         """;
 
+    private const string Zoom = """{ "levels": [1, 0.8], "rate": 12 }""";
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("zoom.json", Zoom), new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -97,6 +99,8 @@ public class ArtCatalogTests
         Assert.Equal([0.4, 1, 0.7], hullBar.Player);
         Assert.Equal([1, 0.3, 0.2], hullBar.PlayerLow);
         Assert.Equal(new HullBarLook(hullBar.Target, hullBar.Player, hullBar.PlayerLow, 0.6, 0.4, 1.5, 90, 3, 10), hullBar);
+        Assert.Equal([1, 0.8], parsed.Value.Zoom.Levels);
+        Assert.Equal(12, parsed.Value.Zoom.Rate);
     }
 
     [Fact]
@@ -231,6 +235,17 @@ public class ArtCatalogTests
     public void A_bad_value_of_the_hull_bars_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", Changed(HullBar, good, bad))], "hull-bar.json", expected);
+    }
+
+    [Theory]
+    [InlineData("[1, 0.8]", "[]", "'levels' must be a list of at least one number")]
+    [InlineData("[1, 0.8]", "null", "'levels' must be a list of at least one number")]
+    [InlineData("[1, 0.8]", "[1, 0]", "'levels[1]' must be a positive number")]
+    [InlineData("[1, 0.8]", "[1, 1]", "'levels[1]' must be smaller than the level before it")]
+    [InlineData("\"rate\": 12", "\"rate\": 0", "'rate' must be a positive number")]
+    public void A_bad_value_of_the_zoom_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Changed(Zoom, good, bad))], "zoom.json", expected);
     }
 
     [Theory]

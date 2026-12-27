@@ -18,7 +18,7 @@ public static class ScreenTexts
             "Arena: a red wall rings it, asteroids stop ships and shots, drones are targets (the grey one shoots back); cyan orbs give energy, green ones repair.\n" +
             $"Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), {drift} (flight assist off), hold Shift for afterburner.\n" +
             "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
-            "Hold the right button for the shield as a shot comes; it is short. F: signature. Space: pause. Esc: give up. F1: hide this. Break every target, or leave by the portal.";
+            "Right button: a short shield as a shot comes. F: signature. Wheel: zoom. Space: pause. Esc: give up. F1: hide this. Break every target, or leave by the portal.";
     }
 
     /// <summary>On the drift's sign: what the key does to end it.</summary>

@@ -66,6 +66,7 @@ process_mode = 1
 script = ExtResource("3_ship")
 
 [node name="Camera" type="Camera2D" parent="Ship"]
+process_mode = 3
 script = ExtResource("5_camera")
 
 [node name="HullBars" type="Node2D" parent="."]

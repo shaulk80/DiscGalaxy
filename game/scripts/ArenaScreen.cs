@@ -75,6 +75,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         }
 
         ApplySettings(_nodes, Settings);
+        _nodes.Camera.Zoomed += () => RedrawView(_nodes);
         LoadFight(_nodes, LoadData());
         AddArtReloader(_nodes);
         AddSounds(_nodes.Fight);
@@ -127,7 +128,10 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     /// <summary>The fill of the HUD energy bar, or null when the arena's nodes are missing; read by the flight check.</summary>
     public double? EnergyShown => _nodes?.Energy.Fraction;
 
-    /// <summary>The camera's shift from the ship, or null when the arena's nodes are missing; read by the arena view check.</summary>
+    /// <summary>Screen pixels per arena pixel, or null when the arena's nodes are missing; read by the zoom check.</summary>
+    public double? ZoomShown => _nodes?.Camera.Zoom.X;
+
+    /// <summary>The camera's shift from the ship, in arena pixels, or null when the arena's nodes are missing; read by the arena view check.</summary>
     public Vector2? CameraOffset => _nodes?.Camera.Offset;
 
     public override void _UnhandledInput(InputEvent inputEvent)
@@ -272,6 +276,14 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         reloader.Reloaded += () => nodes.Combat.QueueRedraw();
     }
 
+    /// <summary>Redraws what is drawn only as far as the view reaches; the pause stops these from redrawing by themselves.</summary>
+    private static void RedrawView(ArenaNodes nodes)
+    {
+        nodes.Backdrop.QueueRedraw();
+        nodes.Dust.QueueRedraw();
+        nodes.Field.RedrawWall();
+    }
+
     /// <summary>Puts the gameplay options of the Settings screen into effect for this fight (decision 0065).</summary>
     private static void ApplySettings(ArenaNodes nodes, PlayerSettings settings)
     {
@@ -294,6 +306,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         nodes.Fight.ShipStruck += hit => FlashBars(nodes, hit);
         nodes.Fight.Stepped += step => FlashFilledBars(nodes, step);
         nodes.Pause.Ship = data.Value.Ship;
+        nodes.Camera.BeginZoom();
         nodes.HullBars.Ship = data.Value.Ship;
         nodes.Fight.Begin(data.Value, nodes.Ship, nodes.Combat, nodes.Camera);
         GD.Print("DiscGalaxy: fight data loaded.");

@@ -7,7 +7,7 @@ public static class PauseTexts
 {
     public const string Title = "TACTICAL PAUSE";
 
-    public const string ResumeKeys = "Space or Esc: resume the fight";
+    public const string ResumeKeys = "Space or Esc: resume    Mouse wheel: zoom";
 
     public const string SlotKeys = "1, 2: pick one slot    Alt+1, Alt+2: add or remove one";
 
