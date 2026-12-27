@@ -26,24 +26,40 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 - M8 Hulls and weapons: three hulls in data with a signature system each, weapon variants, mines, a siege cannon, loadout screen (decisions 0029 to 0040). Done 2026-12-18, PRs #70 to #73, #75 to #83, #85.
 - M9 Behavior parts and difficulty hooks: enemies as named phases with shared parts in data (decision 0041), Easy, Normal and Hard as overrides per enemy with a Difficulty row on the loadout screen (0042), enemies react to missiles and the shield (0043, 0044). Done 2026-12-20, PRs #86, #87, #89 to #93.
 - Shield fix before M10: up for 1.5 s at most, then a 2.5 s cooldown, no recharge while up (decision 0045). Done 2026-12-20, PR #95.
-- M10 Second ships: Brakk mortar, pirate rocket boat and Rustborn menders, each alone, in mixed and in random fights (decisions 0046 to 0048, 0051, 0052); art settings reloaded with F9 (0049), a file per enemy (0050), a custom fight (0053, 0054). Done 2026-12-23, PRs #96, #99 to #105.
-- M11 Choir and Skarn: minelayer, verger, stalker and marksman (decisions 0056, 0058 to 0060) with looks and sounds (0061, 0062), three mixes, random and custom fights (0063), a tab per fight group (0055); cantors (0057) put aside. Done 2026-12-26, PRs #107 to #110, #112 to #115.
-
-### HUD and gameplay settings (between M11 and M12)
-
-Goal: a fight that is easier to read, and the first gameplay options on the Settings screen (owner, 2026-12-26, `docs/manual/M11.md`, task 8).
-
-Tasks (one pull request each):
-1. Hull bars and legend (#44, #60; decision 0064; done 2026-12-26, hand test in `docs/manual/hud-settings.md`). A thin, half-transparent hull bar below each enemy and the player's ship replaces the ring; none while a ship is whole or cloaked; it shows when an enemy is being repaired, as the ring's color did. The legend and the status line are hidden, F1 shows both; the portal's countdown always stays, and a short "F1: controls" shows as a fight starts.
-2. "Gameplay" on the Settings screen (decision 0065; done 2026-12-27, hand test in `docs/manual/hud-settings.md`), saved with the volumes: drift by hold (default) or toggle, with a sign on the HUD while drifting (#7); hull bars for all, enemies, the player or none; legend shown at the start; camera lead on or off (#12).
-
-Zoom levels (#32) are decided with M12: they change how far one sees, and the marksman lands by today's view.
+- M10 Second ships: Brakk mortar, pirate rocket boat and Rustborn menders; art settings on F9, a file per enemy, a custom fight (decisions 0046 to 0054). Done 2026-12-23, PRs #96, #99 to #105.
+- M11 Choir and Skarn: minelayer, verger, stalker and marksman, three mixes, a tab per fight group; cantors put aside (decisions 0055 to 0063). Done 2026-12-26, PRs #107 to #110, #112 to #115.
+- HUD and gameplay settings, between M11 and M12: hull bars and a hidden legend (0064), gameplay options in Settings (0065). Done 2026-12-27, PRs #117, #118; text in `docs/history/plan-hud-settings.md`.
 
 ### M12 Arenas
 
-Goal: arenas that change how a fight is flown.
+Goal: arenas that change how a fight is flown. Planned with the owner on 2026-12-27; numbers are first guesses, in data.
 
-DoD: a planet arena (gravity, impact damage) and a star arena (gravity, heat damage), and one more from the brief's candidates; enemies take hazards into account; whether gravity bends rounds and missiles decided by playtest.
+DoD: any fight can be flown in four arenas (asteroid field as before, debris field, planet, star), picked on the loadout screen; enemies take the hazards into account; hazards are no easy win.
+
+Rules:
+- Gravity pulls all ships: about 200 px/s² at the surface, zero about 1,200 px out. Each enemy has its own share of it, at most half its engine, so it can always climb out. Shots fly straight (owner). Flight assist hides much of a sideways pull: the first flight shows whether enough is left.
+- Planet: off-center, stops shots; impact damage grows with speed, a slow touch is free. The player's dive may pass top speed for a moment (slingshot).
+- Star: in the center, heat about 3 times a second, harder closer in; the ship starts near the edge.
+- Impact and heat hurt enemies too (owner: risky and rewarding), are taken by the shield like any hit, and are named on the result screen.
+
+Tasks (one pull request each; decisions from 0066, hand tests in `docs/manual/M12.md`):
+1. Zoom (#32): mouse wheel, 1x, 0.8x, 0.65x; today's view stays the closest and the default, so the marksman's marks stay in view.
+2. A file per arena (`game/data/arenas/`), the picker under Difficulty, the debris field (many small rocks, today's rules).
+3. Planet for the ship: gravity, impact, slingshot; flown against drones.
+4. Planet for enemies: pull, steering, goals and teleport spots off it.
+5. Star: heat, ship start in data, enemy starts drawn around the ship.
+6. Looks and sounds; cloak and hull bars checked against the bright star (0062, 0064).
+7. Hand test and tuning: each arena with all three hulls, and the mixes. Closes M12.
+
+Checks: scripted fights in the asteroid field equal `main`; every fight finds clear starts in every arena; no enemy dies to a hazard on its own. Gunship and mortar pushed into planet and star, each level and hull: one push costs at most a third of their hull (owner: test the big slow ships thoroughly).
+
+### More combat music (between M12 and M13)
+
+Goal: each fight plays a random track (#54; owner, 2026-12-27).
+
+- New tracks in the style of the two in the game (`menu-music`, `fight-music`), different from each other, for combat only, loops of 1:30 to 2:00 (about a fight's length; today's fight loop is 1:20).
+- The owner picks by ear on the listening page, as in M6; how many is decided then. The two kept alternates of `fight-music` are candidates; `boss-music` stays out.
+- One track per fight, picked at random, never the same twice in a row.
 
 ### M13 Difficulty levels
 

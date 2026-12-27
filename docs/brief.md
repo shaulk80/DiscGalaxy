@@ -297,8 +297,8 @@ Starting points for tuning the Rustborn raider (taken up in decision 0014; its s
 - The open asteroid field of stage 0.
 - A planet: gravity pulls ships toward it, and hitting it does damage.
 - A star in the center: gravity, and heat damage that grows closer in.
-- Candidates: a nebula that weakens shields or scanners, a dense debris field.
-- Enemies take the hazards into account. Whether gravity also bends rounds and missiles is decided in playtesting.
+- A dense debris field: many small rocks with narrow gaps. A nebula that weakens shields or scanners stays a candidate for later.
+- Enemies take the hazards into account. Impact and heat hurt them too. Gravity does not bend rounds or missiles.
 - These are first versions of the hyperspace arenas of later stages.
 
 ### Difficulty
