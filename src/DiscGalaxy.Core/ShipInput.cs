@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Player intent for one step. Thrust and Brake are 0 to 1. Turn is -1 (counter-clockwise) to 1 (clockwise),
-/// Strafe is -1 (to the ship's left) to 1 (to its right). Drift turns flight assist off. Afterburner is Shift
+/// Strafe is -1 (to the ship's left) to 1 (to its right). Drift turns flight assist off (<see cref="DriftKey"/>). Afterburner is Shift
 /// held; whether it burns depends on the energy bar (<see cref="Ship.Step"/>). Shield is the right mouse button
 /// held, which raises the shield on the same terms. Signature is F held; pressing it starts the hull's signature
 /// system (<see cref="Core.Signature"/>).

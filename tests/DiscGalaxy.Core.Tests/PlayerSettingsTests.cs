@@ -4,10 +4,14 @@ namespace DiscGalaxy.Core.Tests;
 
 public class PlayerSettingsTests
 {
-    [Fact]
-    public void Saved_settings_read_back_the_same()
+    [Theory]
+    [InlineData(false, HullBarChoice.All, false, true)]
+    [InlineData(true, HullBarChoice.Enemies, true, false)]
+    [InlineData(false, HullBarChoice.Player, true, true)]
+    [InlineData(true, HullBarChoice.None, false, false)]
+    public void Saved_settings_read_back_the_same(bool driftToggle, HullBarChoice hullBars, bool showLegend, bool cameraLead)
     {
-        var settings = new PlayerSettings(70, 45, 0);
+        var settings = new PlayerSettings(70, 45, 0, driftToggle, hullBars, showLegend, cameraLead);
 
         var parsed = PlayerSettings.Parse(settings.ToJson());
 
@@ -20,7 +24,7 @@ public class PlayerSettingsTests
     [InlineData("""{ "effectsVolume": 30 }""", 100, 30, 100)]
     [InlineData("""{}""", 100, 100, 100)]
     [InlineData("""{ "masterVolume": 150, "effectsVolume": -5, "musicVolume": 100 }""", 100, 0, 100)]
-    [InlineData("""{ "masterVolume": 50, "driftToggle": true }""", 50, 100, 100)]
+    [InlineData("""{ "masterVolume": 50, "zoom": 2 }""", 50, 100, 100)]
     public void A_file_loads_with_defaults_for_missing_volumes_and_ends_for_volumes_out_of_range(
         string json, int master, int effects, int music)
     {
@@ -28,6 +32,23 @@ public class PlayerSettingsTests
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal(new PlayerSettings(master, effects, music), parsed.Value);
+    }
+
+    [Theory]
+    [InlineData("""{ "masterVolume": 60 }""", false, HullBarChoice.All, false, true)]
+    [InlineData("""{ "driftToggle": true }""", true, HullBarChoice.All, false, true)]
+    [InlineData("""{ "hullBars": "enemies", "showLegend": true }""", false, HullBarChoice.Enemies, true, true)]
+    [InlineData("""{ "hullBars": "None", "cameraLead": false }""", false, HullBarChoice.None, false, false)]
+    [InlineData("""{ "hullBars": "friends", "driftToggle": true }""", true, HullBarChoice.All, false, true)]
+    [InlineData("""{ "hullBars": "9", "driftToggle": true }""", true, HullBarChoice.All, false, true)]
+    [InlineData("""{ "hullBars": ["all"], "driftToggle": true }""", true, HullBarChoice.All, false, true)]
+    public void A_file_loads_with_defaults_for_missing_options_and_unknown_hull_bars(
+        string json, bool driftToggle, HullBarChoice hullBars, bool showLegend, bool cameraLead)
+    {
+        var parsed = PlayerSettings.Parse(json).Value;
+
+        Assert.NotNull(parsed);
+        Assert.Equal((driftToggle, hullBars, showLegend, cameraLead), (parsed.DriftToggle, parsed.HullBars, parsed.ShowLegend, parsed.CameraLead));
     }
 
     [Theory]

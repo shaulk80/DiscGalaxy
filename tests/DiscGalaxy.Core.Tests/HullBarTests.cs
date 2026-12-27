@@ -109,6 +109,22 @@ public class HullBarTests
         Assert.Equal(length, look.Length(radius), 9);
     }
 
+    [Theory]
+    [InlineData(HullBarChoice.All, new[] { HullBarKind.Target, HullBarKind.Repaired, HullBarKind.Player })]
+    [InlineData(HullBarChoice.Enemies, new[] { HullBarKind.Target, HullBarKind.Repaired })]
+    [InlineData(HullBarChoice.Player, new[] { HullBarKind.Player })]
+    [InlineData(HullBarChoice.None, new HullBarKind[0])]
+    public void Only_the_bars_the_player_wants_show(HullBarChoice choice, HullBarKind[] expected)
+    {
+        var raider = TestEnemies.RaiderAt(Spot, 0);
+        var repaired = raider with { Hull = raider.FullHull - 10, Repair = new RepairState(2, 5) };
+        var fight = With(TestEnemies.At(Spot * 2, 0).Damaged(5), repaired);
+
+        var bars = HullBar.Of(fight with { Ship = fight.Ship with { Hull = 50 } }, Parameters, choice);
+
+        Assert.Equal(expected, bars.Select(bar => bar.Kind));
+    }
+
     [Fact]
     public void A_ship_that_left_through_the_portal_shows_none()
     {
