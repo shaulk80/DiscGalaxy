@@ -67,6 +67,7 @@ Combat is about reading the enemy and answering with the right ship, weapons and
 | Mouse | Aim turrets |
 | Left mouse button | Fire all active weapons |
 | Right mouse button (hold) | Raise shields |
+| Mouse wheel | Zoom, in three steps |
 | 1–4 | Select a single weapon |
 | Alt + 1–4 | Add a weapon to the active set, or remove it |
 | Space | Tactical pause |

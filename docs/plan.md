@@ -43,7 +43,7 @@ Rules:
 - Impact and heat hurt enemies too (owner: risky and rewarding), are taken by the shield like any hit, and are named on the result screen.
 
 Tasks (one pull request each; decisions from 0066, hand tests in `docs/manual/M12.md`):
-1. Zoom (#32): mouse wheel, 1x, 0.8x, 0.65x; today's view stays the closest and the default, so the marksman's marks stay in view.
+1. Zoom (#32, 0066; done 2026-12-27): mouse wheel, 1x (today's view, the default), 0.8x, 0.65x.
 2. A file per arena (`game/data/arenas/`), the picker under Difficulty, the debris field (many small rocks, today's rules).
 3. Planet for the ship: gravity, impact, slingshot; flown against drones.
 4. Planet for enemies: pull, steering, goals and teleport spots off it.
