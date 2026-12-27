@@ -35,7 +35,7 @@ Goal: a fight that is easier to read, and the first gameplay options on the Sett
 
 Tasks (one pull request each):
 1. Hull bars and legend (#44, #60; decision 0064; done 2026-12-26, hand test in `docs/manual/hud-settings.md`). A thin, half-transparent hull bar below each enemy and the player's ship replaces the ring; none while a ship is whole or cloaked; it shows when an enemy is being repaired, as the ring's color did. The legend and the status line are hidden, F1 shows both; the portal's countdown always stays, and a short "F1: controls" shows as a fight starts.
-2. "Gameplay" on the Settings screen, saved with the volumes: drift by hold (default) or toggle, with a sign on the HUD while drifting (#7); hull bars for all, enemies, the player or none; legend shown at the start; camera lead on or off (#12).
+2. "Gameplay" on the Settings screen (decision 0065; done 2026-12-27, hand test in `docs/manual/hud-settings.md`), saved with the volumes: drift by hold (default) or toggle, with a sign on the HUD while drifting (#7); hull bars for all, enemies, the player or none; legend shown at the start; camera lead on or off (#12).
 
 Zoom levels (#32) are decided with M12: they change how far one sees, and the marksman lands by today's view.
 
@@ -58,6 +58,8 @@ TBD, to consider and not a task (owner, 2026-12-23: not sure there is an issue a
 Goal: meet the brief's stage 1 "Done when" list.
 
 DoD: the criteria in `docs/brief.md` answered by the owner after about 30 fights; tuning changes recorded; `v0.1.0` released as a draft the owner publishes.
+
+To decide here (owner, 2026-12-27): on the heavy hull the three weapon boxes of the HUD are too narrow for the names of their weapons ("Siege cann").
 
 Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beat every fight of M9 standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. The shield fix did not solve it (decision 0045). M10's ships solve it in part: on Hard it lost to mortar with rocket boat and to the siege party in about 10 s, but still won raider with menders in 19 s. M11 (`docs/manual/M11.md`, task 8), on Hard: it lost to minelayer with verger, won stalker with marksman after five tries and the ambush party by luck, both with 20 hull left.
 

@@ -63,7 +63,7 @@ Combat is about reading the enemy and answering with the right ship, weapons and
 | A / D | Turn |
 | Q / E | Strafe; double-tap to dash |
 | Shift (hold) | Afterburner |
-| Ctrl (hold) | Drift: turn off flight assist |
+| Ctrl (hold) | Drift: turn off flight assist; a setting makes it a toggle |
 | Mouse | Aim turrets |
 | Left mouse button | Fire all active weapons |
 | Right mouse button (hold) | Raise shields |

@@ -11,7 +11,7 @@ namespace DiscGalaxy.Game;
 /// weapons, the fight as the first the session screen lists, the custom fight's enemies as fights.json starts them, the difficulty as Easy; that screen changes them, every fight is set up with them, and Refit and Start
 /// come back to them. Each launch of a random or the custom fight draws a new seed, which the result screen shows with the report of
 /// the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
-/// settings at start, puts the Settings screen's changes into effect and saves them when that screen is left or the
+/// settings at start, gives them to every fight, puts the Settings screen's changes into effect and saves them when that screen is left or the
 /// window is closed. Its music player fades to each screen's track (game/data/music.json).
 /// </summary>
 public partial class ScreenRouter : Node
@@ -311,6 +311,7 @@ public partial class ScreenRouter : Node
 
         _seed = PickedFight is { HasRandomStarts: true } ? NewSeed() : null;
         arena.Setup(Loadout, _fightId, _seed ?? 0, _difficulty, _lineup);
+        arena.Settings = Settings;
         _report = null;
         arena.FightEnded += report => _report = report;
 

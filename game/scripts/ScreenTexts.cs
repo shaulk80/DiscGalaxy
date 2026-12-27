@@ -4,17 +4,28 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>The texts of the shell screens: the menus, the session screen, the arena's legend and status lines, the settings.</summary>
+/// <summary>The texts of the shell screens: the menus, the session screen, the arena's legend and status lines. The Settings screen has its own (<see cref="SettingsTexts"/>).</summary>
 public static class ScreenTexts
 {
     /// <summary>Shown for a while as a fight starts, in place of the hidden legend.</summary>
     public const string LegendPrompt = "F1: controls";
 
-    public const string ArenaLegend =
-        "Arena: a red wall rings it, asteroids stop ships and shots, drones are targets (the grey one shoots back); cyan orbs give energy, green ones repair.\n" +
-        "Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), hold Ctrl to drift (flight assist off), hold Shift for afterburner.\n" +
-        "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
-        "Hold the right button for the shield as a shot comes; it is short. F: signature. Space: pause. Esc: give up. F1: hide this. Break every target, or leave by the portal.";
+    /// <param name="driftToggles">Ctrl starts and ends the drift with a press instead of being held.</param>
+    public static string ArenaLegend(bool driftToggles)
+    {
+        var drift = driftToggles ? "Ctrl to start or end a drift" : "hold Ctrl to drift";
+        return
+            "Arena: a red wall rings it, asteroids stop ships and shots, drones are targets (the grey one shoots back); cyan orbs give energy, green ones repair.\n" +
+            $"Fly: W thrust, S brake, A and D turn, Q and E strafe (double-tap W, Q or E to dash), {drift} (flight assist off), hold Shift for afterburner.\n" +
+            "Fight: the mouse aims, the left button fires the active slots. 1 and 2 pick one slot; Alt+1 and Alt+2 add or remove one (combined fire costs extra energy).\n" +
+            "Hold the right button for the shield as a shot comes; it is short. F: signature. Space: pause. Esc: give up. F1: hide this. Break every target, or leave by the portal.";
+    }
+
+    /// <summary>On the drift's sign: what the key does to end it.</summary>
+    public static string DriftEnd(bool toggles)
+    {
+        return toggles ? "press Ctrl to end" : "Ctrl held";
+    }
 
     public const string GiveUpTitle = "Give up the fight?";
 
@@ -117,25 +128,6 @@ public static class ScreenTexts
                 actions,
                 FlowAction.ToMainMenu),
         };
-    }
-
-    public const string SettingsTitle = "Settings";
-
-    public const string SettingsBody = "Up and Down pick a volume, Left and Right change it. Saved when you leave this screen.";
-
-    public static string VolumeName(VolumeChannel channel)
-    {
-        return channel switch
-        {
-            VolumeChannel.Effects => "Effects",
-            VolumeChannel.Music => "Music",
-            _ => "Master",
-        };
-    }
-
-    public static string Percent(int percent)
-    {
-        return $"{percent} %";
     }
 
     public static string ButtonLabel(FlowAction action)

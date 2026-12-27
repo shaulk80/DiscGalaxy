@@ -58,6 +58,26 @@ public static class CheckTools
         Input.FlushBufferedEvents();
     }
 
+    /// <summary>
+    /// Moves the mouse over a control of the <see cref="AddGameViewport"/> viewport and clicks it. A button takes a click
+    /// only from a mouse it knows to be over it, which needs events that come in through the window, as the player's do;
+    /// the headless window is made as large as the game's for that.
+    /// </summary>
+    public static async Task Click(Node host, SubViewport screen, Control control)
+    {
+        host.GetWindow().Size = screen.Size;
+        await WaitFrames(host, 1);
+        var spot = control.GetGlobalRect().GetCenter();
+        Input.ParseInputEvent(new InputEventMouseMotion { Position = spot, GlobalPosition = spot });
+        await WaitFrames(host, 1);
+        bool[] pressStates = [true, false];
+        foreach (var pressed in pressStates)
+        {
+            Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = pressed, Position = spot, GlobalPosition = spot });
+            await WaitFrames(host, 1);
+        }
+    }
+
     public static async Task WaitFrames(Node host, int frames)
     {
         for (var frame = 0; frame < frames; frame++)

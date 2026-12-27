@@ -5,7 +5,7 @@ namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The player's settings for the session: loaded from their file at start and put into effect at once (the bus
-/// volumes), changed live by the Settings screen, and saved when they changed. A file that cannot be read or written is
+/// volumes; each fight takes the gameplay options as it starts), changed live by the Settings screen, and saved when they changed. A file that cannot be read or written is
 /// logged and the game goes on with the settings it has.
 /// </summary>
 public sealed class SettingsStore

@@ -12,20 +12,14 @@ public partial class VolumeRow : HBoxContainer
 {
     private const int Step = 5;
 
-    private static readonly Vector2 NameSize = new(120, 0);
-
-    private static readonly Vector2 SliderSize = new(320, 32);
-
-    private static readonly Vector2 ValueSize = new(56, 0);
-
-    private readonly Label _value = new() { CustomMinimumSize = ValueSize, HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly Label _value = new() { CustomMinimumSize = SettingsLayout.ValueSize, HorizontalAlignment = HorizontalAlignment.Right };
 
     private readonly HSlider _slider = new()
     {
         MinValue = PlayerSettings.MinVolume,
         MaxValue = PlayerSettings.MaxVolume,
         Step = Step,
-        CustomMinimumSize = SliderSize,
+        CustomMinimumSize = SettingsLayout.SliderSize,
         SizeFlagsVertical = SizeFlags.ShrinkCenter,
     };
 
@@ -42,14 +36,14 @@ public partial class VolumeRow : HBoxContainer
         _channel = channel;
         Name = $"{channel}Volume";
         _slider.Value = percent;
-        _value.Text = ScreenTexts.Percent(percent);
+        _value.Text = SettingsTexts.Percent(percent);
     }
 
     public override void _Ready()
     {
-        AddThemeConstantOverride("separation", 16);
+        AddThemeConstantOverride("separation", SettingsLayout.Separation);
         SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        AddChild(new Label { Text = ScreenTexts.VolumeName(_channel), CustomMinimumSize = NameSize });
+        AddChild(new Label { Text = SettingsTexts.VolumeName(_channel), CustomMinimumSize = SettingsLayout.NameSize });
         AddChild(_slider);
         AddChild(_value);
         _slider.ValueChanged += OnValueChanged;
@@ -58,7 +52,7 @@ public partial class VolumeRow : HBoxContainer
     private void OnValueChanged(double value)
     {
         var percent = (int)Math.Round(value);
-        _value.Text = ScreenTexts.Percent(percent);
+        _value.Text = SettingsTexts.Percent(percent);
         VolumeChanged?.Invoke(_channel, percent);
     }
 }

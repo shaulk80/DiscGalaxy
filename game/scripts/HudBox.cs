@@ -3,7 +3,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// What a HUD box of a ship system shows (the signature system, the shield): its name on the left, where it stands on
+/// What a HUD box of a ship system shows (the signature system, the shield, the drift): its name on the left, where it stands on
 /// the right and a bar along the bottom. A bright box can be used or works now; a dull one has to wait.
 /// </summary>
 /// <param name="Fraction">The share of the bar filled, 0 to 1.</param>
@@ -11,6 +11,9 @@ public readonly record struct HudBox(string Name, string Status, bool Bright, do
 {
     /// <summary>The bar of a system that is ready or cooling down.</summary>
     public static readonly Color ReadyColor = new(0.3f, 0.75f, 1f);
+
+    /// <summary>The frame's color, or null for the color of a bright or a dull box.</summary>
+    public Color? FrameColor { get; init; }
 
     private const float BarHeight = 4;
 
@@ -28,7 +31,7 @@ public readonly record struct HudBox(string Name, string Status, bool Bright, do
     public void Draw(Control control)
     {
         var size = control.Size;
-        control.DrawRect(new Rect2(Vector2.Zero, size), Bright ? BrightColor : IdleColor, false, Bright ? 2 : 1);
+        control.DrawRect(new Rect2(Vector2.Zero, size), FrameColor ?? (Bright ? BrightColor : IdleColor), false, Bright ? 2 : 1);
 
         var font = ThemeDB.FallbackFont;
         var width = size.X - (2 * TextInset);

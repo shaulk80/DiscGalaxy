@@ -24,6 +24,8 @@ public partial class FightNode : Node
 
     private ShipInput _input = ShipInput.None;
 
+    private DriftKey _drift = DriftKey.Released;
+
     private ShipNode? _ship;
 
     private CombatView? _combat;
@@ -45,8 +47,11 @@ public partial class FightNode : Node
     /// <summary>Motion, energy and afterburner after the last physics step; read by the HUD and the flight check.</summary>
     public Ship Current => _fight?.Ship ?? default;
 
-    /// <summary>True while the pilot holds the drift key, so flight assist is off.</summary>
+    /// <summary>True while the ship drifts, so flight assist is off.</summary>
     public bool Drifting => _input.Drift;
+
+    /// <summary>A press of the drift key starts or ends the drift instead of holding it; set by the arena screen from the player's settings.</summary>
+    public bool DriftToggles { get; set; }
 
     /// <summary>The speed limit from the ship data, or null before the fight began.</summary>
     public double? MaxSpeed => _data?.Ship.MaxSpeed;
@@ -83,12 +88,19 @@ public partial class FightNode : Node
             return;
         }
 
-        _input = ShipControls.Read();
+        _input = ReadInput();
         var weapons = new WeaponInput(Input.IsMouseButtonPressed(MouseButton.Left), AimPoint(_fight.Ship));
         var step = _fight.Step(_input, weapons, _data.Ship, _data.Arena, delta);
         _fight = step.Fight;
         Show(step, delta);
         Stepped?.Invoke(step);
+    }
+
+    private ShipInput ReadInput()
+    {
+        var keys = ShipControls.Read();
+        _drift = _drift.Step(keys.Drift, DriftToggles);
+        return keys with { Drift = _drift.On };
     }
 
     public override void _UnhandledInput(InputEvent inputEvent)

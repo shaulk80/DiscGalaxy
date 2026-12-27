@@ -27,7 +27,7 @@ godot --path game          # run the game from source
 
 ## Privacy
 
-The game collects nothing and uses no network. It saves only its settings (the volumes), on this computer.
+The game collects nothing and uses no network. It saves only its settings (the volumes and the gameplay options), on this computer.
 
 ## License
 

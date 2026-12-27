@@ -1,11 +1,12 @@
+using DiscGalaxy.Core;
 using Godot;
 
 namespace DiscGalaxy.Game;
 
 /// <summary>
 /// The arena's legend at the top left (decision 0064): the lines that explain the arena and its keys, and the ship's
-/// status line below them. Hidden at the start of every fight; F1 shows and hides both. Until the first F1, a short
-/// reminder of that key shows for a while in their place. The node stops with the scene tree (Arena.tscn), so in the
+/// status line below them. Hidden at the start of every fight unless the player set it to show (decision 0065); F1 shows
+/// and hides both. Until the first F1, a short reminder of that key shows for a while in the place of a hidden legend. The node stops with the scene tree (Arena.tscn), so in the
 /// tactical pause, when the arena hides it, F1 does nothing and the reminder keeps its time.
 /// </summary>
 public partial class LegendView : Control
@@ -36,9 +37,22 @@ public partial class LegendView : Control
 
     public override void _Ready()
     {
-        _keys = AddLabel("Keys", ScreenTexts.ArenaLegend, 0);
+        _keys = AddLabel("Keys", ScreenTexts.ArenaLegend(driftToggles: false), 0);
         _status = AddLabel("Status", string.Empty, StatusTop);
         _prompt = AddLabel("Prompt", ScreenTexts.LegendPrompt, 0);
+        ShowLabels();
+    }
+
+    /// <summary>Starts the fight's legend as the player set it, with the keys as they work; call it once the legend is in the tree.</summary>
+    public void Start(PlayerSettings settings)
+    {
+        if (_keys is not null)
+        {
+            _keys.Text = ScreenTexts.ArenaLegend(settings.DriftToggle);
+        }
+
+        Open = settings.ShowLegend;
+        _promptLeft = Open ? 0 : PromptSeconds;
         ShowLabels();
     }
 

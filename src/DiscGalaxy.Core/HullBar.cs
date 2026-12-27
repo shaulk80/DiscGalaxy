@@ -17,7 +17,24 @@ public readonly record struct HullBar(Vec2 Center, double Radius, double Fractio
 
     /// <summary>The bars of a fight: the targets' in their order, then the player's ship's.</summary>
     /// <param name="ship">The data of the player's hull, for its reach and full hull points.</param>
-    public static IReadOnlyList<HullBar> Of(Fight fight, ShipParameters ship)
+    /// <param name="choice">Which of them the player wants to see.</param>
+    public static IReadOnlyList<HullBar> Of(Fight fight, ShipParameters ship, HullBarChoice choice = HullBarChoice.All)
+    {
+        return [.. OfAll(fight, ship).Where(bar => IsWanted(bar.Kind, choice))];
+    }
+
+    private static bool IsWanted(HullBarKind kind, HullBarChoice choice)
+    {
+        return choice switch
+        {
+            HullBarChoice.All => true,
+            HullBarChoice.Enemies => kind != HullBarKind.Player,
+            HullBarChoice.Player => kind == HullBarKind.Player,
+            _ => false,
+        };
+    }
+
+    private static List<HullBar> OfAll(Fight fight, ShipParameters ship)
     {
         var mended = Mending.Links(fight.Targets).Select(link => link.Patient).ToHashSet();
         var bars = new List<HullBar>();
