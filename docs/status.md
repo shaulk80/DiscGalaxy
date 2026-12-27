@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-26. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-27. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -12,7 +12,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **HUD and gameplay settings**, two pull requests before M12 (`docs/plan.md`). 1, hull bars instead of the ring and the legend on F1 (0064), is done (`docs/manual/hud-settings.md`). **Next: 2, gameplay options in Settings.**
+- **HUD and gameplay settings**, done 2026-12-27 (`docs/manual/hud-settings.md`): hull bars and legend (0064), gameplay options in Settings (0065). **Next: M12, arenas** (`docs/plan.md`): split it into tasks.
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
