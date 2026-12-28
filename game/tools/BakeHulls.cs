@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Tools;
 /// <summary>
 /// The hull a subject renders: its own candidate outline, or the outline in the data by its id: a player hull (an id
 /// in hulls.json, with a gun pod per slot), a practice drone or turret (round, the radius of the first such drone in
-/// asteroid-field.json), or an enemy.
+/// asteroid-field.json), a kind of debris (an id in debris.json), or an enemy.
 /// </summary>
 public static class BakeHulls
 {
@@ -34,9 +34,14 @@ public static class BakeHulls
             return DroneHull(subject.Id == ArtSprites.TurretId);
         }
 
+        if (DataFiles.LoadDebris().Value?.Find(subject.Id) is { } debris)
+        {
+            return Result<BakeHull>.Ok(new BakeHull(debris.Shape, null, []));
+        }
+
         var enemies = DataFiles.LoadEnemies();
         var kind = enemies.Value?.Find(subject.Id);
-        return kind is null ? Result<BakeHull>.Fail(enemies.Error ?? $"No enemy '{subject.Id}' in the enemy data.") : Result<BakeHull>.Ok(new BakeHull(kind.HullShape, null, []));
+        return kind is null ? Result<BakeHull>.Fail(enemies.Error ?? $"No hull, debris or enemy '{subject.Id}' in the data.") : Result<BakeHull>.Ok(new BakeHull(kind.HullShape, null, []));
     }
 
     private static BakeHull PlayerHull(ShipParameters ship)
