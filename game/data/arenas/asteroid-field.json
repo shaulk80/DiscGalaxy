@@ -1,4 +1,6 @@
 {
+  "id": "asteroid-field",
+  "name": "Asteroid field",
   "radius": 2500,
   "bounce": 0.2,
   "droneKnock": { "mass": 1, "recovery": 2 },

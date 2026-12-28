@@ -6,6 +6,8 @@ public class ArenaLayoutTests
 {
     private const string ValidJson = """
         {
+          "id": "test-field",
+          "name": "Test field",
           "radius": 2000,
           "bounce": 0.4,
           "droneKnock": { "mass": 0.5, "recovery": 3 },
@@ -31,25 +33,39 @@ public class ArenaLayoutTests
         }
         """;
 
+    /// <summary>The one arena of a folder with only this file.</summary>
+    private static Result<ArenaCatalog> Parse(string json)
+    {
+        return ArenaCatalog.Parse([new DataFile("test-field.json", json)]);
+    }
+
+    private static ArenaLayout Parsed(string json)
+    {
+        var result = Parse(json);
+        Assert.True(result.IsSuccess, result.Error);
+        return result.Value!.First;
+    }
+
     [Fact]
     public void Valid_json_is_parsed()
     {
-        var result = ArenaLayout.Parse(ValidJson);
+        var arena = Parsed(ValidJson);
 
-        Assert.True(result.IsSuccess, result.Error);
-        Assert.Equal(2000, result.Value!.Radius);
-        Assert.Equal(0.4, result.Value.Bounce);
-        Assert.Equal([new Asteroid(500, -300, 80), new Asteroid(-900, 100, 120)], result.Value.Asteroids);
-        Assert.Equal(new DronePlacement(300, 300, 15, 20), result.Value.Drones[0]);
-        Assert.Equal(new DronePatrol(0, -400, 100), result.Value.Drones[1].Patrol);
-        Assert.Null(result.Value.Drones[1].Gun);
-        Assert.Equal(new GunParameters(600, 1, 2, 15, 500), result.Value.Drones[2].Gun);
-        Assert.Equal(new DroneKnockParameters(0.5, 3), result.Value.DroneKnock);
-        Assert.Equal(25, result.Value.Pickups!.Radius);
-        Assert.Equal(new PickupValues(40, 15), result.Value.Pickups.Energy);
-        Assert.Equal(new PickupValues(20, 30), result.Value.Pickups.Repair);
-        Assert.Equal([new PickupSpot(PickupKind.Energy, 700, 600), new PickupSpot(PickupKind.Repair, -700, -600)], result.Value.Pickups.Spots);
-        Assert.Equal(new PortalRules(0, 1500, 60, 30, 2, HitResetsCharge: false), result.Value.Portal);
+        Assert.Equal("test-field", arena.Id);
+        Assert.Equal("Test field", arena.Name);
+        Assert.Equal(2000, arena.Radius);
+        Assert.Equal(0.4, arena.Bounce);
+        Assert.Equal([new Asteroid(500, -300, 80), new Asteroid(-900, 100, 120)], arena.Asteroids);
+        Assert.Equal(new DronePlacement(300, 300, 15, 20), arena.Drones[0]);
+        Assert.Equal(new DronePatrol(0, -400, 100), arena.Drones[1].Patrol);
+        Assert.Null(arena.Drones[1].Gun);
+        Assert.Equal(new GunParameters(600, 1, 2, 15, 500), arena.Drones[2].Gun);
+        Assert.Equal(new DroneKnockParameters(0.5, 3), arena.DroneKnock);
+        Assert.Equal(25, arena.Pickups!.Radius);
+        Assert.Equal(new PickupValues(40, 15), arena.Pickups.Energy);
+        Assert.Equal(new PickupValues(20, 30), arena.Pickups.Repair);
+        Assert.Equal([new PickupSpot(PickupKind.Energy, 700, 600), new PickupSpot(PickupKind.Repair, -700, -600)], arena.Pickups.Spots);
+        Assert.Equal(new PortalRules(0, 1500, 60, 30, 2, HitResetsCharge: false), arena.Portal);
     }
 
     [Theory]
@@ -57,10 +73,9 @@ public class ArenaLayoutTests
     [InlineData("\"portal\": {", "\"portal\": null, \"unused\": {")]
     public void An_arena_without_a_portal_is_allowed(string validText, string otherText)
     {
-        var result = ArenaLayout.Parse(ValidJson.Replace(validText, otherText));
+        var arena = Parsed(ValidJson.Replace(validText, otherText));
 
-        Assert.True(result.IsSuccess, result.Error);
-        Assert.Null(result.Value!.Portal);
+        Assert.Null(arena.Portal);
     }
 
     [Theory]
@@ -68,10 +83,9 @@ public class ArenaLayoutTests
     [InlineData("\"opensAfter\": 30", "\"opensAfter\": 0", false)]
     public void The_portal_may_open_at_once_and_a_hit_may_reset_its_charge(string validText, string otherText, bool hitResets)
     {
-        var result = ArenaLayout.Parse(ValidJson.Replace(validText, otherText));
+        var arena = Parsed(ValidJson.Replace(validText, otherText));
 
-        Assert.True(result.IsSuccess, result.Error);
-        Assert.Equal(hitResets, result.Value!.Portal!.HitResetsCharge);
+        Assert.Equal(hitResets, arena.Portal!.HitResetsCharge);
     }
 
     [Theory]
@@ -79,20 +93,9 @@ public class ArenaLayoutTests
     [InlineData("\"pickups\": {", "\"pickups\": null, \"unused\": {")]
     public void An_arena_without_pickups_is_allowed(string validText, string otherText)
     {
-        var result = ArenaLayout.Parse(ValidJson.Replace(validText, otherText));
+        var arena = Parsed(ValidJson.Replace(validText, otherText));
 
-        Assert.True(result.IsSuccess, result.Error);
-        Assert.Null(result.Value!.Pickups);
-    }
-
-    [Fact]
-    public void The_game_arena_data_is_valid()
-    {
-        var path = Path.Combine(AppContext.BaseDirectory, "arena.json");
-
-        var result = ArenaLayout.Parse(File.ReadAllText(path));
-
-        Assert.True(result.IsSuccess, result.Error);
+        Assert.Null(arena.Pickups);
     }
 
     [Theory]
@@ -107,12 +110,17 @@ public class ArenaLayoutTests
         var json = ValidJson.Replace(validText, edgeText);
         Assert.NotEqual(ValidJson, json);
 
-        var result = ArenaLayout.Parse(json);
+        var result = Parse(json);
 
         Assert.True(result.IsSuccess, result.Error);
     }
 
     [Theory]
+    [InlineData("\"id\": \"test-field\",", "")]
+    [InlineData("\"id\": \"test-field\"", "\"id\": \" \"")]
+    [InlineData("\"id\": \"test-field\"", "\"id\": \"other-field\"")]
+    [InlineData("\"name\": \"Test field\",", "")]
+    [InlineData("\"name\": \"Test field\"", "\"name\": null")]
     [InlineData("\"radius\": 2000", "\"radius\": 0")]
     [InlineData("\"radius\": 2000,", "")]
     [InlineData("\"bounce\": 0.4", "\"bounce\": -0.1")]
@@ -174,15 +182,15 @@ public class ArenaLayoutTests
     [InlineData("\"x\": 0, \"y\": 1500", "\"x\": 500, \"y\": -200")]
     [InlineData("\"x\": 0, \"y\": 1500", "\"x\": -300, \"y\": -450")]
     [InlineData("\"x\": 0, \"y\": 1500", "\"x\": 700, \"y\": 680")]
-    public void Bad_or_missing_values_return_an_error_naming_the_arena_data(string validText, string badText)
+    public void Bad_or_missing_values_return_an_error_naming_the_file(string validText, string badText)
     {
         var json = ValidJson.Replace(validText, badText);
         Assert.NotEqual(ValidJson, json);
 
-        var result = ArenaLayout.Parse(json);
+        var result = Parse(json);
 
         Assert.False(result.IsSuccess);
-        Assert.StartsWith("Arena data", result.Error);
+        Assert.StartsWith("Arena file test-field.json", result.Error);
     }
 
     [Theory]
@@ -192,9 +200,9 @@ public class ArenaLayoutTests
     [InlineData("{}")]
     public void Unusable_json_returns_an_error_instead_of_throwing(string json)
     {
-        var result = ArenaLayout.Parse(json);
+        var result = Parse(json);
 
         Assert.False(result.IsSuccess);
-        Assert.StartsWith("Arena data", result.Error);
+        Assert.StartsWith("Arena file test-field.json", result.Error);
     }
 }

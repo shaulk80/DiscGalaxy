@@ -9,7 +9,7 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the loadout screen's room (M11 task 1, decision 0055), run headless by scripts/build.ps1: shows the
 /// session screen with as much as it has room for, ten kinds of enemy (those of data/enemies; with fewer, some repeated under other ids)
-/// and twelve fights in a group. The full group, the random and the custom fight are picked in turn: every button and the
+/// twelve fights in a group and four arenas. The full group, the random and the custom fight are picked in turn: every button and the
 /// preview must lie inside the view, both drawn fights must show ten kinds, and nothing below the fights may move.
 /// Exits with code 0 when every step passed, 1 otherwise.
 /// Run in a window with "-- --shots=&lt;folder&gt;", it saves the screen as room-&lt;fight&gt;.png.
@@ -23,6 +23,9 @@ public partial class LoadoutRoomCheck : Node
 
     /// <summary>The longest name of a fight in fights.json.</summary>
     private const string LongestName = "Brakk renegade gunship";
+
+    /// <summary>The names of the four arenas planned for M12, as the arena row shows them.</summary>
+    private static readonly string[] ArenaNames = ["Asteroid field", "Debris field", "Planet", "Star"];
 
     private const string FirstFight = "fight-1";
 
@@ -59,7 +62,7 @@ public partial class LoadoutRoomCheck : Node
         var offer = ManyFights(kinds, arena.Value!);
         _screen = CheckTools.AddGameViewport(this);
         _panel = new LoadoutPanel();
-        _panel.Setup(hulls.Value!, weapons.Value!, Hangar.Starting(hulls.Value!), offer, null, offer.StartingLineup, Difficulty.Easy);
+        _panel.Setup(hulls.Value!, weapons.Value!, Hangar.Starting(hulls.Value!), offer, null, offer.StartingLineup, Difficulty.Easy, null);
         var menu = new MenuScreen();
         menu.Setup(ScreenTexts.MenuFor(new FlowState(Screen.Loadout, null)), _panel);
         _screen.AddChild(menu);
@@ -100,7 +103,7 @@ public partial class LoadoutRoomCheck : Node
             new(FightGroup.SingleEnemy, [.. fights.Select(Preview)]),
             new(FightGroup.Random, [Preview(random), Preview(custom)]),
         };
-        return new FightOffer(groups, custom.Custom!.StartingLineup(enemies), random.Random!.Budget);
+        return new FightOffer(groups, custom.Custom!.StartingLineup(enemies), random.Random!.Budget, [.. ArenaNames.Select((name, index) => arena with { Id = $"arena-{index}", Name = name })]);
 
         FightPreview Preview(FightPlan fight)
         {

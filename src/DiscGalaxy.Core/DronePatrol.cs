@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// How a practice drone drifts: back and forth along a straight lane from its start to the far end and back, at a
-/// steady speed, so the player has to lead it. The "patrol" object of a drone in game/data/arena.json.
+/// steady speed, so the player has to lead it. The "patrol" object of a drone in an arena file (game/data/arenas).
 /// </summary>
 /// <param name="X">Far end of the lane, pixels from the drone's start, positive to the right (east).</param>
 /// <param name="Y">Far end of the lane, pixels from the drone's start, positive down (south).</param>

@@ -7,8 +7,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Root of the game: shows one screen at a time and moves between them by the rules in <see cref="ScreenFlow"/>.
 /// It keeps the hangar (the hull picked and each hull's weapons, <see cref="Hangar"/>), the picked fight, the custom
-/// fight's enemies and the difficulty for the session: the hangar starts with the first hull of hulls.json and every hull at its starting
-/// weapons, the fight as the first the session screen lists, the custom fight's enemies as fights.json starts them, the difficulty as Easy; that screen changes them, every fight is set up with them, and Refit and Start
+/// fight's enemies, the difficulty and the arena for the session: the hangar starts with the first hull of hulls.json and every hull at its starting
+/// weapons, the fight as the first the session screen lists, the custom fight's enemies as fights.json starts them, the difficulty as Easy, the arena as the first of data/arenas; that screen changes them, every fight is set up with them, and Refit and Start
 /// come back to them. Each launch of a random or the custom fight draws a new seed, which the result screen shows with the report of
 /// the fight that just ended (<see cref="ResultPanel"/>). It loads the player's
 /// settings at start, gives them to every fight, puts the Settings screen's changes into effect and saves them when that screen is left or the
@@ -43,6 +43,9 @@ public partial class ScreenRouter : Node
 
     private Difficulty _difficulty = Difficulty.Easy;
 
+    /// <summary>The id of the arena picked; null for the first.</summary>
+    private string? _arenaId;
+
     /// <summary>The last fight's numbers for the result screen; null until a fight that began has ended.</summary>
     private FightReport? _report;
 
@@ -69,6 +72,9 @@ public partial class ScreenRouter : Node
 
     /// <summary>The difficulty picked on the session screen; read by the loadout check.</summary>
     public Difficulty Difficulty => _difficulty;
+
+    /// <summary>The id of the arena picked on the session screen; null when the arena data did not load. Read by the loadout check.</summary>
+    public string? ArenaId => _arenaId;
 
     /// <summary>The seed of the last fight launched; null when it had no random starts. Read by the shell flow check.</summary>
     public int? Seed => _seed;
@@ -137,6 +143,7 @@ public partial class ScreenRouter : Node
         _offer = fights.Value;
         _fightId = _offer.First?.Fight.Id;
         _lineup = _offer.StartingLineup;
+        _arenaId = _offer.Arenas[0].Id;
     }
 
     /// <summary>The music player; without the music data the game plays no music and the error is logged.</summary>
@@ -179,6 +186,12 @@ public partial class ScreenRouter : Node
     {
         _difficulty = difficulty;
         GD.Print($"DiscGalaxy: difficulty {difficulty} picked.");
+    }
+
+    private void OnArenaPicked(string arenaId)
+    {
+        _arenaId = arenaId;
+        GD.Print($"DiscGalaxy: arena {arenaId} picked.");
     }
 
     private void OnHangarChanged(Hangar hangar)
@@ -293,11 +306,12 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new LoadoutPanel();
-        panel.Setup(_hulls, _catalog, _hangar, _offer, _fightId, _lineup, _difficulty);
+        panel.Setup(_hulls, _catalog, _hangar, _offer, _fightId, _lineup, _difficulty, _arenaId);
         panel.HangarChanged += OnHangarChanged;
         panel.FightPicked += OnFightPicked;
         panel.LineupChanged += OnLineupChanged;
         panel.DifficultyPicked += OnDifficultyPicked;
+        panel.ArenaPicked += OnArenaPicked;
         return panel;
     }
 
@@ -310,7 +324,7 @@ public partial class ScreenRouter : Node
         }
 
         _seed = PickedFight is { HasRandomStarts: true } ? NewSeed() : null;
-        arena.Setup(Loadout, _fightId, _seed ?? 0, _difficulty, _lineup);
+        arena.Setup(Loadout, _fightId, _seed ?? 0, _difficulty, _lineup, _arenaId);
         arena.Settings = Settings;
         _report = null;
         arena.FightEnded += report => _report = report;

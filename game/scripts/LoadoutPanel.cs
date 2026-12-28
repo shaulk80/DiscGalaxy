@@ -7,8 +7,8 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// The middle of the session screen: the fight list, a group at a time (<see cref="FightListView"/>) beside what the picked
 /// fight brings (<see cref="EnemyPreview"/>, where the player also sets the custom fight's enemies), a card per hull (<see cref="HullCards"/>), then the picked hull's slots
-/// (<see cref="SlotRows"/>) beside the difficulty (<see cref="DifficultyRow"/>). Choosing a fight reports its id,
-/// choosing a difficulty its level; choosing a hull or a weapon reports the new hangar, in
+/// (<see cref="SlotRows"/>) beside the difficulty (<see cref="DifficultyRow"/>) and under it the arena (<see cref="ArenaRow"/>). Choosing a fight reports its id,
+/// choosing a difficulty its level, choosing an arena its id; choosing a hull or a weapon reports the new hangar, in
 /// which each hull keeps the weapons picked for it (<see cref="Hangar"/>). <see cref="Setup"/> comes before the panel
 /// enters the tree.
 /// </summary>
@@ -36,7 +36,7 @@ public partial class LoadoutPanel : VBoxContainer
 
     private SlotRows? _slotRows;
 
-    /// <summary>The slots on the left, the difficulty on the right.</summary>
+    /// <summary>The slots on the left, the difficulty and the arena on the right.</summary>
     private HBoxContainer? _bottomRow;
 
     private HullCatalog? _hulls;
@@ -53,6 +53,8 @@ public partial class LoadoutPanel : VBoxContainer
 
     private Difficulty _difficulty;
 
+    private string? _arenaId;
+
     /// <summary>The hangar after a hull or a weapon was picked.</summary>
     public event Action<Hangar>? HangarChanged;
 
@@ -65,12 +67,16 @@ public partial class LoadoutPanel : VBoxContainer
     /// <summary>The difficulty level picked.</summary>
     public event Action<Difficulty>? DifficultyPicked;
 
+    /// <summary>The id of the arena picked.</summary>
+    public event Action<string>? ArenaPicked;
+
     /// <param name="hangar">The hull picked so far and the weapons picked for each hull.</param>
-    /// <param name="offer">The fights to offer; <see cref="FightOffer.None"/> when the fight data did not load, and then the list and preview are left out.</param>
+    /// <param name="offer">The fights and arenas to offer; <see cref="FightOffer.None"/> when the fight data did not load, and then the list, the preview and the arenas are left out.</param>
     /// <param name="fightId">The fight picked so far.</param>
     /// <param name="lineup">The enemies picked for the custom fight so far; null without one.</param>
     /// <param name="difficulty">The difficulty picked so far.</param>
-    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Hangar hangar, FightOffer offer, string? fightId, Lineup? lineup, Difficulty difficulty)
+    /// <param name="arenaId">The arena picked so far; null for the first.</param>
+    public void Setup(HullCatalog hulls, WeaponCatalog weapons, Hangar hangar, FightOffer offer, string? fightId, Lineup? lineup, Difficulty difficulty, string? arenaId)
     {
         _hulls = hulls;
         _weapons = weapons;
@@ -79,6 +85,7 @@ public partial class LoadoutPanel : VBoxContainer
         _fightId = fightId;
         _lineup = lineup;
         _difficulty = difficulty;
+        _arenaId = arenaId;
     }
 
     public override void _Ready()
@@ -145,15 +152,35 @@ public partial class LoadoutPanel : VBoxContainer
         return row;
     }
 
-    /// <summary>The row of the slots (<see cref="ShowSlots"/> adds them) and, at its right end, the difficulty.</summary>
+    /// <summary>The row of the slots (<see cref="ShowSlots"/> adds them) and, at its right end, the difficulty above the arena.</summary>
     private HBoxContainer CreateBottomRow()
     {
         _bottomRow = new HBoxContainer();
-        var difficulty = new DifficultyRow { SizeFlagsHorizontal = SizeFlags.ShrinkEnd | SizeFlags.Expand };
-        difficulty.Setup(_difficulty);
-        difficulty.DifficultyPicked += picked => DifficultyPicked?.Invoke(picked);
-        _bottomRow.AddChild(difficulty);
+        var choices = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkEnd | SizeFlags.Expand };
+        _bottomRow.AddChild(choices);
+        choices.AddChild(CreateDifficultyRow());
+        if (_offer.Arenas.Count > 0)
+        {
+            choices.AddChild(CreateArenaRow());
+        }
+
         return _bottomRow;
+    }
+
+    private DifficultyRow CreateDifficultyRow()
+    {
+        var row = new DifficultyRow();
+        row.Setup(_difficulty);
+        row.DifficultyPicked += picked => DifficultyPicked?.Invoke(picked);
+        return row;
+    }
+
+    private ArenaRow CreateArenaRow()
+    {
+        var row = new ArenaRow();
+        row.Setup(_offer.Arenas, _arenaId);
+        row.ArenaPicked += picked => ArenaPicked?.Invoke(picked);
+        return row;
     }
 
     private void OnFightPicked(FightPreview preview)

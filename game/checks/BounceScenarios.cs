@@ -69,7 +69,7 @@ public static class BounceScenarios
     }
 
     /// <summary>
-    /// A still drone is approached from the side that faces the arena center. At the drone mass of arena.json
+    /// A still drone is approached from the side that faces the arena center. At the drone mass of asteroid-field.json
     /// (`droneKnock.mass` 1, as heavy as the ship) the ship does not bounce back but shoves the drone, and the bump
     /// takes at least half its speed; a much lighter drone would fail this step.
     /// </summary>
@@ -124,6 +124,6 @@ public static class BounceScenarios
 
     private static FlightScenario NoFreeLane(string name)
     {
-        return new FlightScenario($"{name} (no free lane in arena.json to test it)", None, None, 1, (_, _) => false);
+        return new FlightScenario($"{name} (no free lane in asteroid-field.json to test it)", None, None, 1, (_, _) => false);
     }
 }

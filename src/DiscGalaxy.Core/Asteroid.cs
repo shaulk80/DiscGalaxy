@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace DiscGalaxy.Core;
 
-/// <summary>One asteroid of the arena: a fixed round obstacle. An entry of the "asteroids" list of game/data/arena.json.</summary>
+/// <summary>One asteroid of the arena: a fixed round obstacle. An entry of the "asteroids" list of an arena file (game/data/arenas).</summary>
 /// <param name="X">Center, pixels from the arena center, positive to the right (east).</param>
 /// <param name="Y">Center, pixels from the arena center, positive down (south).</param>
 /// <param name="Radius">Pixels.</param>

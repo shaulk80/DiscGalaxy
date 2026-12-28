@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the pickups, run headless by scripts/build.ps1: in the training fight, with the hull and the bar low,
-/// the ship is put on the first repair pickup of arena.json, then on the first energy pickup. Each one is taken: the
+/// the ship is put on the first repair pickup of asteroid-field.json, then on the first energy pickup. Each one is taken: the
 /// hull or the bar fills by the pickup's amount, its HUD bar flashes, its sound is asked for and the pickup is away.
 /// Moved off, with the wait of the taken repair pickup cut short, it comes back. With "-- --shots=&lt;folder&gt;" it saves
 /// the screen as a pickup is taken, beside one on its way back and beside a ready one of each kind. Exit code 0 on success. Not exported (export_presets.cfg
@@ -55,7 +55,7 @@ public partial class PickupCheck : Node
         var rules = DataFiles.LoadArena().Value?.Pickups;
         if (arena is null || fight is null || hullBar is null || energyBar is null || rules is null)
         {
-            GD.PushError($"{ArenaScenePath} did not load with a Fight node and the HUD bars, or arena.json has no pickups.");
+            GD.PushError($"{ArenaScenePath} did not load with a Fight node and the HUD bars, or asteroid-field.json has no pickups.");
             return false;
         }
 
@@ -83,7 +83,7 @@ public partial class PickupCheck : Node
         var index = IndexOf(fight, kind);
         if (index < 0)
         {
-            return CheckTools.Report(false, $"arena.json has a {kind} pickup.");
+            return CheckTools.Report(false, $"asteroid-field.json has a {kind} pickup.");
         }
 
         await CheckTools.WaitPhysicsFrames(this, SettleFrames);

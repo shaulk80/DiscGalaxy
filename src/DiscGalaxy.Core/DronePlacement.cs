@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// One practice drone, an entry of the "drones" list of game/data/arena.json: a round target with hull points
+/// One practice drone, an entry of the "drones" list of an arena file (game/data/arenas): a round target with hull points
 /// that holds still or patrols a lane. With a gun it is a practice turret that shoots at the player. Its lane must stay inside the arena, clear of the
 /// asteroids and of the arena center, where the ship starts.
 /// </summary>

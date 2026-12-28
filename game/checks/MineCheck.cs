@@ -33,7 +33,7 @@ public partial class MineCheck : Node
     /// <summary>Pixels a mine may lie from where its slot's pod is.</summary>
     private const double PodTolerance = 1;
 
-    /// <summary>The practice drone at the top of the group of three in game/data/arena.json.</summary>
+    /// <summary>The practice drone at the top of the group of three in game/data/arenas/asteroid-field.json.</summary>
     private const int Drone = 6;
 
     /// <summary>100 px above that drone, nose east: the slot's pod lies 82 px from its center, its hull within the trigger radius.</summary>

@@ -32,9 +32,22 @@ public static class GameDataFiles
         return Read("weapons.json", WeaponCatalog.Parse);
     }
 
+    public static ArenaCatalog Arenas()
+    {
+        return Parsed(ArenaCatalog.Parse(Folder("arenas")));
+    }
+
+    /// <summary>The arena a session starts with, the asteroid field every fight was tuned in.</summary>
     public static ArenaLayout Arena()
     {
-        return Read("arena.json", ArenaLayout.Parse);
+        return Arenas().First;
+    }
+
+    public static ArenaLayout Arena(string id)
+    {
+        var arena = Arenas().Find(id);
+        Assert.NotNull(arena);
+        return arena;
     }
 
     public static EnemyCatalog Enemies()
@@ -44,7 +57,7 @@ public static class GameDataFiles
 
     public static FightList Fights()
     {
-        return Read("fights.json", json => FightList.Parse(json, Arena(), Enemies()));
+        return Read("fights.json", json => FightList.Parse(json, Arenas(), Enemies()));
     }
 
     public static EnemyKind Enemy(string id)

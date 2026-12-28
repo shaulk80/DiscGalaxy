@@ -3,11 +3,13 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The fight arena, loaded from game/data/arena.json (decision 0004): a round field centered on the origin, where
+/// One arena, a file of game/data/arenas (decisions 0004 and 0067; <see cref="ArenaCatalog"/>): a round field centered on the origin, where
 /// the ship starts, with a wall at its edge, asteroids as obstacles, practice drones as targets, pickups and the exit portal. Wall and
 /// asteroids bounce the ship and do not damage it (<see cref="ArenaCollisions"/>); they also stop rounds
 /// (<see cref="RoundFlight"/>).
 /// </summary>
+/// <param name="Id">Its own id, such as "asteroid-field"; its file is named by it.</param>
+/// <param name="Name">How the session screen shows it.</param>
 /// <param name="Radius">Pixels from the center to the wall.</param>
 /// <param name="Bounce">
 /// Share of the speed toward the wall or an asteroid that comes back as speed away from it: 0 stops the ship
@@ -19,6 +21,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Pickups">The energy and repair pickups (<see cref="PickupField"/>); left out or null, the arena has none.</param>
 /// <param name="Portal">The exit portal (<see cref="PortalGate"/>); left out or null, the arena has none and a fight is left only by giving up.</param>
 public sealed record ArenaLayout(
+    [property: JsonPropertyName("id"), JsonRequired] string Id,
+    [property: JsonPropertyName("name"), JsonRequired] string Name,
     [property: JsonPropertyName("radius"), JsonRequired] double Radius,
     [property: JsonPropertyName("bounce"), JsonRequired] double Bounce,
     [property: JsonPropertyName("asteroids"), JsonRequired] IReadOnlyList<Asteroid> Asteroids,
@@ -27,11 +31,6 @@ public sealed record ArenaLayout(
     [property: JsonPropertyName("pickups")] PickupRules? Pickups = null,
     [property: JsonPropertyName("portal")] PortalRules? Portal = null)
 {
-    public static Result<ArenaLayout> Parse(string json)
-    {
-        return TuningData.Parse<ArenaLayout>(json, "Arena data", arena => arena.Error());
-    }
-
     /// <summary>The middle of something round, pushed straight out of the asteroids it would lie on; so what flies at one slides round it.</summary>
     /// <param name="radius">Pixels from the middle to its rim.</param>
     public Vec2 Outside(Vec2 point, double radius)
@@ -57,9 +56,12 @@ public sealed record ArenaLayout(
         return Asteroids.Any(asteroid => line.EntersAt(asteroid.Shape) is not null);
     }
 
-    private string? Error()
+    /// <summary>The checks of the whole file: an error message, or null when the values are usable.</summary>
+    internal string? Error()
     {
-        return DataChecks.Positive("radius", Radius)
+        return DataChecks.Text("id", Id)
+            ?? DataChecks.Text("name", Name)
+            ?? DataChecks.Positive("radius", Radius)
             ?? DataChecks.Fraction("bounce", Bounce)
             ?? AsteroidsError()
             ?? DronesError()

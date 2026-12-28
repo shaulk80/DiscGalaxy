@@ -91,7 +91,7 @@ public partial class ReflectCheck : Node
         var arena = DataFiles.LoadArena().Value;
         if (turret < 0 || arena is null || ((Drone)targets[turret]).Placement.Gun is not { } gun)
         {
-            CheckTools.Report(false, "The training fight has a turret (a drone with a 'gun' in arena.json).");
+            CheckTools.Report(false, "The training fight has a turret (a drone with a 'gun' in asteroid-field.json).");
             return null;
         }
 
