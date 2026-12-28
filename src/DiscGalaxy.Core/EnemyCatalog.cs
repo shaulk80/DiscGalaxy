@@ -8,16 +8,13 @@ namespace DiscGalaxy.Core;
 /// <param name="Enemies">The kinds, at least one, each with its own id; as read, in the order of their files' names.</param>
 public sealed record EnemyCatalog(IReadOnlyList<EnemyKind> Enemies)
 {
-    /// <param name="files">Every file of the folder, in any order: a folder lists its files in no fixed order, so the kinds are sorted here.</param>
+    /// <summary>What a file holds, as the error messages name it.</summary>
+    private const string FileKind = "Enemy";
+
+    /// <param name="files">Every file of the folder, in any order.</param>
     public static Result<EnemyCatalog> Parse(IReadOnlyList<DataFile> files)
     {
-        if (files.Count == 0)
-        {
-            return Result<EnemyCatalog>.Fail("Enemy data: there is no enemy file.");
-        }
-
-        var kinds = files.OrderBy(file => file.Name, StringComparer.Ordinal).Select(ParseFile).ToList();
-        var catalog = FromKinds(kinds);
+        var catalog = FromKinds(DataFolder.Parse<EnemyKind>(files, FileKind, kind => kind.Error(""), kind => kind.Id));
         return catalog.Value?.PatientsError() is { } error ? Result<EnemyCatalog>.Fail(error) : catalog;
     }
 
@@ -30,33 +27,20 @@ public sealed record EnemyCatalog(IReadOnlyList<EnemyKind> Enemies)
     /// <summary>The same kinds in the same order with their values at the difficulty level (<see cref="EnemyLevels"/>); parsing checked every level.</summary>
     public Result<EnemyCatalog> At(Difficulty difficulty)
     {
-        return FromKinds([.. Enemies.Select(kind => AtLevel(kind, difficulty))]);
-    }
-
-    private static Result<EnemyKind> ParseFile(DataFile file)
-    {
-        return TuningData.Parse<EnemyKind>(file.Text, Source(file.Name), kind => kind.Error("") ?? FileNameError(kind, file.Name));
+        return FromKinds(DataFolder.All(Enemies.Select(kind => AtLevel(kind, difficulty))));
     }
 
     private static Result<EnemyKind> AtLevel(EnemyKind kind, Difficulty difficulty)
     {
         var leveled = EnemyLevels.At(kind, difficulty);
-        return leveled.IsSuccess ? leveled : Result<EnemyKind>.Fail($"{Source(FileName(kind.Id))}: {leveled.Error}");
+        return leveled.IsSuccess ? leveled : Result<EnemyKind>.Fail($"{DataFolder.SourceOf(FileKind, kind.Id)}: {leveled.Error}");
     }
 
-    /// <summary>The catalog of the kinds; the first one that failed fails it.</summary>
-    private static Result<EnemyCatalog> FromKinds(IReadOnlyList<Result<EnemyKind>> kinds)
+    private static Result<EnemyCatalog> FromKinds(Result<IReadOnlyList<EnemyKind>> kinds)
     {
-        var failed = kinds.FirstOrDefault(kind => !kind.IsSuccess);
-        return failed is null
-            ? Result<EnemyCatalog>.Ok(new EnemyCatalog([.. kinds.Select(kind => kind.Value!)]))
-            : Result<EnemyCatalog>.Fail(failed.Error ?? "Enemy data did not load.");
-    }
-
-    /// <summary>A file is named by its enemy's id, so an enemy is found by its file and no two can share an id.</summary>
-    private static string? FileNameError(EnemyKind kind, string fileName)
-    {
-        return fileName == FileName(kind.Id) ? null : $"'id' is '{kind.Id}', so the file must be named {FileName(kind.Id)}.";
+        return kinds.Value is null
+            ? Result<EnemyCatalog>.Fail(kinds.Error ?? "Enemy data did not load.")
+            : Result<EnemyCatalog>.Ok(new EnemyCatalog(kinds.Value));
     }
 
     /// <summary>Every kind a mender names (<see cref="MendPart.Kinds"/>) must be in the catalog and have a "repair" object, or there is nothing to restore.</summary>
@@ -64,17 +48,6 @@ public sealed record EnemyCatalog(IReadOnlyList<EnemyKind> Enemies)
     {
         var patients = Enemies.SelectMany(kind => kind.Phases.SelectMany(phase => phase.Mend?.Kinds ?? []).Select(patient => new { Mender = kind.Id, Patient = patient }));
         var wrong = patients.FirstOrDefault(entry => Find(entry.Patient)?.Repair is null);
-        return wrong is null ? null : $"{Source(FileName(wrong.Mender))}: it mends '{wrong.Patient}', which is not an enemy with a 'repair' object.";
-    }
-
-    private static string FileName(string id)
-    {
-        return $"{id}.json";
-    }
-
-    /// <summary>How error messages name a file, such as "Enemy file pirate.json".</summary>
-    private static string Source(string fileName)
-    {
-        return $"Enemy file {fileName}";
+        return wrong is null ? null : $"{DataFolder.SourceOf(FileKind, wrong.Mender)}: it mends '{wrong.Patient}', which is not an enemy with a 'repair' object.";
     }
 }
