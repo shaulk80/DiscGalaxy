@@ -277,7 +277,11 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
         var reloader = new ArtReloader { Name = "ArtReloader" };
         nodes.Legend.GetParent().AddChild(reloader);
-        reloader.Reloaded += () => nodes.Combat.QueueRedraw();
+        reloader.Reloaded += () =>
+        {
+            nodes.Combat.QueueRedraw();
+            nodes.Field.QueueRedraw();
+        };
     }
 
     /// <summary>Redraws what is drawn only as far as the view reaches; the pause stops these from redrawing by themselves.</summary>

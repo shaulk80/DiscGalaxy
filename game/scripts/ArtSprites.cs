@@ -6,7 +6,7 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// The rendered sprites and textures in res://art, made by the sprite bake (game/tools/SpriteBake, steps in
 /// docs/art-pipeline.md). A hull's sprite is cut to its outline in the data (decision 0017); a player hull's sprite
-/// has the hull's id in hulls.json (decision 0031). A missing file is null, so the painter falls back to drawing that
+/// has the hull's id in hulls.json (decision 0031), a piece of debris its kind's id in debris.json (decision 0068). A missing file is null, so the painter falls back to drawing that
 /// thing in code.
 /// </summary>
 public static class ArtSprites

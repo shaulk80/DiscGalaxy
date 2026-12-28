@@ -6,7 +6,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws the arena from its data: the asteroids, and the wall around the center through its own layer
+/// Draws the arena from its data: the asteroids and the debris, and the wall around the center through its own layer
 /// (<see cref="WallLayer"/>), which redraws every frame. The ship's bounces are Core rules.
 /// </summary>
 public partial class ArenaField : Node2D
@@ -31,7 +31,7 @@ public partial class ArenaField : Node2D
         }
     }
 
-    /// <summary>Draws the wall again for a view that changed while the arena is paused; the asteroids are drawn whole.</summary>
+    /// <summary>Draws the wall again for a view that changed while the arena is paused; the asteroids and the debris are drawn whole.</summary>
     public void RedrawWall()
     {
         _wall.QueueRedraw();
@@ -41,6 +41,9 @@ public partial class ArenaField : Node2D
     {
         // A style may fill asteroids with a texture that repeats (RockSprite).
         TextureRepeat = TextureRepeatEnum.Enabled;
+
+        // Debris is drawn much smaller than its sprites; without their mipmaps it would shimmer as the view moves.
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         AddChild(_wall);
     }
 
@@ -55,5 +58,13 @@ public partial class ArenaField : Node2D
         {
             _painter.DrawAsteroid(this, outline);
         }
+
+        foreach (var piece in _layout.Pieces)
+        {
+            DrawSetTransform(piece.Position.ToGodot(), (float)piece.Heading, Vector2.One * (float)piece.Scale);
+            _painter.DrawDebris(this, piece.Kind.Id, [.. piece.Kind.Shape.Corners.Select(corner => corner.ToGodot())]);
+        }
+
+        DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 }

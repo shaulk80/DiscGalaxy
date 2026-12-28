@@ -71,6 +71,11 @@ public abstract class StylePainter
     /// <summary>Draws an asteroid from its outline, a closed polygon in canvas coordinates.</summary>
     public abstract void DrawAsteroid(CanvasItem canvas, Vector2[] outline);
 
+    /// <summary>Draws a piece of debris in its own frame: the canvas is already moved, turned and scaled to where the piece lies.</summary>
+    /// <param name="kindId">Its kind's id (debris.json), which names its sprite.</param>
+    /// <param name="outline">Its kind's outline, as the sprite was cut.</param>
+    public abstract void DrawDebris(CanvasItem canvas, string kindId, Vector2[] outline);
+
     /// <summary>
     /// Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation. The hull
     /// is the outline from the ship data (nose along +X), the same shape the collisions use. A damaged ship shows the
