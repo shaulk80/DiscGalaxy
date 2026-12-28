@@ -9,4 +9,5 @@ Date: 2026-12-03. The owner decided the edge's behavior at the start of M2 task 
 - **Rejected:** wrap-around (leaving one side enters the other; confusing with enemies and a portal), soft push-back (a force field that slows the ship; harder to read as a boundary), and a damaging edge (the owner's call).
 - **Shots (M3 task 1):** asteroids and the wall stop rounds; asteroids are cover (plan, M3 ground rules).
 - **Practice drones (M3 task 1, owner's answer):** the ship and a drone bump with the same `bounce`, both pushed apart by their mass shares (`droneKnock` in `arena.json`, Core `DroneCollisions`); no damage. A knocked drone bounces off asteroids and the wall and settles back onto its lane.
+- **Changed by 0067:** each arena has its own file in `game/data/arenas/`; `arena.json` is now `asteroid-field.json`.
 - **Revisit when:** enemies arrive (M4): whether hits on the wall should cost hull.

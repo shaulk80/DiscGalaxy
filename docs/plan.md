@@ -44,7 +44,9 @@ Rules:
 
 Tasks (one pull request each; decisions from 0066, hand tests in `docs/manual/M12.md`):
 1. Zoom (#32, 0066; done 2026-12-27): mouse wheel, 1x (today's view, the default), 0.8x, 0.65x.
-2. A file per arena (`game/data/arenas/`), the picker under Difficulty, the debris field (many small rocks, today's rules).
+2. A file per arena (0067; done 2026-12-28): `game/data/arenas/`, the picker under Difficulty, the debris field (many small rocks, today's rules).
+   - 2a. Debris variety (owner's wish from the hand test of task 2; details open): more sizes and materials, such as chips of asteroids, remains of wrecked ships and other trash.
+   - 2b. Loose debris (owner's wish, same test; details open): pieces below a size threshold in the arena's file move when bumped.
 3. Planet for the ship: gravity, impact, slingshot; flown against drones.
 4. Planet for enemies: pull, steering, goals and teleport spots off it.
 5. Star: heat, ship start in data, enemy starts drawn around the ship.
