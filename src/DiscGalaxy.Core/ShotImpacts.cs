@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// What a shot's path runs into, shared by rounds (<see cref="RoundFlight"/>), beams (<see cref="BeamStrike"/>) and
 /// missiles (<see cref="MissileFlight"/>):
 /// the first target (drone or enemy) that is not yet broken, where its hull or its shield meets the path
-/// (<see cref="ITarget.Meets"/>), a target's spinning branch (<see cref="BranchScreen"/>), asteroid (cover) or the arena wall. A shield takes no damage. The player's shots
+/// (<see cref="ITarget.Meets"/>), a target's spinning branch (<see cref="BranchScreen"/>), an asteroid or a piece of debris (cover) or the arena wall. A shield takes no damage. The player's shots
 /// do not hit the player's ship; hostile rounds use it with no targets (<see cref="HostileFire"/>).
 /// </summary>
 public static class ShotImpacts
@@ -30,9 +30,9 @@ public static class ShotImpacts
             }
         }
 
-        foreach (var asteroid in arena.Asteroids)
+        foreach (var obstacle in arena.Obstacles)
         {
-            if (path.EntersAt(asteroid.Shape) is { } fraction)
+            if (path.EntersAt(obstacle) is { } fraction)
             {
                 impacts.Add(new ShotImpact(fraction, HitTarget.Asteroid, null));
             }

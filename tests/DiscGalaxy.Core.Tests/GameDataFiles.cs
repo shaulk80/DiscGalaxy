@@ -32,9 +32,14 @@ public static class GameDataFiles
         return Read("weapons.json", WeaponCatalog.Parse);
     }
 
+    public static DebrisCatalog Debris()
+    {
+        return Read("debris.json", DebrisCatalog.Parse);
+    }
+
     public static ArenaCatalog Arenas()
     {
-        return Parsed(ArenaCatalog.Parse(Folder("arenas")));
+        return Parsed(ArenaCatalog.Parse(Folder("arenas"), Debris()));
     }
 
     /// <summary>The arena a session starts with, the asteroid field every fight was tuned in.</summary>

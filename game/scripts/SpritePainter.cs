@@ -9,7 +9,7 @@ namespace DiscGalaxy.Game;
 /// The style picked in decision 0017, from the M5 spike: the player's hulls, the enemies and the practice drones and
 /// turret are sprites rendered by an image model from their hull outlines and cut to them (<see cref="ArtSprites"/>),
 /// drawn with their hit flash, burn marks and repair pulse (<see cref="HullSprite"/>); asteroids are their outlines
-/// filled with a rendered rock texture (<see cref="RockSprite"/>), and the sky is a rendered backdrop under the stars.
+/// filled with a rendered rock texture (<see cref="RockSprite"/>), debris has a sprite per kind (decision 0068), and the sky is a rendered backdrop under the stars.
 /// A hull that breaks up falls apart in pieces of its own sprite (<see cref="WreckArt"/>). What is drawn in code (the
 /// wall, the dust, the effects) and a sprite file that is missing fall back to the code-drawn layer
 /// (<see cref="RichLineArtPainter"/>).
@@ -47,6 +47,18 @@ public sealed class SpritePainter : RichLineArtPainter
         }
 
         base.DrawAsteroid(canvas, outline);
+    }
+
+    public override void DrawDebris(CanvasItem canvas, string kindId, Vector2[] outline)
+    {
+        if (ArtSprites.Sprite(kindId) is { } sprite)
+        {
+            Color[] shade = [ArtStore.Current.DebrisShade];
+            canvas.DrawPolygon(outline, shade, SpriteFrame.TextureCoordinates(outline), sprite);
+            return;
+        }
+
+        base.DrawDebris(canvas, kindId, outline);
     }
 
     public override void DrawShip(CanvasItem canvas, string hullId, Vector2[] hull, float rotation, float condition, bool flashing)

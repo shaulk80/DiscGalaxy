@@ -68,10 +68,12 @@ public class ArtCatalogTests
 
     private const string Zoom = """{ "levels": [1, 0.8], "rate": 12 }""";
 
+    private const string Debris = """{ "shade": [0.7, 0.6, 0.5] }""";
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("zoom.json", Zoom), new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("debris.json", Debris), new DataFile("zoom.json", Zoom), new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -101,6 +103,7 @@ public class ArtCatalogTests
         Assert.Equal(new HullBarLook(hullBar.Target, hullBar.Player, hullBar.PlayerLow, 0.6, 0.4, 1.5, 90, 3, 10), hullBar);
         Assert.Equal([1, 0.8], parsed.Value.Zoom.Levels);
         Assert.Equal(12, parsed.Value.Zoom.Rate);
+        Assert.Equal([0.7, 0.6, 0.5], parsed.Value.Debris.Shade);
     }
 
     [Fact]
@@ -246,6 +249,12 @@ public class ArtCatalogTests
     public void A_bad_value_of_the_zoom_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Changed(Zoom, good, bad))], "zoom.json", expected);
+    }
+
+    [Fact]
+    public void A_bad_shade_of_the_debris_is_refused_naming_the_file_and_the_value()
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Zoom), new DataFile("debris.json", Changed(Debris, "[0.7, 0.6, 0.5]", "[0.7]"))], "debris.json", "'shade' must be a color");
     }
 
     [Theory]

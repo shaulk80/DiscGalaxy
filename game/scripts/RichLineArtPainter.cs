@@ -66,6 +66,11 @@ public abstract class RichLineArtPainter : LineArtPainter
         RockArt.Draw(canvas, outline);
     }
 
+    public override void DrawDebris(CanvasItem canvas, string kindId, Vector2[] outline)
+    {
+        RockArt.Draw(canvas, outline);
+    }
+
     public override void DrawShip(CanvasItem canvas, string hullId, Vector2[] hull, float rotation, float condition, bool flashing)
     {
         HullArt.Draw(canvas, hull, Vector2.Right, ShipHull, flashing);

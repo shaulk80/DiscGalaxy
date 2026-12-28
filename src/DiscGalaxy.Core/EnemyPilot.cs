@@ -58,20 +58,14 @@ public static class EnemyPilot
         return bent.Length > 1e-9 ? bent : direction;
     }
 
-    /// <summary>The asteroids, each grown by the enemy's size.</summary>
-    private static IEnumerable<Circle> Asteroids(Enemy enemy, ArenaLayout arena)
-    {
-        var reach = enemy.Kind.HullShape.Reach;
-        return arena.Asteroids.Select(asteroid => new Circle(asteroid.Shape.Center, asteroid.Radius + reach));
-    }
-
     /// <summary>
-    /// What every enemy steers around: the asteroids, grown by its size. Other enemies are not among them: enemies fly
+    /// What every enemy steers around: the arena's obstacles, each grown by its size. Other enemies are not among them: enemies fly
     /// through each other (decision 0025), and only their goals are kept off each other (<see cref="Clear"/>).
     /// </summary>
     internal static IEnumerable<Circle> Obstacles(Enemy enemy, Surroundings around)
     {
-        return Asteroids(enemy, around.Arena);
+        var reach = enemy.Kind.HullShape.Reach;
+        return around.Arena.Detours.Select(obstacle => obstacle with { Radius = obstacle.Radius + reach });
     }
 
     /// <summary>

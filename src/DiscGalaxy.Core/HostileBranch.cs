@@ -89,7 +89,7 @@ public readonly record struct HostileBranch(
     {
         double? first = null;
         var hit = default(ShotHit);
-        foreach (var rock in arena.Asteroids.Select(asteroid => asteroid.Shape))
+        foreach (var rock in arena.Obstacles)
         {
             if (MeetsAt(path, rock, Thrower.Radius) is { } entering && (first is null || entering < first))
             {
@@ -113,7 +113,7 @@ public readonly record struct HostileBranch(
     /// <param name="radius">Pixels from the middle of the branch to its rim.</param>
     internal static bool MeetsAsteroid(Segment path, double radius, ArenaLayout arena)
     {
-        return arena.Asteroids.Any(asteroid => MeetsAt(path, asteroid.Shape, radius) is not null);
+        return arena.Obstacles.Any(obstacle => MeetsAt(path, obstacle, radius) is not null);
     }
 
     /// <summary>The fraction of the path where the rim first meets the asteroid; null when it passes, or only leaves one it was thrown beside.</summary>

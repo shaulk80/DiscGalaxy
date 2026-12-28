@@ -7,11 +7,11 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the art style (decision 0017), run headless by scripts/build.ps1: the sprites of the ship, the practice
-/// drone and turret and every enemy in the data, the rock texture and the backdrop load, so nothing falls back to
+/// drone and turret, every enemy and every kind of debris in the data, the rock texture and the backdrop load, so nothing falls back to
 /// code; then it starts every fight in the data, as the loadout screen does, and checks that each runs with the sprite
-/// painter's background and glow, and the training fight in every arena, whose asteroids must be the ones drawn. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each
+/// painter's background and glow, and the training fight in every arena, whose asteroids and debris must be the ones drawn. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each
 /// fight, with the turret or the enemies moved next to the ship and hulls at several stages of damage, so the burn
-/// marks show, and two of the ship next to the wall and between asteroids, and one of each arena, zoomed out. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
+/// marks show, and two of the ship next to the wall and between asteroids, one of each arena, zoomed out, and one of each big wreck of the debris. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class StyleCheck : Node
 {
@@ -36,6 +36,11 @@ public partial class StyleCheck : Node
 
     /// <summary>Where the ship is moved for the screenshot of the asteroids: between two of them.</summary>
     private static readonly Vec2 ShotRockSpot = new(900, -60);
+
+    /// <summary>Debris larger than this gets its own screenshot, with the ship this far below its rim.</summary>
+    private const double ShotWreckRadius = 100;
+
+    private const double ShotWreckGap = 60;
 
     /// <summary>Where the turret is moved for a screenshot.</summary>
     private static readonly Vec2 ShotTurretSpot = new(-230, 160);
@@ -63,7 +68,8 @@ public partial class StyleCheck : Node
     {
         var hulls = DataFiles.LoadHulls().Value?.Hulls.Select(hull => hull.Id) ?? [];
         var enemies = DataFiles.LoadEnemies().Value?.Enemies.Select(kind => kind.Id) ?? [];
-        string[] ids = [.. hulls, ArtSprites.DroneId, ArtSprites.TurretId, ArtSprites.RockId, ArtSprites.BackdropId, .. enemies];
+        var debris = DataFiles.LoadDebris().Value?.Kinds.Select(kind => kind.Id) ?? [];
+        string[] ids = [.. hulls, .. debris, ArtSprites.DroneId, ArtSprites.TurretId, ArtSprites.RockId, ArtSprites.BackdropId, .. enemies];
         var missing = ids.Where(id => ArtSprites.Sprite(id) is null).Select(ArtSprites.Path).ToList();
         return CheckTools.Report(missing.Count == 0, missing.Count == 0 ? "The sprites load." : $"Missing sprites: {string.Join(", ", missing)}.");
     }
@@ -120,7 +126,12 @@ public partial class StyleCheck : Node
         var drawn = fight is null ? null : ArenaNodes.Find(fight.GetParent<ArenaScreen>()).Value?.Field.Layout;
         await ZoomOut();
         await SaveShot(arena.Id);
-        return CheckTools.Report(drawn?.Id == arena.Id && drawn.Asteroids.Count == arena.Asteroids.Count, $"{arena.Id}: {drawn?.Id} drawn with {drawn?.Asteroids.Count} asteroids.");
+        foreach (var (index, wreck) in arena.Pieces.Where(piece => piece.Around.Radius > ShotWreckRadius).Index())
+        {
+            await SaveShipShot(fight, wreck.Position + new Vec2(0, wreck.Around.Radius + ShotWreckGap), $"{arena.Id}-wreck-{index + 1}");
+        }
+
+        return CheckTools.Report(drawn?.Id == arena.Id && drawn.Asteroids.Count == arena.Asteroids.Count && drawn.Pieces.Count == arena.Pieces.Count, $"{arena.Id}: {drawn?.Id} drawn with {drawn?.Asteroids.Count} asteroids and {drawn?.Pieces.Count} pieces of debris.");
     }
 
     /// <summary>Turns the wheel to the widest view, so a screenshot shows more of the arena.</summary>

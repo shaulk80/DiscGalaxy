@@ -23,7 +23,7 @@ public class ArenaCatalogTests
     [Fact]
     public void Arenas_come_in_the_order_of_their_files_names()
     {
-        var catalog = ArenaCatalog.Parse([Arena("star"), Arena("field"), Arena("planet")]).Value!;
+        var catalog = ArenaCatalog.Parse([Arena("star"), Arena("field"), Arena("planet")], DebrisCatalog.Empty).Value!;
 
         Assert.Equal(["field", "planet", "star"], catalog.Arenas.Select(arena => arena.Id));
         Assert.Equal("field", catalog.First.Id);
@@ -34,13 +34,13 @@ public class ArenaCatalogTests
     [Fact]
     public void A_folder_without_a_file_is_refused()
     {
-        Assert.Equal("Arena data: there is no arena file.", ArenaCatalog.Parse([]).Error);
+        Assert.Equal("Arena data: there is no arena file.", ArenaCatalog.Parse([], DebrisCatalog.Empty).Error);
     }
 
     [Fact]
     public void A_file_not_named_by_its_id_is_refused()
     {
-        var catalog = ArenaCatalog.Parse([Arena("field"), Arena("star", "sun.json")]);
+        var catalog = ArenaCatalog.Parse([Arena("field"), Arena("star", "sun.json")], DebrisCatalog.Empty);
 
         Assert.Equal("Arena file sun.json: 'id' is 'star', so the file must be named star.json.", catalog.Error);
     }
@@ -51,7 +51,7 @@ public class ArenaCatalogTests
     [InlineData("""{ "enemy": "fighter", "x": 0, "y": 1000 }""", null)]
     public void A_fight_must_start_clear_in_every_arena(string enemy, string? error)
     {
-        var arenas = ArenaCatalog.Parse([Arena("field"), Arena("star", asteroidX: 1000)]).Value!;
+        var arenas = ArenaCatalog.Parse([Arena("field"), Arena("star", asteroidX: 1000)], DebrisCatalog.Empty).Value!;
         var json = $$"""{ "fights": [ { "id": "duel", "name": "Duel", "enemies": [ {{enemy}} ] } ] }""";
 
         var fights = FightList.Parse(json, arenas, TestEnemies.Catalog);

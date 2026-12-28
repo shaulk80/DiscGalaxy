@@ -6,7 +6,7 @@ How a ship, a texture or the sky gets into the game in the style of decision 001
 
 | Path | What |
 | --- | --- |
-| `game/art/<id>.png` | What the game draws: a hull's sprite (a player hull's id in `hulls.json`, such as `balanced`, `drone`, `turret`, or an enemy's id in `game/data/enemies/`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
+| `game/art/<id>.png` | What the game draws: a hull's sprite (a player hull's id in `hulls.json`, such as `balanced`, `drone`, `turret`, an enemy's id in `game/data/enemies/`, or a kind of debris in `game/data/debris.json`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
 | `game/art/source/subjects.json` | What the bake renders: hulls (id, seed, prompt) and textures (id, seed, size, prompt). |
 | `game/art/source/workflows/` | The ComfyUI workflows, API format: `hull-edit.json` (a hull from its blockout, Qwen-Image-Edit 2511 with the 4-step Lightning LoRA) and `texture.json` (a texture from a prompt, Z-Image Turbo). |
 | `game/art/source/blockouts/` | Each hull's outline from the data, flat grey on black, nose along +X, written by the bake. A player hull carries marks for its parts in `hulls.json`: a dark bar per gun pod (each slot's `pod`), a light disc for the engine, a dark square per thruster (`mounts`). |
@@ -55,6 +55,10 @@ The cut crops each hull render to the frame its blockout used, scales it to the 
 The drones are round: their hull is a 64-corner circle of the radius of the first drone in the first arena file (`game/data/arenas/asteroid-field.json`) without a gun (`drone`) or with one (`turret`). The game scales the one sprite to each drone's radius. The turret's barrel is drawn in code on top, so it can turn toward the ship; its sprite is the platform only.
 
 When a hull changes in the data, its sprite no longer fits and the check fails: rerun `blockouts`, `render` and `cut` for it. A cut alone is enough only when the outline's bounding box stayed the same and the render still covers the new outline.
+
+## A new kind of debris
+
+A kind of debris (decision 0068) is baked like a hull. Put it into `game/data/debris.json`: an `outline` around its middle, at the largest size it is used at, and the `circles` it is bumped by, which must follow the outline to within 10 px (`DebrisCatalogTests`). Add a hull subject with its id, then `blockouts`, `render` and `cut`. Prompts say "No lights, nothing glows" and keep the metal scorched and dull, so nobody takes a wreck for a live enemy. An arena places it in its `debris` list. Set `mipmaps/generate=true` in its `.import` file.
 
 ## Hit, damage and repair
 

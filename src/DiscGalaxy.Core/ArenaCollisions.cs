@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// What the arena does to a ship that flew into it: the hull is the ship's outline (<see cref="ShipParameters.Hull"/>),
-/// turned with the ship; where it overlaps an asteroid or crosses the wall, the ship is put back against the
+/// turned with the ship; where it overlaps an obstacle (<see cref="ArenaLayout.Obstacles"/>) or crosses the wall, the ship is put back against the
 /// surface, and its speed into the surface bounces back by the arena's <see cref="ArenaLayout.Bounce"/> share.
 /// Speed along the surface is kept, so a glancing hit slides. Turning a wing into a rock pushes the ship off it.
 /// No damage (decision 0006). Practice drones bump the ship too (<see cref="TargetCollisions"/>).
@@ -19,19 +19,23 @@ public static class ArenaCollisions
     private const int MaxPasses = 4;
 
     /// <summary>
-    /// Asteroids first, the wall last in every pass: where an asteroid and the wall squeeze the hull, the ship
-    /// stays inside the arena and may touch the asteroid for a step.
+    /// Obstacles first, the wall last in every pass: where an obstacle and the wall squeeze the hull, the ship
+    /// stays inside the arena and may touch the obstacle for a step.
     /// </summary>
     /// <param name="hull">The hull outline in ship coordinates (<see cref="ShipParameters.HullShape"/>).</param>
     public static ShipState Resolve(ShipState ship, Polygon hull, ArenaLayout arena)
     {
         var state = ship;
+        var reach = hull.Reach;
         for (var pass = 0; pass < MaxPasses; pass++)
         {
             var before = state;
-            foreach (var asteroid in arena.Asteroids)
+            foreach (var obstacle in arena.Obstacles)
             {
-                state = Bounced(state, CircleContact(state, hull, asteroid.Shape), arena.Bounce);
+                if (IsNear(state, reach, obstacle))
+                {
+                    state = Bounced(state, CircleContact(state, hull, obstacle), arena.Bounce);
+                }
             }
 
             state = Bounced(state, WallContact(state, hull, arena.Radius), arena.Bounce);
@@ -44,11 +48,22 @@ public static class ArenaCollisions
         return state;
     }
 
-    /// <summary>True when the hull of a ship at that position and heading is inside the wall and touches no asteroid.</summary>
+    /// <summary>True when the hull of a ship at that position and heading is inside the wall and touches no obstacle.</summary>
     public static bool IsClear(ShipState ship, Polygon hull, ArenaLayout arena)
     {
+        var reach = hull.Reach;
         return WallContact(ship, hull, arena.Radius) is null
-            && arena.Asteroids.All(asteroid => CircleContact(ship, hull, asteroid.Shape) is null);
+            && arena.Obstacles.Where(obstacle => IsNear(ship, reach, obstacle)).All(obstacle => CircleContact(ship, hull, obstacle) is null);
+    }
+
+    /// <summary>
+    /// False when the hull cannot touch the circle, whichever way it is turned. An arena has hundreds of circles, and
+    /// placing the hull (<see cref="CircleContact"/>) for each of them costs far more than this.
+    /// </summary>
+    /// <param name="reach">From the ship's middle to the hull's farthest corner (<see cref="Polygon.Reach"/>).</param>
+    private static bool IsNear(ShipState ship, double reach, Circle circle)
+    {
+        return (circle.Center - ship.Position).Length <= circle.Radius + reach;
     }
 
     /// <summary>The corner farthest out decides: the arena is round, so the hull is inside when all its corners are.</summary>
@@ -66,7 +81,7 @@ public static class ArenaCollisions
     }
 
     /// <summary>
-    /// Where the hull overlaps a circle (an asteroid, a drone), or null. The hull's edge nearest to the circle's
+    /// Where the hull overlaps a circle (an obstacle, a drone), or null. The hull's edge nearest to the circle's
     /// center decides. When the center is inside the hull (a deep hit), the ship is pushed out across that edge.
     /// </summary>
     internal static HullContact? CircleContact(ShipState ship, Polygon hull, Circle circle)

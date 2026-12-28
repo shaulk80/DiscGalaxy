@@ -74,6 +74,66 @@
       "id": "turret",
       "seed": 8808,
       "prompt": "Turn the flat grey disc into a round armored gun turret platform seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the disc and paint nothing outside it. Heavy dark grey armor plates with rivets, orange hazard markings around the rim, a raised round turret mount ring in the center with a dark red glowing core. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-chip",
+      "seed": 7101,
+      "prompt": "Turn the flat grey silhouette into an angular chip of a grey-brown asteroid floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Flat broken rock faces with sharp edges between them, a few small craters and fine cracks, dusty grey-brown stone cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-shard",
+      "seed": 7201,
+      "prompt": "Turn the flat grey silhouette into a long sharp splinter of dark asteroid rock floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Dark slate grey stone with long fracture lines along its length and lighter fresh breaks at both ends cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-ore",
+      "seed": 7302,
+      "prompt": "Turn the flat grey silhouette into a lump of dark asteroid rock with veins of metal ore floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Rough grey-brown stone with a few thin dull veins of grey-green metal ore, matte and cold like tarnished silver, and small metal nuggets cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-ice",
+      "seed": 7402,
+      "prompt": "Turn the flat grey silhouette into a chunk of dirty ice broken from a comet floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Smooth painted facets of pale grey-blue ice with thin white fracture lines, darker blue clefts and a soft grey tint of dust toward the rim cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-plate",
+      "seed": 7501,
+      "prompt": "Turn the flat grey silhouette into a torn armor plate from a wrecked spaceship floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Scorched dull grey steel with panel lines, rivets, soot, scratches and bent torn edges cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-engine",
+      "seed": 7602,
+      "prompt": "Turn the flat grey silhouette into a burnt-out engine torn from a wrecked spaceship floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. A dead rocket engine lying on its side: a wide grey steel nozzle at the left end, a scorched grey steel casing with thick pipes and pumps in the middle, a solid dented steel mounting plate at the right end, smooth painted soot and rust cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-wing",
+      "seed": 7703,
+      "prompt": "Turn the flat grey silhouette into a broken wing torn from a wrecked spaceship floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Solid scorched dull grey steel panels without gaps, panel lines and rivets, a faded white stripe along the wing, two small dents, bare lighter metal at the torn wide left end cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-container",
+      "seed": 7801,
+      "prompt": "Turn the flat grey silhouette into a battered cargo container floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Dented corrugated steel plates in faded dull orange paint with rust, scratches, a steel frame along the edges and closed doors at the right end cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-tank",
+      "seed": 7901,
+      "prompt": "Turn the flat grey silhouette into a lost cylindrical fuel tank floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Dented dull white steel with two dark steel bands around it, a faded grey stripe, a valve in the middle, rust stains and scratches cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-dish",
+      "seed": 8001,
+      "prompt": "Turn the flat grey silhouette into a broken round radio antenna dish floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. A shallow dish of dull grey metal panels with radial ribs and a small broken receiver in the middle, scratches and a few missing panels with dark steel framework behind cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-hull",
+      "seed": 8101,
+      "prompt": "Turn the flat grey silhouette into a large section of a wrecked cargo spaceship, broken off at both ends floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Scorched dull grey steel hull plates with panel lines and rivets, large torn holes in the plating that show dark steel ribs and broken decks, soot and rust cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
+    },
+    {
+      "id": "debris-bow",
+      "seed": 8201,
+      "prompt": "Turn the flat grey silhouette into the broken-off front part of a large wrecked spaceship, its bow pointing right floating in space seen exactly from above, top-down orthographic view. Keep the exact outline, size and position of the silhouette and paint nothing outside it. Scorched dull blue-grey steel armor plates with panel lines and rivets, a smashed dark bridge window near the front, torn plating at the wide left end that shows dark steel ribs and decks, soot and rust cover the whole silhouette to its edges. No lights, nothing glows. Flat even lighting from straight above, no cast shadows, no perspective. Pure black background. Clean hand-painted 2D game sprite."
     }
   ],
   "textures": [

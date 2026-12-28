@@ -25,6 +25,10 @@ public class ArenaLayoutTests
             { "x": 500, "y": -300, "radius": 80 },
             { "x": -900, "y": 100, "radius": 120 }
           ],
+          "debris": [
+            { "kind": "lump", "x": 600, "y": -900 },
+            { "kind": "beam", "x": 100, "y": 1100, "angle": 90, "scale": 2 }
+          ],
           "drones": [
             { "x": 300, "y": 300, "radius": 15, "hull": 20 },
             { "x": -300, "y": -300, "radius": 15, "hull": 20, "patrol": { "x": 0, "y": -400, "speed": 100 } },
@@ -36,7 +40,7 @@ public class ArenaLayoutTests
     /// <summary>The one arena of a folder with only this file.</summary>
     private static Result<ArenaCatalog> Parse(string json)
     {
-        return ArenaCatalog.Parse([new DataFile("test-field.json", json)]);
+        return ArenaCatalog.Parse([new DataFile("test-field.json", json)], TestDebris.Kinds);
     }
 
     private static ArenaLayout Parsed(string json)
@@ -66,6 +70,37 @@ public class ArenaLayoutTests
         Assert.Equal(new PickupValues(20, 30), arena.Pickups.Repair);
         Assert.Equal([new PickupSpot(PickupKind.Energy, 700, 600), new PickupSpot(PickupKind.Repair, -700, -600)], arena.Pickups.Spots);
         Assert.Equal(new PortalRules(0, 1500, 60, 30, 2, HitResetsCharge: false), arena.Portal);
+    }
+
+    /// <summary>The beam's circles of radius 10 lie at -20 and 20 on its length; doubled and turned by 90 degrees they are 40 px above and below its middle.</summary>
+    [Fact]
+    public void Debris_is_placed_turned_and_scaled_among_the_obstacles()
+    {
+        var arena = Parsed(ValidJson);
+
+        Assert.Equal(["lump", "beam"], arena.Pieces.Select(piece => piece.Kind.Id));
+        Circle[] expected = [new(new Vec2(500, -300), 80), new(new Vec2(-900, 100), 120), new(new Vec2(600, -900), 10), new(new Vec2(100, 1060), 20), new(new Vec2(100, 1140), 20)];
+        Assert.All(arena.Obstacles.Zip(expected), pair => AssertClose(pair.Second, pair.First));
+        Assert.Equal(expected.Length, arena.Obstacles.Count());
+        Assert.Equal([80, 120, 10, 60], arena.Detours.Select(circle => circle.Radius));
+    }
+
+    private static void AssertClose(Circle expected, Circle actual)
+    {
+        Assert.Equal(expected.Center.X, actual.Center.X, 6);
+        Assert.Equal(expected.Center.Y, actual.Center.Y, 6);
+        Assert.Equal(expected.Radius, actual.Radius, 6);
+    }
+
+    [Theory]
+    [InlineData("\"debris\": [", "\"unused\": [")]
+    [InlineData("\"debris\": [", "\"debris\": null, \"unused\": [")]
+    public void An_arena_without_debris_is_allowed(string validText, string otherText)
+    {
+        var arena = Parsed(ValidJson.Replace(validText, otherText));
+
+        Assert.Empty(arena.Pieces);
+        Assert.Equal(2, arena.Obstacles.Count());
     }
 
     [Theory]
@@ -134,6 +169,16 @@ public class ArenaLayoutTests
     [InlineData("\"x\": 500, ", "")]
     [InlineData("\"x\": 500", "\"x\": 1950")]
     [InlineData("\"x\": 500, \"y\": -300", "\"x\": 50, \"y\": 0")]
+    [InlineData("{ \"kind\": \"lump\", \"x\": 600, \"y\": -900 }", "null")]
+    [InlineData("\"kind\": \"lump\"", "\"kind\": \"couch\"")]
+    [InlineData("\"kind\": \"lump\"", "\"kind\": null")]
+    [InlineData("\"kind\": \"lump\", ", "")]
+    [InlineData("\"scale\": 2", "\"scale\": 0")]
+    [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 0, \"y\": 1950")]
+    [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 0, \"y\": 45")]
+    [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 300, \"y\": 280")]
+    [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 700, \"y\": 580")]
+    [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 0, \"y\": 1480")]
     [InlineData("\"droneKnock\": {", "\"unused\": {")]
     [InlineData("\"droneKnock\": {", "\"droneKnock\": null, \"unused\": {")]
     [InlineData("\"mass\": 0.5", "\"mass\": 0")]

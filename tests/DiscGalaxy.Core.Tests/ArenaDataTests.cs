@@ -17,6 +17,12 @@ public class ArenaDataTests
     /// <summary>Nearer to a rock than this, in pixels, a hull lies against it.</summary>
     private const double Touch = 2;
 
+    /// <summary>Debris larger than this is a big wreck, a ship can hide behind it.</summary>
+    private const double WreckRadius = 100;
+
+    /// <summary>Pixels from a wreck's middle line to a ship close beside it.</summary>
+    private const double BesideAWreck = 100;
+
     public static TheoryData<string> Arenas()
     {
         return [.. GameDataFiles.Arenas().Arenas.Select(arena => arena.Id)];
@@ -61,50 +67,81 @@ public class ArenaDataTests
         Assert.All(drawn, fight => Assert.All(Enumerable.Range(1, 300), seed => Assert.Null(fight.Targets(arena, enemies, seed).Error)));
     }
 
-    /// <summary>The widest enemy, turned any way, fits between any two rocks and between a rock and the wall.</summary>
+    /// <summary>The widest enemy, turned any way, fits between any two pieces, whichever way a long one lies, and between a piece and the wall.</summary>
     [Fact]
     public void The_debris_leaves_room_for_the_widest_enemy()
     {
         var arena = GameDataFiles.Arena(DebrisField);
         var widest = 2 * GameDataFiles.Enemies().Enemies.Max(kind => kind.HullShape.Reach);
 
-        Assert.All(arena.Asteroids, rock => Assert.True(arena.Radius - rock.Shape.Center.Length - rock.Radius > widest, $"{rock} is too near to the wall."));
-        Assert.All(arena.Asteroids.Index(), entry => Assert.All(
-            arena.Asteroids.Skip(entry.Index + 1),
+        Assert.All(arena.Detours, piece => Assert.True(arena.Radius - piece.Center.Length - piece.Radius > widest, $"{piece} is too near to the wall."));
+        Assert.All(arena.Detours.Index(), entry => Assert.All(
+            arena.Detours.Skip(entry.Index + 1),
             other => Assert.True(Gap(entry.Item, other) > widest, $"{entry.Item} and {other} are too near to each other.")));
     }
 
-    /// <summary>The rocks keep no enemy from its attack, and none gets caught on them.</summary>
+    /// <summary>The debris keeps no enemy from its attack, and none gets caught on it.</summary>
     [Theory]
     [MemberData(nameof(SingleEnemyFights))]
     public void Every_enemy_finds_its_way_through_the_debris(string fightId)
     {
-        Assert.All(Enum.GetValues<Difficulty>(), difficulty => ExpectItHurtsAStillShip(fightId, difficulty));
+        Assert.All(Enum.GetValues<Difficulty>(), difficulty =>
+        {
+            var (fight, atARock) = FlownAtAStillShip(fightId, difficulty, Vec2.Zero);
+            Assert.NotEmpty(fight.Damage.Entries);
+            Assert.InRange(atARock, 0, MaxSecondsAtARock);
+        });
     }
 
-    private static void ExpectItHurtsAStillShip(string fightId, Difficulty difficulty)
+    /// <summary>
+    /// A big wreck is cover, but no place where a ship is safe: every enemy finds its way around it, whichever side the ship
+    /// is on. One may lie against a piece there, such as a gunship that has its place and fires from it.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SingleEnemyFights))]
+    public void No_wreck_hides_a_ship_from_an_enemy(string fightId)
+    {
+        var wrecks = GameDataFiles.Arena(DebrisField).Pieces.Where(piece => piece.Around.Radius > WreckRadius).ToList();
+        double[] sides = [-BesideAWreck, BesideAWreck];
+
+        Assert.NotEmpty(wrecks);
+        Assert.All(wrecks, wreck => Assert.All(sides, side =>
+        {
+            var spot = wreck.Position + new Vec2(0, side).Rotated(wreck.Heading);
+            Assert.NotEmpty(FlownAtAStillShip(fightId, Difficulty.Normal, spot).Fight.Damage.Entries);
+        }));
+    }
+
+    /// <summary>The fight in the debris field after a while, with a ship that does nothing at the spot, and the longest time an enemy lay against a rock without a break.</summary>
+    private static (Fight Fight, double SecondsAtARock) FlownAtAStillShip(string fightId, Difficulty difficulty, Vec2 spot)
     {
         var arena = GameDataFiles.Arena(DebrisField);
-        var grown = arena with { Asteroids = [.. arena.Asteroids.Select(rock => rock with { Radius = rock.Radius + Touch })] };
+        var grown = arena with
+        {
+            Pieces = [],
+            Asteroids = [.. arena.Obstacles.Select(rock => new Asteroid(rock.Center.X, rock.Center.Y, rock.Radius + Touch))],
+        };
         var ship = GameDataFiles.Ship() with { HullPoints = 10_000 };
         var plan = GameDataFiles.Fights().Find(fightId);
         var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!);
+        fight = fight with { Ship = fight.Ship with { Motion = fight.Ship.Motion with { Position = spot } } };
         var atARock = new double[fight.Targets.Count];
+        var longest = 0.0;
         while (fight.Seconds < Seconds)
         {
             fight = fight.Step(ShipInput.None, WeaponInput.None, ship, arena, Step).Fight;
             foreach (var (index, enemy) in fight.Targets.Cast<Enemy>().Index())
             {
                 atARock[index] = ArenaCollisions.IsClear(enemy.Motion, enemy.Kind.HullShape, grown) ? 0 : atARock[index] + Step;
-                Assert.True(atARock[index] < MaxSecondsAtARock, $"{enemy.Kind.Id} at {difficulty} is caught on a rock at {enemy.Position}.");
+                longest = Math.Max(longest, atARock[index]);
             }
         }
 
-        Assert.NotEmpty(fight.Damage.Entries);
+        return (fight, longest);
     }
 
-    private static double Gap(Asteroid one, Asteroid other)
+    private static double Gap(Circle one, Circle other)
     {
-        return (one.Shape.Center - other.Shape.Center).Length - one.Radius - other.Radius;
+        return (one.Center - other.Center).Length - one.Radius - other.Radius;
     }
 }
