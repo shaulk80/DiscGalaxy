@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// One practice drone, an entry of the "drones" list of an arena file (game/data/arenas): a round target with hull points
 /// that holds still or patrols a lane. With a gun it is a practice turret that shoots at the player. Its lane must stay inside the arena, clear of the
-/// asteroids and of the arena center, where the ship starts.
+/// obstacles and of the arena center, where the ship starts.
 /// </summary>
 /// <param name="X">Start, pixels from the arena center, positive to the right (east).</param>
 /// <param name="Y">Start, pixels from the arena center, positive down (south).</param>
@@ -63,12 +63,11 @@ public sealed record DronePlacement(
             return $"'{name}' must not cover the arena center, where the ship starts.";
         }
 
-        var blocking = arena.Asteroids.FirstOrDefault(asteroid => Touches(asteroid.Shape));
-        return blocking is null ? null : $"'{name}' must keep clear of the asteroid at ({blocking.X}, {blocking.Y}).";
+        return ArenaPlacement.ObstacleError(name, arena, Touches);
     }
 
-    private bool Touches(Circle asteroid)
+    private bool Touches(Circle obstacle)
     {
-        return (Lane.NearestPoint(asteroid.Center) - asteroid.Center).Length <= asteroid.Radius + Radius;
+        return (Lane.NearestPoint(obstacle.Center) - obstacle.Center).Length <= obstacle.Radius + Radius;
     }
 }

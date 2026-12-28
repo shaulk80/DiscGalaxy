@@ -11,12 +11,13 @@ public sealed record ArenaCatalog(IReadOnlyList<ArenaLayout> Arenas)
     public ArenaLayout First => Arenas[0];
 
     /// <param name="files">Every file of the folder, in any order.</param>
-    public static Result<ArenaCatalog> Parse(IReadOnlyList<DataFile> files)
+    /// <param name="debris">The kinds of debris the arenas may hold.</param>
+    public static Result<ArenaCatalog> Parse(IReadOnlyList<DataFile> files, DebrisCatalog debris)
     {
-        var arenas = DataFolder.Parse<ArenaLayout>(files, "Arena", arena => arena.Error(), arena => arena.Id);
+        var arenas = DataFolder.Parse<ArenaLayout>(files, "Arena", arena => arena.Error(debris), arena => arena.Id);
         return arenas.Value is null
             ? Result<ArenaCatalog>.Fail(arenas.Error ?? "Arena data did not load.")
-            : Result<ArenaCatalog>.Ok(new ArenaCatalog(arenas.Value));
+            : Result<ArenaCatalog>.Ok(new ArenaCatalog([.. arenas.Value.Select(arena => arena.WithPieces(debris))]));
     }
 
     /// <summary>The arena with that id, or null.</summary>

@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Where something round that the ship flies into (a pickup, the exit portal) may lie in the arena: wholly inside it,
-/// clear of the arena center, where the ship starts, of the asteroids and of the practice drones' lanes.
+/// clear of the arena center, where the ship starts, of the obstacles and of the practice drones' lanes.
 /// </summary>
 internal static class ArenaPlacement
 {
@@ -21,13 +21,19 @@ internal static class ArenaPlacement
             return $"'{name}' must not cover the arena center, where the ship starts.";
         }
 
-        var blocking = arena.Asteroids.FirstOrDefault(asteroid => (asteroid.Shape.Center - center).Length <= asteroid.Radius + radius);
-        if (blocking is not null)
+        if (ObstacleError(name, arena, obstacle => (obstacle.Center - center).Length <= obstacle.Radius + radius) is { } error)
         {
-            return $"'{name}' must keep clear of the asteroid at ({blocking.X}, {blocking.Y}).";
+            return error;
         }
 
         var drone = arena.Drones.FirstOrDefault(placement => (placement.Lane.NearestPoint(center) - center).Length <= placement.Radius + radius);
         return drone is null ? null : $"'{name}' must keep clear of the lane of the drone at ({drone.X}, {drone.Y}).";
+    }
+
+    /// <summary>An error message naming the first obstacle that touches the thing, or null when none does.</summary>
+    public static string? ObstacleError(string name, ArenaLayout arena, Func<Circle, bool> touches)
+    {
+        var blocking = arena.Obstacles.Where(touches).Select(obstacle => (Circle?)obstacle).FirstOrDefault();
+        return blocking is { } circle ? $"'{name}' must keep clear of the obstacle at ({circle.Center.X}, {circle.Center.Y})." : null;
     }
 }

@@ -21,22 +21,6 @@ public sealed record Asteroid(
         return DataChecks.Finite($"{name}.x", X)
             ?? DataChecks.Finite($"{name}.y", Y)
             ?? DataChecks.Positive($"{name}.radius", Radius)
-            ?? PlacementError(name, arenaRadius);
-    }
-
-    private string? PlacementError(string name, double arenaRadius)
-    {
-        var distance = Shape.Center.Length;
-        if (distance + Radius > arenaRadius)
-        {
-            return $"'{name}' must lie wholly inside the arena ('radius').";
-        }
-
-        if (distance <= Radius)
-        {
-            return $"'{name}' must not cover the arena center, where the ship starts.";
-        }
-
-        return null;
+            ?? ObstaclePlacement.Error(name, Shape, arenaRadius);
     }
 }

@@ -49,7 +49,7 @@ internal static class TeleportSpots
     {
         var room = enemy.Shape.Radius + part.Clearance;
         return spot.Length + room <= arena.Radius
-            && arena.Asteroids.All(asteroid => (spot - asteroid.Shape.Center).Length >= asteroid.Radius + room);
+            && arena.Obstacles.All(obstacle => (spot - obstacle.Center).Length >= obstacle.Radius + room);
     }
 
     private static bool IsAnotherSide(Vec2 from, Vec2 to)

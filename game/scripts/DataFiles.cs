@@ -16,6 +16,9 @@ public static class DataFiles
     /// <summary>The arenas, one file per arena, named by its id (decision 0067).</summary>
     private const string ArenasFolder = "res://data/arenas";
 
+    /// <summary>The kinds of debris the arenas hold (decision 0068).</summary>
+    private const string DebrisPath = "res://data/debris.json";
+
     private const string WeaponsPath = "res://data/weapons.json";
 
     /// <summary>The enemies, one file per kind, named by its id (decision 0050).</summary>
@@ -44,9 +47,17 @@ public static class DataFiles
         return hulls.Value is null ? Result<ShipParameters>.Fail(hulls.Error ?? "Hull data did not load.") : Result<ShipParameters>.Ok(hulls.Value.First);
     }
 
+    public static Result<DebrisCatalog> LoadDebris()
+    {
+        return Load(DebrisPath, DebrisCatalog.Parse);
+    }
+
     public static Result<ArenaCatalog> LoadArenas()
     {
-        return LoadFolder(ArenasFolder, ArenaCatalog.Parse);
+        var debris = LoadDebris();
+        return debris.Value is null
+            ? Result<ArenaCatalog>.Fail(debris.Error ?? "Debris data did not load.")
+            : LoadFolder(ArenasFolder, files => ArenaCatalog.Parse(files, debris.Value));
     }
 
     /// <summary>The arena a session starts with, the first in data/arenas; the checks fly in it.</summary>
