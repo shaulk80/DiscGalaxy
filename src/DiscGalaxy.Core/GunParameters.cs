@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// A hostile gun: the "gun" object of a practice turret in game/data/arena.json or of an enemy in
+/// A hostile gun: the "gun" object of a practice turret in an arena file (game/data/arenas) or of an enemy in
 /// game/data/enemies. When the ship comes within reach, the gun winds up for a visible moment (brief: a
 /// signaled attack, a moment to time the shield), then fires a burst of <see cref="Shots"/> rounds, then cools down
 /// (<see cref="GunState"/>). A turret aims each round at where the ship is; an enemy's fixed gun fires along its

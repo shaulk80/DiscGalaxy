@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The exit portal of the arena: the "portal" object of game/data/arena.json. It lies closed at its spot until
+/// The exit portal of the arena: the "portal" object of an arena file (game/data/arenas). It lies closed at its spot until
 /// <see cref="OpensAfter"/> seconds of the fight have passed; then the ship flies in and stays for
 /// <see cref="Charge"/> seconds to leave the fight (<see cref="PortalGate"/>). It must lie wholly inside the arena,
 /// clear of the center, the asteroids, the practice drones' lanes and the pickups.

@@ -33,6 +33,8 @@ public partial class ArenaScreen : Node2D, IFlowScreen
 
     private Lineup? _lineup;
 
+    private string? _arenaId;
+
     public event Action<FlowAction>? ActionRequested;
 
     /// <summary>Raised just before the fight ends (<see cref="ActionRequested"/>), with its numbers for the result screen; not raised when the fight never began.</summary>
@@ -42,20 +44,22 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     public PlayerSettings Settings { get; set; } = PlayerSettings.Defaults;
 
     /// <summary>
-    /// The hull, weapons, fight and difficulty picked on the loadout screen; call it before the arena enters the tree. Without it
+    /// The hull, weapons, fight, difficulty and arena picked on the loadout screen; call it before the arena enters the tree. Without it
     /// the first hull of hulls.json carries its starting weapons into the first fight of fights.json.
     /// </summary>
     /// <param name="fightId">The id of the fight in fights.json, or null for the first.</param>
     /// <param name="seed">Decides a random fight's enemies and starts, and the custom fight's starts; other fights leave it unused.</param>
     /// <param name="difficulty">How hard the enemies fight.</param>
     /// <param name="lineup">The custom fight's enemies, or null for those it starts a session with; other fights leave it unused.</param>
-    public void Setup(Loadout? loadout, string? fightId, int seed = 0, Difficulty difficulty = Difficulty.Easy, Lineup? lineup = null)
+    /// <param name="arenaId">The id of the arena in data/arenas, or null for the first.</param>
+    public void Setup(Loadout? loadout, string? fightId, int seed = 0, Difficulty difficulty = Difficulty.Easy, Lineup? lineup = null, string? arenaId = null)
     {
         _loadout = loadout;
         _fightId = fightId;
         _seed = seed;
         _difficulty = difficulty;
         _lineup = lineup;
+        _arenaId = arenaId;
     }
 
     public override void _Ready()
@@ -260,7 +264,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
     private Result<FightData> LoadData()
     {
         var art = ArtStore.Load();
-        return art.IsSuccess ? FightData.Load(_loadout, _fightId, _seed, _difficulty, _lineup) : Result<FightData>.Fail(art.Error ?? "Art data did not load.");
+        return art.IsSuccess ? FightData.Load(_loadout, _fightId, _seed, _difficulty, _lineup, _arenaId) : Result<FightData>.Fail(art.Error ?? "Art data did not load.");
     }
 
     /// <summary>The key that reloads the art files, only in a game run from the project folder; it redraws the fight at once, also in the tactical pause.</summary>

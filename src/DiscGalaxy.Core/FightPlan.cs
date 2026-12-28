@@ -4,13 +4,13 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// One fight the loadout screen offers, an entry of the "fights" list of game/data/fights.json (decision 0011): the
-/// practice drones of game/data/arena.json, enemies, or both, enemies drawn at random (decision 0024), or
+/// practice drones of an arena file (game/data/arenas), enemies, or both, enemies drawn at random (decision 0024), or
 /// the player's own lineup (decision 0053). It must have at least one target, or it could never be won, and its enemies
 /// must start apart from each other.
 /// </summary>
 /// <param name="Id">Its own id, such as "pirate".</param>
 /// <param name="Name">How the fight list shows it.</param>
-/// <param name="Drones">True to bring the practice drones and turrets of arena.json; left out, false.</param>
+/// <param name="Drones">True to bring the practice drones and turrets of the arena; left out, false.</param>
 /// <param name="Enemies">The enemies and where they start; left out, none.</param>
 /// <param name="Random">The rules of a random fight, which leaves out <paramref name="Drones"/> and <paramref name="Enemies"/>; left out, none.</param>
 /// <param name="Custom">The rules of the custom fight, which leaves out all the others; left out, none.</param>

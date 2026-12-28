@@ -14,8 +14,8 @@ namespace DiscGalaxy.Game.Checks;
 /// its slots offers exactly the weapons that fit it, set to its starting weapon, with every button inside the view; picks
 /// each fight in turn, whose group must be the only one on show with its button pressed, and whose preview must lie inside the view too and leave
 /// every button but the fights' where it was; presses the tab of each group, which must pick the fight picked last there; then picks weapons for two hulls and
-/// checks that each hull keeps its own, also after going back to the main menu and to the session screen again. The difficulty starts as Easy; the check picks
-/// Hard, finds it kept on the second visit, and launches an enemy fight, whose enemies must have their values at Hard.
+/// checks that each hull keeps its own, also after going back to the main menu and to the session screen again. The difficulty starts as Easy and the arena as the first of data/arenas; the check picks
+/// Hard and the last arena, finds both kept on the second visit, and launches an enemy fight, whose enemies must have their values at Hard and which must be flown in that arena.
 /// Exits with code 0 when every step passed, 1 otherwise.
 /// Run in a window with "-- --shots=&lt;folder&gt;", it saves the screen with each hull picked as loadout-&lt;hull&gt;.png.
 /// Not exported (export_presets.cfg excludes checks/).
@@ -53,6 +53,9 @@ public partial class LoadoutCheck : Node
 
     private WeaponCatalog? _weapons;
 
+    /// <summary>The arenas' ids in the order the screen offers them.</summary>
+    private List<string> _arenas = [];
+
     /// <summary>The hull picked last, which the session screen shows when it comes back.</summary>
     private string? _lastHull;
 
@@ -69,10 +72,12 @@ public partial class LoadoutCheck : Node
     {
         var hulls = DataFiles.LoadHulls();
         var weapons = DataFiles.LoadWeapons();
+        var arenas = DataFiles.LoadArenas();
+        _arenas = arenas.Value?.Arenas.Select(arena => arena.Id).ToList() ?? [];
         _hulls = hulls.Value;
         _weapons = weapons.Value;
         _router = GD.Load<PackedScene>(MainScenePath)?.Instantiate() as ScreenRouter;
-        if (!CheckTools.Report(_hulls is not null && _weapons is not null && _router is not null, $"Data and {MainScenePath} load ({hulls.Error ?? weapons.Error ?? "ok"})."))
+        if (!CheckTools.Report(_hulls is not null && _weapons is not null && _arenas.Count > 1 && _router is not null, $"Data and {MainScenePath} load ({hulls.Error ?? weapons.Error ?? arenas.Error ?? "ok"})."))
         {
             return false;
         }
@@ -91,6 +96,8 @@ public partial class LoadoutCheck : Node
             && ExpectTheCards()
             && ExpectTheDifficulty(Difficulty.Easy)
             && PickTheDifficulty(Difficulty.Hard)
+            && ExpectTheArena(_arenas[0])
+            && PickTheArena(_arenas[^1])
             && await ExpectEachHullsSlots()
             && await ExpectEachFightInView()
             && await ExpectEachTab()
@@ -100,16 +107,17 @@ public partial class LoadoutCheck : Node
             && await Press(Key.Enter, Screen.Loadout)
             && ExpectThePressedCard()
             && ExpectTheDifficulty(Difficulty.Hard)
+            && ExpectTheArena(_arenas[^1])
             && await ExpectPicksKept("after leaving the screen")
-            && await ExpectTheFightAt(Difficulty.Hard);
+            && await ExpectTheFightAt(Difficulty.Hard)
+            && ExpectTheFightIn(_arenas[^1]);
     }
 
     /// <summary>A button per level, in order; only the picked one is pressed, and the router holds it.</summary>
     private bool ExpectTheDifficulty(Difficulty expected)
     {
-        var buttons = DifficultyButtons()?.Buttons;
-        var texts = buttons?.Values.Select(button => button.Text) ?? [];
-        var pressed = buttons?.Where(entry => entry.Value.ButtonPressed).Select(entry => entry.Key) ?? [];
+        var texts = Texts(DifficultyButtons());
+        var pressed = Pressed(DifficultyButtons()).Select(index => (Difficulty)index).ToList();
         var shows = texts.SequenceEqual(["Easy", "Normal", "Hard"]) && pressed.SequenceEqual([expected]) && _router!.Difficulty == expected;
         return CheckTools.Report(shows, $"Difficulty: offers {string.Join(", ", texts)}; pressed {string.Join(", ", pressed)}, the router holds {_router!.Difficulty}, expected {expected}.");
     }
@@ -118,6 +126,39 @@ public partial class LoadoutCheck : Node
     {
         DifficultyButtons()?.Pick(difficulty);
         return ExpectTheDifficulty(difficulty);
+    }
+
+    /// <summary>A button per arena, in order; only the picked one is pressed, and the router holds it.</summary>
+    private bool ExpectTheArena(string expected)
+    {
+        var texts = Texts(ArenaButtons());
+        var pressed = Pressed(ArenaButtons()).Select(index => _arenas[index]).ToList();
+        var shows = texts.Count == _arenas.Count && pressed.SequenceEqual([expected]) && _router!.ArenaId == expected;
+        return CheckTools.Report(shows, $"Arena: offers {string.Join(", ", texts)}; pressed {string.Join(", ", pressed)}, the router holds {_router!.ArenaId}, expected {expected}.");
+    }
+
+    private bool PickTheArena(string arenaId)
+    {
+        ArenaButtons()?.Pick(arenaId);
+        return ExpectTheArena(arenaId);
+    }
+
+    /// <summary>The fight that runs draws the arena of that id, which is the one its rules use (<see cref="FightData.Arena"/>).</summary>
+    private bool ExpectTheFightIn(string arenaId)
+    {
+        var field = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.FindChildren("*", string.Empty, true, false).OfType<ArenaField>().FirstOrDefault();
+        return CheckTools.Report(field?.Layout?.Id == arenaId, $"Fight {EnemyFight}: flown in {field?.Layout?.Id} with {field?.Layout?.Asteroids.Count} asteroids, expected {arenaId}.");
+    }
+
+    private static List<string> Texts(PickRow? row)
+    {
+        return [.. (row?.Buttons ?? []).Select(button => button.Text)];
+    }
+
+    /// <summary>The indices of the row's pressed buttons.</summary>
+    private static List<int> Pressed(PickRow? row)
+    {
+        return [.. (row?.Buttons ?? []).Index().Where(entry => entry.Item.ButtonPressed).Select(entry => entry.Index)];
     }
 
     /// <summary>Launches the enemy fight; its enemies have the values their files give them at the level, not the ones at Easy.</summary>
@@ -145,6 +186,11 @@ public partial class LoadoutCheck : Node
     private DifficultyRow? DifficultyButtons()
     {
         return Panel()?.FindChild(DifficultyRow.NodeName, true, false) as DifficultyRow;
+    }
+
+    private ArenaRow? ArenaButtons()
+    {
+        return Panel()?.FindChild(ArenaRow.NodeName, true, false) as ArenaRow;
     }
 
     private async Task<bool> Press(Key key, Screen expected)

@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Checks;
 
 /// <summary>
 /// UI check of the hull and the shield, run headless by scripts/build.ps1: in a fresh arena the ship is put halfway
-/// between the first turret (a drone with a gun in arena.json) and the arena center, at rest. Without the shield
+/// between the first turret (a drone with a gun in asteroid-field.json) and the arena center, at rest. Without the shield
 /// the turret winds up, fires, and its round takes hull points, as the HUD's hull bar shows, and the hull bar flashes.
 /// Then, with the right button pressed as the next round comes, the shield goes up, the round takes energy instead of
 /// hull, and the energy bar flashes. Held on, the shield drops when its time is over, the HUD shows its cooldown, and a
@@ -72,7 +72,7 @@ public partial class ShieldCheck : Node
         var ship = DataFiles.LoadShip().Value;
         if (turret.Placement?.Gun is not { } gun || arena is null || ship is null)
         {
-            Report(false, "The arena has a turret (a drone with a 'gun' in arena.json).");
+            Report(false, "The arena has a turret (a drone with a 'gun' in asteroid-field.json).");
             return false;
         }
 

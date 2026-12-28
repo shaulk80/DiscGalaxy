@@ -52,7 +52,7 @@ The cut crops each hull render to the frame its blockout used, scales it to the 
 7. Fly it: the bump should happen where the sprite's edge is.
 8. Commit the blockout, the render, the sprite and its `.import` file with the data change. `build.ps1` runs the fit check.
 
-The drones are round: their hull is a 64-corner circle of the radius of the first drone in `arena.json` without a gun (`drone`) or with one (`turret`). The game scales the one sprite to each drone's radius. The turret's barrel is drawn in code on top, so it can turn toward the ship; its sprite is the platform only.
+The drones are round: their hull is a 64-corner circle of the radius of the first drone in the first arena file (`game/data/arenas/asteroid-field.json`) without a gun (`drone`) or with one (`turret`). The game scales the one sprite to each drone's radius. The turret's barrel is drawn in code on top, so it can turn toward the ship; its sprite is the platform only.
 
 When a hull changes in the data, its sprite no longer fits and the check fails: rerun `blockouts`, `render` and `cut` for it. A cut alone is enough only when the outline's bounding box stayed the same and the render still covers the new outline.
 

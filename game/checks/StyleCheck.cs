@@ -9,9 +9,9 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the art style (decision 0017), run headless by scripts/build.ps1: the sprites of the ship, the practice
 /// drone and turret and every enemy in the data, the rock texture and the backdrop load, so nothing falls back to
 /// code; then it starts every fight in the data, as the loadout screen does, and checks that each runs with the sprite
-/// painter's background and glow. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each
+/// painter's background and glow, and the training fight in every arena, whose asteroids must be the ones drawn. Run in a window with "-- --shots=&lt;folder&gt;", it also saves a screenshot of each
 /// fight, with the turret or the enemies moved next to the ship and hulls at several stages of damage, so the burn
-/// marks show, and two of the ship next to the wall and between asteroids. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
+/// marks show, and two of the ship next to the wall and between asteroids, and one of each arena, zoomed out. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class StyleCheck : Node
 {
@@ -54,7 +54,7 @@ public partial class StyleCheck : Node
     {
         _screen = CheckTools.AddGameViewport(this);
         _shotsFolder = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith(ShotsArgument))?[ShotsArgument.Length..];
-        var passed = SpritesLoad() && await TrainingFightRuns() && await EnemyFightsRun();
+        var passed = SpritesLoad() && await TrainingFightRuns() && await EnemyFightsRun() && await ArenasRun();
         GD.Print(passed ? "Style check passed." : "Style check FAILED.");
         GetTree().Quit(passed ? 0 : 1);
     }
@@ -97,6 +97,43 @@ public partial class StyleCheck : Node
         return passed;
     }
 
+    private async Task<bool> ArenasRun()
+    {
+        var arenas = DataFiles.LoadArenas();
+        if (arenas.Value is null)
+        {
+            return CheckTools.Report(false, $"Arenas: {arenas.Error}");
+        }
+
+        var passed = true;
+        foreach (var arena in arenas.Value.Arenas)
+        {
+            passed &= await ArenaRuns(arena);
+        }
+
+        return passed;
+    }
+
+    private async Task<bool> ArenaRuns(ArenaLayout arena)
+    {
+        var fight = await StartFight(TrainingFight, arena.Id);
+        var drawn = fight is null ? null : ArenaNodes.Find(fight.GetParent<ArenaScreen>()).Value?.Field.Layout;
+        await ZoomOut();
+        await SaveShot(arena.Id);
+        return CheckTools.Report(drawn?.Id == arena.Id && drawn.Asteroids.Count == arena.Asteroids.Count, $"{arena.Id}: {drawn?.Id} drawn with {drawn?.Asteroids.Count} asteroids.");
+    }
+
+    /// <summary>Turns the wheel to the widest view, so a screenshot shows more of the arena.</summary>
+    private async Task ZoomOut()
+    {
+        foreach (var _ in ArtStore.Current.Zoom.Levels.Skip(1))
+        {
+            _screen!.PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = true });
+        }
+
+        await CheckTools.WaitFrames(this, RunFrames * 2);
+    }
+
     private async Task<bool> EnemyFightRuns(string fightId)
     {
         var fight = await StartFight(fightId);
@@ -132,7 +169,7 @@ public partial class StyleCheck : Node
     }
 
     /// <summary>The arena on the fight, drawn by the style's painter, after it ran a moment; null when it did not start.</summary>
-    private async Task<FightNode?> StartFight(string fightId)
+    private async Task<FightNode?> StartFight(string fightId, string? arenaId = null)
     {
         _screen!.GetChildren().OfType<ArenaScreen>().ToList().ForEach(old => old.QueueFree());
         await CheckTools.WaitFrames(this, 1);
@@ -144,7 +181,7 @@ public partial class StyleCheck : Node
             return null;
         }
 
-        arena.Setup(null, fightId);
+        arena.Setup(null, fightId, arenaId: arenaId);
         _screen.AddChild(arena);
         await CheckTools.WaitPhysicsFrames(this, WarmupFrames + RunFrames);
         var glows = arena.GetChildren().OfType<GlowEnvironment>().Any();

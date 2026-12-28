@@ -28,7 +28,7 @@ public partial class HeavyHullCheck : Node
     /// <summary>Frames a click holds the button, and frames it is up before the next.</summary>
     private const int ClickFrames = 3;
 
-    /// <summary>The first practice drone of game/data/arena.json, at (400, 150) with a radius of 32.</summary>
+    /// <summary>The first practice drone of game/data/arenas/asteroid-field.json, at (400, 150) with a radius of 32.</summary>
     private const int Drone = 0;
 
     /// <summary>Pixels the shell may leave the pod or the aimed line by.</summary>

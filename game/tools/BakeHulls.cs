@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Tools;
 /// <summary>
 /// The hull a subject renders: its own candidate outline, or the outline in the data by its id: a player hull (an id
 /// in hulls.json, with a gun pod per slot), a practice drone or turret (round, the radius of the first such drone in
-/// arena.json), or an enemy.
+/// asteroid-field.json), or an enemy.
 /// </summary>
 public static class BakeHulls
 {

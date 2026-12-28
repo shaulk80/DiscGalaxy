@@ -170,6 +170,8 @@ public static class ScreenTexts
         };
     }
 
+    public const string ArenaHeading = "Arena";
+
     public const string PreviewHeading = "In this fight";
 
     /// <summary>How the preview names a roster line: the enemy's name from its file in data/enemies, or the practice target.</summary>

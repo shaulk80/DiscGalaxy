@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// How practice drones take a bump from the ship (<see cref="TargetCollisions"/>): the "droneKnock" object of
-/// game/data/arena.json. The bounce is the arena's <see cref="ArenaLayout.Bounce"/>, as for asteroids.
+/// an arena file (game/data/arenas). The bounce is the arena's <see cref="ArenaLayout.Bounce"/>, as for asteroids.
 /// </summary>
 /// <param name="Mass">A drone's mass as a share of the ship's: 1 splits a bump evenly, more moves the ship more.</param>
 /// <param name="Recovery">

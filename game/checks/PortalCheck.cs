@@ -56,7 +56,7 @@ public partial class PortalCheck : Node
         var ship = arena?.GetNodeOrNull<ShipNode>("Ship");
         if (arena is null || fight is null || pointer is null || status is null || ship is null || DataFiles.LoadArena().Value?.Portal is null)
         {
-            GD.PushError($"{ArenaScenePath} did not load with the Fight, Ship, Hud/Portal and Hud/PortalStatus nodes, or arena.json has no portal.");
+            GD.PushError($"{ArenaScenePath} did not load with the Fight, Ship, Hud/Portal and Hud/PortalStatus nodes, or asteroid-field.json has no portal.");
             return false;
         }
 

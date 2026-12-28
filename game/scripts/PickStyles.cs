@@ -3,7 +3,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// The looks of the session screen's buttons of which one is picked (tabs, fights, hull cards, difficulty): dark gray,
+/// The looks of the session screen's buttons of which one is picked (tabs, fights, hull cards, difficulty, arena): dark gray,
 /// lighter under the mouse, and the picked one nearly black with a bright edge, so the pick reads at a glance.
 /// </summary>
 public static class PickStyles

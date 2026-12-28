@@ -33,7 +33,7 @@ public partial class SwarmMissileCheck : Node
     /// <summary>Radians the fan's width may differ from the spread in the data.</summary>
     private const double WidthTolerance = 0.01;
 
-    /// <summary>The middle of the group of three practice drones in game/data/arena.json.</summary>
+    /// <summary>The middle of the group of three practice drones in game/data/arenas/asteroid-field.json.</summary>
     private static readonly Vec2 DroneGroup = new(245, 420);
 
     public override async void _Ready()

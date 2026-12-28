@@ -29,7 +29,7 @@ public partial class BeamVariantsCheck : Node
     /// <summary>Facing down the screen, toward the group.</summary>
     private const double FacingGroup = System.Math.PI / 2;
 
-    /// <summary>The practice drones of the group of three in game/data/arena.json, by their index.</summary>
+    /// <summary>The practice drones of the group of three in game/data/arenas/asteroid-field.json, by their index.</summary>
     private static readonly int[] Group = [6, 7, 8];
 
     /// <summary>The middle of the group of three.</summary>

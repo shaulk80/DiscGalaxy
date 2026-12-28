@@ -4,13 +4,14 @@ using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
 
-/// <summary>What the session screen offers to fight, read once from the fight data.</summary>
+/// <summary>What the session screen offers to fight and where, read once from the fight and arena data.</summary>
 /// <param name="Groups">The fights by group, with what each brings; empty when the fight data did not load.</param>
 /// <param name="StartingLineup">The enemies the custom fight starts a session with; null without a custom fight.</param>
 /// <param name="RandomBudget">What a random fight spends, shown beside the custom fight's cost; null without a random fight.</param>
-public sealed record FightOffer(IReadOnlyList<FightGroupPreview> Groups, Lineup? StartingLineup, double? RandomBudget)
+/// <param name="Arenas">The arenas any of the fights can be flown in; empty when the fight data did not load.</param>
+public sealed record FightOffer(IReadOnlyList<FightGroupPreview> Groups, Lineup? StartingLineup, double? RandomBudget, IReadOnlyList<ArenaLayout> Arenas)
 {
-    public static FightOffer None { get; } = new([], null, null);
+    public static FightOffer None { get; } = new([], null, null, []);
 
     /// <summary>The first fight listed; null when there is none.</summary>
     public FightPreview? First => Groups.SelectMany(group => group.Fights).FirstOrDefault();

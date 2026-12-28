@@ -16,6 +16,12 @@ public sealed record FightList(
         return TuningData.Parse<FightList>(json, "Fight data", list => list.Error(arena, catalog));
     }
 
+    /// <summary>Reads the fight list; every fight must be able to start in every arena, since the player picks the arena. An error names the arena it was found in.</summary>
+    public static Result<FightList> Parse(string json, ArenaCatalog arenas, EnemyCatalog catalog)
+    {
+        return TuningData.Parse<FightList>(json, "Fight data", list => arenas.Arenas.Select(arena => list.ErrorIn(arena, catalog)).FirstOrDefault(error => error is not null));
+    }
+
     /// <summary>The fight with that id, or the first the session screen lists when the id is null or unknown.</summary>
     public FightPlan Find(string? id)
     {
@@ -44,6 +50,11 @@ public sealed record FightList(
                 .Select(group => new FightGroupPreview(group, [.. Fights.Where(fight => fight.Group == group).Select(fight => new FightPreview(fight, fight.Roster(arena, catalog)))]))
                 .Where(group => group.Fights.Count > 0),
         ];
+    }
+
+    private string? ErrorIn(ArenaLayout arena, EnemyCatalog catalog)
+    {
+        return Error(arena, catalog) is { } error ? $"{error} (Arena '{arena.Id}'.)" : null;
     }
 
     private string? Error(ArenaLayout arena, EnemyCatalog catalog)

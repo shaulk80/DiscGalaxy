@@ -244,7 +244,7 @@ public partial class ShellFlowCheck : Node
     {
         if (state.Portal is not { } portal)
         {
-            GD.PushError("Fled fight: arena.json has no portal.");
+            GD.PushError("Fled fight: asteroid-field.json has no portal.");
             return state;
         }
 

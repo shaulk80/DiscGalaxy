@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The pickups of the arena: the "pickups" object of game/data/arena.json. Each lies at a fixed spot; touching one
+/// The pickups of the arena: the "pickups" object of an arena file (game/data/arenas). Each lies at a fixed spot; touching one
 /// takes it, and it comes back after its kind's respawn time (<see cref="PickupField"/>).
 /// </summary>
 /// <param name="Radius">Pixels; the ship's hull takes a pickup when it reaches this circle.</param>

@@ -18,7 +18,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Gun">Its gun, fixed along the nose; needed when a phase fires it (<see cref="EnemyPhase.UsesGun"/>), else left out.</param>
 /// <param name="FrontShield">A shield on the front of its hull; left out, none.</param>
 /// <param name="Repair">Self-repair after some time without a hit, and how much of its damage a mender can restore; needed when a phase mends (<see cref="EnemyPhase.Mend"/>), which counts the time since a hit; left out, none.</param>
-/// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (arena.json's droneKnock.mass).</param>
+/// <param name="Mass">Its mass as a share of the ship's, for a bump; left out, a practice drone's (the arena's droneKnock.mass).</param>
 /// <param name="Cost">What one of them takes from a random fight's budget (<see cref="RandomFight"/>); left out, no random fight brings it.</param>
 /// <param name="AimLead">How much of the ship's motion it aims ahead for, with its gun and in a rush, 0 to 1 (<see cref="EnemyPilot.MeetingPoint"/>): 1 meets a ship that flies straight on, 0 aims at where the ship is; left out, 1.</param>
 /// <param name="Levels">The values that differ at a difficulty level, by the level's name (<see cref="EnemyLevels"/>); left out, it fights the same at every level.</param>
