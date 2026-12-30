@@ -1,6 +1,6 @@
 # DiscGalaxy: status
 
-Updated: 2026-12-28. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-30. Keep this file under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -12,8 +12,8 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **M12, arenas**: planned 2026-12-27 (`docs/plan.md`), seven tasks. Done: 1, zoom (#32, 0066); 2, a file per arena, picker, debris field (0067); 2a, varied debris (0068), hand test passed 2026-12-28. **Next: 2b, loose and small debris, then 3, the planet for the ship.** Then music (#54), M13.
-- Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md` (decision 0016).
+- **M12, arenas**: seven tasks (`docs/plan.md`). Done: 1, zoom (0066); 2, arena files, picker, debris field (0067); 2a, varied debris (0068); 2b, loose debris (0069). **Next: 3, the planet for the ship.** Then music (#54), M13.
+- Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md`.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors (0025 to 0028).
