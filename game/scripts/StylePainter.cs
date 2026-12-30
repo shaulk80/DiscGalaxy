@@ -76,6 +76,12 @@ public abstract class StylePainter
     /// <param name="outline">Its kind's outline, as the sprite was cut.</param>
     public abstract void DrawDebris(CanvasItem canvas, string kindId, Vector2[] outline);
 
+    /// <summary>Draws a piece of debris of that kind, as above.</summary>
+    public void DrawDebris(CanvasItem canvas, DebrisKind kind)
+    {
+        DrawDebris(canvas, kind.Id, [.. kind.Shape.Corners.Select(corner => corner.ToGodot())]);
+    }
+
     /// <summary>
     /// Draws the ship pointing along +X of the canvas, which the node has turned by the given rotation. The hull
     /// is the outline from the ship data (nose along +X), the same shape the collisions use. A damaged ship shows the
