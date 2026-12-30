@@ -30,7 +30,7 @@ public static class ShotImpacts
             }
         }
 
-        foreach (var obstacle in arena.Obstacles)
+        foreach (var obstacle in arena.Cover)
         {
             if (path.EntersAt(obstacle) is { } fraction)
             {

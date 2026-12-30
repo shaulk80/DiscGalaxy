@@ -14,6 +14,13 @@ public sealed record DebrisCircle(
     [JsonIgnore]
     public Circle Shape => new(new Vec2(X, Y), Radius);
 
+    /// <summary>The circle of a piece that lies there, turned and scaled.</summary>
+    /// <param name="heading">Radians, clockwise on the screen.</param>
+    public Circle Placed(Vec2 position, double heading, double scale)
+    {
+        return new Circle(position + (Shape.Center.Rotated(heading) * scale), Radius * scale);
+    }
+
     /// <param name="name">How error messages name this entry, such as "circles[1]".</param>
     internal string? Error(string name)
     {

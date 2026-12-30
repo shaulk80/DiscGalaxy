@@ -8,7 +8,7 @@ public sealed record DebrisPiece(DebrisKind Kind, Vec2 Position, double Heading,
 {
     /// <summary>What it is bumped, shot and flown around by, in the arena.</summary>
     public IReadOnlyList<Circle> Circles { get; } =
-        [.. Kind.Circles.Select(circle => new Circle(Position + (circle.Shape.Center.Rotated(Heading) * Scale), circle.Radius * Scale))];
+        [.. Kind.Circles.Select(circle => circle.Placed(Position, Heading, Scale))];
 
     /// <summary>
     /// One circle around all of them. Enemies steer around it (<see cref="ArenaLayout.Detours"/>): in the notch between two

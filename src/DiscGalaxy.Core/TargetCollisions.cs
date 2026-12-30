@@ -32,11 +32,11 @@ public static class TargetCollisions
         return new TargetBump(state, bumped);
     }
 
-    /// <summary>Puts a knocked drone back outside any obstacle and inside the wall, bouncing its drift off them.</summary>
+    /// <summary>Puts a knocked drone back outside any fixed obstacle and inside the wall, bouncing its drift off them.</summary>
     public static Drone KeepClear(Drone drone, ArenaLayout arena)
     {
         var clear = drone;
-        foreach (var obstacle in arena.Obstacles)
+        foreach (var obstacle in arena.Fixed)
         {
             var offset = clear.Position - obstacle.Center;
             var gap = offset.Length - obstacle.Radius - clear.Placement.Radius;

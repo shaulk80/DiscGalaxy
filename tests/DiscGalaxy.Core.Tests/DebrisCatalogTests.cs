@@ -80,7 +80,7 @@ public class DebrisCatalogTests
     [Fact]
     public void The_debris_field_holds_every_kind()
     {
-        var used = GameDataFiles.Arena("debris-field").Pieces.Select(piece => piece.Kind.Id).ToHashSet();
+        var used = GameDataFiles.Arena("debris-field").Debris!.Select(piece => piece.Kind).ToHashSet();
 
         Assert.All(GameDataFiles.Debris().Kinds, kind => Assert.Contains(kind.Id, used));
     }

@@ -66,6 +66,12 @@ public interface ITarget
     /// <param name="hull">The ship's hull outline in ship coordinates (<see cref="ShipParameters.HullShape"/>).</param>
     HullContact? Contact(ShipState ship, Polygon hull);
 
+    /// <summary>Where it overlaps a loose piece of debris: the push that moves it out, or null; a missile or a mine passes them (<see cref="LooseDebris"/>).</summary>
+    HullContact? Contact(Circle piece)
+    {
+        return null;
+    }
+
     /// <summary>
     /// Its strike at the ship, if it strikes now (a rushing raider's discharge, <see cref="Striking"/>): itself after
     /// the strike and the hit. A target that does not strike stays as it is, with no hit.
@@ -77,7 +83,7 @@ public interface ITarget
         return new TargetStrike(this, null);
     }
 
-    /// <summary>Moved by the shift, with the velocity change added; a bump from the ship (<see cref="TargetCollisions.Bump"/>).</summary>
+    /// <summary>Moved by the shift, with the velocity change added; a bump from the ship (<see cref="TargetCollisions.Bump"/>) or from loose debris (<see cref="LooseDebris"/>).</summary>
     ITarget Knocked(Vec2 shift, Vec2 velocityChange);
 
     /// <summary>One step of its own motion, before the bumps; a broken target stays where it is.</summary>

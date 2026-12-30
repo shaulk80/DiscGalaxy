@@ -42,6 +42,7 @@ namespace DiscGalaxy.Core;
 /// (decision 0032).
 /// </param>
 /// <param name="Signature">The hull's signature system, used with F ("signature" object); left out, none (decision 0033).</param>
+/// <param name="Mass">Its mass as a share of the balanced hull's ("mass"): how little loose debris it bumps slows it (<see cref="LooseDebris"/>); left out, 1. Bumps with targets do not ask for it.</param>
 public sealed record ShipParameters(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -63,7 +64,8 @@ public sealed record ShipParameters(
     [property: JsonPropertyName("dash"), JsonRequired] DashParameters Dash,
     [property: JsonPropertyName("mounts"), JsonRequired] ShipMounts Mounts,
     [property: JsonPropertyName("heavyWeapons")] bool HeavyWeapons = true,
-    [property: JsonPropertyName("signature")] SignatureParameters? Signature = null)
+    [property: JsonPropertyName("signature")] SignatureParameters? Signature = null,
+    [property: JsonPropertyName("mass")] double Mass = 1)
 {
     private const int MinSlots = 2;
 
@@ -95,6 +97,7 @@ public sealed record ShipParameters(
             ?? DataChecks.Text("name", Name)
             ?? Flight.Error(string.Empty)
             ?? DataChecks.Positive("hullPoints", HullPoints)
+            ?? DataChecks.Positive("mass", Mass)
             ?? HullPoint.OutlineError("hull", Hull)
             ?? SlotsError()
             ?? EnergyError()
