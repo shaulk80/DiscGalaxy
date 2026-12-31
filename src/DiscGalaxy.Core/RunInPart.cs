@@ -38,7 +38,7 @@ public sealed record RunInPart(
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        return PassPilot.FlyTo(enemy, EnemyPilot.LeadPoint(enemy, around.Ship), EnemyPilot.Obstacles(enemy, around), Clearance, Spacing, around, deltaSeconds);
+        return PassPilot.FlyTo(enemy, EnemyPilot.LeadPoint(enemy, around.Ship), EnemyPilot.AttackObstacles(enemy, around), Clearance, Spacing, around, deltaSeconds, leads: true);
     }
 
     /// <summary>With the ship in range and the lead point within the fire cone.</summary>

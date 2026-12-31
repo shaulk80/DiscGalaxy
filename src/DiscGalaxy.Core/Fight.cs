@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// Everything that changes during a fight: the player's ship, its weapon slots and the set that fires, the targets
 /// (practice drones and turrets, enemy ships), the rounds and missiles in flight (the hostile rounds apart), and the
 /// time since the start. <see cref="Step"/> flies the ship (an impact on the planet hurts it, <see cref="PlanetLanding"/>), moves the targets (drones along their patrols, enemies
-/// as their behavior steers them; enemies pass through each other, decision 0025), lets a ramming ship hit the
+/// as their behavior steers them; enemies pass through each other, decision 0025; the planet pulls and hurts them too, decision 0071), lets a ramming ship hit the
 /// targets it meets (<see cref="Ramming"/>), bumps ship and targets, flies the loose debris and lets them bump it (<see cref="LooseDebris"/>, whose pieces the step's hits, blasts and thrown branches push at its end), takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
 /// and the missiles and applies theirs (all of them may shoot the targets' missiles and mines too, <see cref="MissileScreen"/>; a target's spinning branch sends rounds back and stops the rest, <see cref="BranchScreen"/>), flies the ship's shells or detonates them (<see cref="ShellFlight"/>), sets off the mines a target came near or whose time ran out (<see cref="MineField"/>), lets the targets' guns fire and their rounds hit (or, while Reflect runs, fly
 /// back as the ship's own, decision 0035), their mortars' shells burst (<see cref="MortarFire"/>), their missiles home on the ship (<see cref="HostileMissileFlight"/>), their mines creep to it (<see cref="HostileMineField"/>) and their thrown branches fly out and back (<see cref="HostileBranchFlight"/>), then charges the ship in the exit portal. Once the fight has an <see cref="Outcome"/>, nothing moves any more, nor during the tactical
@@ -156,8 +156,8 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var landed = PlanetLanding.Resolve(Ship.Flown(flight, ship, field, deltaSeconds, weapons.Aim), ship, field);
         var flown = landed.Ship;
         var around = new Surroundings(flown.Motion, Targets, 0, field, seconds) { Missiles = Missiles, HostileMines = HostileMines, HostileBranches = HostileBranches, ShieldSeconds = flown.Shield.UpSeconds };
-        var moved = Targets.Select((target, index) => target.Moved(around with { Self = index }, deltaSeconds)).ToList();
-        var ram = Ramming.Resolve(flown, ship, moved);
+        var flights = Targets.Select((target, index) => target.Flown(around with { Self = index }, deltaSeconds)).ToList();
+        var ram = Ramming.Resolve(flown, ship, [.. flights.Select(flight => flight.Target)]);
         var bump = TargetCollisions.Bump(ram.Ship.Motion, ship.HullShape, ram.Targets, arena);
         var swept = LooseDebris.Step(bump.Ship, ship, bump.Targets, field, deltaSeconds);
         var cover = arena with { Adrift = swept.Pieces };
@@ -206,6 +206,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         {
             Strikers = strikes.Strikers,
             Rams = ram.Hits,
+            Crashes = Crashes(flights),
             Reflections = [.. hostile.Reflections, .. homing.Reflections, .. branches.Reflections],
             ShotDown = screened.ShotDown,
             Fired = [.. volley.Fired, .. hostile.Fired],
@@ -218,6 +219,14 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     private static bool IsCleared(IReadOnlyList<ITarget> targets)
     {
         return targets.Count > 0 && targets.All(target => target.IsBroken);
+    }
+
+    /// <summary>The impacts on the planet of the targets' own flight in the step.</summary>
+    private static IReadOnlyList<BodyHit> Crashes(IReadOnlyList<TargetFlight> flights)
+    {
+        return [.. flights.Index()
+            .Where(entry => entry.Item.Impact is not null)
+            .Select(entry => new BodyHit(entry.Item.Impact!.Value.Position, entry.Index, entry.Item.Impact.Value.Shielded, entry.Item.Target.IsBroken, entry.Item.Impact.Value.Damage))];
     }
 
     /// <summary>Counts the portal down and charges the ship in it; null in an arena without one.</summary>

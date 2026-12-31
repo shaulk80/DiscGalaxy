@@ -47,7 +47,7 @@ public static class AmbushPilot
         var inRange = enemy.Kind.Gun is { } gun && (around.Ship.Position - enemy.Position).Length <= gun.Range * RangeShare;
         return inRange && !enemy.Phase.HoldsBack
             ? Facing(enemy, Aim(enemy, around.Ship), around, deltaSeconds)
-            : PassPilot.FlyTo(enemy, around.Ship.Position, EnemyPilot.Obstacles(enemy, around), part.Clearance, part.Spacing, around, deltaSeconds);
+            : PassPilot.FlyTo(enemy, around.Ship.Position, EnemyPilot.AttackObstacles(enemy, around), part.Clearance, part.Spacing, around, deltaSeconds);
     }
 
     private static ShipInput Facing(Enemy enemy, Vec2 facing, Surroundings around, double deltaSeconds)

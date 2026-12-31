@@ -186,7 +186,7 @@ public class FightSoundsTests
     [InlineData(true, false, new[] { FightSounds.ShieldHit })]
     public void A_ram_sounds_its_crunch_on_a_hull_a_shield_hit_on_a_shield_and_a_break_up(bool shielded, bool broke, string[] expected)
     {
-        var step = StepWith([], []) with { Rams = [new RamHit(Here, 0, shielded, broke, 30)] };
+        var step = StepWith([], []) with { Rams = [new BodyHit(Here, 0, shielded, broke, 30)] };
 
         Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
     }

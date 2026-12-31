@@ -100,12 +100,15 @@ public sealed record ArenaLayout(
     [JsonIgnore]
     public IEnumerable<Circle> Cover => Obstacles.Concat(Adrift.Where(piece => !piece.IsHeavy).Select(piece => piece.Shape));
 
-    /// <summary>What enemies fly around: one circle per asteroid, per piece of debris that is fixed or heavy (<see cref="DebrisPiece.Around"/>) and for the planet.</summary>
+    /// <summary>One circle per asteroid and per piece of debris that is fixed or heavy (<see cref="DebrisPiece.Around"/>): what is small enough to dodge.</summary>
     [JsonIgnore]
-    public IEnumerable<Circle> Detours => Asteroids.Select(asteroid => asteroid.Shape)
+    public IEnumerable<Circle> Rocks => Asteroids.Select(asteroid => asteroid.Shape)
         .Concat(Pieces.Select(piece => piece.Around))
-        .Concat(Planet is null ? [] : [Planet.Shape])
         .Concat(Adrift.Where(piece => piece.IsHeavy).Select(piece => piece.Shape));
+
+    /// <summary>What enemies fly around: the <see cref="Rocks"/>, then the planet.</summary>
+    [JsonIgnore]
+    public IEnumerable<Circle> Detours => Planet is null ? Rocks : Rocks.Append(Planet.Shape);
 
     /// <summary>The arena with its pieces of debris; one of an unknown kind is left out, which <see cref="Error"/> reports.</summary>
     internal ArenaLayout WithPieces(DebrisCatalog kinds)
@@ -120,7 +123,7 @@ public sealed record ArenaLayout(
         return Loose is { } rules && rules.IsLoose(piece.Around.Radius);
     }
 
-    /// <summary>What gravity does to the player's ship at the point: the planet's pull, or none.</summary>
+    /// <summary>What gravity does to a ship at the point: the planet's pull, or none.</summary>
     public Pull PullAt(Vec2 point)
     {
         return Planet?.PullAt(point) ?? default;

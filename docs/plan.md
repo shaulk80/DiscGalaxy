@@ -48,7 +48,7 @@ Tasks (one pull request each; decisions from 0066, hand tests in `docs/manual/M1
    - 2a. Debris variety (owner's wish from the hand test of task 2; 0068; done 2026-12-28): twelve kinds of rock, ice, wreckage and cargo, four big wrecks as cover.
    - 2b. Loose debris (owner's wish, same test; 0069; done 2026-12-30): pieces up to 26 px move when bumped, shot or caught in a blast, those up to 75 px are heavy and move slowly; 63 new bits of 8 to 15 px, most around the wrecks.
 3. Planet for the ship (0070; done 2026-12-31): gravity, impact, slingshot; flown against drones.
-4. Planet for enemies: pull, steering, goals and teleport spots off it.
+4. Planet for enemies (0071; done 2026-12-31): pull, impact, a way round it, goals and teleport spots off it.
 5. Star: heat, ship start in data, enemy starts drawn around the ship.
 6. Looks and sounds (the planet is a stand-in with a visible seam, 0070); cloak and hull bars checked against the bright star (0062, 0064).
 7. Hand test and tuning: each arena with all three hulls, and the mixes. Closes M12.

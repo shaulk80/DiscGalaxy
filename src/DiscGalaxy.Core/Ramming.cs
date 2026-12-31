@@ -18,7 +18,7 @@ public static class Ramming
         }
 
         var after = targets.ToArray();
-        var hits = new List<RamHit>();
+        var hits = new List<BodyHit>();
         var hull = parameters.HullShape;
         for (var index = 0; index < after.Length; index++)
         {
@@ -31,7 +31,7 @@ public static class Ramming
             var shielded = target.Guards(ship.Motion.Position);
             after[index] = shielded ? target : target.Damaged(ram.Damage);
             var position = target.NearestPoint(ship.Motion.Position);
-            hits.Add(new RamHit(position, index, shielded, after[index].IsBroken, ram.Damage));
+            hits.Add(new BodyHit(position, index, shielded, after[index].IsBroken, ram.Damage));
         }
 
         if (hits.Count == 0)

@@ -14,7 +14,7 @@ namespace DiscGalaxy.Game;
 /// and so does the player's ship when its hull is gone; a hostile round or a strike on the ship's hull throws sparks
 /// (the ship's own flash and its shield's ripples are <see cref="ShipNode"/>'s). A missile's blast is a shockwave
 /// (<see cref="BlastArt"/>), and a raider's strike flashes as a white ring around it. A ram's prow on a target shows
-/// as a heavy round on it. Only drawing; the hits
+/// as a heavy round on it, and so does its impact on the planet. Only drawing; the hits
 /// themselves are Core rules.
 /// </summary>
 public sealed class HitEffects
@@ -98,9 +98,9 @@ public sealed class HitEffects
         AddOn(new TargetMark(hit.Position, hit.TargetIndex, target, hit.Target == HitTarget.Shield, hit.BrokeTarget), sparks, Normal(hit, target));
     }
 
-    /// <summary>The prow of the ramming ship met a target (decision 0034): as a heavy round on its hull or its shield.</summary>
-    /// <param name="targets">The targets after the ram, for the place and size of a break-up and the heading of a shield.</param>
-    public void Add(RamHit hit, IReadOnlyList<ITarget> targets)
+    /// <summary>The prow of the ramming ship met a target (decision 0034), or a target hit the planet (0071): as a heavy round on its hull or its shield.</summary>
+    /// <param name="targets">The targets after the hit, for the place and size of a break-up and the heading of a shield.</param>
+    public void Add(BodyHit hit, IReadOnlyList<ITarget> targets)
     {
         var target = TargetAt(hit.TargetIndex, targets);
         var normal = target is null ? Vector2.Zero : Off(hit.Position, target.Position);

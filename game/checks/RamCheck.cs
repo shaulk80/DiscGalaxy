@@ -41,7 +41,7 @@ public partial class RamCheck : Node
     /// <summary>Frames to wait for the HUD to show a change in the fight.</summary>
     private const int HudFrames = 2;
 
-    private readonly List<RamHit> _rams = [];
+    private readonly List<BodyHit> _rams = [];
 
     public override async void _Ready()
     {

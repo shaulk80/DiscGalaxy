@@ -20,9 +20,10 @@ public static class PassPilot
     /// the turn stays tight.
     /// </summary>
     /// <param name="obstacles">Circles that already include the enemy's own size.</param>
-    internal static ShipInput FlyTo(Enemy enemy, Vec2 goal, IEnumerable<Circle> obstacles, double clearance, double spacing, Surroundings around, double deltaSeconds)
+    /// <param name="leads">True when the goal is the point its gun aims at.</param>
+    internal static ShipInput FlyTo(Enemy enemy, Vec2 goal, IEnumerable<Circle> obstacles, double clearance, double spacing, Surroundings around, double deltaSeconds, bool leads = false)
     {
-        var way = EnemyPilot.Way(enemy, goal - enemy.Position, obstacles, clearance, spacing, around);
+        var way = EnemyPilot.Way(enemy, goal - enemy.Position, obstacles, clearance, spacing, around, leads);
         var flies = Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
         return EnemyPilot.Turned(enemy, way, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
     }

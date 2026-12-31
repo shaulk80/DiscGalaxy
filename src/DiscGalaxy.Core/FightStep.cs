@@ -13,7 +13,10 @@ public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOn
     public IReadOnlyList<int> Strikers { get; init; } = [];
 
     /// <summary>The targets the ramming ship met in the step (<see cref="Ramming"/>).</summary>
-    public IReadOnlyList<RamHit> Rams { get; init; } = [];
+    public IReadOnlyList<BodyHit> Rams { get; init; } = [];
+
+    /// <summary>The targets that flew, or were pushed, into the planet in the step, hard enough to be hurt (<see cref="ITarget.Flown"/>).</summary>
+    public IReadOnlyList<BodyHit> Crashes { get; init; } = [];
 
     /// <summary>The hostile rounds, then the hostile missiles, the ship's reflecting shield sent back in the step (<see cref="HostileFire"/>, decision 0035; <see cref="HostileMissileFlight"/>, decision 0047).</summary>
     public IReadOnlyList<RoundReflected> Reflections { get; init; } = [];

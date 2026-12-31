@@ -3,7 +3,8 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// An enemy ship during a fight (decisions 0011, 0013, 0014, 0041). Each step its behavior (<see cref="EnemyKind.Behavior"/>)
 /// moves its phase on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
-/// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids.
+/// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids. A
+/// planet pulls it with its own share of the gravity (<see cref="EnemyKind.GravityShare"/>) and hurts it on impact as it hurts the ship.
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
 /// A mortar (<see cref="EnemyKind.Mortar"/>), a missile launcher (<see cref="EnemyKind.Launcher"/>) or a mine layer
 /// (<see cref="EnemyKind.Layer"/>) warns with the same glow and fires its salvo wherever the nose points; a thrower
@@ -92,16 +93,24 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
 
     public ITarget Moved(Surroundings around, double deltaSeconds)
     {
+        return Flown(around, deltaSeconds).Target;
+    }
+
+    public TargetFlight Flown(Surroundings around, double deltaSeconds)
+    {
         if (IsBroken)
         {
-            return this;
+            return new TargetFlight(this);
         }
 
         var behavior = Kind.Behavior;
         var advanced = behavior.Advanced(Mending.Restored(Repaired(deltaSeconds), around, deltaSeconds), around, deltaSeconds).CloakStepped(around, deltaSeconds);
-        var input = behavior.Steer(advanced, around, deltaSeconds);
-        var flown = ShipMotion.Step(behavior.Kicked(advanced, around), input, advanced.IsCloaked && input.Thrust > 0, Kind.Cloak?.Boosted(Kind.Flight) ?? Kind.Flight, deltaSeconds);
-        return advanced with { Motion = ArenaCollisions.Resolve(flown, Kind.HullShape, around.Arena) };
+        var kicked = behavior.Kicked(advanced, around);
+        var motion = PlanetGuard.IsCrashing(kicked, Kind, around.Arena) ? advanced.Motion : kicked;
+        var input = PlanetGuard.Guarded(motion, behavior.Steer(advanced, around, deltaSeconds), Kind, around.Arena);
+        var pull = around.Arena.PullAt(motion.Position).Shared(Kind.GravityShare);
+        var flown = ShipMotion.Step(motion, input, advanced.IsCloaked && input.Thrust > 0, Kind.Cloak?.Boosted(Kind.Flight) ?? Kind.Flight, deltaSeconds, pull: pull);
+        return (advanced with { Motion = flown }).Landed(around.Arena);
     }
 
     /// <summary>One step of its weapon, if it has one; the start of a wind-up puts its cloak out, so the whole warning shows.</summary>
@@ -223,6 +232,22 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     public HullContact? Contact(Circle piece)
     {
         return ArenaCollisions.CircleContact(Motion, Kind.HullShape, piece);
+    }
+
+    /// <summary>
+    /// The enemy where its flight has put it, clear of everything fixed in the arena; an impact on the planet hurts it as a
+    /// shot does, unless its front shield covers the part of the hull that touched. Only the player's ship gets a slingshot's speed.
+    /// </summary>
+    private TargetFlight Landed(ArenaLayout arena)
+    {
+        var clear = this with { Motion = ArenaCollisions.Resolve(Motion, Kind.HullShape, arena) with { Boost = 0 } };
+        if (PlanetLanding.ImpactOf(Motion, Kind.HullShape, arena) is not { } impact)
+        {
+            return new TargetFlight(clear);
+        }
+
+        var shielded = Shields(impact.Position);
+        return new TargetFlight(shielded ? clear : clear.Damaged(impact.Damage), new TargetImpact(impact.Position, shielded, impact.Damage));
     }
 
     /// <summary>True when the hull point lies in the front shield's part of the hull, seen from the center.</summary>

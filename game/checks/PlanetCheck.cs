@@ -8,7 +8,8 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the planet (decision 0070), run headless by scripts/build.ps1: the training fight in the planet's arena, its
 /// drones taken out. Left alone, with Ctrl held and without, the ship falls straight at the planet though its nose points aside; it touches it slowly and takes nothing; with W held
-/// it dives past its speed limit, and the impact takes hull points that the result screen names. With
+/// it dives past its speed limit, and the impact takes hull points that the result screen names. A rocket boat knocked into the planet
+/// loses hull points too, and one left above it does not fall onto it (decision 0071). With
 /// "-- --shots=&lt;folder&gt;" it saves the screen on the way. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class PlanetCheck : Node
@@ -40,6 +41,17 @@ public partial class PlanetCheck : Node
     private const int DiveFrames = 240;
 
     private const double DiveHeight = 1000;
+
+    private const string Boat = "pirate-rocket-boat";
+
+    /// <summary>Pixels between the boat's hull and the surface as it is knocked down, too few to brake in.</summary>
+    private const double KnockHeight = 20;
+
+    private const double KnockSpeed = 400;
+
+    private const int KnockFrames = 20;
+
+    private const int LeftAloneFrames = 180;
 
     public override async void _Ready()
     {
@@ -73,6 +85,7 @@ public partial class PlanetCheck : Node
         passed &= await FallsStraight(fight, planet, screen, drifts: false);
         passed &= await TouchesSlowly(fight, planet, screen);
         passed &= await DivesInto(fight, planet, screen);
+        passed &= await HurtsAnEnemy(fight, planet, screen);
         return passed;
     }
 
@@ -116,6 +129,31 @@ public partial class PlanetCheck : Node
         await Shoot(screen, "planet-impact");
         var isNamed = fight.State!.Damage.Entries is [{ } entry] && entry.Source == DamageSource.PlanetImpact && ScreenTexts.SourceName(entry.Source) == "Planet, impact";
         return CheckTools.Report(hit && isNamed && fastest > limit, $"A dive reached {fastest:0} px/s of {limit:0}; the impact left {fight.Current.Hull:0} of {before:0} hull points and is {(isNamed ? "named" : "not named")}.");
+    }
+
+    private async Task<bool> HurtsAnEnemy(FightNode fight, Planet planet, SubViewport screen)
+    {
+        if (DataFiles.LoadEnemies().Value?.Find(Boat) is not { } kind)
+        {
+            return CheckTools.Report(false, $"The enemy data has no '{Boat}'.");
+        }
+
+        var up = new Vec2(1, 0);
+        var spot = planet.Shape.Center + (up * (planet.Radius + kind.HullShape.Reach + KnockHeight));
+        var knocked = new Enemy(kind, new ShipState(spot, up * -KnockSpeed, up.Angle), kind.HullPoints);
+        fight.Place(new ShipState(spot + new Vec2(100, -200), Vec2.Zero, 0));
+        fight.Change(running => running with { Targets = [knocked] });
+        var crashes = 0;
+        void Count(FightStep step) => crashes += step.Crashes.Count;
+        fight.Stepped += Count;
+        await CheckTools.WaitPhysicsFrames(this, KnockFrames);
+        await Shoot(screen, "planet-enemy-impact");
+        var hurt = fight.State!.Targets[0].Hull;
+        await CheckTools.WaitPhysicsFrames(this, LeftAloneFrames);
+        fight.Stepped -= Count;
+        await Shoot(screen, "planet-enemy-after");
+        var after = fight.State!.Targets[0].Hull;
+        return CheckTools.Report(crashes == 1 && hurt < kind.HullPoints && after >= hurt, $"A boat knocked into the planet: {crashes} impact(s), {hurt:0.0} of {kind.HullPoints:0} hull points left, {after:0.0} three seconds later.");
     }
 
     /// <summary>Puts the ship above the planet on the screen, its nose at it, that far from its surface and flying at it with that speed.</summary>

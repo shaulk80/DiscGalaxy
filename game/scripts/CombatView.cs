@@ -78,9 +78,9 @@ public partial class CombatView : Node2D
             _effects.AddShotDown(shot);
         }
 
-        foreach (var ram in step.Rams)
+        foreach (var hit in step.Rams.Concat(step.Crashes))
         {
-            _effects.Add(ram, step.Fight.Targets);
+            _effects.Add(hit, step.Fight.Targets);
         }
 
         foreach (var striker in step.Strikers)

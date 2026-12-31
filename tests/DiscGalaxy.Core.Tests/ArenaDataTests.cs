@@ -7,6 +7,8 @@ public class ArenaDataTests
 {
     private const string DebrisField = "debris-field";
 
+    private const string PlanetArena = "planet";
+
     private const double Step = 1.0 / 60;
 
     private const double Seconds = 40;
@@ -160,10 +162,29 @@ public class ArenaDataTests
         }));
     }
 
-    /// <summary>The fight in the debris field after a while, with a ship that does nothing at the spot, and the longest time an enemy lay against a rock without a break and without getting along.</summary>
-    private static (Fight Fight, double SecondsAtARock) FlownAtAStillShip(string fightId, Difficulty difficulty, Vec2 spot)
+    /// <summary>
+    /// The planet is no place where a ship is safe either: left alone on any side of it, where it falls onto the surface, every
+    /// enemy finds it, and none gets caught on the planet, whose pull presses it down.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SingleEnemyFights))]
+    public void The_planet_hides_no_ship_and_catches_no_enemy(string fightId)
     {
-        var arena = GameDataFiles.Arena(DebrisField);
+        var planet = GameDataFiles.Arena(PlanetArena).Planet!;
+        var sides = Enumerable.Range(0, 4).Select(quarter => planet.Shape.Center + (Vec2.FromAngle(quarter * Math.PI / 2) * (planet.Radius + BesideAWreck)));
+
+        Assert.All(sides, side => Assert.All(Enum.GetValues<Difficulty>(), difficulty =>
+        {
+            var (fight, atARock) = FlownAtAStillShip(fightId, difficulty, side, PlanetArena);
+            Assert.Contains(fight.Damage.Entries, entry => entry.Source.Ship == RosterShip.Enemy);
+            Assert.InRange(atARock, 0, MaxSecondsAtARock);
+        }));
+    }
+
+    /// <summary>The fight in the arena after a while, with a ship that does nothing at the spot, and the longest time an enemy lay against a rock without a break and without getting along.</summary>
+    private static (Fight Fight, double SecondsAtARock) FlownAtAStillShip(string fightId, Difficulty difficulty, Vec2 spot, string arenaId = DebrisField)
+    {
+        var arena = GameDataFiles.Arena(arenaId);
         var ship = GameDataFiles.Ship() with { HullPoints = 10_000 };
         var plan = GameDataFiles.Fights().Find(fightId);
         var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!, loose: arena.LoosePieces);
