@@ -18,7 +18,7 @@ public enum HitTarget
     /// <summary>A target's spinning branch, thrown or held (<see cref="BranchScreen"/>), which takes no damage.</summary>
     Branch,
 
-    /// <summary>An asteroid or a piece of debris (<see cref="ArenaLayout.Obstacles"/>).</summary>
+    /// <summary>An asteroid or a piece of debris, fixed or loose (<see cref="ArenaLayout.Cover"/>).</summary>
     Asteroid,
     Wall,
 }

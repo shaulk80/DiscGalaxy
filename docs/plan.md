@@ -46,7 +46,7 @@ Tasks (one pull request each; decisions from 0066, hand tests in `docs/manual/M1
 1. Zoom (#32, 0066; done 2026-12-27): mouse wheel, 1x (today's view, the default), 0.8x, 0.65x.
 2. A file per arena (0067; done 2026-12-28): `game/data/arenas/`, the picker under Difficulty, the debris field (many small rocks, today's rules).
    - 2a. Debris variety (owner's wish from the hand test of task 2; 0068; done 2026-12-28): twelve kinds of rock, ice, wreckage and cargo, four big wrecks as cover.
-   - 2b. Loose debris (owner's wish, same test; details open): pieces below a size threshold in the arena's file move when bumped. Brings the many small bits of 8 to 15 px too, also close around the wrecks: fixed ones catch enemies (0068).
+   - 2b. Loose debris (owner's wish, same test; 0069; done 2026-12-30): pieces up to 26 px move when bumped, shot or caught in a blast, those up to 75 px are heavy and move slowly; 63 new bits of 8 to 15 px, most around the wrecks.
 3. Planet for the ship: gravity, impact, slingshot; flown against drones.
 4. Planet for enemies: pull, steering, goals and teleport spots off it.
 5. Star: heat, ship start in data, enemy starts drawn around the ship.

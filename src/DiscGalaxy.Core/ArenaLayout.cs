@@ -20,6 +20,7 @@ namespace DiscGalaxy.Core;
 /// <param name="DroneKnock">How the drones take a bump from the ship.</param>
 /// <param name="Pickups">The energy and repair pickups (<see cref="PickupField"/>); left out or null, the arena has none.</param>
 /// <param name="Debris">The pieces of debris (decision 0068), whose kinds are in game/data/debris.json; left out or null, the arena has none.</param>
+/// <param name="Loose">Which of that debris moves when it is bumped, and how (decision 0069); left out or null, all of it is fixed.</param>
 /// <param name="Portal">The exit portal (<see cref="PortalGate"/>); left out or null, the arena has none and a fight is left only by giving up.</param>
 public sealed record ArenaLayout(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
@@ -31,18 +32,38 @@ public sealed record ArenaLayout(
     [property: JsonPropertyName("droneKnock"), JsonRequired] DroneKnockParameters DroneKnock,
     [property: JsonPropertyName("pickups")] PickupRules? Pickups = null,
     [property: JsonPropertyName("portal")] PortalRules? Portal = null,
-    [property: JsonPropertyName("debris")] IReadOnlyList<DebrisPlacement>? Debris = null)
+    [property: JsonPropertyName("debris")] IReadOnlyList<DebrisPlacement>? Debris = null,
+    [property: JsonPropertyName("loose")] LooseRules? Loose = null)
 {
-    /// <summary>The pieces of <see cref="Debris"/>, put together with their kinds as the arena is read (<see cref="WithPieces"/>).</summary>
+    /// <summary>The fixed pieces of <see cref="Debris"/>, put together with their kinds as the arena is read (<see cref="WithPieces"/>).</summary>
     [JsonIgnore]
     public IReadOnlyList<DebrisPiece> Pieces { get; init; } = [];
 
+    /// <summary>The loose pieces of <see cref="Debris"/> as a fight starts with them (<see cref="Fight.Loose"/>).</summary>
+    [JsonIgnore]
+    public IReadOnlyList<LoosePiece> LoosePieces { get; init; } = [];
+
+    /// <summary>The loose pieces where they are in the step the fight is in, which the fight puts in; before it, where they start.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<LoosePiece> Adrift
+    {
+        get;
+        init
+        {
+            field = value;
+            HeavyCircles = [.. value.Where(piece => piece.IsHeavy).SelectMany(piece => Enumerable.Range(0, piece.CircleCount).Select(piece.CircleAt))];
+        }
+    } = [];
+
+    /// <summary>The circles of the heavy ones among <see cref="Adrift"/>, kept because every enemy asks for them many times a step.</summary>
+    private IReadOnlyList<Circle> HeavyCircles { get; init; } = [];
+
     /// <summary>
-    /// Every circle that stops ships and shots: the asteroids, then the circles of the debris. The rules of the fight ask
-    /// for these and do not know one from the other.
+    /// Every circle that never gives way: the asteroids, then the circles of the fixed debris. Ships, drones and loose
+    /// debris are put back outside them.
     /// </summary>
     [JsonIgnore]
-    public IEnumerable<Circle> Obstacles
+    public IEnumerable<Circle> Fixed
     {
         get
         {
@@ -61,14 +82,34 @@ public sealed record ArenaLayout(
         }
     }
 
-    /// <summary>What enemies fly around: one circle per asteroid and per piece of debris (<see cref="DebrisPiece.Around"/>).</summary>
+    /// <summary>
+    /// Every circle that is in the way: the fixed ones, then the heavy loose debris as it lies now. Enemies, their branches
+    /// and mines and the start of a fight ask for these and do not know one from the other; light debris does not count.
+    /// </summary>
     [JsonIgnore]
-    public IEnumerable<Circle> Detours => Asteroids.Select(asteroid => asteroid.Shape).Concat(Pieces.Select(piece => piece.Around));
+    public IEnumerable<Circle> Obstacles => Fixed.Concat(HeavyCircles);
+
+    /// <summary>Every circle that stops a shot: the obstacles, then the light loose debris as it lies now.</summary>
+    [JsonIgnore]
+    public IEnumerable<Circle> Cover => Obstacles.Concat(Adrift.Where(piece => !piece.IsHeavy).Select(piece => piece.Shape));
+
+    /// <summary>What enemies fly around: one circle per asteroid and per piece of debris that is fixed or heavy (<see cref="DebrisPiece.Around"/>).</summary>
+    [JsonIgnore]
+    public IEnumerable<Circle> Detours => Asteroids.Select(asteroid => asteroid.Shape)
+        .Concat(Pieces.Select(piece => piece.Around))
+        .Concat(Adrift.Where(piece => piece.IsHeavy).Select(piece => piece.Shape));
 
     /// <summary>The arena with its pieces of debris; one of an unknown kind is left out, which <see cref="Error"/> reports.</summary>
     internal ArenaLayout WithPieces(DebrisCatalog kinds)
     {
-        return this with { Pieces = [.. (Debris ?? []).Select(placement => placement?.Piece(kinds)).OfType<DebrisPiece>()] };
+        var pieces = (Debris ?? []).Select(placement => placement?.Piece(kinds)).OfType<DebrisPiece>().ToLookup(IsLoose);
+        IReadOnlyList<LoosePiece> loose = Loose is { } rules ? [.. pieces[true].Select((piece, index) => LoosePiece.Start(piece, index, rules))] : [];
+        return this with { Pieces = [.. pieces[false]], LoosePieces = loose, Adrift = loose };
+    }
+
+    private bool IsLoose(DebrisPiece piece)
+    {
+        return Loose is { } rules && rules.IsLoose(piece.Around.Radius);
     }
 
     /// <summary>The middle of something round, pushed straight out of the obstacles it would lie on; so what flies at one slides round it.</summary>
@@ -111,6 +152,7 @@ public sealed record ArenaLayout(
             ?? DataChecks.Positive("radius", Radius)
             ?? DataChecks.Fraction("bounce", Bounce)
             ?? AsteroidsError()
+            ?? Loose?.Error()
             ?? DataChecks.Entries("debris", Debris ?? [], (placement, name) => placement.Error(name, kinds, Radius));
     }
 

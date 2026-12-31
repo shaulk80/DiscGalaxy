@@ -256,6 +256,7 @@ public class HullCatalogTests
     [InlineData("\"weapon\": \"beam\"", "\"weapon\": null")]
     [InlineData("\"weapon\": \"beam\"", "\"weapon\": \" \"")]
     [InlineData("\"hullPoints\": 80", "\"hullPoints\": 0")]
+    [InlineData("\"hullPoints\": 80", "\"hullPoints\": 80, \"mass\": 0")]
     [InlineData("\"hullPoints\": 80,", "")]
     [InlineData("\"hullPoints\": 80,", "\"hullPoints\": 80, \"heavyWeapons\": 0,")]
     [InlineData("\"shield\": {", "\"shield\": null, \"unused\": {")]

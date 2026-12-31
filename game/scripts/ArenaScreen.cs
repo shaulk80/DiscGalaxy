@@ -116,6 +116,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             _nodes.Cloaks.Show(state);
             _nodes.Pause.Show(state, combinedFireFactor);
             _nodes.HullBars.Show(state);
+            _nodes.Field.Loose.Show(state.Loose);
 
             // The pause panel lies where these lines are.
             _nodes.Legend.Visible = !state.Paused;
@@ -280,7 +281,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         reloader.Reloaded += () =>
         {
             nodes.Combat.QueueRedraw();
-            nodes.Field.QueueRedraw();
+            nodes.Field.Redraw();
         };
     }
 

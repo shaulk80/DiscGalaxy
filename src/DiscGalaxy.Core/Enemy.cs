@@ -220,6 +220,11 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         return HullOverlap.Between(hull.Placed(ship.Position, ship.Heading), Outline);
     }
 
+    public HullContact? Contact(Circle piece)
+    {
+        return ArenaCollisions.CircleContact(Motion, Kind.HullShape, piece);
+    }
+
     /// <summary>True when the hull point lies in the front shield's part of the hull, seen from the center.</summary>
     private bool Shields(Vec2 hullPoint)
     {

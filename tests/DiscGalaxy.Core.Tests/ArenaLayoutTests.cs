@@ -25,8 +25,10 @@ public class ArenaLayoutTests
             { "x": 500, "y": -300, "radius": 80 },
             { "x": -900, "y": 100, "radius": 120 }
           ],
+          "loose": { "radius": 15, "mass": 0.2, "drag": 1, "maxSpeed": 600, "spin": 4, "hitPush": 8, "blastPush": 200, "branchPush": 0.5 },
           "debris": [
-            { "kind": "lump", "x": 600, "y": -900 },
+            { "kind": "lump", "x": -600, "y": 900, "angle": 90 },
+            { "kind": "lump", "x": 600, "y": -900, "scale": 1.6 },
             { "kind": "beam", "x": 100, "y": 1100, "angle": 90, "scale": 2 }
           ],
           "drones": [
@@ -79,10 +81,51 @@ public class ArenaLayoutTests
         var arena = Parsed(ValidJson);
 
         Assert.Equal(["lump", "beam"], arena.Pieces.Select(piece => piece.Kind.Id));
-        Circle[] expected = [new(new Vec2(500, -300), 80), new(new Vec2(-900, 100), 120), new(new Vec2(600, -900), 10), new(new Vec2(100, 1060), 20), new(new Vec2(100, 1140), 20)];
+        Circle[] expected = [new(new Vec2(500, -300), 80), new(new Vec2(-900, 100), 120), new(new Vec2(600, -900), 16), new(new Vec2(100, 1060), 20), new(new Vec2(100, 1140), 20)];
         Assert.All(arena.Obstacles.Zip(expected), pair => AssertClose(pair.Second, pair.First));
         Assert.Equal(expected.Length, arena.Obstacles.Count());
-        Assert.Equal([80, 120, 10, 60], arena.Detours.Select(circle => circle.Radius));
+        Assert.Equal([80, 120, 16, 60], arena.Detours.Select(circle => circle.Radius));
+    }
+
+    /// <summary>The lump at (-600, 900) is within the loose radius of 15: it is no obstacle, but it stops shots once the fight puts it in.</summary>
+    [Fact]
+    public void Small_debris_is_loose_and_no_obstacle()
+    {
+        var arena = Parsed(ValidJson);
+
+        var piece = Assert.Single(arena.LoosePieces);
+        Assert.Equal(new Circle(new Vec2(-600, 900), 10), piece.Shape);
+        Assert.Equal(Math.PI / 2, piece.Heading, 6);
+        Assert.Equal(Vec2.Zero, piece.Velocity);
+        Assert.DoesNotContain(piece.Shape, arena.Obstacles);
+        Assert.Contains(piece.Shape, (arena with { Adrift = arena.LoosePieces }).Cover);
+    }
+
+    /// <summary>With heavy pieces up to 20 the lump of radius 16 is loose too, and still an obstacle, where it lies now; the beam of 60 stays fixed.</summary>
+    [Fact]
+    public void Heavy_debris_is_loose_and_an_obstacle()
+    {
+        var arena = Parsed(ValidJson.Replace("\"blastPush\": 200", "\"blastPush\": 200, \"heavy\": { \"radius\": 20, \"mass\": 4 }"));
+
+        Assert.Equal([false, true], arena.LoosePieces.Select(piece => piece.IsHeavy));
+        var heavy = arena.LoosePieces[1];
+        Assert.Contains(heavy.Shape, arena.Obstacles);
+        Assert.Contains(heavy.Shape, arena.Detours);
+        Assert.DoesNotContain(heavy.Shape, arena.Fixed);
+        var moved = heavy with { Position = new Vec2(-600, -900) };
+        Assert.Equal([moved.Shape], (arena with { Adrift = [moved] }).Obstacles.Except(arena.Fixed));
+        Assert.Equal(["beam"], arena.Pieces.Select(piece => piece.Kind.Id));
+    }
+
+    [Theory]
+    [InlineData("\"loose\": {", "\"unused\": {")]
+    [InlineData("\"loose\": {", "\"loose\": null, \"unused\": {")]
+    public void An_arena_without_loose_rules_has_only_fixed_debris(string validText, string otherText)
+    {
+        var arena = Parsed(ValidJson.Replace(validText, otherText));
+
+        Assert.Empty(arena.LoosePieces);
+        Assert.Equal(3, arena.Pieces.Count);
     }
 
     private static void AssertClose(Circle expected, Circle actual)
@@ -169,7 +212,7 @@ public class ArenaLayoutTests
     [InlineData("\"x\": 500, ", "")]
     [InlineData("\"x\": 500", "\"x\": 1950")]
     [InlineData("\"x\": 500, \"y\": -300", "\"x\": 50, \"y\": 0")]
-    [InlineData("{ \"kind\": \"lump\", \"x\": 600, \"y\": -900 }", "null")]
+    [InlineData("{ \"kind\": \"lump\", \"x\": 600, \"y\": -900, \"scale\": 1.6 }", "null")]
     [InlineData("\"kind\": \"lump\"", "\"kind\": \"couch\"")]
     [InlineData("\"kind\": \"lump\"", "\"kind\": null")]
     [InlineData("\"kind\": \"lump\", ", "")]
@@ -179,6 +222,18 @@ public class ArenaLayoutTests
     [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 300, \"y\": 280")]
     [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 700, \"y\": 580")]
     [InlineData("\"x\": 100, \"y\": 1100", "\"x\": 0, \"y\": 1480")]
+    [InlineData("\"radius\": 15, \"mass\"", "\"radius\": 0, \"mass\"")]
+    [InlineData("\"mass\": 0.2", "\"mass\": 0")]
+    [InlineData("\"drag\": 1,", "\"drag\": 0,")]
+    [InlineData("\"maxSpeed\": 600", "\"maxSpeed\": 0")]
+    [InlineData("\"spin\": 4", "\"spin\": -1")]
+    [InlineData("\"hitPush\": 8, ", "")]
+    [InlineData("\"hitPush\": 8", "\"hitPush\": -8")]
+    [InlineData("\"blastPush\": 200", "\"blastPush\": -1")]
+    [InlineData("\"branchPush\": 0.5", "\"branchPush\": 1.5")]
+    [InlineData("\"blastPush\": 200", "\"blastPush\": 200, \"heavy\": { \"radius\": 15, \"mass\": 4 }")]
+    [InlineData("\"blastPush\": 200", "\"blastPush\": 200, \"heavy\": { \"radius\": 20, \"mass\": 0 }")]
+    [InlineData("\"blastPush\": 200", "\"blastPush\": 200, \"heavy\": { \"radius\": 20 }")]
     [InlineData("\"droneKnock\": {", "\"unused\": {")]
     [InlineData("\"droneKnock\": {", "\"droneKnock\": null, \"unused\": {")]
     [InlineData("\"mass\": 0.5", "\"mass\": 0")]

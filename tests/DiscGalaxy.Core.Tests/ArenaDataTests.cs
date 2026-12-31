@@ -17,6 +17,9 @@ public class ArenaDataTests
     /// <summary>Nearer to a rock than this, in pixels, a hull lies against it.</summary>
     private const double Touch = 2;
 
+    /// <summary>An enemy that gets this far, in pixels, while it touches a rock is not caught: it slides along it or pushes a heavy piece away.</summary>
+    private const double GetsAlong = 30;
+
     /// <summary>Debris larger than this is a big wreck, a ship can hide behind it.</summary>
     private const double WreckRadius = 100;
 
@@ -80,6 +83,51 @@ public class ArenaDataTests
             other => Assert.True(Gap(entry.Item, other) > widest, $"{entry.Item} and {other} are too near to each other.")));
     }
 
+    /// <summary>Loose debris moves only when something bumps it, so none may lie on fixed debris, the ship or another piece at the start; nor on a drone's lane, a pickup or the portal.</summary>
+    [Fact]
+    public void Loose_debris_starts_clear_of_everything()
+    {
+        var arena = GameDataFiles.Arena(DebrisField);
+        var pieces = arena.LoosePieces.Select(CirclesOf).ToList();
+        var spots = arena.Pickups!.Spots.Select(spot => new Circle(new Vec2(spot.X, spot.Y), arena.Pickups.Radius))
+            .Append(new Circle(new Vec2(arena.Portal!.X, arena.Portal.Y), arena.Portal.Radius))
+            .Append(new Circle(Vec2.Zero, GameDataFiles.Hulls().Hulls.Max(hull => hull.HullShape.Reach)));
+        List<Circle> still = [.. arena.Fixed, .. spots];
+
+        Assert.NotEmpty(pieces);
+        Assert.All(pieces.Index(), entry => Assert.All(entry.Item, circle => Assert.All(
+            still.Concat(pieces.Skip(entry.Index + 1).SelectMany(other => other)),
+            other => Assert.True(Gap(circle, other) > 0, $"{circle} lies on {other}."))));
+        Assert.All(pieces.SelectMany(circles => circles), circle => Assert.All(arena.Drones, drone => Assert.True((drone.Lane.NearestPoint(circle.Center) - circle.Center).Length > drone.Radius + circle.Radius, $"{circle} lies on the lane of {drone}.")));
+    }
+
+    /// <summary>
+    /// A ship that thrusts against the last circle of a long heavy piece, from rest, swings it round within two seconds
+    /// (it hardly did in the hand test of 2026-12-30); against its middle one it pushes it straight ahead.
+    /// </summary>
+    [Theory]
+    [InlineData("debris-shard", 5, 30, 180)]
+    [InlineData("debris-container", 2, 30, 180)]
+    [InlineData("debris-tank", 2, 30, 180)]
+    [InlineData("debris-container", 1, 0, 1)]
+    [InlineData("debris-tank", 1, 0, 1)]
+    public void Thrust_turns_a_long_heavy_piece_by_where_it_is_pushed(string kindId, int circle, double leastDegrees, double mostDegrees)
+    {
+        var ship = GameDataFiles.Ship();
+        var field = GameDataFiles.Arena(DebrisField);
+        var piece = field.LoosePieces.First(loose => loose.IsLong && loose.Kind.Id == kindId) with { Position = Vec2.Zero, Heading = Math.PI / 2 };
+        var pushed = piece.CircleAt(circle);
+        var fight = Fight.Start(ship, [], [], loose: [piece]);
+        fight = fight with { Ship = fight.Ship with { Motion = new ShipState(pushed.Center - new Vec2(pushed.Radius + ship.HullShape.Reach + 1, 0), Vec2.Zero, 0) } };
+        for (var step = 0; step < 120; step++)
+        {
+            fight = fight.Step(ShipInput.None with { Thrust = 1 }, WeaponInput.None, ship, field with { Asteroids = [], Pieces = [] }, Step).Fight;
+        }
+
+        Assert.InRange((piece.Heading - fight.Loose[0].Heading) * 180 / Math.PI, leastDegrees, mostDegrees);
+        Assert.True(fight.Loose[0].Position.X > 0);
+    }
+
     /// <summary>The debris keeps no enemy from its attack, and none gets caught on it.</summary>
     [Theory]
     [MemberData(nameof(SingleEnemyFights))]
@@ -112,32 +160,47 @@ public class ArenaDataTests
         }));
     }
 
-    /// <summary>The fight in the debris field after a while, with a ship that does nothing at the spot, and the longest time an enemy lay against a rock without a break.</summary>
+    /// <summary>The fight in the debris field after a while, with a ship that does nothing at the spot, and the longest time an enemy lay against a rock without a break and without getting along.</summary>
     private static (Fight Fight, double SecondsAtARock) FlownAtAStillShip(string fightId, Difficulty difficulty, Vec2 spot)
     {
         var arena = GameDataFiles.Arena(DebrisField);
-        var grown = arena with
-        {
-            Pieces = [],
-            Asteroids = [.. arena.Obstacles.Select(rock => new Asteroid(rock.Center.X, rock.Center.Y, rock.Radius + Touch))],
-        };
         var ship = GameDataFiles.Ship() with { HullPoints = 10_000 };
         var plan = GameDataFiles.Fights().Find(fightId);
-        var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!);
+        var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!, loose: arena.LoosePieces);
         fight = fight with { Ship = fight.Ship with { Motion = fight.Ship.Motion with { Position = spot } } };
         var atARock = new double[fight.Targets.Count];
+        var since = fight.Targets.Select(target => target.Position).ToArray();
         var longest = 0.0;
         while (fight.Seconds < Seconds)
         {
             fight = fight.Step(ShipInput.None, WeaponInput.None, ship, arena, Step).Fight;
+            var grown = Grown(arena with { Adrift = fight.Loose });
             foreach (var (index, enemy) in fight.Targets.Cast<Enemy>().Index())
             {
-                atARock[index] = ArenaCollisions.IsClear(enemy.Motion, enemy.Kind.HullShape, grown) ? 0 : atARock[index] + Step;
+                var isFree = ArenaCollisions.IsClear(enemy.Motion, enemy.Kind.HullShape, grown) || (enemy.Position - since[index]).Length > GetsAlong;
+                atARock[index] = isFree ? 0 : atARock[index] + Step;
+                since[index] = isFree ? enemy.Position : since[index];
                 longest = Math.Max(longest, atARock[index]);
             }
         }
 
         return (fight, longest);
+    }
+
+    private static List<Circle> CirclesOf(LoosePiece piece)
+    {
+        return [.. Enumerable.Range(0, piece.CircleCount).Select(piece.CircleAt)];
+    }
+
+    /// <summary>The arena with every obstacle a little larger, so a hull that lies against one overlaps it.</summary>
+    private static ArenaLayout Grown(ArenaLayout arena)
+    {
+        return arena with
+        {
+            Pieces = [],
+            Adrift = [],
+            Asteroids = [.. arena.Obstacles.Select(rock => new Asteroid(rock.Center.X, rock.Center.Y, rock.Radius + Touch))],
+        };
     }
 
     private static double Gap(Circle one, Circle other)

@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// What the arena does to a ship that flew into it: the hull is the ship's outline (<see cref="ShipParameters.Hull"/>),
-/// turned with the ship; where it overlaps an obstacle (<see cref="ArenaLayout.Obstacles"/>) or crosses the wall, the ship is put back against the
+/// turned with the ship; where it overlaps a fixed obstacle (<see cref="ArenaLayout.Fixed"/>) or crosses the wall, the ship is put back against the
 /// surface, and its speed into the surface bounces back by the arena's <see cref="ArenaLayout.Bounce"/> share.
 /// Speed along the surface is kept, so a glancing hit slides. Turning a wing into a rock pushes the ship off it.
 /// No damage (decision 0006). Practice drones bump the ship too (<see cref="TargetCollisions"/>).
@@ -30,7 +30,7 @@ public static class ArenaCollisions
         for (var pass = 0; pass < MaxPasses; pass++)
         {
             var before = state;
-            foreach (var obstacle in arena.Obstacles)
+            foreach (var obstacle in arena.Fixed)
             {
                 if (IsNear(state, reach, obstacle))
                 {

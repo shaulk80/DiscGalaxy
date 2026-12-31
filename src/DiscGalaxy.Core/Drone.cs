@@ -108,6 +108,11 @@ public readonly record struct Drone(DronePlacement Placement, Vec2 Position, dou
         return ArenaCollisions.CircleContact(ship, hull, Shape);
     }
 
+    public HullContact? Contact(Circle piece)
+    {
+        return LooseDebris.CircleContact(Shape, piece);
+    }
+
     ITarget ITarget.Knocked(Vec2 shift, Vec2 velocityChange)
     {
         return Knocked(shift, velocityChange);

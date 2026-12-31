@@ -123,7 +123,9 @@ public partial class StyleCheck : Node
     private async Task<bool> ArenaRuns(ArenaLayout arena)
     {
         var fight = await StartFight(TrainingFight, arena.Id);
-        var drawn = fight is null ? null : ArenaNodes.Find(fight.GetParent<ArenaScreen>()).Value?.Field.Layout;
+        var field = fight is null ? null : ArenaNodes.Find(fight.GetParent<ArenaScreen>()).Value?.Field;
+        var drawn = field?.Layout;
+        var loose = field?.Loose.Pieces.Count;
         await ZoomOut();
         await SaveShot(arena.Id);
         foreach (var (index, wreck) in arena.Pieces.Where(piece => piece.Around.Radius > ShotWreckRadius).Index())
@@ -131,7 +133,7 @@ public partial class StyleCheck : Node
             await SaveShipShot(fight, wreck.Position + new Vec2(0, wreck.Around.Radius + ShotWreckGap), $"{arena.Id}-wreck-{index + 1}");
         }
 
-        return CheckTools.Report(drawn?.Id == arena.Id && drawn.Asteroids.Count == arena.Asteroids.Count && drawn.Pieces.Count == arena.Pieces.Count, $"{arena.Id}: {drawn?.Id} drawn with {drawn?.Asteroids.Count} asteroids and {drawn?.Pieces.Count} pieces of debris.");
+        return CheckTools.Report(drawn?.Id == arena.Id && drawn.Asteroids.Count == arena.Asteroids.Count && drawn.Pieces.Count == arena.Pieces.Count && loose == arena.LoosePieces.Count, $"{arena.Id}: {drawn?.Id} drawn with {drawn?.Asteroids.Count} asteroids, {drawn?.Pieces.Count} pieces of fixed debris and {loose} of loose.");
     }
 
     /// <summary>Turns the wheel to the widest view, so a screenshot shows more of the arena.</summary>

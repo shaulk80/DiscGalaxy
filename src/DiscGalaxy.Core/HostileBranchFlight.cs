@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// the player's ship as it comes to its hull, or to the ring of its raised shield (<see cref="ShipReach"/>), at most once
 /// on its way out and once on its way back. The raised shield takes the hit as it takes a round, and the branch flies
 /// on. While Reflect runs the ship takes nothing, and a branch on its way out is sent home from the ring. A branch whose
-/// thrower is broken is gone. It passes over the targets.
+/// thrower is broken is gone. It passes over the targets, and sweeps light loose debris aside (<see cref="LooseDebris.Swept"/>).
 /// </summary>
 public static class HostileBranchFlight
 {
@@ -20,6 +20,7 @@ public static class HostileBranchFlight
         var shipHits = new List<ShipHit>();
         var bounces = new List<ShotHit>();
         var reflections = new List<RoundReflected>();
+        var sweeps = new List<BranchSweep>();
         foreach (var thrown in branches)
         {
             if (HostileFire.ShooterOf(thrown.Shooter, targets) is not { IsBroken: false } thrower)
@@ -39,6 +40,7 @@ public static class HostileBranchFlight
             }
 
             var branch = move.Branch;
+            sweeps.Add(new BranchSweep(branch.Shape, (branch.Position - thrown.Position) * (1 / deltaSeconds)));
             // A step moves it by far less than its width, so where it ends the step is enough to tell.
             var point = ShipReach.Blast(struck, new Blast(branch.Position, branch.Thrower.Radius), hull, parameters.Shield, reflecting);
             var hits = point is not null && !branch.Struck && !branch.Touching;
@@ -59,7 +61,7 @@ public static class HostileBranchFlight
             shipHits.Add(hit.Hit);
         }
 
-        return new HostileBranchesResolved(struck, flying, shipHits, bounces, reflections);
+        return new HostileBranchesResolved(struck, flying, shipHits, bounces, reflections, sweeps);
     }
 
     /// <summary>True while the target's branch is out.</summary>
