@@ -223,6 +223,40 @@ public class ShipMotionTests
         Assert.Equal(expectedSpeed, next.Velocity.Length, precision: 6);
     }
 
+    /// <summary>A pull of 40 down the screen adds to the push of the engine; the brake, stronger than the pull, holds the ship still.</summary>
+    [Theory]
+    [InlineData(0.0, 0.0, 0.0, 40.0)]
+    [InlineData(1.0, 0.0, 100.0, 40.0)]
+    [InlineData(0.0, 1.0, 0.0, 0.0)]
+    public void Gravity_adds_to_the_engines(double thrust, double brake, double expectedX, double expectedY)
+    {
+        var next = ShipMotion.Step(AtRest, ShipInput.None with { Thrust = thrust, Brake = brake }, false, NoDrag, 1, pull: new Pull(new Vec2(0, 40), 0, 50));
+
+        Assert.Equal(expectedX, next.Velocity.X, precision: 6);
+        Assert.Equal(expectedY, next.Velocity.Y, precision: 6);
+    }
+
+    /// <summary>
+    /// At full thrust and at the speed limit of 200 or above it, for half a second: a pull of 40 along the way raises the limit by 20.
+    /// The boost of an earlier dive fades by 50 per second, speed above it by 100 per second. An enemy has no afterburner and keeps its limit.
+    /// </summary>
+    [Theory]
+    [InlineData(200, 0, 40, true, 220)]
+    [InlineData(220, 20, 40, true, 240)]
+    [InlineData(280, 80, 0, true, 255)]
+    [InlineData(280, 80, -20, true, 255)]
+    [InlineData(280, 0, 0, true, 230)]
+    [InlineData(200, 0, 40, false, 200)]
+    public void A_dive_takes_the_ship_past_its_speed_limit(double speed, double boost, double pull, bool hasAfterburner, double expectedSpeed)
+    {
+        var flight = hasAfterburner ? NoDrag : NoDrag with { Afterburner = null };
+        var diving = new ShipState(Vec2.Zero, new Vec2(speed, 0), 0) { Boost = boost };
+
+        var next = ShipMotion.Step(diving, ShipInput.None with { Thrust = 1 }, false, flight, 0.5, pull: new Pull(new Vec2(pull, 0), 0, 50));
+
+        Assert.Equal(expectedSpeed, next.Velocity.X, precision: 6);
+    }
+
     [Fact]
     public void Position_follows_the_velocity()
     {

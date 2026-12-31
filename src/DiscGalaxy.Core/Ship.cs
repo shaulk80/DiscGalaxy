@@ -4,8 +4,8 @@ namespace DiscGalaxy.Core;
 /// The player's ship for one step: its motion, its shared energy bar, its afterburner, shield, dash and signature
 /// system, and the hull points it has left. <see cref="Step"/> pays the afterburner, the shield, a dash and a start
 /// of the signature system from the bar, recharges the bar (as fast as the signature system lets it, and not at all while the shield is up), moves the ship
-/// (a dash or a start of Ram, at the aim point, kicks it first, and it keeps its speed while either runs), then bounces it off the
-/// arena's wall and asteroids. <see cref="Struck"/> takes a hit.
+/// (a dash or a start of Ram, at the aim point, kicks it first, and it keeps its speed while either runs; a planet's gravity pulls it), then bounces it off the
+/// arena's wall and obstacles, where an impact on the planet hurts it (<see cref="PlanetLanding"/>). <see cref="Struck"/> takes a hit.
 /// </summary>
 public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSystem Afterburner, Shield Shield, double Hull, Dash Dash)
 {
@@ -24,6 +24,12 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
     /// <param name="aim">The mouse point in the world, where a start of Ram sends the ship; null sends it along the nose.</param>
     public Ship Step(ShipInput input, ShipParameters parameters, ArenaLayout arena, double deltaSeconds, Vec2? aim = null)
     {
+        return PlanetLanding.Resolve(Flown(input, parameters, arena, deltaSeconds, aim), parameters, arena).Ship;
+    }
+
+    /// <summary>The ship after its step but for the bounces: it may overlap the wall or an obstacle (<see cref="PlanetLanding.Resolve"/>).</summary>
+    internal Ship Flown(ShipInput input, ShipParameters parameters, ArenaLayout arena, double deltaSeconds, Vec2? aim)
+    {
         var afterburner = Afterburner.Step(input.Afterburner, Energy, parameters.Afterburner.EnergyPerSecond, deltaSeconds);
         var shield = Shield.Step(input.Shield, afterburner.Energy, parameters.Shield, deltaSeconds);
         var dash = Dash.Step(input, shield.Energy, parameters.Dash, deltaSeconds);
@@ -32,8 +38,7 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
         var energy = signature.Energy.Recharge(recharge * deltaSeconds);
         var kicked = Kicked(dash, signature, parameters, aim);
         var ramming = signature.Signature.Ramming(parameters.Signature) is not null;
-        var flown = ShipMotion.Step(kicked, input, afterburner.System.On, parameters.Flight, deltaSeconds, dash.Dash.Active || ramming);
-        var motion = ArenaCollisions.Resolve(flown, parameters.HullShape, arena);
+        var motion = ShipMotion.Step(kicked, input, afterburner.System.On, parameters.Flight, deltaSeconds, dash.Dash.Active || ramming, arena.PullAt(kicked.Position));
         return new Ship(motion, energy, afterburner.System, shield.Shield, Hull, dash.Dash)
         {
             Signature = signature.Signature,

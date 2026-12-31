@@ -1,6 +1,6 @@
 namespace DiscGalaxy.Core;
 
-/// <summary>Where an obstacle (an asteroid, a circle of a piece of debris) may lie: wholly inside the arena and off its center, where the ship starts.</summary>
+/// <summary>Where an obstacle (an asteroid, the planet, a circle of a piece of debris) may lie: wholly inside the arena and off its center, where the ship starts.</summary>
 internal static class ObstaclePlacement
 {
     /// <param name="name">How error messages name the obstacle, such as "asteroids[2]".</param>

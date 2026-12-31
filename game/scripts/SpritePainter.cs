@@ -42,11 +42,23 @@ public sealed class SpritePainter : RichLineArtPainter
     {
         if (ArtSprites.Sprite(ArtSprites.RockId) is { } rock)
         {
-            RockSprite.Draw(canvas, outline, rock);
+            RockSprite.Draw(canvas, outline, rock, Colors.White);
             return;
         }
 
         base.DrawAsteroid(canvas, outline);
+    }
+
+    public override void DrawPlanet(CanvasItem canvas, Planet planet)
+    {
+        if (ArtSprites.Sprite(ArtSprites.RockId) is { } rock)
+        {
+            PlanetArt.DrawHaze(canvas, planet);
+            RockSprite.Draw(canvas, PlanetArt.Outline(planet), rock, ArtStore.Current.Planet.Tint.ToGodot());
+            return;
+        }
+
+        base.DrawPlanet(canvas, planet);
     }
 
     public override void DrawDebris(CanvasItem canvas, string kindId, Vector2[] outline)

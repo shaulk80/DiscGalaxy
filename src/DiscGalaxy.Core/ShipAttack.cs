@@ -1,8 +1,8 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// How a target hurt the player's ship (<see cref="DamageSource"/>). Bumps into targets, asteroids and the wall do no
-/// damage (decision 0006), so they have no attack.
+/// How a target, or the arena's planet, hurt the player's ship (<see cref="DamageSource"/>). Bumps into targets, asteroids
+/// and the wall do no damage (decision 0006), so they have no attack.
 /// </summary>
 public enum ShipAttack
 {
@@ -26,4 +26,7 @@ public enum ShipAttack
 
     /// <summary>A round of the ship's own that a thrower's branch sent back (<see cref="BranchScreen.Mirrored"/>).</summary>
     OwnRounds,
+
+    /// <summary>The ship's own flight into the planet (<see cref="PlanetLanding"/>).</summary>
+    Impact,
 }

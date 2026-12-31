@@ -39,6 +39,16 @@ public class ArenaLayoutTests
         }
         """;
 
+    private const string PlanetJson = """
+        "planet": {
+            "x": 900, "y": 900, "radius": 200,
+            "gravity": { "surface": 150, "reach": 1000, "fallDrag": 2, "boostFade": 40 },
+            "impact": { "freeSpeed": 120, "damagePerSpeed": 0.05 }
+          },
+        """;
+
+    private static readonly string WithPlanet = ValidJson.Replace("\"asteroids\": [", $"{PlanetJson}\n  \"asteroids\": [");
+
     /// <summary>The one arena of a folder with only this file.</summary>
     private static Result<ArenaCatalog> Parse(string json)
     {
@@ -115,6 +125,56 @@ public class ArenaLayoutTests
         var moved = heavy with { Position = new Vec2(-600, -900) };
         Assert.Equal([moved.Shape], (arena with { Adrift = [moved] }).Obstacles.Except(arena.Fixed));
         Assert.Equal(["beam"], arena.Pieces.Select(piece => piece.Kind.Id));
+    }
+
+    [Fact]
+    public void A_planet_is_an_obstacle_that_pulls()
+    {
+        var arena = Parsed(WithPlanet);
+
+        Assert.Equal(new Planet(900, 900, 200, new GravityParameters(150, 1000, 2, 40), new ImpactParameters(120, 0.05)), arena.Planet);
+        var shape = new Circle(new Vec2(900, 900), 200);
+        Assert.Contains(shape, arena.Fixed);
+        Assert.Contains(shape, arena.Obstacles);
+        Assert.Contains(shape, arena.Cover);
+        Assert.Contains(shape, arena.Detours);
+        Assert.Equal(new Pull(new Vec2(0, 150), 2, 40), arena.PullAt(new Vec2(900, 700)));
+    }
+
+    [Theory]
+    [InlineData("\"planet\": {", "\"unused\": {")]
+    [InlineData("\"planet\": {", "\"planet\": null, \"unused\": {")]
+    public void An_arena_without_a_planet_does_not_pull(string validText, string otherText)
+    {
+        var arena = Parsed(WithPlanet.Replace(validText, otherText));
+
+        Assert.Null(arena.Planet);
+        Assert.Equal(default, arena.PullAt(new Vec2(900, 700)));
+    }
+
+    [Theory]
+    [InlineData("\"y\": 900, \"radius\": 200", "\"y\": 900, \"radius\": 0", "'planet.radius'")]
+    [InlineData("\"x\": 900, \"y\": 900", "\"x\": 150, \"y\": 0", "'planet' must not cover the arena center")]
+    [InlineData("\"x\": 900, \"y\": 900", "\"x\": 1900, \"y\": 0", "'planet' must lie wholly inside the arena")]
+    [InlineData("\"x\": 900, \"y\": 900", "\"x\": 500, \"y\": 500", "must keep clear of the obstacle at (500, 500)")]
+    [InlineData("\"gravity\": {", "\"gravity\": null, \"unused\": {", "'planet.gravity' must be an object")]
+    [InlineData("\"surface\": 150", "\"surface\": 0", "'planet.gravity.surface'")]
+    [InlineData("\"reach\": 1000", "\"reach\": -1", "'planet.gravity.reach'")]
+    [InlineData("\"fallDrag\": 2", "\"fallDrag\": -1", "'planet.gravity.fallDrag'")]
+    [InlineData("\"boostFade\": 40", "\"boostFade\": 0", "'planet.gravity.boostFade'")]
+    [InlineData("\"impact\": {", "\"impact\": null, \"unused\": {", "'planet.impact' must be an object")]
+    [InlineData("\"freeSpeed\": 120", "\"freeSpeed\": -1", "'planet.impact.freeSpeed'")]
+    [InlineData("\"damagePerSpeed\": 0.05", "\"damagePerSpeed\": 0", "'planet.impact.damagePerSpeed'")]
+    public void A_bad_planet_is_refused_naming_the_value(string validText, string badText, string expected)
+    {
+        var json = WithPlanet.Replace(validText, badText);
+        Assert.NotEqual(WithPlanet, json);
+
+        var result = Parse(json);
+
+        Assert.False(result.IsSuccess);
+        Assert.StartsWith("Arena file test-field.json", result.Error);
+        Assert.Contains(expected, result.Error);
     }
 
     [Theory]

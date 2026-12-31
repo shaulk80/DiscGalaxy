@@ -66,6 +66,12 @@ public abstract class RichLineArtPainter : LineArtPainter
         RockArt.Draw(canvas, outline);
     }
 
+    public override void DrawPlanet(CanvasItem canvas, Planet planet)
+    {
+        PlanetArt.DrawHaze(canvas, planet);
+        RockArt.Draw(canvas, PlanetArt.Outline(planet));
+    }
+
     public override void DrawDebris(CanvasItem canvas, string kindId, Vector2[] outline)
     {
         RockArt.Draw(canvas, outline);

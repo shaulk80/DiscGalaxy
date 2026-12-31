@@ -6,7 +6,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws the arena from its data: the asteroids and the fixed debris, the loose debris through its own layer
+/// Draws the arena from its data: the planet, the asteroids and the fixed debris, the loose debris through its own layer
 /// (<see cref="LooseLayer"/>), which moves its pieces, and the wall around the center through another
 /// (<see cref="WallLayer"/>), which redraws every frame. The ship's bounces are Core rules.
 /// </summary>
@@ -66,6 +66,11 @@ public partial class ArenaField : Node2D
         if (_layout is null)
         {
             return;
+        }
+
+        if (_layout.Planet is not null)
+        {
+            _painter.DrawPlanet(this, _layout.Planet);
         }
 
         foreach (var outline in _outlines)
