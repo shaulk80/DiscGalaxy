@@ -377,6 +377,8 @@ try {
     Invoke-Godot 'pickup check' @('--headless', '--path', 'game', 'res://checks/PickupCheck.tscn')
     # Flies the ship into loose pieces of the debris field and shoots one: they move, on the screen as in the fight; light ones hardly slow the ship, heavy ones nearly stop it, and a container pushed at its end turns. A verger's branch sweeps one aside.
     Invoke-Godot 'loose debris check' @('--headless', '--path', 'game', 'res://checks/LooseDebrisCheck.tscn')
+    # Flies the ship at the planet: left alone it falls straight at it, a slow touch does nothing, a dive passes the speed limit and its impact takes hull points the result screen names.
+    Invoke-Godot 'planet check' @('--headless', '--path', 'game', 'res://checks/PlanetCheck.tscn')
     # Opens the exit portal early, charges the ship in it, moves it out (the charge resets), then lets it charge and jump: Fled.
     Invoke-Godot 'portal check' @('--headless', '--path', 'game', 'res://checks/PortalCheck.tscn')
     # Space pauses the fight: nothing moves with W and fire held, 2 and Alt+1 still work, Esc resumes without leaving.

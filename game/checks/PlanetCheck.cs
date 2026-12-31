@@ -1,0 +1,139 @@
+using System;
+using System.Threading.Tasks;
+using DiscGalaxy.Core;
+using Godot;
+
+namespace DiscGalaxy.Game.Checks;
+
+/// <summary>
+/// UI check of the planet (decision 0070), run headless by scripts/build.ps1: the training fight in the planet's arena, its
+/// drones taken out. Left alone, with Ctrl held and without, the ship falls straight at the planet though its nose points aside; it touches it slowly and takes nothing; with W held
+/// it dives past its speed limit, and the impact takes hull points that the result screen names. With
+/// "-- --shots=&lt;folder&gt;" it saves the screen on the way. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
+/// </summary>
+public partial class PlanetCheck : Node
+{
+    private const string ArenaScenePath = "res://scenes/Arena.tscn";
+
+    private const string TrainingFight = "training";
+
+    private const string PlanetArena = "planet";
+
+    private const int WarmupFrames = 10;
+
+    private const int FallFrames = 60;
+
+    /// <summary>Pixels the ship falls at least in <see cref="FallFrames"/>.</summary>
+    private const double LeastFall = 40;
+
+    /// <summary>The nose while the ship falls: down and to the right.</summary>
+    private const double FallHeading = Math.PI / 4;
+
+    /// <summary>Pixels the ship may leave its way straight down while it falls.</summary>
+    private const double MostAside = 2;
+
+    private const int TouchFrames = 60;
+
+    private const double TouchSpeed = 80;
+
+    /// <summary>The longest a dive takes to reach the planet.</summary>
+    private const int DiveFrames = 240;
+
+    private const double DiveHeight = 1000;
+
+    public override async void _Ready()
+    {
+        var screen = CheckTools.AddGameViewport(this);
+        var passed = await RunSteps(screen);
+        CheckTools.SetHeld(Key.Ctrl, false);
+        CheckTools.SetHeld(Key.W, false);
+        GD.Print(passed ? "Planet check passed." : "Planet check FAILED.");
+        GetTree().Quit(passed ? 0 : 1);
+    }
+
+    private async Task<bool> RunSteps(SubViewport screen)
+    {
+        var arena = GD.Load<PackedScene>(ArenaScenePath)?.Instantiate<ArenaScreen>();
+        var fight = arena?.GetNodeOrNull<FightNode>("Fight");
+        if (arena is null || fight is null)
+        {
+            return CheckTools.Report(false, $"{ArenaScenePath} did not load as an arena screen with a Fight node.");
+        }
+
+        arena.Setup(null, TrainingFight, arenaId: PlanetArena);
+        screen.AddChild(arena);
+        await CheckTools.WaitPhysicsFrames(this, WarmupFrames);
+        if (ArenaNodes.Find(arena).Value?.Field.Layout?.Planet is not { } planet || fight.State is null)
+        {
+            return CheckTools.Report(false, $"The arena '{PlanetArena}' draws no planet.");
+        }
+
+        fight.Change(started => started with { Targets = [] });
+        var passed = await FallsStraight(fight, planet, screen, drifts: true);
+        passed &= await FallsStraight(fight, planet, screen, drifts: false);
+        passed &= await TouchesSlowly(fight, planet, screen);
+        passed &= await DivesInto(fight, planet, screen);
+        return passed;
+    }
+
+    private async Task<bool> FallsStraight(FightNode fight, Planet planet, SubViewport screen, bool drifts)
+    {
+        PlaceAbove(fight, planet, DiveHeight / 2, 0);
+        fight.Place(fight.Current.Motion with { Heading = FallHeading });
+        var before = Height(fight, planet);
+        CheckTools.SetHeld(Key.Ctrl, drifts);
+        await CheckTools.WaitPhysicsFrames(this, FallFrames);
+        CheckTools.SetHeld(Key.Ctrl, false);
+        await Shoot(screen, drifts ? "planet-fall-drift" : "planet-fall");
+        var fell = before - Height(fight, planet);
+        var aside = Math.Abs(fight.Current.Motion.Position.X - planet.X);
+        return CheckTools.Report(fell >= LeastFall && aside <= MostAside, $"{(drifts ? "Drifting" : "With flight assist on")}, the ship fell {fell:0} px toward the planet and {aside:0.0} px aside.");
+    }
+
+    private async Task<bool> TouchesSlowly(FightNode fight, Planet planet, SubViewport screen)
+    {
+        PlaceAbove(fight, planet, TouchSpeed, TouchSpeed);
+        var before = fight.Current.Hull;
+        await CheckTools.WaitPhysicsFrames(this, TouchFrames);
+        await Shoot(screen, "planet-touch");
+        var isUnhurt = fight.Current.Hull >= before && fight.State!.Damage.Entries.Count == 0;
+        return CheckTools.Report(isUnhurt && Height(fight, planet) < TouchSpeed, $"A slow touch, {Height(fight, planet):0} px above the surface: hull {fight.Current.Hull:0} of {before:0}.");
+    }
+
+    private async Task<bool> DivesInto(FightNode fight, Planet planet, SubViewport screen)
+    {
+        var limit = fight.MaxSpeed ?? 0;
+        PlaceAbove(fight, planet, DiveHeight, limit);
+        var before = fight.Current.Hull;
+        var fastest = 0.0;
+        CheckTools.SetHeld(Key.W, true);
+        var hit = await CheckTools.WaitUntil(this, fight, DiveFrames, () =>
+        {
+            fastest = Math.Max(fastest, fight.Current.Motion.Velocity.Length);
+            return fight.Current.Hull < before;
+        });
+        CheckTools.SetHeld(Key.W, false);
+        await Shoot(screen, "planet-impact");
+        var isNamed = fight.State!.Damage.Entries is [{ } entry] && entry.Source == DamageSource.PlanetImpact && ScreenTexts.SourceName(entry.Source) == "Planet, impact";
+        return CheckTools.Report(hit && isNamed && fastest > limit, $"A dive reached {fastest:0} px/s of {limit:0}; the impact left {fight.Current.Hull:0} of {before:0} hull points and is {(isNamed ? "named" : "not named")}.");
+    }
+
+    /// <summary>Puts the ship above the planet on the screen, its nose at it, that far from its surface and flying at it with that speed.</summary>
+    private static void PlaceAbove(FightNode fight, Planet planet, double height, double speed)
+    {
+        var down = new Vec2(0, 1);
+        fight.Place(new ShipState(planet.Shape.Center - (down * (planet.Radius + height)), down * speed, down.Angle));
+    }
+
+    /// <summary>Pixels from the surface to the ship's center.</summary>
+    private static double Height(FightNode fight, Planet planet)
+    {
+        return (fight.Current.Motion.Position - planet.Shape.Center).Length - planet.Radius;
+    }
+
+    private async Task Shoot(SubViewport screen, string name)
+    {
+        await CheckTools.WaitFrames(this, 1);
+        CheckTools.SaveShot(screen, name);
+    }
+}
