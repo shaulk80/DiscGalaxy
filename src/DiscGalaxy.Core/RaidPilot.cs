@@ -52,7 +52,7 @@ public static class RaidPilot
     /// </summary>
     internal static ShipInput Rush(Enemy enemy, double clearance, Surroundings around, double deltaSeconds)
     {
-        var way = EnemyPilot.Way(enemy, ToMeeting(enemy, around.Ship), EnemyPilot.Obstacles(enemy, around), clearance, 0, around);
+        var way = EnemyPilot.Way(enemy, ToMeeting(enemy, around.Ship), EnemyPilot.AttackObstacles(enemy, around), clearance, 0, around, leads: true);
         return EnemyPilot.Turned(enemy, way, deltaSeconds) with { Thrust = 1 };
     }
 

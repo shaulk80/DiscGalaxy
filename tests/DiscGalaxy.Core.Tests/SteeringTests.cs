@@ -69,4 +69,57 @@ public class SteeringTests
         Assert.Equal(expectedY, push.Y, 9);
         Assert.Equal(0, push.X, 9);
     }
+
+    /// <summary>
+    /// A planet of radius 100 at (300, 0), from the origin with room for 150: a goal behind it is flown at past the planet, on the side
+    /// where it is nearer; one in sight, or in front of the planet, is flown at straight.
+    /// </summary>
+    [Theory]
+    [InlineData(600, 100, 1)]
+    [InlineData(600, -100, -1)]
+    [InlineData(600, 400, 0)]
+    [InlineData(180, 0, 0)]
+    public void The_way_leads_round_a_planet_in_between(double goalX, double goalY, int side)
+    {
+        var goal = new Vec2(goalX, goalY);
+        var straight = goal * (1 / goal.Length);
+
+        var way = Steering.Round(Vec2.Zero, straight, goal.Length, new Circle(new Vec2(300, 0), 100), 150, Vec2.Zero);
+
+        // The line that passes 160 px from the middle: the room and the margin.
+        Assert.Equal(side == 0 ? straight.Angle : side * Math.Asin(160.0 / 300), way.Angle, precision: 6);
+        Assert.Equal(1, way.Length, precision: 6);
+    }
+
+    /// <summary>With the goal straight behind the planet both sides are as good, so the enemy keeps to the one it flies on, and does not swing between them.</summary>
+    [Theory]
+    [InlineData(50, 5, 1)]
+    [InlineData(-50, 5, -1)]
+    [InlineData(-50, -5, -1)]
+    public void The_flight_so_far_decides_the_side_of_a_goal_straight_behind(double speedY, double goalY, int side)
+    {
+        var goal = new Vec2(600, goalY);
+
+        var way = Steering.Round(Vec2.Zero, goal * (1 / goal.Length), goal.Length, new Circle(new Vec2(300, 0), 100), 150, new Vec2(100, speedY));
+
+        Assert.Equal(side, Math.Sign(way.Y));
+    }
+
+    /// <summary>Nearer to the planet's middle than its room of 150, a way down becomes a slight climb, or on an attack no steeper than its aim; a way up, or one farther off, stays as it is.</summary>
+    [Theory]
+    [InlineData(-110, 0, null, 0.2)]
+    [InlineData(-110, 1, null, 0.2)]
+    [InlineData(-110, 1, 0.5, 0.2)]
+    [InlineData(-110, 1, 0.0, 0)]
+    [InlineData(-110, 1, -0.6, -0.6)]
+    [InlineData(-110, -1, 0.5, 1)]
+    [InlineData(-200, 1, null, -1)]
+    public void Only_a_low_aim_leads_down_when_the_planet_is_too_near(double y, double wayY, double? aimClimb, double expectedClimb)
+    {
+        Vec2? aim = aimClimb is { } climb ? new Vec2(Math.Sqrt(1 - (climb * climb)), -climb) : null;
+        var way = Steering.Level(new Vec2(0, y), new Vec2(1, wayY), aim, Vec2.Zero, 150);
+
+        Assert.Equal(expectedClimb, -way.Y, precision: 6);
+        Assert.Equal(1, way.X, precision: 6);
+    }
 }
