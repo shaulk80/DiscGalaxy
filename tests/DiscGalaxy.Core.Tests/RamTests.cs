@@ -131,7 +131,7 @@ public class RamTests
         var resolved = Core.Ramming.Resolve(Ramming, Rammer, targets);
 
         var hit = Assert.Single(resolved.Hits);
-        Assert.Equal(new RamHit(new Vec2(9, 0), 0, shielded, false, 30), hit);
+        Assert.Equal(new BodyHit(new Vec2(9, 0), 0, shielded, false, 30), hit);
         Assert.Equal(hull, resolved.Targets[0].Hull, 9);
         Assert.False(resolved.Ship.Signature.IsRunning);
     }
@@ -146,7 +146,7 @@ public class RamTests
         var fighterAt = new Vec2(0, 60);
         var fight = Fight.Start(Rammer, [TestWeapons.Cannon, TestWeapons.Cannon], [TestEnemies.At(fighterAt, -Math.PI / 2)]);
         var cues = new List<CueKind>();
-        var rams = new List<RamHit>();
+        var rams = new List<BodyHit>();
         for (var frame = 0; frame < 10; frame++)
         {
             var step = fight.Step(ShipInput.None with { Signature = frame == 0 }, new WeaponInput(false, fighterAt), Rammer, TestArenas.Open, 1.0 / 60);

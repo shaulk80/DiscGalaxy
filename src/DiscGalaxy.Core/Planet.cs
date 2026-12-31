@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// The planet of an arena (decision 0070), the "planet" object of an arena file (game/data/arenas): a large fixed obstacle
-/// that pulls the player's ship toward it and hurts it when it flies in fast (<see cref="PlanetLanding"/>). It stops shots and bounces
+/// that pulls the player's ship and the enemies toward it and hurts them when they fly in fast (<see cref="PlanetLanding"/>). It stops shots and bounces
 /// ships as an asteroid does; shots are not pulled.
 /// </summary>
 /// <param name="X">Center, pixels from the arena center, positive to the right (east).</param>

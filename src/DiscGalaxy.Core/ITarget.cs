@@ -90,6 +90,12 @@ public interface ITarget
     /// <param name="around">The player's ship after its own step, the other targets, the arena and the time.</param>
     ITarget Moved(Surroundings around, double deltaSeconds);
 
+    /// <summary>The same step with its impact on the planet, if the planet hurt it; a drone keeps to its lane and is never hurt.</summary>
+    TargetFlight Flown(Surroundings around, double deltaSeconds)
+    {
+        return new TargetFlight(Moved(around, deltaSeconds));
+    }
+
     /// <summary>One step of its gun, mortar, launcher or mine layer; a target without any, or a broken one, does not fire.</summary>
     /// <param name="ship">The player's ship after its step, its weapons and the bumps.</param>
     TargetShot Aimed(ShipState ship, double deltaSeconds);

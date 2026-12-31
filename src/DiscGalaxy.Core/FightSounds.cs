@@ -117,7 +117,7 @@ public static class FightSounds
 
     /// <summary>
     /// The sounds in the order the step reports what caused them: shots fired, the step's cues, the pickups taken,
-    /// blasts, hostile missiles and mines shot, hits on targets, the ram's hits, strikes, the rounds reflected, hits on the ship.
+    /// blasts, hostile missiles and mines shot, hits on targets, the ram's hits and the targets' impacts on the planet, strikes, the rounds reflected, hits on the ship.
     /// </summary>
     /// <param name="heavyRoundDamage">A target's round of this damage and up sounds as a heavy gun (<see cref="SoundCatalog.HeavyRoundDamage"/>).</param>
     public static IReadOnlyList<SoundCue> Of(FightStep step, double heavyRoundDamage)
@@ -143,7 +143,7 @@ public static class FightSounds
             }
         }
 
-        cues.AddRange(step.Rams.SelectMany(RamSounds));
+        cues.AddRange(step.Rams.Concat(step.Crashes).SelectMany(BodySounds));
         cues.AddRange(step.Strikers.Select(striker => new SoundCue(Strike, step.Fight.Targets[striker].Position)));
         cues.AddRange(step.Reflections.Select(reflection => new SoundCue(ReflectHit, reflection.Position)));
         cues.AddRange(step.ShipHits.SelectMany(ShipHitSounds));
@@ -240,8 +240,8 @@ public static class FightSounds
         return hit.Target == HitTarget.Shield ? ShieldHit : Hit;
     }
 
-    /// <summary>A ram on a shield sounds as a shot on it, on a hull as the ram's crunch; a break-up adds its own sound.</summary>
-    private static IEnumerable<SoundCue> RamSounds(RamHit hit)
+    /// <summary>A ram or an impact on a shield sounds as a shot on it, on a hull as the ram's crunch; a break-up adds its own sound.</summary>
+    private static IEnumerable<SoundCue> BodySounds(BodyHit hit)
     {
         yield return new SoundCue(hit.Shielded ? ShieldHit : RamHit, hit.Position);
         if (hit.BrokeTarget)

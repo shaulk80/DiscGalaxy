@@ -15,6 +15,7 @@
   "hullPoints": 160,
   "cost": 5,
   "mass": 4,
+  "gravityShare": 0.35,
   "flight": {
     "acceleration": 150,
     "brakeDeceleration": 200,
