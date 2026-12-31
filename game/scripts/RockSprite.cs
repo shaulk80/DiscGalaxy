@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws an asteroid with the rendered rock texture: its outline filled with rock, a part of the texture that follows
+/// Draws an asteroid, or a planet, with the rendered rock texture: its outline filled with rock, a part of the texture that follows
 /// from the asteroid's place (so each rock looks different, and the same every fight), shaded as a round body lit from
 /// the upper left (asteroids do not turn): brightest a little toward the light, darkening to its far edge, with a rim
 /// that catches the light on the lit side only. Nothing lies outside the outline.
@@ -30,17 +30,18 @@ public static class RockSprite
 
     private static readonly Color Rim = new(0.75f, 0.68f, 0.58f, 0.8f);
 
-    public static void Draw(CanvasItem canvas, Vector2[] outline, Texture2D rock)
+    /// <param name="tint">What the colors of the rock are multiplied by.</param>
+    public static void Draw(CanvasItem canvas, Vector2[] outline, Texture2D rock, Color tint)
     {
         var center = HullArt.Center(outline);
         var random = new Random(HashCode.Combine(Mathf.RoundToInt(center.X), Mathf.RoundToInt(center.Y)));
         var offset = new Vector2(random.NextSingle(), random.NextSingle());
         var radius = outline.Average(corner => (corner - center).Length());
-        var previous = RingPoint.Middle(center, offset, Shade(Vector2.Zero, 0));
+        var previous = RingPoint.Middle(center, offset, tint * Shade(Vector2.Zero, 0));
         var points = outline.Select(_ => previous).ToArray();
         foreach (var share in Rings)
         {
-            var ring = outline.Select(corner => RingPoint.On(center, corner, share, offset, Tile, Shade((corner - center) / radius, share))).ToArray();
+            var ring = outline.Select(corner => RingPoint.On(center, corner, share, offset, Tile, tint * Shade((corner - center) / radius, share))).ToArray();
             DrawBand(canvas, points, ring, rock);
             points = ring;
         }

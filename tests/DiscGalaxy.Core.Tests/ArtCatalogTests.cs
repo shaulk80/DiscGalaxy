@@ -70,10 +70,12 @@ public class ArtCatalogTests
 
     private const string Debris = """{ "shade": [0.7, 0.6, 0.5] }""";
 
+    private const string Planet = """{ "tint": [0.8, 1, 1.2], "haze": [0.3, 0.6, 1], "hazeWidth": 80, "hazeStrength": 0.4 }""";
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("debris.json", Debris), new DataFile("zoom.json", Zoom), new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("planet.json", Planet), new DataFile("debris.json", Debris), new DataFile("zoom.json", Zoom), new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -104,6 +106,10 @@ public class ArtCatalogTests
         Assert.Equal([1, 0.8], parsed.Value.Zoom.Levels);
         Assert.Equal(12, parsed.Value.Zoom.Rate);
         Assert.Equal([0.7, 0.6, 0.5], parsed.Value.Debris.Shade);
+        var planet = parsed.Value.Planet;
+        Assert.Equal([0.8, 1, 1.2], planet.Tint);
+        Assert.Equal([0.3, 0.6, 1], planet.Haze);
+        Assert.Equal(new PlanetLook(planet.Tint, planet.Haze, 80, 0.4), planet);
     }
 
     [Fact]
@@ -255,6 +261,16 @@ public class ArtCatalogTests
     public void A_bad_shade_of_the_debris_is_refused_naming_the_file_and_the_value()
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Zoom), new DataFile("debris.json", Changed(Debris, "[0.7, 0.6, 0.5]", "[0.7]"))], "debris.json", "'shade' must be a color");
+    }
+
+    [Theory]
+    [InlineData("[0.8, 1, 1.2]", "[0.8]", "'tint' must be a color")]
+    [InlineData("[0.3, 0.6, 1]", "null", "'haze' must be a color")]
+    [InlineData("\"hazeWidth\": 80", "\"hazeWidth\": 0", "'hazeWidth' must be a positive number")]
+    [InlineData("\"hazeStrength\": 0.4", "\"hazeStrength\": 4", "'hazeStrength' must be a number from 0 to 1")]
+    public void A_bad_value_of_the_planet_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Zoom), new DataFile("debris.json", Debris), new DataFile("planet.json", Changed(Planet, good, bad))], "planet.json", expected);
     }
 
     [Theory]
