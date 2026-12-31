@@ -192,9 +192,14 @@ public static class ScreenTexts
         return $"Killing blow: {SourceName(source)}";
     }
 
-    /// <summary>How the result screen names what hurt the ship: the target and its attack, such as "Pirate fighter, gun".</summary>
+    /// <summary>How the result screen names what hurt the ship: the target and its attack, such as "Pirate fighter, gun", or the planet.</summary>
     public static string SourceName(DamageSource source)
     {
+        if (source.Ship is not { } ship)
+        {
+            return "Planet, impact";
+        }
+
         var attack = source.Attack switch
         {
             ShipAttack.Strike => "discharge",
@@ -205,7 +210,7 @@ public static class ScreenTexts
             ShipAttack.OwnRounds => "your own rounds",
             _ => "gun",
         };
-        return $"{TargetName(source.Ship, source.Kind)}, {attack}";
+        return $"{TargetName(ship, source.Kind)}, {attack}";
     }
 
     public static string DamageAmount(double damage)

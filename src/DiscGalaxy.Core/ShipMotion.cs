@@ -4,6 +4,8 @@ namespace DiscGalaxy.Core;
 /// Flight model: turn, thrust along the heading, strafe sideways, brake against the velocity, speed limit.
 /// With flight assist on, the thin aether holds the ship (<see cref="FlightAssist"/>); drifting slips free of it,
 /// so the ship keeps its momentum. Brake works in both modes, because it is the pilot's own engines.
+/// The pull of a planet's gravity adds to the engines' push. What it adds is falling, not flying (<see cref="ShipState.Fall"/>): flight assist
+/// slows it evenly, wherever the nose points. A dive takes the ship past its speed limit, for a while (<see cref="ShipState.Boost"/>).
 /// The afterburner pushes harder along the nose and raises the speed limit; whether it burns is decided by
 /// <see cref="Ship.Step"/>, which pays for it. Enemies fly by the same rules with their own values and no afterburner. The dash (<see cref="Dash"/>) gives a sideways or forward <see cref="Kick"/>;
 /// while its burst runs, side grip pauses as it does while strafing, and the ship keeps the speed it has; Ram's
@@ -13,18 +15,41 @@ public static class ShipMotion
 {
     /// <param name="afterburning">The afterburner burns; it does nothing for a ship without one (<see cref="FlightParameters.Afterburner"/>).</param>
     /// <param name="dashing">A dash burst runs (<see cref="Dash.Active"/>).</param>
-    public static ShipState Step(ShipState state, ShipInput input, bool afterburning, FlightParameters parameters, double deltaSeconds, bool dashing = false)
+    /// <param name="pull">What gravity does where the ship is (<see cref="ArenaLayout.PullAt"/>).</param>
+    public static ShipState Step(ShipState state, ShipInput input, bool afterburning, FlightParameters parameters, double deltaSeconds, bool dashing = false, Pull pull = default)
     {
         afterburning = afterburning && parameters.Afterburner is not null;
         var heading = state.Heading + (Math.Clamp(input.Turn, -1, 1) * parameters.TurnRate * deltaSeconds);
-        var pushed = state.Velocity + (EnginePush(input, afterburning, parameters, heading) * deltaSeconds);
+        var pushed = state.Velocity + ((EnginePush(input, afterburning, parameters, heading) + pull.Acceleration) * deltaSeconds);
         var braked = Brake(pushed, Math.Clamp(input.Brake, 0, 1) * parameters.BrakeDeceleration * deltaSeconds);
         var strafing = Math.Clamp(input.Strafe, -1, 1) != 0 || dashing;
-        var assisted = input.Drift ? braked : FlightAssist.Apply(braked, heading, strafing, parameters, deltaSeconds);
-        var velocity = LimitSpeed(assisted, SpeedCap(state, afterburning, dashing, parameters, deltaSeconds));
+        var fall = StillIn(braked, StillIn(state.Velocity, state.Fall) + (pull.Acceleration * deltaSeconds));
+        var slowed = input.Drift ? fall : fall * Math.Exp(-pull.FallDrag * deltaSeconds);
+        var assisted = input.Drift ? braked : FlightAssist.Apply(braked - fall, heading, strafing, parameters, deltaSeconds) + slowed;
+        var boost = Boosted(state, pull, deltaSeconds);
+        var velocity = LimitSpeed(assisted, SpeedCap(state, afterburning, dashing, boost, parameters, deltaSeconds));
         var position = state.Position + (velocity * deltaSeconds);
 
-        return new ShipState(position, velocity, heading);
+        return new ShipState(position, velocity, heading)
+        {
+            Fall = slowed,
+            Boost = Math.Clamp(velocity.Length - parameters.MaxSpeed, 0, boost),
+        };
+    }
+
+    /// <summary>The fall as far as the velocity still holds it: the brake, a landing or a bump may have taken a part of it, or all.</summary>
+    private static Vec2 StillIn(Vec2 velocity, Vec2 fall)
+    {
+        var speed = fall.Length;
+        return speed > 0 ? fall * Math.Clamp(velocity.Dot(fall) / (speed * speed), 0, 1) : Vec2.Zero;
+    }
+
+    /// <summary>The boost of this step: it grows by the pull along the ship's way, in a dive, and fades otherwise.</summary>
+    private static double Boosted(ShipState state, Pull pull, double deltaSeconds)
+    {
+        var speed = state.Velocity.Length;
+        var gain = speed > 0 ? state.Velocity.Dot(pull.Acceleration) / speed : 0;
+        return Math.Max(0, state.Boost + ((gain > 0 ? gain : -pull.BoostFade) * deltaSeconds));
     }
 
     /// <summary>
@@ -94,9 +119,10 @@ public static class ShipMotion
     /// <summary>
     /// The speed limit of this step: the afterburner's or the normal one. Speed left above it from an earlier burn
     /// fades at the afterburner's slowdown rate instead of being cut at once; during a dash burst it does not fade.
+    /// The boost of a dive raises the limit.
     /// A ship without an afterburner is held to its normal limit.
     /// </summary>
-    private static double SpeedCap(ShipState state, bool afterburning, bool dashing, FlightParameters parameters, double deltaSeconds)
+    private static double SpeedCap(ShipState state, bool afterburning, bool dashing, double boost, FlightParameters parameters, double deltaSeconds)
     {
         if (parameters.Afterburner is not { } afterburner)
         {
@@ -106,7 +132,7 @@ public static class ShipMotion
         var limit = afterburning ? afterburner.MaxSpeed : parameters.MaxSpeed;
         var fadeRate = dashing ? 0 : afterburner.Slowdown;
         var fading = state.Velocity.Length - (fadeRate * deltaSeconds);
-        return Math.Max(limit, fading);
+        return Math.Max(limit + boost, fading);
     }
 
     private static Vec2 LimitSpeed(Vec2 velocity, double maxSpeed)

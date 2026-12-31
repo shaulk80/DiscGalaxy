@@ -1,0 +1,52 @@
+{
+  "id": "planet",
+  "name": "Planet",
+  "radius": 2500,
+  "bounce": 0.2,
+  "droneKnock": { "mass": 1, "recovery": 2 },
+  "planet": {
+    "x": 0, "y": 1200, "radius": 400,
+    "gravity": { "surface": 200, "reach": 1200, "fallDrag": 1, "boostFade": 30 },
+    "impact": { "freeSpeed": 175, "damagePerSpeed": 0.08 }
+  },
+  "pickups": {
+    "radius": 28,
+    "energy": { "amount": 50, "respawn": 20 },
+    "repair": { "amount": 25, "respawn": 35 },
+    "spots": [
+      { "kind": "energy", "x": 0, "y": 1720 },
+      { "kind": "energy", "x": -1100, "y": -900 },
+      { "kind": "repair", "x": 1500, "y": -300 },
+      { "kind": "repair", "x": -1500, "y": 400 }
+    ]
+  },
+  "portal": { "x": 0, "y": -1900, "radius": 70, "opensAfter": 30, "charge": 2, "hitResetsCharge": false },
+  "asteroids": [
+    { "x": 600, "y": -350, "radius": 90 },
+    { "x": -700, "y": 200, "radius": 120 },
+    { "x": -250, "y": -800, "radius": 70 },
+    { "x": 1300, "y": 300, "radius": 140 },
+    { "x": 1100, "y": -1100, "radius": 80 },
+    { "x": -1400, "y": -600, "radius": 110 },
+    { "x": 200, "y": -1600, "radius": 130 },
+    { "x": 1700, "y": -400, "radius": 60 },
+    { "x": -1900, "y": 300, "radius": 70 },
+    { "x": 2000, "y": 1000, "radius": 90 },
+    { "x": -1600, "y": -1500, "radius": 80 }
+  ],
+  "drones": [
+    { "x": 400, "y": 150, "radius": 32, "hull": 30 },
+    { "x": -350, "y": -350, "radius": 32, "hull": 30 },
+    { "x": -150, "y": 710, "radius": 32, "hull": 30 },
+    { "x": 620, "y": 800, "radius": 32, "hull": 30, "patrol": { "x": 0, "y": 700, "speed": 100 } },
+    { "x": -200, "y": -500, "radius": 32, "hull": 30, "patrol": { "x": 600, "y": 0, "speed": 140 } },
+    { "x": -900, "y": -200, "radius": 32, "hull": 30, "patrol": { "x": 0, "y": -600, "speed": 180 } },
+    { "x": 245, "y": 381, "radius": 32, "hull": 30 },
+    { "x": 212, "y": 439, "radius": 32, "hull": 30 },
+    { "x": 278, "y": 439, "radius": 32, "hull": 30 },
+    {
+      "x": -640, "y": 1050, "radius": 44, "hull": 60,
+      "gun": { "range": 600, "windUp": 1.0, "cooldown": 1.5, "damage": 15, "roundSpeed": 500 }
+    }
+  ]
+}

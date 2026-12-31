@@ -4,8 +4,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// One arena, a file of game/data/arenas (decisions 0004 and 0067; <see cref="ArenaCatalog"/>): a round field centered on the origin, where
-/// the ship starts, with a wall at its edge, asteroids and debris as obstacles, practice drones as targets, pickups and the exit portal. Wall and
-/// obstacles bounce the ship and do not damage it (<see cref="ArenaCollisions"/>); they also stop rounds
+/// the ship starts, with a wall at its edge, asteroids, debris and a planet as obstacles, practice drones as targets, pickups and the exit portal. Wall and
+/// obstacles bounce the ship and, but for the planet, do not damage it (<see cref="ArenaCollisions"/>); they also stop rounds
 /// (<see cref="RoundFlight"/>).
 /// </summary>
 /// <param name="Id">Its own id, such as "asteroid-field"; its file is named by it.</param>
@@ -22,6 +22,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Debris">The pieces of debris (decision 0068), whose kinds are in game/data/debris.json; left out or null, the arena has none.</param>
 /// <param name="Loose">Which of that debris moves when it is bumped, and how (decision 0069); left out or null, all of it is fixed.</param>
 /// <param name="Portal">The exit portal (<see cref="PortalGate"/>); left out or null, the arena has none and a fight is left only by giving up.</param>
+/// <param name="Planet">The planet (decision 0070), which pulls the ship and hurts it when it flies in fast; left out or null, the arena has none.</param>
 public sealed record ArenaLayout(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -33,7 +34,8 @@ public sealed record ArenaLayout(
     [property: JsonPropertyName("pickups")] PickupRules? Pickups = null,
     [property: JsonPropertyName("portal")] PortalRules? Portal = null,
     [property: JsonPropertyName("debris")] IReadOnlyList<DebrisPlacement>? Debris = null,
-    [property: JsonPropertyName("loose")] LooseRules? Loose = null)
+    [property: JsonPropertyName("loose")] LooseRules? Loose = null,
+    [property: JsonPropertyName("planet")] Planet? Planet = null)
 {
     /// <summary>The fixed pieces of <see cref="Debris"/>, put together with their kinds as the arena is read (<see cref="WithPieces"/>).</summary>
     [JsonIgnore]
@@ -59,7 +61,7 @@ public sealed record ArenaLayout(
     private IReadOnlyList<Circle> HeavyCircles { get; init; } = [];
 
     /// <summary>
-    /// Every circle that never gives way: the asteroids, then the circles of the fixed debris. Ships, drones and loose
+    /// Every circle that never gives way: the asteroids, the circles of the fixed debris, then the planet. Ships, drones and loose
     /// debris are put back outside them.
     /// </summary>
     [JsonIgnore]
@@ -79,6 +81,11 @@ public sealed record ArenaLayout(
                     yield return circle;
                 }
             }
+
+            if (Planet is not null)
+            {
+                yield return Planet.Shape;
+            }
         }
     }
 
@@ -93,10 +100,11 @@ public sealed record ArenaLayout(
     [JsonIgnore]
     public IEnumerable<Circle> Cover => Obstacles.Concat(Adrift.Where(piece => !piece.IsHeavy).Select(piece => piece.Shape));
 
-    /// <summary>What enemies fly around: one circle per asteroid and per piece of debris that is fixed or heavy (<see cref="DebrisPiece.Around"/>).</summary>
+    /// <summary>What enemies fly around: one circle per asteroid, per piece of debris that is fixed or heavy (<see cref="DebrisPiece.Around"/>) and for the planet.</summary>
     [JsonIgnore]
     public IEnumerable<Circle> Detours => Asteroids.Select(asteroid => asteroid.Shape)
         .Concat(Pieces.Select(piece => piece.Around))
+        .Concat(Planet is null ? [] : [Planet.Shape])
         .Concat(Adrift.Where(piece => piece.IsHeavy).Select(piece => piece.Shape));
 
     /// <summary>The arena with its pieces of debris; one of an unknown kind is left out, which <see cref="Error"/> reports.</summary>
@@ -110,6 +118,12 @@ public sealed record ArenaLayout(
     private bool IsLoose(DebrisPiece piece)
     {
         return Loose is { } rules && rules.IsLoose(piece.Around.Radius);
+    }
+
+    /// <summary>What gravity does to the player's ship at the point: the planet's pull, or none.</summary>
+    public Pull PullAt(Vec2 point)
+    {
+        return Planet?.PullAt(point) ?? default;
     }
 
     /// <summary>The middle of something round, pushed straight out of the obstacles it would lie on; so what flies at one slides round it.</summary>
@@ -152,6 +166,7 @@ public sealed record ArenaLayout(
             ?? DataChecks.Positive("radius", Radius)
             ?? DataChecks.Fraction("bounce", Bounce)
             ?? AsteroidsError()
+            ?? Planet?.Error(Radius)
             ?? Loose?.Error()
             ?? DataChecks.Entries("debris", Debris ?? [], (placement, name) => placement.Error(name, kinds, Radius));
     }

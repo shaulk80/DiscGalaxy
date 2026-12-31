@@ -3,7 +3,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Everything that changes during a fight: the player's ship, its weapon slots and the set that fires, the targets
 /// (practice drones and turrets, enemy ships), the rounds and missiles in flight (the hostile rounds apart), and the
-/// time since the start. <see cref="Step"/> flies the ship, moves the targets (drones along their patrols, enemies
+/// time since the start. <see cref="Step"/> flies the ship (an impact on the planet hurts it, <see cref="PlanetLanding"/>), moves the targets (drones along their patrols, enemies
 /// as their behavior steers them; enemies pass through each other, decision 0025), lets a ramming ship hit the
 /// targets it meets (<see cref="Ramming"/>), bumps ship and targets, flies the loose debris and lets them bump it (<see cref="LooseDebris"/>, whose pieces the step's hits, blasts and thrown branches push at its end), takes the pickups the ship touches, lets the targets' strikes hit the ship, fires, applies the beams' hits, moves the rounds
 /// and the missiles and applies theirs (all of them may shoot the targets' missiles and mines too, <see cref="MissileScreen"/>; a target's spinning branch sends rounds back and stops the rest, <see cref="BranchScreen"/>), flies the ship's shells or detonates them (<see cref="ShellFlight"/>), sets off the mines a target came near or whose time ran out (<see cref="MineField"/>), lets the targets' guns fire and their rounds hit (or, while Reflect runs, fly
@@ -153,7 +153,8 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
 
         var seconds = Seconds + deltaSeconds;
         var field = arena with { Adrift = Loose };
-        var flown = Ship.Step(flight, ship, field, deltaSeconds, weapons.Aim);
+        var landed = PlanetLanding.Resolve(Ship.Flown(flight, ship, field, deltaSeconds, weapons.Aim), ship, field);
+        var flown = landed.Ship;
         var around = new Surroundings(flown.Motion, Targets, 0, field, seconds) { Missiles = Missiles, HostileMines = HostileMines, HostileBranches = HostileBranches, ShieldSeconds = flown.Shield.UpSeconds };
         var moved = Targets.Select((target, index) => target.Moved(around with { Self = index }, deltaSeconds)).ToList();
         var ram = Ramming.Resolve(flown, ship, moved);
@@ -161,9 +162,9 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var swept = LooseDebris.Step(bump.Ship, ship, bump.Targets, field, deltaSeconds);
         var cover = arena with { Adrift = swept.Pieces };
 
-        // A bump may press the ship into an asteroid or the wall; they win, as they do in the ship's own step.
-        var bumped = ram.Ship with { Motion = ArenaCollisions.Resolve(swept.Ship, ship.HullShape, arena) };
-        var collected = PickupField.Collect(bumped, ship, Pickups, arena.Pickups, deltaSeconds);
+        // A bump may press the ship into an obstacle or the wall; they win, as they do in the ship's own step.
+        var bumped = PlanetLanding.Resolve(ram.Ship with { Motion = swept.Ship }, ship, arena);
+        var collected = PickupField.Collect(bumped.Ship, ship, Pickups, arena.Pickups, deltaSeconds);
         var strikes = Striking.Resolve(collected.Ship, ship.HullShape, swept.Targets, ship.Shield, cover, seconds);
         var volley = Gunnery.Fire(strikes.Ship, Armament, strikes.Targets, weapons, strikes.Ship.CombinedFireFactor(ship), deltaSeconds, Mines, Shells);
         var screens = BranchScreen.Of(strikes.Targets, HostileBranches);
@@ -179,7 +180,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var homing = HostileMissileFlight.Step(mortars.Ship, shipMove, [.. screened.Missiles, .. hostile.Launched], hostile.Targets, ship, cover, deltaSeconds);
         var creeping = HostileMineField.Step(homing.Ship, [.. screened.Mines, .. hostile.Laid], ship, cover, deltaSeconds);
         var branches = HostileBranchFlight.Step(creeping.Ship, [.. HostileBranches, .. hostile.Thrown], hostile.Targets, ship, cover, deltaSeconds);
-        IReadOnlyList<ShipHit> shipHits = [.. strikes.Hits, .. hostile.ShipHits, .. mortars.ShipHits, .. homing.ShipHits, .. creeping.ShipHits, .. branches.ShipHits];
+        IReadOnlyList<ShipHit> shipHits = [.. new[] { landed.Hit, bumped.Hit }.OfType<ShipHit>(), .. strikes.Hits, .. hostile.ShipHits, .. mortars.ShipHits, .. homing.ShipHits, .. creeping.ShipHits, .. branches.ShipHits];
         var portal = StepPortal(branches.Ship, hostile.Targets, shipHits.Count > 0, arena.Portal, deltaSeconds);
         IReadOnlyList<ShotHit> hits = [.. burned.Hits, .. shots.Hits, .. missiles.Hits, .. shells.Hits, .. mines.Hits];
         IReadOnlyList<Blast> blasts = [.. missiles.Blasts, .. shells.Blasts, .. mines.Blasts, .. mortars.Blasts, .. homing.Blasts, .. creeping.Blasts];

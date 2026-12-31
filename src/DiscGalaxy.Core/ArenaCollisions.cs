@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// turned with the ship; where it overlaps a fixed obstacle (<see cref="ArenaLayout.Fixed"/>) or crosses the wall, the ship is put back against the
 /// surface, and its speed into the surface bounces back by the arena's <see cref="ArenaLayout.Bounce"/> share.
 /// Speed along the surface is kept, so a glancing hit slides. Turning a wing into a rock pushes the ship off it.
-/// No damage (decision 0006). Practice drones bump the ship too (<see cref="TargetCollisions"/>).
+/// No damage here (decision 0006); an impact on the planet hurts the player's ship (<see cref="PlanetLanding"/>). Practice drones bump the ship too (<see cref="TargetCollisions"/>).
 /// </summary>
 public static class ArenaCollisions
 {
@@ -34,7 +34,7 @@ public static class ArenaCollisions
             {
                 if (IsNear(state, reach, obstacle))
                 {
-                    state = Bounced(state, CircleContact(state, hull, obstacle), arena.Bounce);
+                    state = Bounced(state, FixedContact(state, hull, obstacle, arena.Planet), arena.Bounce);
                 }
             }
 
@@ -64,6 +64,23 @@ public static class ArenaCollisions
     private static bool IsNear(ShipState ship, double reach, Circle circle)
     {
         return (circle.Center - ship.Position).Length <= circle.Radius + reach;
+    }
+
+    /// <summary>
+    /// Where the hull overlaps a fixed obstacle, or null. The planet pushes the ship straight up from its middle, wherever the
+    /// hull met it: pushed off a wing tip that touched first, a ship that gravity presses down would slide round the planet for ever.
+    /// </summary>
+    private static HullContact? FixedContact(ShipState ship, Polygon hull, Circle obstacle, Planet? planet)
+    {
+        var contact = CircleContact(ship, hull, obstacle);
+        if (contact is not { } hit || planet is null || obstacle != planet.Shape)
+        {
+            return contact;
+        }
+
+        var up = AwayFromCenter(ship, obstacle.Center);
+        var share = hit.Normal.Dot(up);
+        return share > 0 ? new HullContact(up * (hit.Push.Length / share), up) : contact;
     }
 
     /// <summary>The corner farthest out decides: the arena is round, so the hull is inside when all its corners are.</summary>
@@ -101,7 +118,7 @@ public static class ArenaCollisions
     }
 
     /// <summary>For an edge exactly on the circle's center: away from the center, or back the way the tail points.</summary>
-    private static Vec2 AwayFromCenter(ShipState ship, Vec2 center)
+    internal static Vec2 AwayFromCenter(ShipState ship, Vec2 center)
     {
         var offset = ship.Position - center;
         var distance = offset.Length;
