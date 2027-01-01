@@ -50,7 +50,7 @@ Tasks (one pull request each; decisions from 0066, hand tests in `docs/manual/M1
 3. Planet for the ship (0070; done 2026-12-31): gravity, impact, slingshot; flown against drones.
 4. Planet for enemies (0071; done 2026-12-31): pull, impact, a way round it, goals and teleport spots off it.
 5. Star (0072; done 2027-01-01): heat, ship start in data, enemy starts drawn around the ship.
-6. Looks and sounds (the planet is a stand-in with a visible seam, 0070); cloak and hull bars checked against the bright star (0062, 0064).
+6. Looks and sounds (0073; done 2027-01-01): star, nine planets of which each fight draws one, burning and impacts; hull bars and HUD made readable over the bright star.
 7. Hand test and tuning: each arena with all three hulls, and the mixes; whether a pass through the star's heat should pay (0072: not worth its damage today). Closes M12.
 
 Checks: scripted fights in the asteroid field equal `main`; every fight finds clear starts in every arena; no enemy dies to a hazard on its own. Gunship and mortar pushed into planet and star, each level and hull: one push costs at most a third of their hull (owner: test the big slow ships thoroughly).

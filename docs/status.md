@@ -12,7 +12,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **M12, arenas**: seven tasks (`docs/plan.md`). Done: 1, zoom (0066); 2, arena files, picker, debris field (0067 to 0069); 3 and 4, planet (0070, 0071); 5, star with heat, starts drawn around the ship (0072). **Next: 6, looks and sounds.** Then music (#54), M13.
+- **M12, arenas**: seven tasks (`docs/plan.md`). Done: 1, zoom (0066); 2, arena files, picker, debris field (0067 to 0069); 3 and 4, planet (0070, 0071); 5, star with heat (0072); 6, looks and sounds (0073). **Next: 7, hand test and tuning.** Then music (#54), M13.
 - Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md`.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).

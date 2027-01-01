@@ -6,9 +6,10 @@ How a ship, a texture or the sky gets into the game in the style of decision 001
 
 | Path | What |
 | --- | --- |
-| `game/art/<id>.png` | What the game draws: a hull's sprite (a player hull's id in `hulls.json`, such as `balanced`, `drone`, `turret`, an enemy's id in `game/data/enemies/`, or a kind of debris in `game/data/debris.json`) or a texture (`rock`, `backdrop`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
-| `game/art/source/subjects.json` | What the bake renders: hulls (id, seed, prompt) and textures (id, seed, size, prompt). |
-| `game/art/source/workflows/` | The ComfyUI workflows, API format: `hull-edit.json` (a hull from its blockout, Qwen-Image-Edit 2511 with the 4-step Lightning LoRA) and `texture.json` (a texture from a prompt, Z-Image Turbo). |
+| `game/art/<id>.png` | What the game draws: a hull's sprite (a player hull's id in `hulls.json`, such as `balanced`, `drone`, `turret`, an enemy's id in `game/data/enemies/`, or a kind of debris in `game/data/debris.json`) or a texture (`rock`, `backdrop`, the planets' surfaces `planet-...`). `ArtSprites` loads them by id; a missing file is drawn in code instead. |
+| `game/art/source/subjects.json` | What the bake renders: hulls (id, seed, prompt) and textures (id, seed, size, prompt, `seamless`: false for one that does not repeat, `denoise` for one with a layout). |
+| `game/art/source/workflows/` | The ComfyUI workflows, API format: `hull-edit.json` (a hull from its blockout, Qwen-Image-Edit 2511 with the 4-step Lightning LoRA) `texture.json` (a texture from a prompt, Z-Image Turbo) and `texture-from-layout.json` (the same over a layout). |
+| `game/art/source/layouts/` | The rough pictures that some planets' surfaces are painted over (decision 0073). |
 | `game/art/source/blockouts/` | Each hull's outline from the data, flat grey on black, nose along +X, written by the bake. A player hull carries marks for its parts in `hulls.json`: a dark bar per gun pod (each slot's `pod`), a light disc for the engine, a dark square per thruster (`mounts`). |
 | `game/art/source/renders/` | The raw images ComfyUI returned, kept so a cut can be rerun without rendering. |
 | `game/art/source/candidates/` | Sprites of candidate outlines, not committed (see below). |
@@ -39,7 +40,7 @@ All steps run from the repo root; `-Only <id>` limits a step to one subject.
 .\scripts\bake.ps1 check                # does every hull sprite fit its hull?
 ```
 
-The cut crops each hull render to the frame its blockout used, scales it to the hull's size in the data (2 sprite pixels per arena pixel) and clears every pixel outside the outline, sampled 4x4 per pixel against the outline the collisions use. It then measures the sprite against the hull and fails when it does not fit (the file is still written, to look at). Textures are made seamless (blended with a copy moved by half) and scaled to their size.
+The cut crops each hull render to the frame its blockout used, scales it to the hull's size in the data (2 sprite pixels per arena pixel) and clears every pixel outside the outline, sampled 4x4 per pixel against the outline the collisions use. It then measures the sprite against the hull and fails when it does not fit (the file is still written, to look at). Textures are made seamless (blended with a copy moved by half), unless they say `"seamless": false`, and scaled to their size.
 
 ## A new ship
 
@@ -59,6 +60,10 @@ When a hull changes in the data, its sprite no longer fits and the check fails: 
 ## A new kind of debris
 
 A kind of debris (decision 0068) is baked like a hull. Put it into `game/data/debris.json`: an `outline` around its middle, at the largest size it is used at, and the `circles` it is bumped by, which must follow the outline to within 10 px (`DebrisCatalogTests`). Add a hull subject with its id, then `blockouts`, `render` and `cut`. Prompts say "No lights, nothing glows" and keep the metal scorched and dull, so nobody takes a wreck for a live enemy. An arena places it in its `debris` list. Set `mipmaps/generate=true` in its `.import` file.
+
+## A new planet
+
+A planet's surface is a flat square picture that the shader wraps once over a ball (decision 0073). Add a texture subject `planet-<name>` with `"size": 1024` and `"seamless": false`, then `render` and `cut`, import it, set `mipmaps/generate=true` in its `.import` file, and add it to `surfaces` in `game/data/art/planet.json` with the color of its dust. Describe the ground ("canyons, dark basalt regions, hundreds of small craters"), filling the frame and evenly lit. With seas and land in the prompt, or "frozen world", the model paints the continents of Earth. For such a planet put a rough square picture of its coasts, in the colors it should have, into `game/art/source/layouts/<id>.png` and give the subject a `"denoise"`: how far the render may leave the layout, 0 to 1. At 0.58 the coasts stay and the detail is the model's; at 0.75 it goes its own way. Ask for a "satellite photograph from high orbit", and for "green lowlands" rather than forests, or it draws trees as large as mountains.
 
 ## Hit, damage and repair
 
