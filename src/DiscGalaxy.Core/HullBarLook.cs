@@ -12,6 +12,7 @@ namespace DiscGalaxy.Core;
 /// <param name="PlayerLow">The same once it is low (<see cref="HullBar.IsLow"/>).</param>
 /// <param name="Strength">The part of the bar that shows the hull left.</param>
 /// <param name="LostStrength">The rest of the bar, the hull lost, in the same color.</param>
+/// <param name="Backing">The dark backing behind the whole bar, for bright ground.</param>
 /// <param name="Width">The bar's length as a share of the ship's width, the circle around its hull.</param>
 /// <param name="MaxLength">The longest a bar gets, however wide the ship.</param>
 /// <param name="Height">How thick the bar is.</param>
@@ -22,6 +23,7 @@ public sealed record HullBarLook(
     [property: JsonPropertyName("playerLow"), JsonRequired] IReadOnlyList<double> PlayerLow,
     [property: JsonPropertyName("strength"), JsonRequired] double Strength,
     [property: JsonPropertyName("lostStrength"), JsonRequired] double LostStrength,
+    [property: JsonPropertyName("backing"), JsonRequired] double Backing,
     [property: JsonPropertyName("width"), JsonRequired] double Width,
     [property: JsonPropertyName("maxLength"), JsonRequired] double MaxLength,
     [property: JsonPropertyName("height"), JsonRequired] double Height,
@@ -41,6 +43,7 @@ public sealed record HullBarLook(
             ?? DataChecks.Color("playerLow", PlayerLow)
             ?? DataChecks.Fraction("strength", Strength)
             ?? DataChecks.Fraction("lostStrength", LostStrength)
+            ?? DataChecks.Fraction("backing", Backing)
             ?? DataChecks.Positive("width", Width)
             ?? DataChecks.Positive("maxLength", MaxLength)
             ?? DataChecks.Positive("height", Height)

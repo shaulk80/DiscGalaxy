@@ -7,7 +7,7 @@ namespace DiscGalaxy.Core;
 /// the blasts of missiles (the targets' too, and those shot down), shells (a hostile mortar's too) and mines (the targets' too, and those shot), the hits of rounds and missiles on the targets' hulls and shields, a raider's discharge where
 /// the raider is, the hits on the ship's hull and shield (a strike's too), and every break-up, the ship's with its
 /// own sound, each pickup taken by its kind, and the exit portal's opening, the ship's charge in it (stopped when it
-/// breaks off) and its jump. A held beam's hits sound through its loop, not one by one each step, a pulse beam's as a round's; a burst sounds through its rounds. The
+/// breaks off) and its jump, a loop while the ship is in the star's heat, each of its pulses on a hull, and a hull's impact on the planet. A held beam's hits sound through its loop, not one by one each step, a pulse beam's as a round's; a burst sounds through its rounds. The
 /// ids name sounds in game/data/sounds.json.
 /// </summary>
 public static class FightSounds
@@ -60,6 +60,15 @@ public static class FightSounds
     /// <summary>A round or missile on a target's hull.</summary>
     public const string Hit = "hit";
 
+    /// <summary>The roar around the ship while it is in the star's heat (decision 0073), a loop.</summary>
+    public const string StarHeat = "star-heat";
+
+    /// <summary>A pulse of the star's heat on a hull, the ship's or a target's.</summary>
+    public const string Burn = "burn";
+
+    /// <summary>A hull, the ship's or a target's, meeting the planet fast enough to be hurt.</summary>
+    public const string PlanetImpact = "planet-impact";
+
     /// <summary>A round or missile on a target's shield.</summary>
     public const string ShieldHit = "shield-hit";
 
@@ -80,7 +89,7 @@ public static class FightSounds
     /// <summary>A mender's link to its patient coming on (decision 0048), heard from the mender.</summary>
     public const string MendLink = "mend-link";
 
-    /// <summary>A hostile round or a strike that took hull points from the ship.</summary>
+    /// <summary>A hostile round or a strike that took hull points from the ship; the star's heat and the planet have their own (<see cref="Burn"/>, <see cref="PlanetImpact"/>).</summary>
     public const string ShipHullHit = "ship-hull-hit";
 
     /// <summary>A hostile round or a strike that the ship's raised shield took.</summary>
@@ -109,11 +118,11 @@ public static class FightSounds
     [
         Autocannon, Missile, Mine, Beam, Blast, HostileGun, HeavyGun, Afterburner, Shield, Dash, Overcharge, OverchargeEnd, Ram, RamHit, Reflect, ReflectHit, BranchReflect, Hit, ShieldHit, Kill, Strike,
         WindUp, HeavyWindUp, RaiderSignal, MendLink, ShipHullHit, ShipShieldHit, ShipBreakup, EnergyPickup, RepairPickup,
-        PortalOpen, PortalCharge, PortalJump,
+        PortalOpen, PortalCharge, PortalJump, StarHeat, Burn, PlanetImpact,
     ];
 
     /// <summary>The ids that start and stop with a cue, so the data must make them loop; so must the loop a held beam names in the weapon data.</summary>
-    public static readonly IReadOnlyList<string> Loops = [Beam, Afterburner];
+    public static readonly IReadOnlyList<string> Loops = [Beam, Afterburner, StarHeat];
 
     /// <summary>
     /// The sounds in the order the step reports what caused them: shots fired, the step's cues, the pickups taken,
@@ -143,8 +152,9 @@ public static class FightSounds
             }
         }
 
-        cues.AddRange(step.Rams.Concat(step.Crashes).SelectMany(hit => BodySounds(hit, RamHit)));
-        cues.AddRange(step.Burns.SelectMany(burn => BodySounds(burn, Hit)));
+        cues.AddRange(step.Rams.SelectMany(hit => BodySounds(hit, RamHit)));
+        cues.AddRange(step.Crashes.SelectMany(crash => BodySounds(crash, PlanetImpact)));
+        cues.AddRange(step.Burns.SelectMany(burn => BodySounds(burn, Burn)));
         cues.AddRange(step.Strikers.Select(striker => new SoundCue(Strike, step.Fight.Targets[striker].Position)));
         cues.AddRange(step.Reflections.Select(reflection => new SoundCue(ReflectHit, reflection.Position)));
         cues.AddRange(step.ShipHits.SelectMany(ShipHitSounds));
@@ -177,6 +187,8 @@ public static class FightSounds
             CueKind.BeamStop => new SoundCue(cue.Sound ?? Beam, cue.Position, Stops: true),
             CueKind.AfterburnerStart => new SoundCue(Afterburner, cue.Position),
             CueKind.AfterburnerStop => new SoundCue(Afterburner, cue.Position, Stops: true),
+            CueKind.HeatStart => new SoundCue(StarHeat, cue.Position),
+            CueKind.HeatStop => new SoundCue(StarHeat, cue.Position, Stops: true),
             CueKind.ShieldUp => new SoundCue(Shield, cue.Position),
             CueKind.Dash => new SoundCue(Dash, cue.Position),
             CueKind.OverchargeStart => new SoundCue(Overcharge, cue.Position),
@@ -241,7 +253,7 @@ public static class FightSounds
         return hit.Target == HitTarget.Shield ? ShieldHit : Hit;
     }
 
-    /// <summary>A ram or an impact on a shield sounds as a shot on it, on a hull by the sound given, the ram's crunch or for the star's heat a shot's hit; a break-up adds its own sound.</summary>
+    /// <summary>A ram or an impact on a shield sounds as a shot on it, on a hull by the sound given; a break-up adds its own sound.</summary>
     private static IEnumerable<SoundCue> BodySounds(BodyHit hit, string onHull)
     {
         yield return new SoundCue(hit.Shielded ? ShieldHit : onHull, hit.Position);
@@ -253,7 +265,7 @@ public static class FightSounds
 
     /// <summary>
     /// As the ship shows a hit: the shield's sound when the raised shield took a part, the hull's when hull points came
-    /// off, the break-up instead of the hull's when the hit took the last of them.
+    /// off (the star's heat and the planet have sounds of their own there), the break-up instead of the hull's when the hit took the last of them.
     /// </summary>
     private static IEnumerable<SoundCue> ShipHitSounds(ShipHit hit)
     {
@@ -268,8 +280,18 @@ public static class FightSounds
         }
         else if (hit.Damage > hit.Absorbed)
         {
-            yield return new SoundCue(ShipHullHit, hit.Position);
+            yield return new SoundCue(HullSound(hit.Source), hit.Position);
         }
+    }
+
+    private static string HullSound(DamageSource? source)
+    {
+        return source?.Attack switch
+        {
+            ShipAttack.Heat => Burn,
+            ShipAttack.Impact => PlanetImpact,
+            _ => ShipHullHit,
+        };
     }
 
     private static bool IsHeavy(double damage, double heavyRoundDamage)

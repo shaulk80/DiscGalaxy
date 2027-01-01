@@ -71,12 +71,6 @@ public abstract class StylePainter
     /// <summary>Draws an asteroid from its outline, a closed polygon in canvas coordinates.</summary>
     public abstract void DrawAsteroid(CanvasItem canvas, Vector2[] outline);
 
-    /// <summary>Draws an arena's planet where it lies, with its haze.</summary>
-    public abstract void DrawPlanet(CanvasItem canvas, Planet planet);
-
-    /// <summary>Draws an arena's star where it lies, with its heat.</summary>
-    public abstract void DrawStar(CanvasItem canvas, Star star);
-
     /// <summary>Draws a piece of debris in its own frame: the canvas is already moved, turned and scaled to where the piece lies.</summary>
     /// <param name="kindId">Its kind's id (debris.json), which names its sprite.</param>
     /// <param name="outline">Its kind's outline, as the sprite was cut.</param>
@@ -218,6 +212,15 @@ public abstract class StylePainter
 
     /// <summary>Draws the sparks a hit throws off a hull, an asteroid or the wall, as they age.</summary>
     public abstract void DrawSpark(CanvasItem canvas, SparkBurst burst);
+
+    /// <summary>Draws the flames a pulse of the star's heat licks off a hull, away from the star, as they age.</summary>
+    /// <param name="burst">On the hull's middle, as large as the hull; its normal points away from the star.</param>
+    public abstract void DrawBurn(CanvasItem canvas, SparkBurst burst);
+
+    /// <summary>Draws the dust a hull throws up as it hits the planet, as it ages.</summary>
+    /// <param name="burst">Where the hull met the ground; its normal points up from there.</param>
+    /// <param name="color">The dust's color, from the planet's surface (<see cref="PlanetSurface"/>).</param>
+    public abstract void DrawDust(CanvasItem canvas, SparkBurst burst, Color color);
 
     /// <summary>Draws a target, or the player's ship, breaking up: pieces flying apart from its center as the wreck ages.</summary>
     public abstract void DrawWreck(CanvasItem canvas, Wreck wreck);

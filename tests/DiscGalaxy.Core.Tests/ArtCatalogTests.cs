@@ -61,7 +61,7 @@ public class ArtCatalogTests
 
     private const string HullBar = """
         {
-          "target": [1, 0.4, 0.5], "player": [0.4, 1, 0.7], "playerLow": [1, 0.3, 0.2], "strength": 0.6, "lostStrength": 0.4,
+          "target": [1, 0.4, 0.5], "player": [0.4, 1, 0.7], "playerLow": [1, 0.3, 0.2], "strength": 0.6, "lostStrength": 0.4, "backing": 0.5,
           "width": 1.5, "maxLength": 90, "height": 3, "gap": 10
         }
         """;
@@ -70,9 +70,9 @@ public class ArtCatalogTests
 
     private const string Debris = """{ "shade": [0.7, 0.6, 0.5] }""";
 
-    private const string Planet = """{ "tint": [0.8, 1, 1.2], "haze": [0.3, 0.6, 1], "hazeWidth": 80, "hazeStrength": 0.4 }""";
+    private const string Planet = """{ "tint": [0.8, 1, 1.2], "haze": [0.3, 0.6, 1], "hazeWidth": 80, "hazeStrength": 0.4, "surfaces": [{ "sprite": "planet-ice", "dust": [0.6, 0.5, 0.4] }, { "sprite": "planet-sand", "dust": [0.9, 0.5, 0.2] }] }""";
 
-    private const string Star = """{ "core": [2, 1.8, 1], "edge": [1.5, 0.8, 0.2], "heat": [1, 0.4, 0.1], "heatStrength": 0.6, "rimStrength": 0.05, "rimLine": 0.3, "rimWidth": 4 }""";
+    private const string Star = """{ "core": [2, 1.8, 1], "edge": [1.5, 0.8, 0.2], "grain": 50, "churn": 0.2, "contrast": 0.7, "corona": 0.8, "heat": [1, 0.4, 0.1], "heatStrength": 0.6, "rimStrength": 0.05, "rimLine": 0.3, "rimWidth": 4, "flame": [2.5, 1.5, 0.5] }""";
 
     [Fact]
     public void Valid_files_parse_in_any_order()
@@ -104,19 +104,22 @@ public class ArtCatalogTests
         Assert.Equal([1, 0.4, 0.5], hullBar.Target);
         Assert.Equal([0.4, 1, 0.7], hullBar.Player);
         Assert.Equal([1, 0.3, 0.2], hullBar.PlayerLow);
-        Assert.Equal(new HullBarLook(hullBar.Target, hullBar.Player, hullBar.PlayerLow, 0.6, 0.4, 1.5, 90, 3, 10), hullBar);
+        Assert.Equal(new HullBarLook(hullBar.Target, hullBar.Player, hullBar.PlayerLow, 0.6, 0.4, 0.5, 1.5, 90, 3, 10), hullBar);
         Assert.Equal([1, 0.8], parsed.Value.Zoom.Levels);
         Assert.Equal(12, parsed.Value.Zoom.Rate);
         Assert.Equal([0.7, 0.6, 0.5], parsed.Value.Debris.Shade);
         var planet = parsed.Value.Planet;
         Assert.Equal([0.8, 1, 1.2], planet.Tint);
         Assert.Equal([0.3, 0.6, 1], planet.Haze);
-        Assert.Equal(new PlanetLook(planet.Tint, planet.Haze, 80, 0.4), planet);
+        Assert.Equal(new PlanetLook(planet.Tint, planet.Haze, 80, 0.4, planet.Surfaces), planet);
+        Assert.Equal([0.6, 0.5, 0.4], planet.SurfaceAt(0).Dust);
+        Assert.Equal(["planet-ice", "planet-sand", "planet-ice"], Enumerable.Range(0, 3).Select(number => planet.SurfaceAt(number).Sprite));
         var star = parsed.Value.Star;
         Assert.Equal([2, 1.8, 1], star.Core);
         Assert.Equal([1.5, 0.8, 0.2], star.Edge);
         Assert.Equal([1, 0.4, 0.1], star.Heat);
-        Assert.Equal(new StarLook(star.Core, star.Edge, star.Heat, 0.6, 0.05, 0.3, 4), star);
+        Assert.Equal(new StarLook(star.Core, star.Edge, 50, 0.2, 0.7, 0.8, star.Heat, 0.6, 0.05, 0.3, 4, star.Flame), star);
+        Assert.Equal([2.5, 1.5, 0.5], star.Flame);
     }
 
     [Fact]
@@ -244,6 +247,7 @@ public class ArtCatalogTests
     [InlineData("[1, 0.3, 0.2]", "[]", "'playerLow' must be a color")]
     [InlineData("\"strength\": 0.6", "\"strength\": 6", "'strength' must be a number from 0 to 1")]
     [InlineData("\"lostStrength\": 0.4", "\"lostStrength\": -1", "'lostStrength' must be a number from 0 to 1")]
+    [InlineData("\"backing\": 0.5", "\"backing\": 5", "'backing' must be a number from 0 to 1")]
     [InlineData("\"width\": 1.5", "\"width\": 0", "'width' must be a positive number")]
     [InlineData("\"maxLength\": 90", "\"maxLength\": 0", "'maxLength' must be a positive number")]
     [InlineData("\"height\": 3", "\"height\": 0", "'height' must be a positive number")]
@@ -275,6 +279,9 @@ public class ArtCatalogTests
     [InlineData("[0.3, 0.6, 1]", "null", "'haze' must be a color")]
     [InlineData("\"hazeWidth\": 80", "\"hazeWidth\": 0", "'hazeWidth' must be a positive number")]
     [InlineData("\"hazeStrength\": 0.4", "\"hazeStrength\": 4", "'hazeStrength' must be a number from 0 to 1")]
+    [InlineData("[0.6, 0.5, 0.4]", "[0.6]", "'surfaces[0].dust' must be a color")]
+    [InlineData("\"planet-sand\"", "\"\"", "'surfaces[1].sprite' must be a text")]
+    [InlineData("\"surfaces\": [", "\"surfaces\": [], \"unused\": [", "'surfaces' must be a list of at least one surface")]
     public void A_bad_value_of_the_planet_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Zoom), new DataFile("debris.json", Debris), new DataFile("planet.json", Changed(Planet, good, bad))], "planet.json", expected);
@@ -288,6 +295,11 @@ public class ArtCatalogTests
     [InlineData("\"rimStrength\": 0.05", "\"rimStrength\": -1", "'rimStrength' must be a number from 0 to 1")]
     [InlineData("\"rimLine\": 0.3", "\"rimLine\": 3", "'rimLine' must be a number from 0 to 1")]
     [InlineData("\"rimWidth\": 4", "\"rimWidth\": 0", "'rimWidth' must be a positive number")]
+    [InlineData("\"grain\": 50", "\"grain\": 0", "'grain' must be a positive number")]
+    [InlineData("\"churn\": 0.2", "\"churn\": -1", "'churn' must be zero or a positive number")]
+    [InlineData("\"contrast\": 0.7", "\"contrast\": 7", "'contrast' must be a number from 0 to 1")]
+    [InlineData("\"corona\": 0.8", "\"corona\": 8", "'corona' must be a number from 0 to 1")]
+    [InlineData("[2.5, 1.5, 0.5]", "null", "'flame' must be a color")]
     public void A_bad_value_of_the_star_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Zoom), new DataFile("debris.json", Debris), new DataFile("planet.json", Planet), new DataFile("star.json", Changed(Star, good, bad))], "star.json", expected);

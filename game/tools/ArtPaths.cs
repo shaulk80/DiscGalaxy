@@ -18,6 +18,15 @@ public static class ArtPaths
 
     public static string TextureWorkflow => Path.Combine(Source, "workflows", "texture.json");
 
+    /// <summary>The texture workflow that paints over a layout instead of starting from nothing.</summary>
+    public static string LayoutWorkflow => Path.Combine(Source, "workflows", "texture-from-layout.json");
+
+    /// <summary>The coarse shapes and colors a texture is painted over (<see cref="TextureSubject.Denoise"/>).</summary>
+    public static string Layout(string id)
+    {
+        return Path.Combine(Source, "layouts", $"{id}.png");
+    }
+
     public static string Blockout(string id)
     {
         return Path.Combine(Source, "blockouts", $"{id}.png");

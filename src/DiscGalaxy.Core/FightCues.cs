@@ -23,6 +23,13 @@ public static class FightCues
         ];
     }
 
+    /// <summary>A start when the ship got into the star's heat in the step (<see cref="Fight.InHeat"/>), a stop when it left it.</summary>
+    /// <param name="ship">Where the ship is now.</param>
+    public static IReadOnlyList<FightCue> Heat(bool before, bool now, Vec2 ship)
+    {
+        return Held(before, now, ship, CueKind.HeatStart, CueKind.HeatStop);
+    }
+
     /// <summary>
     /// The ship's own cues: the afterburner's start and stop, the shield coming up, a dash starting, and its signature
     /// system's start (and Overcharge's end). A decided fight steps no more, so an afterburner that burns in the deciding step stops

@@ -14,7 +14,7 @@ namespace DiscGalaxy.Game;
 /// and so does the player's ship when its hull is gone; a hostile round or a strike on the ship's hull throws sparks
 /// (the ship's own flash and its shield's ripples are <see cref="ShipNode"/>'s). A missile's blast is a shockwave
 /// (<see cref="BlastArt"/>), and a raider's strike flashes as a white ring around it. A ram's prow on a target shows
-/// as a heavy round on it, and so does its impact on the planet. Only drawing; the hits
+/// as a heavy round on it, and so does an impact on the planet, which also throws up dust; the star's heat licks flames off a hull instead of sparks (<see cref="ArenaHits"/>). Only drawing; the hits
 /// themselves are Core rules.
 /// </summary>
 public sealed class HitEffects
@@ -34,6 +34,8 @@ public sealed class HitEffects
 
     private readonly ShieldRipples _ripples = new();
 
+    private readonly ArenaHits _arena = new();
+
     private List<SparkBurst> _sparks = [];
 
     private List<FadingMark> _blasts = [];
@@ -52,24 +54,38 @@ public sealed class HitEffects
     /// <summary>The bursts over the wrecks.</summary>
     public IReadOnlyList<Explosion> Explosions => _explosions;
 
+    /// <summary>The star's heat and the planet on the hulls.</summary>
+    public ArenaHits Arena => _arena;
+
     /// <summary>Hits on the enemies' shields.</summary>
     public ShieldRipples Ripples => _ripples;
 
     public bool IsEmpty =>
         _flashes.Count == 0 && _shieldFlashes.Count == 0 && _discharges.Count == 0 && _sparks.Count == 0 && _blasts.Count == 0
-        && _wrecks.Count == 0 && _explosions.Count == 0 && _ripples.IsEmpty;
+        && _wrecks.Count == 0 && _explosions.Count == 0 && _ripples.IsEmpty && _arena.IsEmpty;
 
     /// <summary>
-    /// A hostile round or a strike on the player's ship: sparks off the hull when it reached the hull, and a burst and
-    /// a break-up when it was the last hit.
+    /// A hit on the player's ship: sparks off the hull when it reached the hull, or the star's flames, and a burst and
+    /// a break-up when it was the last hit. An impact on the planet throws up dust, also with the shield up.
     /// </summary>
     /// <param name="ship">The ship after the hit.</param>
     /// <param name="hull">The ship's hull from the ship data: its outline and, by its id, its sprite.</param>
     public void Add(ShipHit hit, Ship ship, ShipParameters hull)
     {
-        if (hit.Damage > hit.Absorbed)
+        var outward = Off(hit.Position, ship.Motion.Position);
+        var isBurn = hit.Source?.Attack == ShipAttack.Heat;
+        if (hit.Source?.Attack == ShipAttack.Impact)
         {
-            AddSparks(hit.Position.ToGodot(), Off(hit.Position, ship.Motion.Position), hit.Damage);
+            _arena.AddImpact(hit.Position.ToGodot(), -outward, hit.Damage);
+        }
+
+        if (hit.Damage > hit.Absorbed && isBurn)
+        {
+            _arena.AddBurn(ship.Motion.Position.ToGodot(), (float)hull.HullShape.Reach, -outward);
+        }
+        else if (hit.Damage > hit.Absorbed)
+        {
+            AddSparks(hit.Position.ToGodot(), outward, hit.Damage);
         }
 
         if (hit.Destroyed)
@@ -98,7 +114,28 @@ public sealed class HitEffects
         AddOn(new TargetMark(hit.Position, hit.TargetIndex, target, hit.Target == HitTarget.Shield, hit.BrokeTarget), sparks, Normal(hit, target));
     }
 
-    /// <summary>The prow of the ramming ship met a target (decision 0034), or a target hit the planet (0071): as a heavy round on its hull or its shield.</summary>
+    /// <summary>A target hit the planet (decision 0071): as a ram, with the dust it throws up.</summary>
+    public void AddCrash(BodyHit crash, IReadOnlyList<ITarget> targets)
+    {
+        Add(crash, targets);
+        if (TargetAt(crash.TargetIndex, targets) is { } target)
+        {
+            _arena.AddImpact(crash.Position.ToGodot(), Off(target.Position, crash.Position), crash.Damage);
+        }
+    }
+
+    /// <summary>A pulse of the star's heat on a target (decision 0072): flames off its hull, or a ripple on its shield.</summary>
+    public void AddBurn(BodyHit burn, IReadOnlyList<ITarget> targets)
+    {
+        var target = TargetAt(burn.TargetIndex, targets);
+        AddOn(new TargetMark(burn.Position, burn.TargetIndex, target, burn.Shielded, burn.BrokeTarget), null, Vector2.Zero);
+        if (!burn.Shielded && target is not null)
+        {
+            _arena.AddBurn(target.Position.ToGodot(), (float)target.Shape.Radius, Off(target.Position, burn.Position));
+        }
+    }
+
+    /// <summary>The prow of the ramming ship met a target (decision 0034): as a heavy round on its hull or its shield.</summary>
     /// <param name="targets">The targets after the hit, for the place and size of a break-up and the heading of a shield.</param>
     public void Add(BodyHit hit, IReadOnlyList<ITarget> targets)
     {
@@ -136,6 +173,7 @@ public sealed class HitEffects
         Fade(_shieldFlashes, delta);
         Fade(_discharges, delta);
         _ripples.Advance(delta);
+        _arena.Advance(delta);
 
         _sparks = [.. _sparks.Select(burst => burst with { Mark = Older(burst.Mark, delta) }).Where(burst => burst.Mark.Progress < 1)];
         _blasts = [.. _blasts.Select(mark => Older(mark, delta)).Where(mark => mark.Progress < 1)];
@@ -147,7 +185,7 @@ public sealed class HitEffects
     /// A hit on a target's shield flashes it and ripples along it; any other throws sparks (unless there is no spark
     /// damage), flashes the target it hit and bursts it when it broke.
     /// </summary>
-    /// <param name="sparkDamage">The damage the sparks are sized by; null for none (a beam's step).</param>
+    /// <param name="sparkDamage">The damage the sparks are sized by; null for none (a beam's step, the star's heat).</param>
     /// <param name="normal">Which way the sparks fly.</param>
     private void AddOn(TargetMark mark, double? sparkDamage, Vector2 normal)
     {

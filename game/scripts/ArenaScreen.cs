@@ -78,6 +78,7 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             AddChild(new GlowEnvironment());
         }
 
+        HudShade.Outline(_nodes.PortalStatus);
         ApplySettings(_nodes, Settings);
         _nodes.Camera.Zoomed += () => RedrawView(_nodes);
         LoadFight(_nodes, LoadData());
@@ -309,6 +310,13 @@ public partial class ArenaScreen : Node2D, IFlowScreen
         {
             GD.PushError(data.Error);
             return;
+        }
+
+        if (data.Value.Arena.Planet is not null)
+        {
+            var surface = SurfaceDraw.Next(ArtStore.Current.Planet.Surfaces.Count);
+            nodes.Field.PlanetSurface = surface;
+            nodes.Combat.PlanetSurface = surface;
         }
 
         nodes.Field.Layout = data.Value.Arena;

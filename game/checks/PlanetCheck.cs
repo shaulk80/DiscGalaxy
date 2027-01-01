@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using DiscGalaxy.Core;
 using Godot;
@@ -9,7 +10,7 @@ namespace DiscGalaxy.Game.Checks;
 /// UI check of the planet (decision 0070), run headless by scripts/build.ps1: the training fight in the planet's arena, its
 /// drones taken out. Left alone, with Ctrl held and without, the ship falls straight at the planet though its nose points aside; it touches it slowly and takes nothing; with W held
 /// it dives past its speed limit, and the impact takes hull points that the result screen names. A rocket boat knocked into the planet
-/// loses hull points too, and one left above it does not fall onto it (decision 0071). With
+/// loses hull points too, and one left above it does not fall onto it (decision 0071). Every surface the planet can have has its picture, and no fight draws the one of the fight before (decision 0073). With
 /// "-- --shots=&lt;folder&gt;" it saves the screen on the way. Exit code 0 on success. Not exported (export_presets.cfg excludes checks/).
 /// </summary>
 public partial class PlanetCheck : Node
@@ -19,6 +20,9 @@ public partial class PlanetCheck : Node
     private const string TrainingFight = "training";
 
     private const string PlanetArena = "planet";
+
+    /// <summary>So many that each surface comes up.</summary>
+    private const int SurfaceDraws = 200;
 
     private const int WarmupFrames = 10;
 
@@ -81,12 +85,23 @@ public partial class PlanetCheck : Node
         }
 
         fight.Change(started => started with { Targets = [] });
-        var passed = await FallsStraight(fight, planet, screen, drifts: true);
+        var passed = SurfacesAreDrawn();
+        passed &= await FallsStraight(fight, planet, screen, drifts: true);
         passed &= await FallsStraight(fight, planet, screen, drifts: false);
         passed &= await TouchesSlowly(fight, planet, screen);
         passed &= await DivesInto(fight, planet, screen);
         passed &= await HurtsAnEnemy(fight, planet, screen);
         return passed;
+    }
+
+    private static bool SurfacesAreDrawn()
+    {
+        var surfaces = ArtStore.Current.Planet.Surfaces;
+        var missing = surfaces.Where(surface => ArtSprites.Sprite(surface.Sprite) is null).Select(surface => surface.Sprite).ToList();
+        var draws = Enumerable.Range(0, SurfaceDraws).Select(_ => SurfaceDraw.Next(surfaces.Count)).ToList();
+        var repeats = draws.Zip(draws.Skip(1)).Count(pair => pair.First == pair.Second);
+        var isRight = missing.Count == 0 && repeats == 0 && draws.Distinct().Count() == surfaces.Count;
+        return CheckTools.Report(isRight, $"{SurfaceDraws} fights draw {draws.Distinct().Count()} of {surfaces.Count} planet surfaces, {repeats} twice in a row; without a picture: {(missing.Count == 0 ? "none" : string.Join(", ", missing))}.");
     }
 
     private async Task<bool> FallsStraight(FightNode fight, Planet planet, SubViewport screen, bool drifts)

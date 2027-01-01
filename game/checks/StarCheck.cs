@@ -9,7 +9,7 @@ namespace DiscGalaxy.Game.Checks;
 /// <summary>
 /// UI check of the star (decision 0072), run headless by scripts/build.ps1: the rocket boat's fight in the star's arena. The ship
 /// starts where the arena says and the boat around it, clear of the heat; the ship held in the heat is burned about three times a second, which the
-/// result screen names, the shield takes a pulse, and off the rim nothing burns; the boat put into the heat loses hull points and flies
+/// result screen names, and hears it roar, the shield takes a pulse, and off the rim nothing burns; the boat put into the heat loses hull points and flies
 /// out of it. With "-- --shots=&lt;folder&gt;" it saves the screen on the way. Exit code 0 on success. Not exported
 /// (export_presets.cfg excludes checks/).
 /// </summary>
@@ -36,6 +36,8 @@ public partial class StarCheck : Node
 
     /// <summary>The longest the boat may take to get out.</summary>
     private const int EscapeFrames = 240;
+
+    private SoundPlayer? _sounds;
 
     public override async void _Ready()
     {
@@ -66,6 +68,7 @@ public partial class StarCheck : Node
         var passed = StartsAroundTheShip(fight, layout, star);
         await CheckTools.WaitPhysicsFrames(this, WarmupFrames);
         await Shoot(screen, "star-start");
+        _sounds = arena.Sounds;
         var boat = fight.State.Targets[0];
         fight.Change(started => started with { Targets = [] });
         CheckTools.SetHeld(Key.S, true);
@@ -100,8 +103,9 @@ public partial class StarCheck : Node
         var lost = before - fight.Current.Hull;
         var entries = fight.State!.Damage.Entries;
         var isNamed = entries is [{ } entry] && entry.Source == DamageSource.StarHeat && ScreenTexts.SourceName(entry.Source) == "Star, heat";
-        var isRight = isHot ? pulses is >= 2 and <= 4 && lost > 0 && isNamed : pulses == 0 && lost == 0 && entries.Count == 0;
-        return CheckTools.Report(isRight, $"A second {Math.Abs(depth):0} px {(isHot ? "inside" : "outside")} the rim: {pulses} pulses, {lost:0.0} hull points lost{(isNamed ? ", named" : string.Empty)}.");
+        var isHeard = _sounds?.IsPlaying(FightSounds.StarHeat) ?? false;
+        var isRight = isHeard == isHot && (isHot ? pulses is >= 2 and <= 4 && lost > 0 && isNamed : pulses == 0 && lost == 0 && entries.Count == 0);
+        return CheckTools.Report(isRight, $"A second {Math.Abs(depth):0} px {(isHot ? "inside" : "outside")} the rim: {pulses} pulses, {lost:0.0} hull points lost{(isNamed ? ", named" : string.Empty)}, the heat {(isHeard ? "roars" : "is silent")}.");
     }
 
     private async Task<bool> ShieldTakesAPulse(FightNode fight, Star star, SubViewport screen)

@@ -111,7 +111,7 @@ public class BurningTests
     }
 
     [Fact]
-    public void WithisOuta_star_or_between_the_pulses_nothing_burns()
+    public void Without_a_star_or_between_the_pulses_nothing_burns()
     {
         var ship = ShipAt(100);
         var enemy = TestEnemies.At(new Vec2(100, 0), 0);
@@ -137,7 +137,41 @@ public class BurningTests
         Assert.Equal(8, entry.Hull, precision: 6);
     }
 
-    /// <summary>An enemy whose last hull points the heat takes is broken and wins the fight; it sounds as a hit and a break-up, not as a ram.</summary>
+    /// <summary>The ship flies through the rim at x = 0 and back out: the heat cues once each way.</summary>
+    [Theory]
+    [InlineData(-1, 60, new[] { CueKind.HeatStart })]
+    [InlineData(-1, -60, new CueKind[0])]
+    [InlineData(3, -120, new[] { CueKind.HeatStart, CueKind.HeatStop })]
+    [InlineData(1, 0, new[] { CueKind.HeatStart })]
+    public void The_heat_cues_as_the_ship_gets_in_and_out(double x, double speed, CueKind[] expected)
+    {
+        var cold = Arena with { Star = Star with { Gravity = Star.Gravity with { Surface = 0.001 } } };
+        var fight = Fight.Start(Parameters, [], [], shipStart: new Vec2(x, 0));
+        fight = fight with { Ship = fight.Ship with { Motion = fight.Ship.Motion with { Velocity = new Vec2(speed, 0) } } };
+        var cues = new List<CueKind>();
+        for (var step = 0; step < 3; step++)
+        {
+            var next = fight.Step(ShipInput.None, WeaponInput.None, Parameters, cold, Step);
+            cues.AddRange(next.Cues.Select(cue => cue.Kind));
+            fight = next.Fight;
+        }
+
+        Assert.Equal(expected, cues);
+    }
+
+    [Fact]
+    public void The_heat_stops_as_the_ship_breaks_up_in_it()
+    {
+        var fight = Fight.Start(Parameters, [], [], shipStart: new Vec2(100, 0)) with { Seconds = 0.24, InHeat = true };
+        fight = fight with { Ship = fight.Ship with { Hull = 1 } };
+
+        var step = fight.Step(ShipInput.None, WeaponInput.None, Parameters, Arena, Step);
+
+        Assert.Equal(FightOutcome.Lost, step.Fight.Outcome);
+        Assert.Equal([CueKind.HeatStop], step.Cues.Select(cue => cue.Kind));
+    }
+
+    /// <summary>An enemy whose last hull points the heat takes is broken and wins the fight; it sounds as a burn and a break-up.</summary>
     [Fact]
     public void An_enemy_broken_by_the_heat_counts_as_broken()
     {
@@ -148,7 +182,7 @@ public class BurningTests
 
         Assert.True(Assert.Single(step.Burns).BrokeTarget);
         Assert.Equal(FightOutcome.Won, step.Fight.Outcome);
-        Assert.Equal([FightSounds.Hit, FightSounds.Kill], FightSounds.Of(step, 20).Select(cue => cue.Sound));
+        Assert.Equal([FightSounds.Burn, FightSounds.Kill], FightSounds.Of(step, 20).Select(cue => cue.Sound));
     }
 
     /// <summary>

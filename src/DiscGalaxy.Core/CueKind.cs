@@ -39,6 +39,12 @@ public enum CueKind
     /// <summary>The ship's afterburner burned in the last step and not in this one: the key was released, the bar ran dry, or the fight was decided.</summary>
     AfterburnerStop,
 
+    /// <summary>The ship got into the heat of the arena's star (<see cref="Star"/>).</summary>
+    HeatStart,
+
+    /// <summary>The ship left the star's heat, or the fight was decided while it was in it.</summary>
+    HeatStop,
+
     /// <summary>The ship's shield came up in this step.</summary>
     ShieldUp,
 

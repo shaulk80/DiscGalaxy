@@ -5,7 +5,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws an asteroid, or a planet, with the rendered rock texture: its outline filled with rock, a part of the texture that follows
+/// Draws an asteroid with the rendered rock texture: its outline filled with rock, a part of the texture that follows
 /// from the asteroid's place (so each rock looks different, and the same every fight), shaded as a round body lit from
 /// the upper left (asteroids do not turn): brightest a little toward the light, darkening to its far edge, with a rim
 /// that catches the light on the lit side only. Nothing lies outside the outline.
@@ -15,10 +15,10 @@ public static class RockSprite
     /// <summary>Pixels of the arena one copy of the texture covers: one texel per pixel for the 512 px rock.</summary>
     private const float Tile = 512;
 
-    /// <summary>The light that reaches every part, and the share added on a face turned fully toward the light.</summary>
-    private const float Ambient = 0.2f;
+    /// <summary>The light that reaches every part, and the share added on a face turned fully toward the light; the planet is lit the same.</summary>
+    public const float Ambient = 0.2f;
 
-    private const float Diffuse = 0.95f;
+    public const float Diffuse = 0.95f;
 
     private const float RimWidth = 1.5f;
 
@@ -26,22 +26,21 @@ public static class RockSprite
     private static readonly float[] Rings = [0.5f, 0.8f, 0.95f, 1f];
 
     /// <summary>Toward the light: from the upper left (up is -Y) and above the arena.</summary>
-    private static readonly Vector3 LightDirection = new Vector3(-0.36f, -0.48f, 0.8f).Normalized();
+    public static readonly Vector3 LightDirection = new Vector3(-0.36f, -0.48f, 0.8f).Normalized();
 
     private static readonly Color Rim = new(0.75f, 0.68f, 0.58f, 0.8f);
 
-    /// <param name="tint">What the colors of the rock are multiplied by.</param>
-    public static void Draw(CanvasItem canvas, Vector2[] outline, Texture2D rock, Color tint)
+    public static void Draw(CanvasItem canvas, Vector2[] outline, Texture2D rock)
     {
         var center = HullArt.Center(outline);
         var random = new Random(HashCode.Combine(Mathf.RoundToInt(center.X), Mathf.RoundToInt(center.Y)));
         var offset = new Vector2(random.NextSingle(), random.NextSingle());
         var radius = outline.Average(corner => (corner - center).Length());
-        var previous = RingPoint.Middle(center, offset, tint * Shade(Vector2.Zero, 0));
+        var previous = RingPoint.Middle(center, offset, Shade(Vector2.Zero, 0));
         var points = outline.Select(_ => previous).ToArray();
         foreach (var share in Rings)
         {
-            var ring = outline.Select(corner => RingPoint.On(center, corner, share, offset, Tile, tint * Shade((corner - center) / radius, share))).ToArray();
+            var ring = outline.Select(corner => RingPoint.On(center, corner, share, offset, Tile, Shade((corner - center) / radius, share))).ToArray();
             DrawBand(canvas, points, ring, rock);
             points = ring;
         }

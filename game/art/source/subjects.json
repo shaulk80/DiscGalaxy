@@ -148,6 +148,71 @@
       "seed": 4406,
       "size": 1024,
       "prompt": "Space art: a dark starfield with faint diffuse nebula gas in deep blue and purple, in uneven soft patches all over the image, nothing bright in the center, nearly black background, many tiny dim stars. Painted 2D game backdrop."
+    },
+    {
+      "id": "planet-canyons",
+      "seed": 9101,
+      "size": 1024,
+      "seamless": false,
+      "prompt": "Satellite view of a desert planet's surface: rust red and ochre plains, long branching canyons, dark basalt plateaus, a few large old craters, pale dust streaks. The ground fills the whole frame from edge to edge, seen straight from above from a great height, evenly lit, rich in large and small detail. Hand-painted 2D game texture."
+    },
+    {
+      "id": "planet-rift",
+      "seed": 9102,
+      "size": 1024,
+      "seamless": false,
+      "prompt": "Satellite view of a desert planet's surface: rust red and ochre plains, long branching canyons, dark basalt plateaus, a few large old craters, pale dust streaks. The ground fills the whole frame from edge to edge, seen straight from above from a great height, evenly lit, rich in large and small detail. Hand-painted 2D game texture."
+    },
+    {
+      "id": "planet-desert",
+      "seed": 9101,
+      "size": 1024,
+      "seamless": false,
+      "prompt": "Orbital map of a whole desert world's ground: rust red and ochre plains, a web of many thin canyons, dark basalt regions, hundreds of small craters, pale dust fields. A flat map texture that fills the whole square frame from edge to edge, evenly lit, dense with small features of every size, muted colors. Hand-painted 2D game texture."
+    },
+    {
+      "id": "planet-dunes",
+      "seed": 9102,
+      "size": 1024,
+      "seamless": false,
+      "prompt": "Orbital map of a whole desert world's ground: rust red and ochre plains, a web of many thin canyons, dark basalt regions, hundreds of small craters, pale dust fields. A flat map texture that fills the whole square frame from edge to edge, evenly lit, dense with small features of every size, muted colors. Hand-painted 2D game texture."
+    },
+    {
+      "id": "planet-ice",
+      "seed": 9101,
+      "size": 1024,
+      "seamless": false,
+      "prompt": "Satellite view of an ice planet's surface: pale blue grey ice sheets with long dark fracture lines, slate blue frozen basins, dark rocky ridges, a few craters. The ground fills the whole frame from edge to edge, seen straight from above from a great height, evenly lit, rich in large and small detail. Hand-painted 2D game texture."
+    },
+    {
+      "id": "planet-river",
+      "seed": 9101,
+      "size": 1024,
+      "seamless": false,
+      "prompt": "Orbital map of an alien world's ground: grey green and violet brown lichen plains, dark winding lakes, rocky highlands, many small craters, patches of pale mist. A flat map texture that fills the whole square frame from edge to edge, evenly lit, dense with small features of every size, muted colors. Hand-painted 2D game texture."
+    },
+    {
+      "id": "planet-volcanic",
+      "seed": 9102,
+      "size": 1024,
+      "seamless": false,
+      "prompt": "Satellite view of a volcanic planet's surface: dark charcoal and brown lava plains, grey ash fields, large calderas, thin dim red cracks. The ground fills the whole frame from edge to edge, seen straight from above from a great height, evenly lit, rich in large and small detail. Hand-painted 2D game texture."
+    },
+    {
+      "id": "planet-green",
+      "seed": 9301,
+      "size": 1024,
+      "seamless": false,
+      "denoise": 0.58,
+      "prompt": "Green lowlands and ochre drylands with finely wrinkled brown mountain chains, intricate ragged coasts with thin turquoise shallows, deep blue ocean, streaks and swirls of thin white cloud. Satellite photograph from high orbit of a whole hemisphere, very large scale, tiny fine detail everywhere, natural muted colors, evenly lit, fills the whole frame from edge to edge."
+    },
+    {
+      "id": "planet-ocean",
+      "seed": 9301,
+      "size": 1024,
+      "seamless": false,
+      "denoise": 0.58,
+      "prompt": "Deep blue open ocean with faint darker and lighter currents, scattered tiny islands with thin turquoise reefs, streaks and swirls of thin white cloud and a spiral storm. Satellite photograph from high orbit of a whole hemisphere, very large scale, tiny fine detail everywhere, natural muted colors, evenly lit, fills the whole frame from edge to edge."
     }
   ]
 }

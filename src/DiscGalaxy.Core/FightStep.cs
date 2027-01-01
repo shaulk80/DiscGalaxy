@@ -34,7 +34,7 @@ public sealed record FightStep(Fight Fight, IReadOnlyList<ShotHit> Hits, IReadOn
     public IReadOnlyList<PickupTaken> Taken { get; init; } = [];
 
     /// <summary>
-    /// What the step started or ended, for the sounds: the beam's start and stop, then the ship's (afterburner start and
+    /// What the step started or ended, for the sounds: the beam's start and stop, then the star's heat around the ship, then the ship's own (afterburner start and
     /// stop, shield up, dash), then the targets' wind-ups, then their bursts, then the menders' links that came on, then the targets' cloaks that came on or went off, then their teleports' marks and jumps.
     /// </summary>
     public IReadOnlyList<FightCue> Cues { get; init; } = [];

@@ -104,7 +104,7 @@ public class HullBarTests
     [InlineData(112, 90)]
     public void A_bar_is_as_long_as_its_ship_is_wide_up_to_a_limit(double radius, double length)
     {
-        var look = new HullBarLook([1, 0, 0], [0, 1, 0], [1, 0, 0], Strength: 0.7, LostStrength: 0.2, Width: 1.5, MaxLength: 90, Height: 3, Gap: 10);
+        var look = new HullBarLook([1, 0, 0], [0, 1, 0], [1, 0, 0], Strength: 0.7, LostStrength: 0.2, Backing: 0.4, Width: 1.5, MaxLength: 90, Height: 3, Gap: 10);
 
         Assert.Equal(length, look.Length(radius), 9);
     }
