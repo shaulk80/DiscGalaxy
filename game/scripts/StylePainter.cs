@@ -74,6 +74,9 @@ public abstract class StylePainter
     /// <summary>Draws an arena's planet where it lies, with its haze.</summary>
     public abstract void DrawPlanet(CanvasItem canvas, Planet planet);
 
+    /// <summary>Draws an arena's star where it lies, with its heat.</summary>
+    public abstract void DrawStar(CanvasItem canvas, Star star);
+
     /// <summary>Draws a piece of debris in its own frame: the canvas is already moved, turned and scaled to where the piece lies.</summary>
     /// <param name="kindId">Its kind's id (debris.json), which names its sprite.</param>
     /// <param name="outline">Its kind's outline, as the sprite was cut.</param>
