@@ -54,6 +54,7 @@
         "shipRoom": 150,
         "lead": 0.6,
         "clearance": 60,
+        "spacing": 200,
         "series": 2,
         "quickRecharge": 0.2,
         "sound": "teleport-mark",
