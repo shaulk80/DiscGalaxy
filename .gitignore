@@ -31,6 +31,10 @@ __pycache__/
 # Candidate sounds of the sound bake (M6) and their listening page; the pick is copied to game/sounds/source/renders
 game/sounds/source/candidates/
 
+# Raw renders of music tracks, about 10 MB each (decision 0074): kept on the owner's machine with a backup. The three of M6 are still tracked
+game/sounds/source/renders/*-music*.flac
+game/sounds/source/renders/fight-*.flac
+
 # Downloaded sound packs (decision 0019); the picked sounds are copied to game/sounds. Only the marker that keeps Godot from importing them is kept
 game/sounds/packs/*
 !game/sounds/packs/.gdignore

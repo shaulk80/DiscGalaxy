@@ -688,7 +688,6 @@
     {
       "id": "fight-music",
       "pick": "ace-step-1.5-p2-s1",
-      "alternates": ["ace-step-1.5-p2-s3", "ace-step-1.5-p2-s2"],
       "models": ["ace-step-1.5"],
       "seconds": 130,
       "loop": { "start": 20, "length": 80, "crossfade": 2, "search": 0.5 },
@@ -697,6 +696,86 @@
         "Cinematic space ambient, instrumental, slow evolving synth pads, deep pulsing sub bass, soft ticking percussion, distant shimmering textures, a sense of anticipation, quiet tension building toward something great, steady and restrained, no vocals",
         "Atmospheric sci-fi soundtrack, instrumental, wide cosmic pads, slow heartbeat-like low drum, sparse piano notes with long reverb, airy choir pad, hopeful anticipation, vast and mysterious, calm but alive, no vocals",
         "Space exploration underscore, instrumental, warm analog synth drones, gentle arpeggiated pulse in the background, low strings swelling slowly, glittering star-like bells, anticipation of a great discovery, understated, steady intensity, no vocals"
+      ]
+    },
+    {
+      "id": "fight-heartbeat",
+      "pick": "ace-step-1.5-p1-s3",
+      "models": ["ace-step-1.5"],
+      "seeds": [3],
+      "seconds": 130,
+      "loop": { "start": 30, "length": 90, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 96, "keyscale": "A minor" } } },
+      "prompts": [
+        "Atmospheric sci-fi soundtrack, instrumental, wide cosmic pads, slow heartbeat-like low drum, sparse piano notes with long reverb, airy choir pad, hopeful anticipation, vast and mysterious, calm but alive, no vocals"
+      ]
+    },
+    {
+      "id": "fight-vastness",
+      "pick": "ace-step-1.5-p1-s2",
+      "models": ["ace-step-1.5"],
+      "seeds": [2],
+      "seconds": 130,
+      "loop": { "start": 20, "length": 90, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 96, "keyscale": "A minor" } } },
+      "prompts": [
+        "Atmospheric sci-fi soundtrack, instrumental, wide cosmic pads, slow heartbeat-like low drum, sparse piano notes with long reverb, airy choir pad, hopeful anticipation, vast and mysterious, calm but alive, no vocals"
+      ]
+    },
+    {
+      "id": "fight-pulse",
+      "pick": "ace-step-1.5-p1-s3",
+      "models": ["ace-step-1.5"],
+      "seconds": 140,
+      "loop": { "start": 19.2, "length": 96, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 100, "keyscale": "D minor" } } },
+      "prompts": [
+        "Cinematic space synth score, instrumental, warm analog bass pulse, muted sequenced synth arpeggio, wide slow pads, soft electronic kick, focused and patient, quiet tension, steady intensity, no vocals"
+      ]
+    },
+    {
+      "id": "fight-strings",
+      "pick": "ace-step-1.5-p1-s2",
+      "models": ["ace-step-1.5"],
+      "seconds": 140,
+      "loop": { "start": 22.857, "length": 91.429, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 84, "keyscale": "E minor" } } },
+      "prompts": [
+        "Cinematic space drama score, instrumental, low sustained strings, solo cello line with long reverb, soft felt piano, distant deep drum, solemn and noble, slow swelling anticipation, restrained, no vocals"
+      ]
+    },
+    {
+      "id": "fight-starlight",
+      "pick": "ace-step-1.5-p1-s2",
+      "models": ["ace-step-1.5"],
+      "seconds": 140,
+      "loop": { "start": 20.87, "length": 104.348, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 92, "keyscale": "B minor" } } },
+      "prompts": [
+        "Ambient cinematic space music, instrumental, glassy plucked arpeggios, shimmering bells, slow evolving synth pads, deep sub bass, light soft percussion, wondering and alert, gentle forward motion, no vocals"
+      ]
+    },
+    {
+      "id": "fight-ancients",
+      "pick": "ace-step-1.5-p1-s2",
+      "models": ["ace-step-1.5"],
+      "seconds": 146,
+      "loop": { "start": 24, "length": 108, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 80, "keyscale": "G minor" } } },
+      "prompts": [
+        "Mysterious sci-fi soundtrack, instrumental, dark wordless choir-like pad, slow low frame drum, breathy ethnic flute far away, deep drone, ancient and immense, ominous but calm, steady, no vocals"
+      ]
+    },
+    {
+      "id": "fight-voyage",
+      "pick": "ace-step-1.5-p1-s2",
+      "models": ["ace-step-1.5"],
+      "seeds": [2, 4, 5],
+      "seconds": 136,
+      "loop": { "start": 20, "length": 100, "crossfade": 2, "search": 0.5 },
+      "inputs": { "ace-step-1.5": { "Prompt": { "bpm": 96, "keyscale": "F major" } } },
+      "prompts": [
+        "Space opera underscore, instrumental, soft distant French horns, warm string pads, gentle pulsing synth, light timpani rolls, hopeful and brave, a great journey ahead, understated, steady and calm, no vocals"
       ]
     }
   ]

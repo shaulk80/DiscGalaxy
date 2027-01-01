@@ -2,6 +2,13 @@
   "crossfadeSeconds": 2,
   "tracks": [
     { "id": "menu-music", "volumeDb": -8, "screens": ["MainMenu", "About", "Settings", "Loadout", "Result"] },
-    { "id": "fight-music", "volumeDb": -10, "screens": ["Arena"] }
+    { "id": "fight-music", "volumeDb": -10, "screens": ["Arena"] },
+    { "id": "fight-heartbeat", "volumeDb": -15, "screens": ["Arena"] },
+    { "id": "fight-vastness", "volumeDb": -14, "screens": ["Arena"] },
+    { "id": "fight-pulse", "volumeDb": -14, "screens": ["Arena"] },
+    { "id": "fight-strings", "volumeDb": -13, "screens": ["Arena"] },
+    { "id": "fight-starlight", "volumeDb": -15, "screens": ["Arena"] },
+    { "id": "fight-ancients", "volumeDb": -13, "screens": ["Arena"] },
+    { "id": "fight-voyage", "volumeDb": -15, "screens": ["Arena"] }
   ]
 }
