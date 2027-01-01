@@ -29,31 +29,7 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 - M10 Second ships: Brakk mortar, pirate rocket boat and Rustborn menders; art settings on F9, a file per enemy, a custom fight (decisions 0046 to 0054). Done 2026-12-23, PRs #96, #99 to #105.
 - M11 Choir and Skarn: minelayer, verger, stalker and marksman, three mixes, a tab per fight group; cantors put aside (decisions 0055 to 0063). Done 2026-12-26, PRs #107 to #110, #112 to #115.
 - HUD and gameplay settings, between M11 and M12: hull bars and a hidden legend (0064), gameplay options in Settings (0065). Done 2026-12-27, PRs #117, #118; text in `docs/history/plan-hud-settings.md`.
-
-### M12 Arenas
-
-Goal: arenas that change how a fight is flown. Planned with the owner on 2026-12-27; numbers are first guesses, in data.
-
-DoD: any fight can be flown in four arenas (asteroid field as before, debris field, planet, star), picked on the loadout screen; enemies take the hazards into account; hazards are no easy win.
-
-Rules:
-- Gravity pulls all ships: about 200 px/s² at the surface, zero about 1,200 px out. Each enemy has its own share of it, at most half its engine, so it can always climb out. Shots fly straight (owner). Flight assist hides much of a sideways pull: the first flight shows whether enough is left.
-- Planet: off-center, stops shots; impact damage grows with speed, a slow touch is free. The player's dive may pass top speed for a moment (slingshot).
-- Star: in the center, heat about 3 times a second, harder closer in; the ship starts near the edge.
-- Impact and heat hurt enemies too (owner: risky and rewarding), are taken by the shield like any hit, and are named on the result screen.
-
-Tasks (one pull request each; decisions from 0066, hand tests in `docs/manual/M12.md`):
-1. Zoom (#32, 0066; done 2026-12-27): mouse wheel, 1x (today's view, the default), 0.8x, 0.65x.
-2. A file per arena (0067; done 2026-12-28): `game/data/arenas/`, the picker under Difficulty, the debris field (many small rocks, today's rules).
-   - 2a. Debris variety (owner's wish from the hand test of task 2; 0068; done 2026-12-28): twelve kinds of rock, ice, wreckage and cargo, four big wrecks as cover.
-   - 2b. Loose debris (owner's wish, same test; 0069; done 2026-12-30): pieces up to 26 px move when bumped, shot or caught in a blast, those up to 75 px are heavy and move slowly; 63 new bits of 8 to 15 px, most around the wrecks.
-3. Planet for the ship (0070; done 2026-12-31): gravity, impact, slingshot; flown against drones.
-4. Planet for enemies (0071; done 2026-12-31): pull, impact, a way round it, goals and teleport spots off it.
-5. Star (0072; done 2027-01-01): heat, ship start in data, enemy starts drawn around the ship.
-6. Looks and sounds (0073; done 2027-01-01): star, nine planets of which each fight draws one, burning and impacts; hull bars and HUD made readable over the bright star.
-7. Hand test and tuning: each arena with all three hulls, and the mixes; whether a pass through the star's heat should pay (0072: not worth its damage today). Closes M12.
-
-Checks: scripted fights in the asteroid field equal `main`; every fight finds clear starts in every arena; no enemy dies to a hazard on its own. Gunship and mortar pushed into planet and star, each level and hull: one push costs at most a third of their hull (owner: test the big slow ships thoroughly).
+- M12 Arenas: zoom on the mouse wheel (decision 0066), a file per arena and a picker, a debris field with loose pieces (0067 to 0069), a planet with gravity and impact (0070, 0071), a star with heat (0072), their looks and sounds (0073). Done 2027-01-01, PRs #119 to #126.
 
 ### More combat music (between M12 and M13)
 
@@ -79,6 +55,8 @@ DoD: the criteria in `docs/brief.md` answered by the owner after about 30 fights
 
 To decide here (owner, 2026-12-27): on the heavy hull the three weapon boxes of the HUD are too narrow for the names of their weapons ("Siege cann").
 
-Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beat every fight of M9 standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. The shield fix did not solve it (decision 0045). M10's ships solve it in part: on Hard it lost to mortar with rocket boat and to the siege party in about 10 s, but still won raider with menders in 19 s. M11 (`docs/manual/M11.md`, task 8), on Hard: it lost to minelayer with verger, won stalker with marksman after five tries and the ambush party by luck, both with 20 hull left.
+Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how to solve it is open: the siege cannon on the heavy hull beat every fight of M9 standing still (war party on Hard in about 30 s), against the brief's "no loadout wins every fight". Owner: in the actual game it can be a late-game weapon, maybe with some restrictions. The shield fix did not solve it (decision 0045). M10's ships solve it in part: on Hard it lost to mortar with rocket boat and to the siege party in about 10 s, but still won raider with menders in 19 s. M11 (`docs/manual/M11.md`, task 8), on Hard: it lost to minelayer with verger, won stalker with marksman after five tries and the ambush party by luck, both with 20 hull left. M12 (`docs/manual/M12.md`, task 7): on Hard it now lost to the war party too, in 26 to 31 s in all four arenas, with and without cover. The other side: without the siege cannon, the heavy hull took 3:24 to beat the war party on Normal in the star arena, most of it on the gunship.
 
 Minelayer (M11 hand test): shooting its mines does not pay off, going for the layer does. An idea: a mine shot down sets off those near it, so one round opens a lane.
+
+Star (M12 hand test): a pass through its heat does not pay; the owner leaves it so for now and may look at it again here.
