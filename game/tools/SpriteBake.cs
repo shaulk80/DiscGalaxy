@@ -10,7 +10,7 @@ namespace DiscGalaxy.Game.Tools;
 /// <summary>
 /// The sprite bake (docs/art-pipeline.md), run by hand through scripts/bake.ps1, not by the build:
 /// <c>godot --headless --path game res://tools/SpriteBake.tscn -- &lt;step&gt; [--only=&lt;id&gt;] [--comfyui=&lt;address&gt;]</c>.
-/// Steps: "blockouts" writes each hull's blockout from the data; "render" sends blockouts and texture prompts to the
+/// Steps: "blockouts" writes each hull's blockout from the data; "render" sends blockouts, texture prompts and layouts to the
 /// local ComfyUI and keeps the raw renders; "cut" makes the game's sprites and textures from the renders and fails
 /// when a hull sprite does not fit its hull (<see cref="SpriteFit"/>); "all" runs the three. Subjects and workflows are
 /// in game/art/source; a candidate outline's sprite stays there, in "candidates". Exit code 0 on success. Not exported
@@ -80,9 +80,10 @@ public partial class SpriteBake : Node
     {
         var hullWorkflow = WorkflowTemplate.Load(ArtPaths.HullWorkflow);
         var textureWorkflow = WorkflowTemplate.Load(ArtPaths.TextureWorkflow);
-        if (hullWorkflow.Value is null || textureWorkflow.Value is null)
+        var layoutWorkflow = WorkflowTemplate.Load(ArtPaths.LayoutWorkflow);
+        if (hullWorkflow.Value is null || textureWorkflow.Value is null || layoutWorkflow.Value is null)
         {
-            return Result<string>.Fail(hullWorkflow.Error ?? textureWorkflow.Error!);
+            return Result<string>.Fail(hullWorkflow.Error ?? textureWorkflow.Error ?? layoutWorkflow.Error!);
         }
 
         using var comfy = new ComfyClient(address);
@@ -98,7 +99,9 @@ public partial class SpriteBake : Node
 
         foreach (var subject in subjects.Textures.Where(texture => Picked(texture.Id)))
         {
-            var rendered = await RenderOne(comfy, textureWorkflow.Value, subject.Id, subject.Prompt, subject.Seed, null);
+            var rendered = subject.Denoise is null
+                ? await RenderOne(comfy, textureWorkflow.Value, subject.Id, subject.Prompt, subject.Seed, null)
+                : await RenderOverLayout(comfy, layoutWorkflow.Value, subject);
             if (rendered.Error is not null)
             {
                 return rendered;
@@ -108,10 +111,17 @@ public partial class SpriteBake : Node
         return Result<string>.Ok("Renders written.");
     }
 
-    private static async Task<Result<string>> RenderOne(ComfyClient comfy, WorkflowTemplate template, string id, string prompt, long seed, string? image)
+    /// <summary>A texture painted over its layout, which gives it its coarse shapes.</summary>
+    private static async Task<Result<string>> RenderOverLayout(ComfyClient comfy, WorkflowTemplate template, TextureSubject subject)
+    {
+        var upload = await comfy.Upload(ArtPaths.Layout(subject.Id));
+        return upload.Value is null ? Result<string>.Fail(upload.Error!) : await RenderOne(comfy, template, subject.Id, subject.Prompt, subject.Seed, upload.Value, subject.Denoise);
+    }
+
+    private static async Task<Result<string>> RenderOne(ComfyClient comfy, WorkflowTemplate template, string id, string prompt, long seed, string? image, double? denoise = null)
     {
         GD.Print($"Rendering {id}...");
-        var workflow = template.Fill(prompt, seed, image);
+        var workflow = template.Fill(prompt, seed, image, denoise);
         var png = workflow.Value is null ? Result<byte[]>.Fail(workflow.Error!) : await comfy.Run(workflow.Value);
         if (png.Value is null)
         {
@@ -151,7 +161,7 @@ public partial class SpriteBake : Node
 
         foreach (var subject in subjects.Textures.Where(texture => Picked(texture.Id)))
         {
-            var cut = SpriteCutter.CutTexture(subject.Id, subject.Size);
+            var cut = SpriteCutter.CutTexture(subject);
             if (cut.Error is not null)
             {
                 return cut;

@@ -7,7 +7,7 @@ namespace DiscGalaxy.Game.Tools;
 /// <summary>
 /// Turns raw renders into the game's files. A hull's render is cropped to the frame its blockout used,
 /// scaled to the hull's size in the data and cut to the outline (pixels outside it are clear, the edge is smooth); a texture's
-/// render is made seamless and scaled to its size.
+/// render is made seamless, when it repeats, and scaled to its size.
 /// </summary>
 public static class SpriteCutter
 {
@@ -37,17 +37,17 @@ public static class SpriteCutter
         return new Vector2I(Mathf.CeilToInt(pixels.X), Mathf.CeilToInt(pixels.Y));
     }
 
-    public static Result<string> CutTexture(string id, int size)
+    public static Result<string> CutTexture(TextureSubject subject)
     {
-        var render = LoadRender(id);
+        var render = LoadRender(subject.Id);
         if (render.Value is not { } image)
         {
             return Result<string>.Fail(render.Error!);
         }
 
-        var texture = SeamlessTexture.From(image);
-        texture.Resize(size, size, Image.Interpolation.Lanczos);
-        return Save(texture, ArtPaths.Game(ArtSprites.Path(id)));
+        var texture = subject.Seamless ? SeamlessTexture.From(image) : image;
+        texture.Resize(subject.Size, subject.Size, Image.Interpolation.Lanczos);
+        return Save(texture, ArtPaths.Game(ArtSprites.Path(subject.Id)));
     }
 
     private static Result<Image> LoadRender(string id)
