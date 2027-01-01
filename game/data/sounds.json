@@ -55,6 +55,9 @@
     { "id": "repair-pickup", "volumeDb": -8, "pitchSpread": 0.03, "voices": 2 },
     { "id": "portal-open", "volumeDb": -8, "pitchSpread": 0, "voices": 1 },
     { "id": "portal-charge", "volumeDb": -10, "pitchSpread": 0, "voices": 1 },
-    { "id": "portal-jump", "volumeDb": -6, "pitchSpread": 0, "voices": 1 }
+    { "id": "portal-jump", "volumeDb": -6, "pitchSpread": 0, "voices": 1 },
+    { "id": "star-heat", "volumeDb": -12, "pitchSpread": 0, "voices": 1, "loop": true },
+    { "id": "burn", "volumeDb": -12, "pitchSpread": 0.1, "voices": 4, "positional": true },
+    { "id": "planet-impact", "volumeDb": -5, "pitchSpread": 0.06, "voices": 3, "positional": true }
   ]
 }

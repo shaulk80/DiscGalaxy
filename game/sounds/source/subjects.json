@@ -321,6 +321,42 @@
       ]
     },
     {
+      "id": "star-heat",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 8,
+      "loop": { "start": 1, "length": 4, "crossfade": 0.75 },
+      "prompts": [
+        "The continuous roar of a giant fire close by, a deep steady rumble with soft crackling flames and hissing heat, constant intensity. Realistic cinematic sound design.",
+        "The continuous sound of a spaceship hull in extreme heat, a low steady furnace roar with a sizzling hiss, constant intensity. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "burn",
+      "pick": "stable-audio-3-p1-s2",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 2,
+      "keep": 0.6,
+      "prompts": [
+        "A short burst of flame sears a metal plate, one quick soft whoosh with a sizzling hiss and a short tail. Realistic cinematic sound design.",
+        "Hot metal quenched for a moment, one brief sharp sizzle with a dull low thump. Realistic cinematic sound design."
+      ]
+    },
+    {
+      "id": "planet-impact",
+      "pick": "stable-audio-3-p1-s3",
+      "models": ["stable-audio-3"],
+      "seeds": [1, 2, 3, 4],
+      "seconds": 3,
+      "keep": 1.6,
+      "prompts": [
+        "A spaceship crashes into rocky ground, a huge deep thud with crunching stone and bending metal, then falling gravel. Realistic cinematic sound design.",
+        "A heavy steel hull slams into the earth, one massive low boom with a burst of dirt and scattering rubble. Realistic cinematic sound design."
+      ]
+    },
+    {
       "id": "wind-up",
       "pick": "ltx-2.5-p1-s3",
       "models": ["ltx-2.5", "stable-audio-3"],

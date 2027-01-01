@@ -69,6 +69,9 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
     /// </summary>
     public IReadOnlyList<string> BeamLoops { get; init; } = [];
 
+    /// <summary>True when the ship was in the heat of the arena's star after the last step, while the fight goes on; the next step's heat cues follow it.</summary>
+    public bool InHeat { get; init; }
+
     /// <summary>The ship's mines out, in the order they were laid (<see cref="MineField"/>, decision 0038).</summary>
     public IReadOnlyList<Mine> Mines { get; init; } = [];
 
@@ -199,10 +202,12 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
             Portal = portal?.Portal,
             Loose = LooseDebris.Swept(LooseDebris.Struck(swept.Pieces, arena.Loose, [.. hits, .. hostile.Hits], blasts), branches.Sweeps, arena),
         };
-        // A decided fight steps no more, so a beam that burns in the deciding step stops with it.
-        IReadOnlyList<string> loops = decided.Outcome is null ? [.. volley.Beams.Select(shot => shot.Loop).OfType<string>().Distinct()] : [];
-        var fight = decided with { BeamLoops = loops };
+        // A decided fight steps no more, so a beam that burns in the deciding step stops with it, and so does the heat.
+        var goesOn = decided.Outcome is null;
+        IReadOnlyList<string> loops = goesOn ? [.. volley.Beams.Select(shot => shot.Loop).OfType<string>().Distinct()] : [];
+        var fight = decided with { BeamLoops = loops, InHeat = goesOn && arena.Star?.DamageAt(decided.Ship.Motion.Position) > 0 };
         var beam = FightCues.Beam(BeamLoops, fight.BeamLoops, fight.Ship.Motion.Position);
+        var heat = FightCues.Heat(InHeat, fight.InHeat, fight.Ship.Motion.Position);
         var shipCues = FightCues.Ship(Ship, fight.Ship, fight.Outcome is not null, ship.Signature?.Kind);
         return new FightStep(fight, [.. hits.Select(hit => MissileScreen.Hit(hit, mines.Targets, Targets.Count)), .. hostile.Hits, .. branches.Bounces], burned.Beams, blasts, shipHits)
         {
@@ -214,7 +219,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
             ShotDown = screened.ShotDown,
             Fired = [.. volley.Fired, .. hostile.Fired],
             Taken = collected.Taken,
-            Cues = [.. beam, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts, .. FightCues.MendLinks(Targets, fight.Targets), .. FightCues.Cloaks(Targets, fight.Targets), .. FightCues.Teleports(Targets, fight.Targets), .. portal?.Cues ?? []],
+            Cues = [.. beam, .. heat, .. shipCues, .. FightCues.WindUps(Targets, fight.Targets), .. hostile.Bursts, .. FightCues.MendLinks(Targets, fight.Targets), .. FightCues.Cloaks(Targets, fight.Targets), .. FightCues.Teleports(Targets, fight.Targets), .. portal?.Cues ?? []],
         };
     }
 

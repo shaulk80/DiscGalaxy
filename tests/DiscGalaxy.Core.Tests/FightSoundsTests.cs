@@ -59,6 +59,8 @@ public class FightSoundsTests
     [InlineData(CueKind.BeamStop, FightSounds.Beam, true)]
     [InlineData(CueKind.AfterburnerStart, FightSounds.Afterburner, false)]
     [InlineData(CueKind.AfterburnerStop, FightSounds.Afterburner, true)]
+    [InlineData(CueKind.HeatStart, FightSounds.StarHeat, false)]
+    [InlineData(CueKind.HeatStop, FightSounds.StarHeat, true)]
     [InlineData(CueKind.ShieldUp, FightSounds.Shield, false)]
     [InlineData(CueKind.Dash, FightSounds.Dash, false)]
     [InlineData(CueKind.OverchargeStart, FightSounds.Overcharge, false)]
@@ -191,6 +193,19 @@ public class FightSoundsTests
         Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
     }
 
+    /// <summary>The planet and the star's heat hit a target as a ram does, each with its own sound on a hull.</summary>
+    [Theory]
+    [InlineData(false, false, new[] { FightSounds.PlanetImpact, FightSounds.Burn })]
+    [InlineData(false, true, new[] { FightSounds.PlanetImpact, FightSounds.Kill, FightSounds.Burn, FightSounds.Kill })]
+    [InlineData(true, false, new[] { FightSounds.ShieldHit, FightSounds.ShieldHit })]
+    public void An_impact_and_a_burn_sound_their_own_on_a_targets_hull(bool shielded, bool broke, string[] expected)
+    {
+        var hit = new BodyHit(Here, 0, shielded, broke, 30);
+        var step = StepWith([], []) with { Crashes = [hit], Burns = [hit] };
+
+        Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
     [Fact]
     public void A_reflected_round_sounds_where_it_met_the_shield()
     {
@@ -209,6 +224,21 @@ public class FightSoundsTests
     public void A_hit_on_the_ship_sounds_its_shield_its_hull_or_its_break_up(double absorbed, bool destroyed, string[] expected)
     {
         var step = StepWith([], [new ShipHit(Here, 10, absorbed, 10 - absorbed, destroyed)]);
+
+        Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
+    }
+
+    /// <summary>The arena's own hits sound theirs in place of the hull's; the shield and the break-up sound as ever.</summary>
+    [Theory]
+    [InlineData(ShipAttack.Heat, 0, false, new[] { FightSounds.Burn })]
+    [InlineData(ShipAttack.Heat, 10, false, new[] { FightSounds.ShipShieldHit })]
+    [InlineData(ShipAttack.Heat, 0, true, new[] { FightSounds.ShipBreakup })]
+    [InlineData(ShipAttack.Impact, 0, false, new[] { FightSounds.PlanetImpact })]
+    [InlineData(ShipAttack.Impact, 4, false, new[] { FightSounds.ShipShieldHit, FightSounds.PlanetImpact })]
+    [InlineData(ShipAttack.Gun, 0, false, new[] { FightSounds.ShipHullHit })]
+    public void The_heat_and_the_planet_sound_their_own_on_the_ships_hull(ShipAttack attack, double absorbed, bool destroyed, string[] expected)
+    {
+        var step = StepWith([], [new ShipHit(Here, 10, absorbed, 10 - absorbed, destroyed, new DamageSource(null, null, attack))]);
 
         Assert.Equal(expected.Select(sound => new SoundCue(sound, Here)), FightSounds.Of(step, HeavyRoundDamage));
     }
