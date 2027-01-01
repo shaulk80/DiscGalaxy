@@ -379,6 +379,8 @@ try {
     Invoke-Godot 'loose debris check' @('--headless', '--path', 'game', 'res://checks/LooseDebrisCheck.tscn')
     # Flies the ship at the planet: left alone it falls straight at it, a slow touch does nothing, a dive passes the speed limit and its impact takes hull points the result screen names; an enemy knocked into it is hurt too.
     Invoke-Godot 'planet check' @('--headless', '--path', 'game', 'res://checks/PlanetCheck.tscn')
+    # Holds the ship in the star's heat: about three pulses a second take hull points the result screen names, the shield takes them, outside the rim nothing burns; a rocket boat put into the heat is hurt and flies out.
+    Invoke-Godot 'star check' @('--headless', '--path', 'game', 'res://checks/StarCheck.tscn')
     # Opens the exit portal early, charges the ship in it, moves it out (the charge resets), then lets it charge and jump: Fled.
     Invoke-Godot 'portal check' @('--headless', '--path', 'game', 'res://checks/PortalCheck.tscn')
     # Space pauses the fight: nothing moves with W and fire held, 2 and Alt+1 still work, Esc resumes without leaving.
