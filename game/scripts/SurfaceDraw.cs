@@ -1,4 +1,5 @@
 using System;
+using DiscGalaxy.Core;
 
 namespace DiscGalaxy.Game;
 
@@ -10,10 +11,7 @@ public static class SurfaceDraw
     /// <param name="count">How many surfaces there are, at least one.</param>
     public static int Next(int count)
     {
-        // From the last one on by 1 to count - 1 places, so it never lands on it again; with a single surface it has to.
-        var drawn = _last is { } last && count > 1
-            ? (last + 1 + Random.Shared.Next(count - 1)) % count
-            : Random.Shared.Next(count);
+        var drawn = FreshDraw.Next(count, _last, Random.Shared);
         _last = drawn;
         return drawn;
     }
