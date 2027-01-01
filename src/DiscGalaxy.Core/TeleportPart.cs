@@ -23,6 +23,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Evade">How it gets away from missiles; left out, it does not jump early.</param>
 /// <param name="Sound">The id in game/data/sounds.json of the sound of the mark, heard from the spot; left out, it is silent.</param>
 /// <param name="JumpSound">The id of the sound of the landing; left out, it is silent.</param>
+/// <param name="Spacing">Pixels between its center and that of another of its kind below which it flies aside as it recharges, so two do not fly as one; left out, it does not.</param>
 public sealed record TeleportPart(
     [property: JsonPropertyName("distance"), JsonRequired] double Distance,
     [property: JsonPropertyName("recharge"), JsonRequired] double Recharge,
@@ -35,7 +36,8 @@ public sealed record TeleportPart(
     [property: JsonPropertyName("quickRecharge")] double QuickRecharge = 0,
     [property: JsonPropertyName("evade")] TeleportEvadeParameters? Evade = null,
     [property: JsonPropertyName("sound")] string? Sound = null,
-    [property: JsonPropertyName("jumpSound")] string? JumpSound = null) : IPhasePart
+    [property: JsonPropertyName("jumpSound")] string? JumpSound = null,
+    [property: JsonPropertyName("spacing")] double Spacing = 0) : IPhasePart
 {
     /// <summary>Marks a spot too once it has recharged or has to get away, counts the jump once the mark's time is up, and marks another spot when the ship is on it then.</summary>
     public PhaseState Counted(Enemy enemy, Surroundings around, double deltaSeconds)
@@ -72,7 +74,7 @@ public sealed record TeleportPart(
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
         return enemy.Phase.Jump.Spot is null
-            ? Circling.Steer(enemy, Distance, Lead, Clearance, 0, around, deltaSeconds)
+            ? Circling.Steer(enemy, Distance, Lead, Clearance, Spacing, around, deltaSeconds)
             : EnemyPilot.Turned(enemy, around.Ship.Position - enemy.Position, deltaSeconds) with { Brake = 1 };
     }
 
@@ -96,7 +98,8 @@ public sealed record TeleportPart(
             ?? DataChecks.NonNegative($"{name}.quickRecharge", QuickRecharge)
             ?? Evade?.Error($"{name}.evade")
             ?? (Sound is null ? null : DataChecks.Text($"{name}.sound", Sound))
-            ?? (JumpSound is null ? null : DataChecks.Text($"{name}.jumpSound", JumpSound));
+            ?? (JumpSound is null ? null : DataChecks.Text($"{name}.jumpSound", JumpSound))
+            ?? DataChecks.NonNegative($"{name}.spacing", Spacing);
     }
 
     /// <summary>From the ship to its spot on the side given by the angle, which runs round the ellipse.</summary>

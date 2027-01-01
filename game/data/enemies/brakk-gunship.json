@@ -16,12 +16,13 @@
   "cost": 5,
   "mass": 4,
   "gravityShare": 0.35,
+  "aimLead": 0.7,
   "flight": {
     "acceleration": 150,
     "brakeDeceleration": 200,
     "strafeAcceleration": 100,
     "maxSpeed": 250,
-    "turnRate": 1.5,
+    "turnRate": 1.3,
     "assistDrag": 0.3,
     "assistMode": "sideGrip",
     "assistGrip": 2.0,
@@ -51,12 +52,16 @@
   ],
   "levels": {
     "normal": {
+      "aimLead": 1,
+      "flight": { "turnRate": 1.5 },
       "gun": { "windUp": 1.0, "cooldown": 2.1 },
       "phases": {
         "stand-off": { "standoff": { "missileReaction": 0.6, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.0 } } }
       }
     },
     "hard": {
+      "aimLead": 1,
+      "flight": { "turnRate": 1.5 },
       "gun": { "windUp": 0.8, "cooldown": 1.7 },
       "phases": {
         "stand-off": { "standoff": { "missileReaction": 0.3, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.0 } } }

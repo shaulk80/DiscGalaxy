@@ -8,12 +8,12 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 - M0 (skeleton, `v0.0.1`), M1 (screen flow, 0003), M2 (flight, 0004 to 0006), M3 (weapons, shield, pause, 0007 to 0009), M4 (dash and enemies, 0010 to 0015) closed 2026-12-02 to 12-07.
 
-`build.ps1` runs the headless UI checks in `game/checks/`. The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (0002); a Godot hang at exit is met with timeouts and retries (issue #2).
+`build.ps1` runs the headless UI checks in `game/checks/`. The version is in `Directory.Build.props` and `game/project.godot`; the build fails when they differ. Godot 4.7.2 and `net10.0` are pinned (0002); a Godot hang at exit is retried (#2).
 
 ## Next
 
-- **Next: M13**, difficulty levels (`docs/plan.md`).
-- Stage 1, the combat sandbox, is M5 to M14 in `docs/plan.md`.
+- **Now: M13**, difficulty levels (`docs/plan.md`). Task 1, aim on Easy (0075), done. Next: task 2, taking turns.
+- Stage 1, the combat sandbox, is M5 to M14.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
 - M7 (session loop) closed 2026-12-13, PRs #57 to #68: fights by group with a preview, result screen with damage by source, pickups (0021), exit portal (0022), mixed and random fights (0023, 0024), enemy behaviors (0025 to 0028).
@@ -26,7 +26,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - Combat music, closed 2027-01-01, PR #128 (0074).
 - Balance for M14: the heavy hull's siege cannon, the minelayer's mines, overheat for autocannons.
 - Bugs: leaks at exit #51.
-- Backlog: rocket boat boss (0047), first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
+- Backlog: rocket boat boss (0047), blast cover #16, saved loadout #19, fixed mounts #84.
 
 ## Open
 

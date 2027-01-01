@@ -22,6 +22,7 @@
   "hullPoints": 200,
   "cost": 5,
   "gravityShare": 0.75,
+  "aimLead": 0.8,
   "flight": {
     "acceleration": 300,
     "brakeDeceleration": 400,
@@ -54,6 +55,7 @@
         "shipRoom": 150,
         "lead": 0.6,
         "clearance": 60,
+        "spacing": 200,
         "series": 2,
         "quickRecharge": 0.2,
         "sound": "teleport-mark",
@@ -74,12 +76,14 @@
   ],
   "levels": {
     "normal": {
+      "aimLead": 1,
       "gun": { "windUp": 1.0 },
       "phases": {
         "teleport": { "teleport": { "recharge": 3.5, "series": 3, "evade": { "missileReaction": 0.4, "markSeconds": 0.5, "cooldown": 8 } } }
       }
     },
     "hard": {
+      "aimLead": 1,
       "gun": { "windUp": 1.0 },
       "phases": {
         "teleport": { "teleport": { "recharge": 2.8, "series": 4, "evade": { "missileReaction": 0.2, "markSeconds": 0.5, "cooldown": 6 } } }
