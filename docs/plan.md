@@ -30,14 +30,7 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 - M11 Choir and Skarn: minelayer, verger, stalker and marksman, three mixes, a tab per fight group; cantors put aside (decisions 0055 to 0063). Done 2026-12-26, PRs #107 to #110, #112 to #115.
 - HUD and gameplay settings, between M11 and M12: hull bars and a hidden legend (0064), gameplay options in Settings (0065). Done 2026-12-27, PRs #117, #118; text in `docs/history/plan-hud-settings.md`.
 - M12 Arenas: zoom on the mouse wheel (decision 0066), a file per arena and a picker, a debris field with loose pieces (0067 to 0069), a planet with gravity and impact (0070, 0071), a star with heat (0072), their looks and sounds (0073). Done 2027-01-01, PRs #119 to #126.
-
-### More combat music (between M12 and M13)
-
-Goal: each fight plays a random track (#54; owner, 2026-12-27).
-
-- New tracks in the style of the two in the game (`menu-music`, `fight-music`), different from each other, for combat only, loops of 1:30 to 2:00 (about a fight's length; today's fight loop is 1:20).
-- The owner picks by ear on the listening page, as in M6; how many is decided then. The two kept alternates of `fight-music` are candidates; `boss-music` stays out.
-- One track per fight, picked at random, never the same twice in a row.
+- More combat music, between M12 and M13: eight fight tracks, a random one for each fight, never the same twice in a row (decision 0074). Done 2027-01-01, PR #128; text in `docs/history/plan-combat-music.md`.
 
 ### M13 Difficulty levels
 
