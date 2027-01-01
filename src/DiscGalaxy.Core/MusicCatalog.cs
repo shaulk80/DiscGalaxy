@@ -3,10 +3,10 @@ using System.Text.Json.Serialization;
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// The music, loaded from game/data/music.json (decisions 0004 and 0019): which track plays on which screen, and how
-/// long one track takes to fade into the next when the screen changes.
+/// The music, loaded from game/data/music.json (decisions 0004, 0019 and 0074): which tracks play on which screen, and
+/// how long one track takes to fade into the next when the screen changes.
 /// </summary>
-/// <param name="Tracks">The tracks, at least one, each with its own id; a screen belongs to one track at most.</param>
+/// <param name="Tracks">The tracks, at least one, each with its own id; tracks that share a screen take turns on it (<see cref="MusicRotation"/>).</param>
 /// <param name="CrossfadeSeconds">How long the old track fades out while the new one fades in.</param>
 public sealed record MusicCatalog(
     [property: JsonPropertyName("tracks"), JsonRequired] IReadOnlyList<MusicTrack> Tracks,
@@ -17,10 +17,10 @@ public sealed record MusicCatalog(
         return TuningData.Parse<MusicCatalog>(json, "Music data", catalog => catalog.Error());
     }
 
-    /// <summary>The track that plays on the screen, or null for a screen without music.</summary>
-    public MusicTrack? TrackFor(Screen screen)
+    /// <summary>The tracks that may play on the screen, in the order of the data; none for a screen without music.</summary>
+    public IReadOnlyList<MusicTrack> TracksFor(Screen screen)
     {
-        return Tracks.FirstOrDefault(track => track.PlaysOn(screen));
+        return [.. Tracks.Where(track => track.PlaysOn(screen))];
     }
 
     private string? Error()
@@ -39,12 +39,6 @@ public sealed record MusicCatalog(
     private string? RepeatError()
     {
         var id = Tracks.GroupBy(track => track.Id).FirstOrDefault(group => group.Count() > 1);
-        if (id is not null)
-        {
-            return $"The id '{id.Key}' is used by more than one track.";
-        }
-
-        var screen = Tracks.SelectMany(track => track.Screens.Distinct()).GroupBy(name => name).FirstOrDefault(group => group.Count() > 1);
-        return screen is null ? null : $"The screen '{screen.Key}' is named by more than one track.";
+        return id is null ? null : $"The id '{id.Key}' is used by more than one track.";
     }
 }

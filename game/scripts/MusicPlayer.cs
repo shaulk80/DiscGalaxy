@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DiscGalaxy.Core;
 using Godot;
@@ -5,8 +6,9 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Plays the music of game/data/music.json on the Music bus: each screen's track loops, and when the screen changes to
-/// one with another track, the old track fades out while the new one fades in from its start (<see cref="Crossfade"/>).
+/// Plays the music of game/data/music.json on the Music bus: a screen's track loops, and when the screen changes to one
+/// with another track, drawn by <see cref="MusicRotation"/> (each fight gets its own), the old track fades out while the
+/// new one fades in from its start (<see cref="Crossfade"/>).
 /// Two players take turns, so each fade has one to fade out and one to fade in. A track whose file is missing stays
 /// silent and is logged. The music plays on in the tactical pause.
 /// </summary>
@@ -16,28 +18,29 @@ public partial class MusicPlayer : Node
 
     private readonly AudioStreamPlayer[] _players = [new() { Name = "TrackA" }, new() { Name = "TrackB" }];
 
-    private MusicCatalog? _catalog;
+    private MusicRotation? _rotation;
 
-    private MusicTrack? _track;
+    private double _crossfadeSeconds;
 
     private int _active;
 
     private Tween? _fade;
 
     /// <summary>The id of the track for the current screen, or null for silence; read by the checks.</summary>
-    public string? CurrentTrack => _track?.Id;
+    public string? CurrentTrack => _rotation?.Current?.Id;
 
     /// <summary>True while the current track's file plays; read by the checks.</summary>
     public bool IsPlaying => _players[_active].Playing;
 
     /// <summary>True when the current track has a file to play; read by the checks.</summary>
-    public bool HasFile => _track is not null && _streams.ContainsKey(_track.Id);
+    public bool HasFile => CurrentTrack is { } id && _streams.ContainsKey(id);
 
     /// <summary>Loads the file of each track of the data; a track without one stays silent.</summary>
     public void Load(MusicCatalog catalog)
     {
         ProcessMode = ProcessModeEnum.Always;
-        _catalog = catalog;
+        _rotation = new MusicRotation(catalog, Random.Shared);
+        _crossfadeSeconds = catalog.CrossfadeSeconds;
         foreach (var player in _players)
         {
             player.Bus = AudioBuses.Music;
@@ -60,7 +63,7 @@ public partial class MusicPlayer : Node
     public void StopAll()
     {
         _fade?.Kill();
-        _track = null;
+        _rotation?.Stop();
         foreach (var player in _players)
         {
             player.Stop();
@@ -70,20 +73,25 @@ public partial class MusicPlayer : Node
         _streams.Clear();
     }
 
-    /// <summary>Fades to the screen's track, unless it is the one already playing.</summary>
+    /// <summary>Fades to a track of the screen, unless the one already playing belongs to it too.</summary>
     public void Show(Screen screen)
     {
-        var track = _catalog?.TrackFor(screen);
-        if (track?.Id == _track?.Id)
+        var playing = CurrentTrack;
+        var track = _rotation?.MoveTo(screen);
+        if (track?.Id == playing)
         {
             return;
+        }
+
+        if (track is not null)
+        {
+            GD.Print($"DiscGalaxy: music {track.Id}.");
         }
 
         // Fades out from where it is now, so a change in the middle of a fade does not jump in loudness.
         var fadingOut = _players[_active];
         _fade?.Kill();
         var fadingOutDb = (double)fadingOut.VolumeDb;
-        _track = track;
         _active = 1 - _active;
         var fadingIn = _players[_active];
         fadingIn.Stop();
@@ -99,15 +107,14 @@ public partial class MusicPlayer : Node
 
     private void FadeBetween(AudioStreamPlayer fadingOut, double fadingOutDb, AudioStreamPlayer fadingIn, double fadingInDb)
     {
-        var seconds = _catalog?.CrossfadeSeconds ?? 0;
-        if (seconds <= 0)
+        if (_crossfadeSeconds <= 0)
         {
             SetFade(fadingOut, fadingOutDb, fadingIn, fadingInDb, 1);
             return;
         }
 
         _fade = CreateTween();
-        _fade.TweenMethod(Callable.From<double>(progress => SetFade(fadingOut, fadingOutDb, fadingIn, fadingInDb, progress)), 0.0, 1.0, seconds);
+        _fade.TweenMethod(Callable.From<double>(progress => SetFade(fadingOut, fadingOutDb, fadingIn, fadingInDb, progress)), 0.0, 1.0, _crossfadeSeconds);
     }
 
     private static void SetFade(AudioStreamPlayer fadingOut, double fadingOutDb, AudioStreamPlayer fadingIn, double fadingInDb, double progress)
