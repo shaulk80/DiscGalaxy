@@ -147,8 +147,33 @@ public class EnemyLevelsTests
         Assert.True(warnings[0] > warnings[1] && warnings[1] > warnings[2], string.Join(", ", warnings));
     }
 
+    /// <summary>Signals stay honest (decision 0075): no enemy warns for less than the pirate on Hard, nor longer at a harder level.</summary>
+    [Fact]
+    public void No_enemy_of_the_game_warns_too_shortly_or_longer_at_a_harder_level()
+    {
+        const double Shortest = 0.3;
+        var catalog = GameDataFiles.Enemies();
+
+        Assert.All(catalog.Enemies, enemy =>
+        {
+            var warnings = Enum.GetValues<Difficulty>().Select(difficulty => Warning(catalog.At(difficulty).Value!.Find(enemy.Id)!)).ToList();
+            Assert.True(warnings[2] >= Shortest && warnings[0] >= warnings[1] && warnings[1] >= warnings[2], $"{enemy.Id}: {string.Join(", ", warnings)}");
+        });
+    }
+
+    /// <summary>On Easy these two aim behind a moving ship; on Normal and Hard they lead it in full (decision 0075).</summary>
+    [Theory]
+    [InlineData("brakk-gunship")]
+    [InlineData("skarn-marksman")]
+    public void The_slow_gunners_lead_the_ship_less_on_easy_only(string id)
+    {
+        Assert.InRange(ScriptedFights.EnemyAt(id, Difficulty.Easy).AimLead, 0.5, 0.9);
+        Assert.Equal(1, ScriptedFights.EnemyAt(id, Difficulty.Normal).AimLead);
+        Assert.Equal(1, ScriptedFights.EnemyAt(id, Difficulty.Hard).AimLead);
+    }
+
     private static double Warning(EnemyKind kind)
     {
-        return kind.Gun?.WindUp ?? kind.Phases.First(phase => phase.Signal is not null).Signal!.Seconds;
+        return kind.FiringCycle?.WindUp ?? kind.Phases.First(phase => phase.Signal is not null).Signal!.Seconds;
     }
 }
