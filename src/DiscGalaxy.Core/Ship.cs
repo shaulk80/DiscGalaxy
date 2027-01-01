@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// The player's ship for one step: its motion, its shared energy bar, its afterburner, shield, dash and signature
 /// system, and the hull points it has left. <see cref="Step"/> pays the afterburner, the shield, a dash and a start
 /// of the signature system from the bar, recharges the bar (as fast as the signature system lets it, and not at all while the shield is up), moves the ship
-/// (a dash or a start of Ram, at the aim point, kicks it first, and it keeps its speed while either runs; a planet's gravity pulls it), then bounces it off the
+/// (a dash or a start of Ram, at the aim point, kicks it first, and it keeps its speed while either runs; the gravity of a planet or a star pulls it), then bounces it off the
 /// arena's wall and obstacles, where an impact on the planet hurts it (<see cref="PlanetLanding"/>). <see cref="Struck"/> takes a hit.
 /// </summary>
 public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSystem Afterburner, Shield Shield, double Hull, Dash Dash)
@@ -12,10 +12,11 @@ public readonly record struct Ship(ShipState Motion, EnergyBar Energy, HeldSyste
     /// <summary>The hull's signature system (decision 0033); ready at the start.</summary>
     public Signature Signature { get; init; }
 
-    /// <summary>At the origin, at rest, nose along +X, with a full bar, a whole hull and the dash ready.</summary>
-    public static Ship Start(ShipParameters parameters)
+    /// <summary>At the place, at rest, nose along +X, with a full bar, a whole hull and the dash ready.</summary>
+    /// <param name="place">Where the arena starts it (<see cref="ArenaLayout.ShipStart"/>); left out, the origin.</param>
+    public static Ship Start(ShipParameters parameters, Vec2 place = default)
     {
-        var motion = new ShipState(Vec2.Zero, Vec2.Zero, 0);
+        var motion = new ShipState(place, Vec2.Zero, 0);
         return new Ship(motion, EnergyBar.Full(parameters.Energy.Capacity), HeldSystem.Off, Shield.Ready, parameters.HullPoints, Dash.Ready);
     }
 

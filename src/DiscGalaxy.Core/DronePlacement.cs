@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// One practice drone, an entry of the "drones" list of an arena file (game/data/arenas): a round target with hull points
 /// that holds still or patrols a lane. With a gun it is a practice turret that shoots at the player. Its lane must stay inside the arena, clear of the
-/// obstacles and of the arena center, where the ship starts.
+/// obstacles, of a star's heat and of the ship's start.
 /// </summary>
 /// <param name="X">Start, pixels from the arena center, positive to the right (east).</param>
 /// <param name="Y">Start, pixels from the arena center, positive down (south).</param>
@@ -58,16 +58,19 @@ public sealed record DronePlacement(
             return $"'{name}' must stay wholly inside the arena ('radius').";
         }
 
-        if (Lane.NearestPoint(Vec2.Zero).Length <= Radius)
-        {
-            return $"'{name}' must not cover the arena center, where the ship starts.";
-        }
-
-        return ArenaPlacement.ObstacleError(name, arena, Touches);
+        return ArenaPlacement.StartError(name, DistanceTo(arena.ShipStart) <= Radius, arena)
+            ?? ArenaPlacement.ObstacleError(name, arena, Touches)
+            ?? ArenaPlacement.HeatError(name, new Circle(Lane.NearestPoint(arena.Star?.Shape.Center ?? Vec2.Zero), Radius), arena.Star);
     }
 
     private bool Touches(Circle obstacle)
     {
-        return (Lane.NearestPoint(obstacle.Center) - obstacle.Center).Length <= obstacle.Radius + Radius;
+        return DistanceTo(obstacle.Center) <= obstacle.Radius + Radius;
+    }
+
+    /// <summary>Pixels from the point to the nearest point of the lane.</summary>
+    private double DistanceTo(Vec2 point)
+    {
+        return (Lane.NearestPoint(point) - point).Length;
     }
 }

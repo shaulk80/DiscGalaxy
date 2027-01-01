@@ -2,7 +2,7 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// What the enemy pilots share (<see cref="PassPilot"/>, <see cref="StandoffPilot"/>, <see cref="RaidPilot"/>): the aim
-/// of a fixed gun at a moving ship, the way toward a goal, bent around asteroids, against a planet's pull and sideways off swarm mates
+/// of a fixed gun at a moving ship, the way toward a goal, bent around asteroids, against the pull of a planet or a star and sideways off swarm mates
 /// (<see cref="Steering"/>), and the turn onto it. Other enemies are flown through (decision 0025); only goals are
 /// kept off them. A gun winds up only with the ship in range and the lead point within the fire cone, so a turn or a
 /// dash during the glow spoils the aim.
@@ -45,7 +45,7 @@ public static class EnemyPilot
     /// <summary>
     /// The way toward the goal, bent around the obstacles on it (looking one second of flight plus the clearance
     /// ahead) and sideways off enemies of its own kind nearer than the spacing (<see cref="Steering.Aside"/>). A planet
-    /// in between is flown round (<see cref="Steering.Round"/>); where it makes the enemy fall, the way leads against the fall, as a swimmer's against a current; and when the planet is too near, nothing but a low point it aims at leads it down (<see cref="Steering.Level"/>).
+    /// or a star's heat in between is flown round (<see cref="Steering.Round"/>); where it makes the enemy fall, the way leads against the fall, as a swimmer's against a current; and when it is too near, nothing but a low point it aims at leads it down (<see cref="Steering.Level"/>).
     /// </summary>
     /// <param name="obstacles">Circles that already include the enemy's own size.</param>
     /// <param name="leads">True when the goal is a point it aims at (<see cref="MeetingPoint"/>), which counts in its fall already.</param>
@@ -53,15 +53,15 @@ public static class EnemyPilot
     {
         var distance = toGoal.Length;
         var straight = distance > 0 ? toGoal * (1 / distance) : Vec2.FromAngle(enemy.Motion.Heading);
-        var planet = around.Arena.Planet;
-        var room = (planet?.Radius ?? 0) + enemy.Kind.HullShape.Reach + clearance;
-        var direction = planet is null ? straight : Steering.Round(enemy.Position, straight, distance, planet.Shape, room, enemy.Velocity);
+        var hazard = around.Arena.Hazard;
+        var room = (hazard?.Zone.Radius ?? 0) + enemy.Kind.HullShape.Reach + clearance;
+        var direction = hazard is { } large ? Steering.Round(enemy.Position, straight, distance, large.Below(enemy.Position + toGoal), room, enemy.Velocity) : straight;
         var reach = Math.Min(distance, clearance + (enemy.Velocity.Length * LookaheadSeconds));
         var avoid = Steering.Avoid(enemy.Position, direction, reach, obstacles, clearance);
         var aside = Steering.Aside(enemy.Position, direction, Mates(enemy, around), spacing);
         var against = leads ? Vec2.Zero : enemy.Motion.Fall * (-1 / enemy.Kind.Flight.MaxSpeed);
         var bent = direction + avoid + aside + against;
-        var way = planet is null ? bent : Steering.Level(enemy.Position, bent, leads ? direction : null, planet.Shape.Center, room);
+        var way = hazard is { } near ? Steering.Level(enemy.Position, bent, leads ? direction : null, near.Zone.Center, room) : bent;
         return way.Length > 1e-9 ? way : direction;
     }
 
@@ -76,8 +76,8 @@ public static class EnemyPilot
     }
 
     /// <summary>
-    /// What an enemy that flies at the ship to attack steers around: the obstacles but for the planet. A ship low over the surface would
-    /// be out of its reach if it shied away from the planet; the way round it, the way up when it is too low and <see cref="PlanetGuard"/> keep it from crashing.
+    /// What an enemy that flies at the ship to attack steers around: the obstacles but for the planet and the star. A ship low over the surface would
+    /// be out of its reach if it shied away from them; the way round them, the way up when it is too low and <see cref="HazardGuard"/> keep it from harm.
     /// </summary>
     internal static IEnumerable<Circle> AttackObstacles(Enemy enemy, Surroundings around)
     {

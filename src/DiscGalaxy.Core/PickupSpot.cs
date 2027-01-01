@@ -5,7 +5,7 @@ namespace DiscGalaxy.Core;
 /// <summary>
 /// Where one pickup lies and what it gives: an entry of the "spots" list of the "pickups" object of
 /// an arena file (game/data/arenas). It must lie wholly inside the arena, clear of the asteroids, of the practice drones' lanes and
-/// of the arena center, where the ship starts.
+/// of the ship's start. It may lie in a star's heat, for a pilot who dares to fetch it.
 /// </summary>
 /// <param name="Kind">"energy" or "repair".</param>
 /// <param name="X">Center, pixels from the arena center, positive to the right (east).</param>

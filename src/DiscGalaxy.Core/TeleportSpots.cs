@@ -18,7 +18,7 @@ internal static class TeleportSpots
 
     /// <summary>
     /// The first spot tried that has a clear line to the ship; without any, the first that is free; null when there is no
-    /// free one either. A free spot lies wholly inside the wall, off the asteroids and on another side of the ship than the enemy is.
+    /// free one either. A free spot lies wholly inside the wall, off the asteroids, a planet and a star's heat and on another side of the ship than the enemy is.
     /// </summary>
     /// <param name="markSeconds">Seconds until it lands.</param>
     public static Vec2? Choose(Enemy enemy, TeleportPart part, double markSeconds, Surroundings around)
@@ -49,6 +49,7 @@ internal static class TeleportSpots
     {
         var room = enemy.Shape.Radius + part.Clearance;
         return spot.Length + room <= arena.Radius
+            && (arena.Hazard is not { } hazard || (spot - hazard.Zone.Center).Length >= hazard.Zone.Radius + room)
             && arena.Obstacles.All(obstacle => (spot - obstacle.Center).Length >= obstacle.Radius + room);
     }
 

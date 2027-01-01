@@ -2,7 +2,8 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Draws where groups of enemies start: each at a random spot within its rules (<see cref="IGroupStarts"/>), clear of
-/// the wall, the asteroids, the ship and the groups placed before it.
+/// the wall, the asteroids, a star's heat, the ship and the groups placed before it. The distances count from the ship; an arena with a
+/// <see cref="ArenaLayout.Start"/> of its own also brings its own rules, which then count instead of the fight's.
 /// </summary>
 internal static class GroupPlacer
 {
@@ -20,12 +21,13 @@ internal static class GroupPlacer
     }
 
     /// <summary>A start for every group, in their order, or an error when one found none; advances the random state.</summary>
+    /// <param name="rules">The fight's own rules, for an arena without any.</param>
     public static Result<IReadOnlyList<EnemyPlacement>> Place(IGroupStarts rules, IEnumerable<EnemyGroup> groups, ArenaLayout arena, EnemyCatalog catalog, ref ulong state)
     {
         var placed = new List<EnemyPlacement>();
         foreach (var group in groups)
         {
-            var placement = Place(rules, group, placed, arena, catalog, ref state);
+            var placement = PlaceOne(arena.Start ?? rules, group, placed, arena, catalog, ref state);
             if (placement is null)
             {
                 return Result<IReadOnlyList<EnemyPlacement>>.Fail($"found no clear start for {group.Count} of '{group.Enemy}' in {Tries} tries.");
@@ -38,13 +40,13 @@ internal static class GroupPlacer
     }
 
     /// <summary>A start for the group at a random spot that the data checks accept and that keeps clear of the groups placed before; null when no try found one.</summary>
-    private static EnemyPlacement? Place(IGroupStarts rules, EnemyGroup group, IReadOnlyList<EnemyPlacement> placed, ArenaLayout arena, EnemyCatalog catalog, ref ulong state)
+    private static EnemyPlacement? PlaceOne(IGroupStarts rules, EnemyGroup group, IReadOnlyList<EnemyPlacement> placed, ArenaLayout arena, EnemyCatalog catalog, ref ulong state)
     {
         for (var attempt = 0; attempt < Tries; attempt++)
         {
             var direction = Vec2.FromAngle(SplitMix.NextUnit(ref state) * Math.Tau);
             var distance = rules.Nearest + (SplitMix.NextUnit(ref state) * (rules.Farthest - rules.Nearest));
-            var middle = direction * distance;
+            var middle = arena.ShipStart + (direction * distance);
             var placement = new EnemyPlacement(group.Enemy, middle.X, middle.Y, group.Count, group.Spread);
             if (placement.Error("group", arena, catalog) is null && placed.All(other => KeepsApart(rules, placement, other, catalog)))
             {

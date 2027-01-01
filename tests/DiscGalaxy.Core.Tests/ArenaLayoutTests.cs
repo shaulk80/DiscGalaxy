@@ -49,6 +49,18 @@ public class ArenaLayoutTests
 
     private static readonly string WithPlanet = ValidJson.Replace("\"asteroids\": [", $"{PlanetJson}\n  \"asteroids\": [");
 
+    /// <summary>A star in the center, whose heat ends at 200 px, and the ship's start left of it.</summary>
+    private const string StarJson = """
+        "start": { "x": -400, "y": 0, "nearest": 500, "farthest": 900, "apart": 300 },
+          "star": {
+            "x": 0, "y": 0, "radius": 100,
+            "gravity": { "surface": 150, "reach": 1000, "fallDrag": 2, "boostFade": 40 },
+            "heat": { "reach": 100, "interval": 0.5, "rim": 3, "surface": 9 }
+          },
+        """;
+
+    private static readonly string WithStar = ValidJson.Replace("\"asteroids\": [", $"{StarJson}\n  \"asteroids\": [");
+
     /// <summary>The one arena of a folder with only this file.</summary>
     private static Result<ArenaCatalog> Parse(string json)
     {
@@ -150,6 +162,67 @@ public class ArenaLayoutTests
 
         Assert.Null(arena.Planet);
         Assert.Equal(default, arena.PullAt(new Vec2(900, 700)));
+    }
+
+    /// <summary>It stops ships and shots at its surface, but enemies fly round its heat.</summary>
+    [Fact]
+    public void A_star_is_an_obstacle_that_pulls_and_burns()
+    {
+        var arena = Parsed(WithStar);
+
+        Assert.Equal(new Star(0, 0, 100, new GravityParameters(150, 1000, 2, 40), new HeatParameters(100, 0.5, 3, 9)), arena.Star);
+        Assert.Equal(new ArenaStart(-400, 0, 500, 900, 300), arena.Start);
+        Assert.Equal(new Vec2(-400, 0), arena.ShipStart);
+        Assert.Contains(new Circle(Vec2.Zero, 100), arena.Fixed);
+        Assert.Contains(new Circle(Vec2.Zero, 100), arena.Cover);
+        Assert.Contains(new Circle(Vec2.Zero, 200), arena.Detours);
+        Assert.Equal(new Pull(new Vec2(150, 0), 2, 40), arena.PullAt(new Vec2(-100, 0)));
+        Assert.Equal([0, 3, 6, 9], new double[] { -201, -199.9999, -150, -100 }.Select(x => Math.Round(arena.Star!.DamageAt(new Vec2(x, 0)), 3)));
+    }
+
+    /// <summary>A pickup may lie in the heat, for a pilot who dares to fetch it.</summary>
+    [Fact]
+    public void A_pickup_may_lie_in_the_heat()
+    {
+        Assert.Equal(new Vec2(150, 0), Parsed(WithStar.Replace("\"x\": 700, \"y\": 600", "\"x\": 150, \"y\": 0")).Pickups!.Spots[0].Center);
+    }
+
+    [Theory]
+    [InlineData("\"y\": 0, \"radius\": 100", "\"y\": 0, \"radius\": 0", "'star.radius'")]
+    [InlineData("\"y\": 0, \"radius\": 100", "\"y\": 0, \"radius\": 400", "'star' must not cover the ship's 'start'")]
+    [InlineData("\"y\": 0, \"radius\": 100", "\"y\": 1950, \"radius\": 100", "'star' must lie wholly inside the arena")]
+    [InlineData("\"heat\": { \"reach\": 100", "\"heat\": { \"reach\": 350", "'start' must lie outside the heat")]
+    [InlineData("\"heat\": { \"reach\": 100", "\"heat\": { \"reach\": 290", "'drones[0]' must lie outside the heat", "\"x\": 300, \"y\": 300", "\"x\": 250, \"y\": 250")]
+    [InlineData("\"x\": 0, \"y\": 1500", "\"x\": 0, \"y\": 220", "'portal' must lie outside the heat")]
+    [InlineData("\"gravity\": {", "\"gravity\": null, \"unused\": {", "'star.gravity' must be an object")]
+    [InlineData("\"heat\": {", "\"heat\": null, \"unused\": {", "'star.heat' must be an object")]
+    [InlineData("\"heat\": { \"reach\": 100", "\"heat\": { \"reach\": 0", "'star.heat.reach'")]
+    [InlineData("\"interval\": 0.5", "\"interval\": 0", "'star.heat.interval'")]
+    [InlineData("\"rim\": 3", "\"rim\": -1", "'star.heat.rim'")]
+    [InlineData("\"surface\": 9", "\"surface\": 2", "'star.heat.surface'")]
+    [InlineData("\"x\": -400, \"y\": 0", "\"x\": -2400, \"y\": 0", "'start' must lie inside the arena")]
+    [InlineData("\"x\": -400, \"y\": 0", "\"x\": -900, \"y\": 100", "'asteroids[1]' must not cover the ship's 'start'")]
+    [InlineData("\"x\": -400, \"y\": 0", "\"x\": -300, \"y\": -300", "'drones[1]' must not cover the ship's 'start'")]
+    [InlineData("\"nearest\": 500", "\"nearest\": 0", "'start.nearest'")]
+    [InlineData("\"farthest\": 900", "\"farthest\": 400", "'start.farthest'")]
+    [InlineData("\"apart\": 300", "\"apart\": -1", "'start.apart'")]
+    public void A_bad_star_or_start_is_refused_naming_the_value(string validText, string badText, string expected, string? alsoValid = null, string? alsoBad = null)
+    {
+        Assert.Contains(validText, WithStar);
+        var json = WithStar.Replace(validText, badText);
+        var result = Parse(alsoValid is null ? json : json.Replace(alsoValid, alsoBad));
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains(expected, result.Error);
+    }
+
+    [Fact]
+    public void An_arena_with_a_planet_and_a_star_is_refused()
+    {
+        var result = Parse(WithStar.Replace("\"asteroids\": [", $"{PlanetJson}\n  \"asteroids\": ["));
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains("a 'planet' or a 'star', not both", result.Error);
     }
 
     [Theory]

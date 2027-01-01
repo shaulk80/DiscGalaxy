@@ -75,7 +75,7 @@ public partial class FightNode : Node
         _ship = ship;
         _combat = combat;
         _camera = camera;
-        _fight = Fight.Start(data.Ship, data.Weapons, data.Targets, data.Arena.Pickups, data.Arena.Portal, data.Arena.LoosePieces);
+        _fight = Fight.Start(data.Ship, data.Weapons, data.Targets, data.Arena.Pickups, data.Arena.Portal, data.Arena.LoosePieces, data.Arena.ShipStart);
         ship.SetHull(data.Ship);
         combat.ShipHull = data.Ship;
         Show(FightStep.Still(_fight));

@@ -41,14 +41,14 @@ public class EnemyPlanetDataTests
 
     /// <summary>In every arena, the pull it feels is at most half its engine, so it can always climb out, and less than its brake.</summary>
     [Fact]
-    public void Every_enemy_can_climb_out_of_every_planet()
+    public void Every_enemy_can_climb_off_every_planet_and_star()
     {
-        var planets = GameDataFiles.Arenas().Arenas.Select(arena => arena.Planet).OfType<Planet>().ToList();
+        var hazards = GameDataFiles.Arenas().Arenas.Select(arena => arena.Hazard).OfType<Hazard>().ToList();
 
-        Assert.NotEmpty(planets);
-        Assert.All(planets, planet => Assert.All(Enum.GetValues<Difficulty>(), difficulty => Assert.All(GameDataFiles.Enemies().At(difficulty).Value!.Enemies, kind =>
+        Assert.Equal(2, hazards.Count);
+        Assert.All(hazards, hazard => Assert.All(Enum.GetValues<Difficulty>(), difficulty => Assert.All(GameDataFiles.Enemies().At(difficulty).Value!.Enemies, kind =>
         {
-            var pull = planet.Gravity.Surface * kind.GravityShare;
+            var pull = hazard.Gravity.Surface * kind.GravityShare;
             Assert.InRange(pull, 1, kind.Flight.Acceleration / 2);
             Assert.True(pull < kind.Flight.BrakeDeceleration, $"{kind.Id} cannot brake against the pull.");
         })));

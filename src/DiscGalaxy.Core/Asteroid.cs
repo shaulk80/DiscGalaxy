@@ -15,12 +15,12 @@ public sealed record Asteroid(
     public Circle Shape => new(new Vec2(X, Y), Radius);
 
     /// <param name="name">How error messages name this entry, such as "asteroids[2]".</param>
-    /// <param name="arenaRadius">The asteroid must lie wholly inside the arena.</param>
-    internal string? Error(string name, double arenaRadius)
+    /// <param name="arena">The asteroid must lie wholly inside it, off the ship's start.</param>
+    internal string? Error(string name, ArenaLayout arena)
     {
         return DataChecks.Finite($"{name}.x", X)
             ?? DataChecks.Finite($"{name}.y", Y)
             ?? DataChecks.Positive($"{name}.radius", Radius)
-            ?? ObstaclePlacement.Error(name, Shape, arenaRadius);
+            ?? ObstaclePlacement.Error(name, Shape, arena);
     }
 }

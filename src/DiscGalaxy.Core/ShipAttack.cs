@@ -1,7 +1,7 @@
 namespace DiscGalaxy.Core;
 
 /// <summary>
-/// How a target, or the arena's planet, hurt the player's ship (<see cref="DamageSource"/>). Bumps into targets, asteroids
+/// How a target, or the arena's planet or star, hurt the player's ship (<see cref="DamageSource"/>). Bumps into targets, asteroids
 /// and the wall do no damage (decision 0006), so they have no attack.
 /// </summary>
 public enum ShipAttack
@@ -29,4 +29,7 @@ public enum ShipAttack
 
     /// <summary>The ship's own flight into the planet (<see cref="PlanetLanding"/>).</summary>
     Impact,
+
+    /// <summary>The heat of the star (<see cref="Burning"/>).</summary>
+    Heat,
 }

@@ -22,9 +22,18 @@ public sealed record FightPlan(
     [property: JsonPropertyName("random")] RandomFight? Random = null,
     [property: JsonPropertyName("custom")] CustomFight? Custom = null)
 {
-    /// <summary>True when a seed decides where its enemies start, so each launch needs a new one.</summary>
+    /// <summary>How many seeds the data check draws in an arena that draws the starts.</summary>
+    private const int CheckedSeeds = 20;
+
+    /// <summary>True when a seed decides where its enemies start in every arena, so each launch needs a new one.</summary>
     [JsonIgnore]
     public bool HasRandomStarts => Random is not null || Custom is not null;
+
+    /// <summary>True when a seed decides where its enemies start in this arena: also those of a fight with fixed starts, where the arena draws them around the ship (<see cref="ArenaLayout.Start"/>).</summary>
+    public bool NeedsSeed(ArenaLayout arena)
+    {
+        return HasRandomStarts || (arena.Start is not null && Enemies is { Count: > 0 });
+    }
 
     /// <summary>
     /// Random for a random fight and the custom fight, training when it brings the practice drones; otherwise single enemy or mixed, by how
@@ -88,17 +97,16 @@ public sealed record FightPlan(
     /// random fight, the enemies the seed draws, for the custom fight the lineup's at the starts the seed draws, or an
     /// error when the draw found no clear start.
     /// </summary>
-    /// <param name="seed">Decides a fight with random starts (<see cref="HasRandomStarts"/>); other fights leave it unused.</param>
+    /// <param name="seed">Decides a fight with random starts (<see cref="NeedsSeed"/>); other fights leave it unused.</param>
     /// <param name="lineup">The enemies picked for the custom fight, or null for those it starts a session with; other fights leave it unused.</param>
     public Result<IReadOnlyList<ITarget>> Targets(ArenaLayout arena, EnemyCatalog catalog, int seed = 0, Lineup? lineup = null)
     {
-        var drawn = Random?.Draw(seed, arena, catalog)
-            ?? Custom?.Draw(lineup ?? Custom.StartingLineup(catalog), seed, arena, catalog);
-        if (drawn is not null)
+        var placed = Random?.Draw(seed, arena, catalog)
+            ?? Custom?.Draw(lineup ?? Custom.StartingLineup(catalog), seed, arena, catalog)
+            ?? Placed(seed, arena, catalog);
+        if (placed.Value is null)
         {
-            return drawn.Value is null
-                ? Result<IReadOnlyList<ITarget>>.Fail($"Fight data: '{Id}' {drawn.Error}")
-                : Result<IReadOnlyList<ITarget>>.Ok(EnemyTargets(drawn.Value, catalog));
+            return Result<IReadOnlyList<ITarget>>.Fail($"Fight data: '{Id}' {placed.Error}");
         }
 
         var targets = new List<ITarget>();
@@ -107,7 +115,7 @@ public sealed record FightPlan(
             targets.AddRange(arena.Drones.Select(placement => (ITarget)Drone.Start(placement)));
         }
 
-        targets.AddRange(EnemyTargets(Enemies ?? [], catalog));
+        targets.AddRange(EnemyTargets(placed.Value, catalog, arena.ShipStart));
         return Result<IReadOnlyList<ITarget>>.Ok(targets);
     }
 
@@ -128,7 +136,8 @@ public sealed record FightPlan(
             ?? DataChecks.Text($"{name}.name", Name)
             ?? Random?.Error($"{name}.random", arena, catalog)
             ?? Custom?.Error($"{name}.custom", arena, catalog)
-            ?? DataChecks.Entries($"{name}.enemies", Enemies ?? [], (placement, entry) => placement.Error(entry, arena, catalog));
+            ?? DataChecks.Entries($"{name}.enemies", Enemies ?? [], (placement, entry) => arena.Start is null ? placement.Error(entry, arena, catalog) : placement.ValuesError(entry, catalog))
+            ?? DrawError(name, arena, catalog);
         if (error is not null)
         {
             return error;
@@ -143,15 +152,35 @@ public sealed record FightPlan(
         return StartsApart(catalog) ? null : $"'{name}' must start its enemies apart: the circles around their hulls may not overlap.";
     }
 
+    /// <summary>The enemies of a fight that lists them: at their own places, or in an arena with a start of its own at places the seed draws around the ship.</summary>
+    private Result<IReadOnlyList<EnemyPlacement>> Placed(int seed, ArenaLayout arena, EnemyCatalog catalog)
+    {
+        var enemies = Enemies ?? [];
+        if (arena.Start is not { } start)
+        {
+            return Result<IReadOnlyList<EnemyPlacement>>.Ok(enemies);
+        }
+
+        var state = SplitMix.Mix((ulong)seed);
+        return GroupPlacer.Place(start, enemies.Select(placement => new EnemyGroup(placement.Enemy, placement.Count, placement.Spread)), arena, catalog, ref state);
+    }
+
+    /// <summary>Draws the listed enemies for a few seeds, so an arena that leaves no room for them is refused when read; a random and the custom fight check that themselves.</summary>
+    private string? DrawError(string name, ArenaLayout arena, EnemyCatalog catalog)
+    {
+        var failed = Enumerable.Range(0, CheckedSeeds).Select(seed => Placed(seed, arena, catalog)).FirstOrDefault(draw => !draw.IsSuccess);
+        return failed is null ? null : $"'{name}': {failed.Error}";
+    }
+
     /// <summary>True when no two enemies start with the circles around their hulls overlapping.</summary>
     private bool StartsApart(EnemyCatalog catalog)
     {
-        var enemies = EnemyTargets(Enemies ?? [], catalog).OfType<Enemy>().ToList();
+        var enemies = EnemyTargets(Enemies ?? [], catalog, Vec2.Zero).OfType<Enemy>().ToList();
         return !enemies.Where((enemy, index) => enemies.Skip(index + 1).Any(other => Touch(enemy, other))).Any();
     }
 
     /// <summary>Each placement's enemies at their starts, in order.</summary>
-    private static IReadOnlyList<ITarget> EnemyTargets(IReadOnlyList<EnemyPlacement> placements, EnemyCatalog catalog)
+    private static IReadOnlyList<ITarget> EnemyTargets(IReadOnlyList<EnemyPlacement> placements, EnemyCatalog catalog, Vec2 shipStart)
     {
         var targets = new List<ITarget>();
         foreach (var placement in placements)
@@ -159,7 +188,7 @@ public sealed record FightPlan(
             // Parsing refused unknown ids (FightList.Parse), so every kind is found.
             if (catalog.Find(placement.Enemy) is { } kind)
             {
-                targets.AddRange(placement.Starts.Select(start => (ITarget)Enemy.Start(kind, start)));
+                targets.AddRange(placement.Starts.Select(start => (ITarget)Enemy.Start(kind, start, shipStart)));
             }
         }
 

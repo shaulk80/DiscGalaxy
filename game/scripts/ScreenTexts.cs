@@ -192,12 +192,12 @@ public static class ScreenTexts
         return $"Killing blow: {SourceName(source)}";
     }
 
-    /// <summary>How the result screen names what hurt the ship: the target and its attack, such as "Pirate fighter, gun", or the planet.</summary>
+    /// <summary>How the result screen names what hurt the ship: the target and its attack, such as "Pirate fighter, gun", or the planet or the star.</summary>
     public static string SourceName(DamageSource source)
     {
         if (source.Ship is not { } ship)
         {
-            return "Planet, impact";
+            return source.Attack == ShipAttack.Heat ? "Star, heat" : "Planet, impact";
         }
 
         var attack = source.Attack switch
@@ -254,10 +254,15 @@ public static class ScreenTexts
         return $"{lineup.Ships} of {lineup.Most} ships, cost {lineup.Cost:0.#}{random}";
     }
 
-    /// <summary>The seed that drew a random fight, or the starts of a custom one, on its result screen.</summary>
-    public static string Seed(int seed, bool custom = false)
+    /// <summary>The seed that drew a random fight, or only the starts of a custom one or of any other in an arena that draws them, on its result screen.</summary>
+    public static string Seed(int seed, FightPlan? fight)
     {
-        return $"{(custom ? "Custom" : "Random")} fight, seed {seed}";
+        if (fight?.Custom is not null)
+        {
+            return $"Custom fight, seed {seed}";
+        }
+
+        return fight?.Random is not null ? $"Random fight, seed {seed}" : $"Drawn starts, seed {seed}";
     }
 
     /// <summary>How the session screen names a weapon slot, counted from 0, and its mount: "Slot 1 (key 1), fixed".</summary>

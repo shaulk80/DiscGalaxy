@@ -143,11 +143,16 @@ public partial class LoadoutCheck : Node
         return ExpectTheArena(arenaId);
     }
 
-    /// <summary>The fight that runs draws the arena of that id, which is the one its rules use (<see cref="FightData.Arena"/>).</summary>
+    /// <summary>
+    /// The fight that runs draws the arena of that id, which is the one its rules use (<see cref="FightData.Arena"/>), and has a seed
+    /// where that arena draws the enemies' starts (<see cref="FightPlan.NeedsSeed"/>).
+    /// </summary>
     private bool ExpectTheFightIn(string arenaId)
     {
         var field = _router!.GetChildren().OfType<ArenaScreen>().FirstOrDefault()?.FindChildren("*", string.Empty, true, false).OfType<ArenaField>().FirstOrDefault();
-        return CheckTools.Report(field?.Layout?.Id == arenaId, $"Fight {EnemyFight}: flown in {field?.Layout?.Id} with {field?.Layout?.Asteroids.Count} asteroids, expected {arenaId}.");
+        var hasSeed = _router!.Seed is not null;
+        var isRight = field?.Layout?.Id == arenaId && hasSeed == (field.Layout.Start is not null);
+        return CheckTools.Report(isRight, $"Fight {EnemyFight}: flown in {field?.Layout?.Id} with {field?.Layout?.Asteroids.Count} asteroids and {(hasSeed ? "a" : "no")} seed, expected {arenaId}.");
     }
 
     private static List<string> Texts(PickRow? row)
