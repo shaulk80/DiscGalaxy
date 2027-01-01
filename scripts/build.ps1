@@ -377,9 +377,9 @@ try {
     Invoke-Godot 'pickup check' @('--headless', '--path', 'game', 'res://checks/PickupCheck.tscn')
     # Flies the ship into loose pieces of the debris field and shoots one: they move, on the screen as in the fight; light ones hardly slow the ship, heavy ones nearly stop it, and a container pushed at its end turns. A verger's branch sweeps one aside.
     Invoke-Godot 'loose debris check' @('--headless', '--path', 'game', 'res://checks/LooseDebrisCheck.tscn')
-    # Flies the ship at the planet: left alone it falls straight at it, a slow touch does nothing, a dive passes the speed limit and its impact takes hull points the result screen names; an enemy knocked into it is hurt too.
+    # Flies the ship at the planet: left alone it falls straight at it, a slow touch does nothing, a dive passes the speed limit and its impact takes hull points the result screen names; an enemy knocked into it is hurt too. Every surface of the planet has its picture, and no fight draws the one before it.
     Invoke-Godot 'planet check' @('--headless', '--path', 'game', 'res://checks/PlanetCheck.tscn')
-    # Holds the ship in the star's heat: about three pulses a second take hull points the result screen names, the shield takes them, outside the rim nothing burns; a rocket boat put into the heat is hurt and flies out.
+    # Holds the ship in the star's heat: about three pulses a second take hull points the result screen names while the heat roars, the shield takes them, outside the rim nothing burns; a rocket boat put into the heat is hurt and flies out.
     Invoke-Godot 'star check' @('--headless', '--path', 'game', 'res://checks/StarCheck.tscn')
     # Opens the exit portal early, charges the ship in it, moves it out (the charge resets), then lets it charge and jump: Fled.
     Invoke-Godot 'portal check' @('--headless', '--path', 'game', 'res://checks/PortalCheck.tscn')

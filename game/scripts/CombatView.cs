@@ -8,7 +8,7 @@ namespace DiscGalaxy.Game;
 /// <summary>
 /// Draws what the fight puts in the arena besides the ship: the ship's mines, the practice drones and turrets, the
 /// enemy ships, the rounds, shells and missiles in flight with their locks and exhaust trails, the hostile rounds, missiles and thrown branches, the hostile mortars' shells and marked spots, the hostile mines, the muzzle flashes, the
-/// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, a raider's discharge ring,
+/// beams, the hits (sparks, and ripples on the enemies' shields), the blasts' shockwaves, the flames of the star's heat and the dust of an impact on the planet, a raider's discharge ring,
 /// and the targets and the ship bursting and breaking up. Under it all lie the exit portal and the pickups, which pulse
 /// on the view's own clock (it stops in the tactical pause, like the effects); a pickup flashes when the ship takes
 /// one, the portal when the ship jumps out through it, and an enemy's teleport where it left and where it lands, on its marked spot.
@@ -39,6 +39,9 @@ public partial class CombatView : Node2D
 
     /// <summary>The ship's hull from the ship data, for its wreck: its outline and its sprite; null until the fight began.</summary>
     public ShipParameters? ShipHull { get; set; }
+
+    /// <summary>Which surface the arena's planet has, for the color of its dust.</summary>
+    public int PlanetSurface { get; set; }
 
     /// <param name="step">The last step: the fight, its shots, its hits, its beams (each from the ship to where it stopped) and its blasts.</param>
     /// <param name="lockPreview">The targets the missiles would lock if launched now; empty for none.</param>
@@ -78,9 +81,19 @@ public partial class CombatView : Node2D
             _effects.AddShotDown(shot);
         }
 
-        foreach (var hit in step.Rams.Concat(step.Crashes).Concat(step.Burns))
+        foreach (var hit in step.Rams)
         {
             _effects.Add(hit, step.Fight.Targets);
+        }
+
+        foreach (var crash in step.Crashes)
+        {
+            _effects.AddCrash(crash, step.Fight.Targets);
+        }
+
+        foreach (var burn in step.Burns)
+        {
+            _effects.AddBurn(burn, step.Fight.Targets);
         }
 
         foreach (var striker in step.Strikers)
@@ -176,6 +189,17 @@ public partial class CombatView : Node2D
         foreach (var shell in _fight.HostileShells)
         {
             _painter.DrawMortarShell(this, shell);
+        }
+
+        foreach (var burn in _effects.Arena.Burns)
+        {
+            _painter.DrawBurn(this, burn);
+        }
+
+        var dustColor = ArtStore.Current.Planet.SurfaceAt(PlanetSurface).Dust.ToGodot();
+        foreach (var dust in _effects.Arena.Dust)
+        {
+            _painter.DrawDust(this, dust, dustColor);
         }
 
         // A burst covers its wreck while the hull turns into pieces, then clears to show them.

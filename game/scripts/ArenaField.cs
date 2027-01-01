@@ -6,7 +6,7 @@ using Godot;
 namespace DiscGalaxy.Game;
 
 /// <summary>
-/// Draws the arena from its data: the planet or the star, the asteroids and the fixed debris, the loose debris through its own layer
+/// Draws the arena from its data: the planet or the star through a node of its own (<see cref="ShadedBody"/>), the asteroids and the fixed debris, the loose debris through its own layer
 /// (<see cref="LooseLayer"/>), which moves its pieces, and the wall around the center through another
 /// (<see cref="WallLayer"/>), which redraws every frame. The ship's bounces are Core rules.
 /// </summary>
@@ -18,9 +18,15 @@ public partial class ArenaField : Node2D
 
     private readonly LooseLayer _loose = new() { Name = "Loose" };
 
+    /// <summary>The planet or the star; null in an arena without either.</summary>
+    private ShadedBody? _body;
+
     private ArenaLayout? _layout;
 
     private IReadOnlyList<Vector2[]> _outlines = [];
+
+    /// <summary>Which surface the arena's planet has (<see cref="SurfaceDraw"/>); set it before the layout.</summary>
+    public int PlanetSurface { get; set; }
 
     public ArenaLayout? Layout
     {
@@ -30,6 +36,7 @@ public partial class ArenaField : Node2D
             _layout = value;
             _outlines = value?.Asteroids.Select(AsteroidOutline.For).ToList() ?? [];
             _wall.Radius = (float)(value?.Radius ?? 0);
+            SetBody(value);
             QueueRedraw();
         }
     }
@@ -41,6 +48,7 @@ public partial class ArenaField : Node2D
     public void Redraw()
     {
         QueueRedraw();
+        _body?.QueueRedraw();
         _loose.Redraw();
     }
 
@@ -68,16 +76,6 @@ public partial class ArenaField : Node2D
             return;
         }
 
-        if (_layout.Planet is not null)
-        {
-            _painter.DrawPlanet(this, _layout.Planet);
-        }
-
-        if (_layout.Star is not null)
-        {
-            _painter.DrawStar(this, _layout.Star);
-        }
-
         foreach (var outline in _outlines)
         {
             _painter.DrawAsteroid(this, outline);
@@ -90,5 +88,21 @@ public partial class ArenaField : Node2D
         }
 
         DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+    }
+
+    /// <summary>Puts the arena's planet or star in place of the one before; an arena has at most one of them.</summary>
+    private void SetBody(ArenaLayout? layout)
+    {
+        _body?.QueueFree();
+        _body = layout switch
+        {
+            { Planet: { } planet } => new PlanetBody(planet, PlanetSurface),
+            { Star: { } star } => new StarBody(star),
+            _ => null,
+        };
+        if (_body is not null)
+        {
+            AddChild(_body);
+        }
     }
 }

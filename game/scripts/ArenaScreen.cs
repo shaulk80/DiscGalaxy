@@ -312,6 +312,13 @@ public partial class ArenaScreen : Node2D, IFlowScreen
             return;
         }
 
+        if (data.Value.Arena.Planet is not null)
+        {
+            var surface = SurfaceDraw.Next(ArtStore.Current.Planet.Surfaces.Count);
+            nodes.Field.PlanetSurface = surface;
+            nodes.Combat.PlanetSurface = surface;
+        }
+
         nodes.Field.Layout = data.Value.Arena;
         nodes.Fight.ShipStruck += hit => FlashBars(nodes, hit);
         nodes.Fight.Stepped += step => FlashFilledBars(nodes, step);

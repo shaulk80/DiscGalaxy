@@ -66,17 +66,6 @@ public abstract class RichLineArtPainter : LineArtPainter
         RockArt.Draw(canvas, outline);
     }
 
-    public override void DrawPlanet(CanvasItem canvas, Planet planet)
-    {
-        PlanetArt.DrawHaze(canvas, planet);
-        RockArt.Draw(canvas, PlanetArt.Outline(planet));
-    }
-
-    public override void DrawStar(CanvasItem canvas, Star star)
-    {
-        ArenaStarArt.Draw(canvas, star);
-    }
-
     public override void DrawDebris(CanvasItem canvas, string kindId, Vector2[] outline)
     {
         RockArt.Draw(canvas, outline);
@@ -198,6 +187,16 @@ public abstract class RichLineArtPainter : LineArtPainter
     public override void DrawSpark(CanvasItem canvas, SparkBurst burst)
     {
         SparkArt.Draw(canvas, burst);
+    }
+
+    public override void DrawBurn(CanvasItem canvas, SparkBurst burst)
+    {
+        BurnArt.Draw(canvas, burst);
+    }
+
+    public override void DrawDust(CanvasItem canvas, SparkBurst burst, Color color)
+    {
+        DustPuffArt.Draw(canvas, burst, color);
     }
 
     public override void DrawBlast(CanvasItem canvas, FadingMark blast)
