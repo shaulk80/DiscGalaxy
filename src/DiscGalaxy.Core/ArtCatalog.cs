@@ -15,7 +15,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Zoom">zoom.json: the zoom levels of the arena camera.</param>
 /// <param name="Debris">debris.json: how dark the debris is drawn.</param>
 /// <param name="Planet">planet.json: the colors of a planet and its haze.</param>
-public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink, HostileMineLook HostileMine, HostileBranchLook HostileBranch, CloakLook Cloak, TeleportLook Teleport, HullBarLook HullBar, ZoomLook Zoom, DebrisLook Debris, PlanetLook Planet)
+/// <param name="Star">star.json: the colors of an arena's star and its heat.</param>
+public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLook MendLink, HostileMineLook HostileMine, HostileBranchLook HostileBranch, CloakLook Cloak, TeleportLook Teleport, HullBarLook HullBar, ZoomLook Zoom, DebrisLook Debris, PlanetLook Planet, StarLook Star)
 {
     private const string ColorsFile = "colors.json";
 
@@ -39,7 +40,9 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
 
     private const string PlanetFile = "planet.json";
 
-    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile, HostileMineFile, HostileBranchFile, CloakFile, TeleportFile, HullBarFile, ZoomFile, DebrisFile, PlanetFile];
+    private const string StarFile = "star.json";
+
+    private static readonly IReadOnlyList<string> FileNames = [ColorsFile, MortarFile, MendLinkFile, HostileMineFile, HostileBranchFile, CloakFile, TeleportFile, HullBarFile, ZoomFile, DebrisFile, PlanetFile, StarFile];
 
     /// <param name="files">Every file of the folder, in any order; one that no effect reads is refused, so a misspelled name does not go unnoticed.</param>
     public static Result<ArtCatalog> Parse(IReadOnlyList<DataFile> files)
@@ -61,12 +64,13 @@ public sealed record ArtCatalog(ArtColors Colors, MortarLook Mortar, MendLinkLoo
         var zoom = ParseFile<ZoomLook>(files, ZoomFile, data => data.Error());
         var debris = ParseFile<DebrisLook>(files, DebrisFile, data => data.Error());
         var planet = ParseFile<PlanetLook>(files, PlanetFile, data => data.Error());
-        if (colors.Value is null || mortar.Value is null || mendLink.Value is null || hostileMine.Value is null || hostileBranch.Value is null || cloak.Value is null || teleport.Value is null || hullBar.Value is null || zoom.Value is null || debris.Value is null || planet.Value is null)
+        var star = ParseFile<StarLook>(files, StarFile, data => data.Error());
+        if (colors.Value is null || mortar.Value is null || mendLink.Value is null || hostileMine.Value is null || hostileBranch.Value is null || cloak.Value is null || teleport.Value is null || hullBar.Value is null || zoom.Value is null || debris.Value is null || planet.Value is null || star.Value is null)
         {
-            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? hostileMine.Error ?? hostileBranch.Error ?? cloak.Error ?? teleport.Error ?? hullBar.Error ?? zoom.Error ?? debris.Error ?? planet.Error ?? "Art data did not load.");
+            return Result<ArtCatalog>.Fail(colors.Error ?? mortar.Error ?? mendLink.Error ?? hostileMine.Error ?? hostileBranch.Error ?? cloak.Error ?? teleport.Error ?? hullBar.Error ?? zoom.Error ?? debris.Error ?? planet.Error ?? star.Error ?? "Art data did not load.");
         }
 
-        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value, hostileMine.Value, hostileBranch.Value, cloak.Value, teleport.Value, hullBar.Value, zoom.Value, debris.Value, planet.Value));
+        return Result<ArtCatalog>.Ok(new ArtCatalog(colors.Value, mortar.Value, mendLink.Value, hostileMine.Value, hostileBranch.Value, cloak.Value, teleport.Value, hullBar.Value, zoom.Value, debris.Value, planet.Value, star.Value));
     }
 
     private static Result<T> ParseFile<T>(IReadOnlyList<DataFile> files, string name, Func<T, string?> error)

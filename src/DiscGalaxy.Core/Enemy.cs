@@ -4,7 +4,7 @@ namespace DiscGalaxy.Core;
 /// An enemy ship during a fight (decisions 0011, 0013, 0014, 0041). Each step its behavior (<see cref="EnemyKind.Behavior"/>)
 /// moves its phase on and gives it the same <see cref="ShipInput"/> the keyboard gives the player; it flies by
 /// the player's flight model (<see cref="ShipMotion"/>) on its own values, bouncing off the wall and the asteroids. A
-/// planet pulls it with its own share of the gravity (<see cref="EnemyKind.GravityShare"/>) and hurts it on impact as it hurts the ship.
+/// planet pulls it with its own share of the gravity (<see cref="EnemyKind.GravityShare"/>) and hurts it on impact as it hurts the ship; so does a star, which burns it instead (<see cref="Burning"/>).
 /// Its gun is fixed along the nose: the nose glows through the wind-up, then the burst flies where the nose points.
 /// A mortar (<see cref="EnemyKind.Mortar"/>), a missile launcher (<see cref="EnemyKind.Launcher"/>) or a mine layer
 /// (<see cref="EnemyKind.Layer"/>) warns with the same glow and fires its salvo wherever the nose points; a thrower
@@ -21,10 +21,12 @@ namespace DiscGalaxy.Core;
 /// <param name="Cloak">Its cloak, for a kind that has one; a fight starts with it off and ready.</param>
 public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, RepairState Repair = default, PhaseState Phase = default, CloakState Cloak = default) : ITarget
 {
-    /// <summary>At rest at the position, nose toward the arena center, where the player's ship starts.</summary>
-    public static Enemy Start(EnemyKind kind, Vec2 position)
+    /// <summary>At rest at the position, nose toward the place where the player's ship starts.</summary>
+    /// <param name="shipStart">That place (<see cref="ArenaLayout.ShipStart"/>); left out, the arena center.</param>
+    public static Enemy Start(EnemyKind kind, Vec2 position, Vec2 shipStart = default)
     {
-        var heading = position.Length > 0 ? (position * -1).Angle : 0;
+        var toShip = shipStart - position;
+        var heading = toShip.Length > 0 ? toShip.Angle : 0;
         return new Enemy(kind, new ShipState(position, Vec2.Zero, heading), kind.HullPoints);
     }
 
@@ -106,8 +108,8 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         var behavior = Kind.Behavior;
         var advanced = behavior.Advanced(Mending.Restored(Repaired(deltaSeconds), around, deltaSeconds), around, deltaSeconds).CloakStepped(around, deltaSeconds);
         var kicked = behavior.Kicked(advanced, around);
-        var motion = PlanetGuard.IsCrashing(kicked, Kind, around.Arena) ? advanced.Motion : kicked;
-        var input = PlanetGuard.Guarded(motion, behavior.Steer(advanced, around, deltaSeconds), Kind, around.Arena);
+        var motion = HazardGuard.IsCrashing(kicked, Kind, around.Arena) ? advanced.Motion : kicked;
+        var input = HazardGuard.Guarded(motion, behavior.Steer(advanced, around, deltaSeconds), Kind, around, deltaSeconds);
         var pull = around.Arena.PullAt(motion.Position).Shared(Kind.GravityShare);
         var flown = ShipMotion.Step(motion, input, advanced.IsCloaked && input.Thrust > 0, Kind.Cloak?.Boosted(Kind.Flight) ?? Kind.Flight, deltaSeconds, pull: pull);
         return (advanced with { Motion = flown }).Landed(around.Arena);

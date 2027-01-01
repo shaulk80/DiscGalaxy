@@ -22,21 +22,21 @@ public sealed record DebrisPlacement(
     }
 
     /// <param name="name">How error messages name this entry, such as "debris[2]".</param>
-    /// <param name="arenaRadius">The piece must lie wholly inside the arena.</param>
-    internal string? Error(string name, DebrisCatalog kinds, double arenaRadius)
+    /// <param name="arena">The piece must lie wholly inside it, off the ship's start.</param>
+    internal string? Error(string name, DebrisCatalog kinds, ArenaLayout arena)
     {
         return DataChecks.Text($"{name}.kind", Kind)
             ?? DataChecks.Finite($"{name}.x", X)
             ?? DataChecks.Finite($"{name}.y", Y)
             ?? DataChecks.Finite($"{name}.angle", Angle)
             ?? DataChecks.Positive($"{name}.scale", Scale)
-            ?? PieceError(name, Piece(kinds), arenaRadius);
+            ?? PieceError(name, Piece(kinds), arena);
     }
 
-    private string? PieceError(string name, DebrisPiece? piece, double arenaRadius)
+    private string? PieceError(string name, DebrisPiece? piece, ArenaLayout arena)
     {
         return piece is null
             ? $"'{name}.kind' is '{Kind}', which is not in the debris data."
-            : piece.Circles.Select(circle => ObstaclePlacement.Error(name, circle, arenaRadius)).FirstOrDefault(error => error is not null);
+            : piece.Circles.Select(circle => ObstaclePlacement.Error(name, circle, arena)).FirstOrDefault(error => error is not null);
     }
 }

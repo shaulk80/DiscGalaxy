@@ -305,7 +305,7 @@ public partial class ShellFlowCheck : Node
         var turret = new DamageSource(RosterShip.Turret, null, ShipAttack.Gun);
         var turretGun = ScreenTexts.SourceName(turret);
         var shown = string.Join(" | ", panel.Lines);
-        var seedShown = _router.Seed is { } seed ? panel.Lines.Count > 1 && panel.Lines[1] == ScreenTexts.Seed(seed) : !panel.Lines.Any(line => line.Contains("seed"));
+        var seedShown = _router.Seed is { } seed ? panel.Lines.Count > 1 && panel.Lines[1] == $"Random fight, seed {seed}" : !panel.Lines.Any(line => line.Contains("seed"));
         var seedOk = seedShown && (_router.Seed is not null) == (_router.FightId == PickedFight);
         var ok = seedOk && report.Outcome == outcome && panel.Lines.Count > 0 && panel.Lines[0] == ScreenTexts.FightSummary(report) && outcome switch
         {

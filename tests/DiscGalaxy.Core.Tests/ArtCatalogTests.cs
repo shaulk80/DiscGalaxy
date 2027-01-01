@@ -72,10 +72,12 @@ public class ArtCatalogTests
 
     private const string Planet = """{ "tint": [0.8, 1, 1.2], "haze": [0.3, 0.6, 1], "hazeWidth": 80, "hazeStrength": 0.4 }""";
 
+    private const string Star = """{ "core": [2, 1.8, 1], "edge": [1.5, 0.8, 0.2], "heat": [1, 0.4, 0.1], "heatStrength": 0.6, "rimStrength": 0.05, "rimLine": 0.3, "rimWidth": 4 }""";
+
     [Fact]
     public void Valid_files_parse_in_any_order()
     {
-        var parsed = ArtCatalog.Parse([new DataFile("planet.json", Planet), new DataFile("debris.json", Debris), new DataFile("zoom.json", Zoom), new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
+        var parsed = ArtCatalog.Parse([new DataFile("star.json", Star), new DataFile("planet.json", Planet), new DataFile("debris.json", Debris), new DataFile("zoom.json", Zoom), new DataFile("hull-bar.json", HullBar), new DataFile("teleport.json", Teleport), new DataFile("cloak.json", Cloak), new DataFile("hostile-branch.json", HostileBranch), new DataFile("mortar.json", Mortar), new DataFile("hostile-mine.json", HostileMine), new DataFile("mend-link.json", MendLink), new DataFile("colors.json", Colors)]);
 
         Assert.True(parsed.IsSuccess, parsed.Error);
         Assert.Equal([1, 0.5, 0.2], parsed.Value!.Colors.PlayerShot.Glow);
@@ -110,6 +112,11 @@ public class ArtCatalogTests
         Assert.Equal([0.8, 1, 1.2], planet.Tint);
         Assert.Equal([0.3, 0.6, 1], planet.Haze);
         Assert.Equal(new PlanetLook(planet.Tint, planet.Haze, 80, 0.4), planet);
+        var star = parsed.Value.Star;
+        Assert.Equal([2, 1.8, 1], star.Core);
+        Assert.Equal([1.5, 0.8, 0.2], star.Edge);
+        Assert.Equal([1, 0.4, 0.1], star.Heat);
+        Assert.Equal(new StarLook(star.Core, star.Edge, star.Heat, 0.6, 0.05, 0.3, 4), star);
     }
 
     [Fact]
@@ -271,6 +278,19 @@ public class ArtCatalogTests
     public void A_bad_value_of_the_planet_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
     {
         AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Zoom), new DataFile("debris.json", Debris), new DataFile("planet.json", Changed(Planet, good, bad))], "planet.json", expected);
+    }
+
+    [Theory]
+    [InlineData("[2, 1.8, 1]", "[2]", "'core' must be a color")]
+    [InlineData("[1.5, 0.8, 0.2]", "null", "'edge' must be a color")]
+    [InlineData("[1, 0.4, 0.1]", "[]", "'heat' must be a color")]
+    [InlineData("\"heatStrength\": 0.6", "\"heatStrength\": 6", "'heatStrength' must be a number from 0 to 1")]
+    [InlineData("\"rimStrength\": 0.05", "\"rimStrength\": -1", "'rimStrength' must be a number from 0 to 1")]
+    [InlineData("\"rimLine\": 0.3", "\"rimLine\": 3", "'rimLine' must be a number from 0 to 1")]
+    [InlineData("\"rimWidth\": 4", "\"rimWidth\": 0", "'rimWidth' must be a positive number")]
+    public void A_bad_value_of_the_star_is_refused_naming_the_file_and_the_value(string good, string bad, string expected)
+    {
+        AssertRefused([new DataFile("colors.json", Colors), new DataFile("mortar.json", Mortar), new DataFile("mend-link.json", MendLink), new DataFile("hostile-mine.json", HostileMine), new DataFile("hostile-branch.json", HostileBranch), new DataFile("cloak.json", Cloak), new DataFile("teleport.json", Teleport), new DataFile("hull-bar.json", HullBar), new DataFile("zoom.json", Zoom), new DataFile("debris.json", Debris), new DataFile("planet.json", Planet), new DataFile("star.json", Changed(Star, good, bad))], "star.json", expected);
     }
 
     [Theory]

@@ -90,6 +90,8 @@ public partial class ScreenRouter : Node
 
     private FightPlan? PickedFight => _offer.Find(_fightId)?.Fight;
 
+    private ArenaLayout? PickedArena => _offer.Arenas.FirstOrDefault(arena => arena.Id == _arenaId) ?? _offer.Arenas.FirstOrDefault();
+
     /// <summary>True when the picked fight takes the player's lineup.</summary>
     private bool IsCustom => PickedFight?.Custom is not null;
 
@@ -286,7 +288,7 @@ public partial class ScreenRouter : Node
         }
 
         var panel = new ResultPanel();
-        panel.Setup(_report, _seed is { } seed ? ScreenTexts.Seed(seed, IsCustom) : null);
+        panel.Setup(_report, _seed is { } seed ? ScreenTexts.Seed(seed, PickedFight) : null);
         return panel;
     }
 
@@ -323,7 +325,7 @@ public partial class ScreenRouter : Node
             return Result<Node>.Fail($"Cannot load {ArenaScenePath} as an arena screen.");
         }
 
-        _seed = PickedFight is { HasRandomStarts: true } ? NewSeed() : null;
+        _seed = PickedArena is { } picked && PickedFight?.NeedsSeed(picked) == true ? NewSeed() : null;
         arena.Setup(Loadout, _fightId, _seed ?? 0, _difficulty, _lineup, _arenaId);
         arena.Settings = Settings;
         _report = null;

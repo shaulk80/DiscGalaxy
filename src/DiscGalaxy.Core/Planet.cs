@@ -20,19 +20,13 @@ public sealed record Planet(
     [JsonIgnore]
     public Circle Shape => new(new Vec2(X, Y), Radius);
 
-    /// <summary>What its gravity does to a ship at the point.</summary>
-    public Pull PullAt(Vec2 point)
-    {
-        return Gravity.PullAt(point, Shape);
-    }
-
-    /// <param name="arenaRadius">The planet must lie wholly inside the arena.</param>
-    internal string? Error(double arenaRadius)
+    /// <param name="arena">The planet must lie wholly inside it, off the ship's start.</param>
+    internal string? Error(ArenaLayout arena)
     {
         return DataChecks.Finite("planet.x", X)
             ?? DataChecks.Finite("planet.y", Y)
             ?? DataChecks.Positive("planet.radius", Radius)
-            ?? ObstaclePlacement.Error("planet", Shape, arenaRadius)
+            ?? ObstaclePlacement.Error("planet", Shape, arena)
             ?? (Gravity is null ? DataChecks.Missing("planet.gravity") : Gravity.Error("planet.gravity"))
             ?? (Impact is null ? DataChecks.Missing("planet.impact") : Impact.Error("planet.impact"));
     }

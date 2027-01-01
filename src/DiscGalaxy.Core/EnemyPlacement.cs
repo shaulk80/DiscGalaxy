@@ -4,9 +4,9 @@ namespace DiscGalaxy.Core;
 
 /// <summary>
 /// Enemies of one kind in a fight, an entry of a fight's "enemies" list in game/data/fights.json: which kind, how
-/// many and where they start, at rest with their noses toward the arena center. Several start in a row across the
+/// many and where they start, at rest with their noses toward the ship's start. Several start in a row across the
 /// line to the center, <see cref="Spread"/> apart, centered on (x, y). Every hull must start inside the wall, clear
-/// of the asteroids, and must not cover the center, where the player's ship starts.
+/// of the asteroids, and must not cover the ship's start. An arena with a <see cref="ArenaLayout.Start"/> of its own draws the places instead.
 /// </summary>
 /// <param name="Enemy">The id of its kind in game/data/enemies.</param>
 /// <param name="X">Start (of the row's middle), pixels from the arena center, positive to the right (east).</param>
@@ -35,6 +35,13 @@ public sealed record EnemyPlacement(
     /// <param name="name">How error messages name this entry, such as "fights[1].enemies[0]".</param>
     internal string? Error(string name, ArenaLayout arena, EnemyCatalog catalog)
     {
+        return ValuesError(name, catalog)
+            ?? Starts.Select(start => StartError(name, catalog.Find(Enemy)!, start, arena)).FirstOrDefault(problem => problem is not null);
+    }
+
+    /// <summary>The checks of the entry itself, without those of its place in the arena.</summary>
+    internal string? ValuesError(string name, EnemyCatalog catalog)
+    {
         var error = DataChecks.Text($"{name}.enemy", Enemy)
             ?? DataChecks.Finite($"{name}.x", X)
             ?? DataChecks.Finite($"{name}.y", Y)
@@ -45,22 +52,15 @@ public sealed record EnemyPlacement(
             return error;
         }
 
-        if (catalog.Find(Enemy) is not { } kind)
-        {
-            return $"'{name}.enemy' names '{Enemy}', which enemy data does not have.";
-        }
-
-        return Starts.Select(start => StartError(name, kind, start, arena)).FirstOrDefault(problem => problem is not null);
+        return catalog.Find(Enemy) is null ? $"'{name}.enemy' names '{Enemy}', which enemy data does not have." : null;
     }
 
     private static string? StartError(string name, EnemyKind kind, Vec2 position, ArenaLayout arena)
     {
-        var start = Core.Enemy.Start(kind, position);
-        if (position.Length <= start.Shape.Radius)
-        {
-            return $"'{name}' must not cover the arena center, where the ship starts.";
-        }
-
-        return ArenaCollisions.IsClear(start.Motion, kind.HullShape, arena) ? null : $"'{name}' must start inside the wall and clear of the asteroids.";
+        var start = Core.Enemy.Start(kind, position, arena.ShipStart);
+        var isClear = ArenaCollisions.IsClear(start.Motion, kind.HullShape, arena);
+        return ArenaPlacement.StartError(name, (position - arena.ShipStart).Length <= start.Shape.Radius, arena)
+            ?? (isClear ? null : $"'{name}' must start inside the wall and clear of the asteroids.")
+            ?? ArenaPlacement.HeatError(name, start.Shape, arena.Star);
     }
 }

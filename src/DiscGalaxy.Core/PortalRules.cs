@@ -33,6 +33,7 @@ public sealed record PortalRules(
             ?? DataChecks.NonNegative("portal.opensAfter", OpensAfter)
             ?? DataChecks.Positive("portal.charge", Charge)
             ?? ArenaPlacement.Error("portal", Shape.Center, Radius, arena)
+            ?? ArenaPlacement.HeatError("portal", Shape, arena.Star)
             ?? PickupsError(arena.Pickups);
     }
 

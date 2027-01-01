@@ -34,7 +34,7 @@ public static class ArenaCollisions
             {
                 if (IsNear(state, reach, obstacle))
                 {
-                    state = Bounced(state, FixedContact(state, hull, obstacle, arena.Planet), arena.Bounce);
+                    state = Bounced(state, FixedContact(state, hull, obstacle, arena.Hazard?.Body), arena.Bounce);
                 }
             }
 
@@ -67,13 +67,13 @@ public static class ArenaCollisions
     }
 
     /// <summary>
-    /// Where the hull overlaps a fixed obstacle, or null. The planet pushes the ship straight up from its middle, wherever the
-    /// hull met it: pushed off a wing tip that touched first, a ship that gravity presses down would slide round the planet for ever.
+    /// Where the hull overlaps a fixed obstacle, or null. The planet or the star pushes the ship straight up from its middle, wherever the
+    /// hull met it: pushed off a wing tip that touched first, a ship that gravity presses down would slide round it for ever.
     /// </summary>
-    private static HullContact? FixedContact(ShipState ship, Polygon hull, Circle obstacle, Planet? planet)
+    private static HullContact? FixedContact(ShipState ship, Polygon hull, Circle obstacle, Circle? body)
     {
         var contact = CircleContact(ship, hull, obstacle);
-        if (contact is not { } hit || planet is null || obstacle != planet.Shape)
+        if (contact is not { } hit || obstacle != body)
         {
             return contact;
         }

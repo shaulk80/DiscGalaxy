@@ -177,7 +177,7 @@ public partial class CustomFightCheck : Node
     {
         var lines = (_router!.FindChild(ResultPanel.NodeName, true, false) as ResultPanel)?.Lines ?? [];
         var seed = _router.Seed;
-        return CheckTools.Report(seed is not null && lines.Contains(ScreenTexts.Seed(seed.Value, custom: true)), $"Result: {string.Join(" | ", lines)}.");
+        return CheckTools.Report(seed is not null && lines.Contains($"Custom fight, seed {seed}"), $"Result: {string.Join(" | ", lines)}.");
     }
 
     /// <summary>The counters show these counts and 0 for the other kinds, the router holds the same, the line below sums them up, and all is in the view.</summary>
