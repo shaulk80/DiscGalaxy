@@ -59,4 +59,6 @@ Balance issue from the owner's M9 hand test (`docs/manual/M9.md`, task 7), how t
 
 Minelayer (M11 hand test): shooting its mines does not pay off, going for the layer does. An idea: a mine shot down sets off those near it, so one round opens a lane.
 
+Autocannon and above all the rapid autocannon (owner, 2027-01-01): they encourage mindless shooting without aiming: fly, shoot all the time, some rounds hit by chance, and in the end you win. To consider: an overheat mechanic, maybe with other rates for each hull. Today nothing makes the player hold fire: alone, the autocannon uses 10 energy a second and the rapid one 12.5, and the hulls recharge 12 to 14.
+
 Star (M12 hand test): a pass through its heat does not pay; the owner leaves it so for now and may look at it again here.

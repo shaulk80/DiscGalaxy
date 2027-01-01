@@ -23,7 +23,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - M11 (Choir and Skarn) closed 2026-12-26, PRs #107 to #115: fight tabs (0055), minelayer (0056), verger (0058), stalker (0059), marksman (0060), looks and sounds (0061, 0062), mixes (0063).
 - HUD and gameplay settings: 0064, 0065.
 - M12 (arenas) closed 2027-01-01, PRs #119 to #126: zoom (0066), arena files, debris field (0067 to 0069), planet (0070, 0071), star (0072), looks and sounds (0073).
-- Balance for M14: the heavy hull's siege cannon, the minelayer's mines.
+- Balance for M14: the heavy hull's siege cannon, the minelayer's mines, overheat for autocannons.
 - Bugs: leaks at exit #51.
 - Backlog: rocket boat boss (0047), first pirate pass #88 (M13), blast cover #16, saved loadout #19, fixed mounts #84.
 
