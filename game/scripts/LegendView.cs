@@ -105,6 +105,7 @@ public partial class LegendView : Control
     private Label AddLabel(string name, string text, float top)
     {
         var label = new Label { Name = name, Text = text, Position = new Vector2(0, top), MouseFilter = MouseFilterEnum.Ignore };
+        HudShade.Outline(label);
         AddChild(label);
         return label;
     }

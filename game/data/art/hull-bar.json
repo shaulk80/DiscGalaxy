@@ -4,6 +4,7 @@
   "playerLow": [1, 0.3, 0.25],
   "strength": 0.7,
   "lostStrength": 0.2,
+  "backing": 0.45,
   "width": 1,
   "maxLength": 120,
   "height": 3,

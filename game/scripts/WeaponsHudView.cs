@@ -65,6 +65,7 @@ public partial class WeaponsHudView : Control
         if (_active.IsCombined)
         {
             var header = PauseTexts.CombinedFireHeader(_combinedFireFactor);
+            HudShade.Draw(this, new Rect2(0, 0, font.GetStringSize(header, HorizontalAlignment.Left, -1, FontSize).X, HeaderHeight));
             DrawString(font, new Vector2(0, font.GetAscent(FontSize)), header, HorizontalAlignment.Left, -1, FontSize, ActiveColor);
         }
 
@@ -80,6 +81,7 @@ public partial class WeaponsHudView : Control
     {
         var slot = _slots[index];
         var active = _active.Contains(index);
+        HudShade.Draw(this, box);
         if (active)
         {
             DrawRect(box, ActiveFill);

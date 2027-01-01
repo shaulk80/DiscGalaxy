@@ -61,7 +61,7 @@ public class ArtCatalogTests
 
     private const string HullBar = """
         {
-          "target": [1, 0.4, 0.5], "player": [0.4, 1, 0.7], "playerLow": [1, 0.3, 0.2], "strength": 0.6, "lostStrength": 0.4,
+          "target": [1, 0.4, 0.5], "player": [0.4, 1, 0.7], "playerLow": [1, 0.3, 0.2], "strength": 0.6, "lostStrength": 0.4, "backing": 0.5,
           "width": 1.5, "maxLength": 90, "height": 3, "gap": 10
         }
         """;
@@ -104,7 +104,7 @@ public class ArtCatalogTests
         Assert.Equal([1, 0.4, 0.5], hullBar.Target);
         Assert.Equal([0.4, 1, 0.7], hullBar.Player);
         Assert.Equal([1, 0.3, 0.2], hullBar.PlayerLow);
-        Assert.Equal(new HullBarLook(hullBar.Target, hullBar.Player, hullBar.PlayerLow, 0.6, 0.4, 1.5, 90, 3, 10), hullBar);
+        Assert.Equal(new HullBarLook(hullBar.Target, hullBar.Player, hullBar.PlayerLow, 0.6, 0.4, 0.5, 1.5, 90, 3, 10), hullBar);
         Assert.Equal([1, 0.8], parsed.Value.Zoom.Levels);
         Assert.Equal(12, parsed.Value.Zoom.Rate);
         Assert.Equal([0.7, 0.6, 0.5], parsed.Value.Debris.Shade);
@@ -244,6 +244,7 @@ public class ArtCatalogTests
     [InlineData("[1, 0.3, 0.2]", "[]", "'playerLow' must be a color")]
     [InlineData("\"strength\": 0.6", "\"strength\": 6", "'strength' must be a number from 0 to 1")]
     [InlineData("\"lostStrength\": 0.4", "\"lostStrength\": -1", "'lostStrength' must be a number from 0 to 1")]
+    [InlineData("\"backing\": 0.5", "\"backing\": 5", "'backing' must be a number from 0 to 1")]
     [InlineData("\"width\": 1.5", "\"width\": 0", "'width' must be a positive number")]
     [InlineData("\"maxLength\": 90", "\"maxLength\": 0", "'maxLength' must be a positive number")]
     [InlineData("\"height\": 3", "\"height\": 0", "'height' must be a positive number")]

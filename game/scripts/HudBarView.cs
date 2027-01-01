@@ -17,6 +17,9 @@ public partial class HudBarView : Control
 
     private const int FontSize = 14;
 
+    /// <summary>Pixels the shade reaches past the caption and the bar; two bars lie 6 px apart.</summary>
+    private const float ShadeMargin = 3;
+
     private static readonly Color OutlineColor = new(0.3f, 0.5f, 0.7f);
 
     private static readonly Color AlertColor = new(1f, 0.3f, 0.25f);
@@ -85,6 +88,7 @@ public partial class HudBarView : Control
 
     public override void _Draw()
     {
+        HudShade.Draw(this, new Rect2(Vector2.Zero, Size).Grow(ShadeMargin));
         var font = ThemeDB.FallbackFont;
         var label = $"{Caption} {_amount:0}";
         var labelWidth = font.GetStringSize("Energy 000", HorizontalAlignment.Left, -1, FontSize).X;

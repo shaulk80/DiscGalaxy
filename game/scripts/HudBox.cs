@@ -31,6 +31,7 @@ public readonly record struct HudBox(string Name, string Status, bool Bright, do
     public void Draw(Control control)
     {
         var size = control.Size;
+        HudShade.Draw(control, new Rect2(Vector2.Zero, size));
         control.DrawRect(new Rect2(Vector2.Zero, size), FrameColor ?? (Bright ? BrightColor : IdleColor), false, Bright ? 2 : 1);
 
         var font = ThemeDB.FallbackFont;
