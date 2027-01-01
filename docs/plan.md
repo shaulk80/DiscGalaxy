@@ -34,11 +34,18 @@ Closed milestones; full text of each: `docs/history/plan-M<n>.md`.
 
 ### M13 Difficulty levels
 
-Goal: Easy, Normal and Hard differ in how enemies fight.
+Goal: Easy, Normal and Hard differ in how enemies fight, not only in how often they fire. Planned with the owner on 2027-01-01.
 
-DoD: values for all enemies at three levels (aim lead, reaction, coordination, wind-up length); signals stay honest on every level; whether Hard enemies avoid mines or react to signature systems is decided (left out of M9); how many pirates fire on the first pass at each level is decided (#88); the owner plays each enemy at each level, not always from Easy up to Hard, because knowing the fight by then hides the difference (M9 hand test).
+Rules: Normal stays close to today, Easy gets less skilled pilots (owner: it may become easier than before), Hard better teamwork. Hull points, damage and warnings do not change.
 
-TBD, to consider and not a task (owner, 2026-12-23: not sure there is an issue at all), from the M10 hand test (`docs/manual/M10.md`, task 6): the rocket boat's missiles were very hard to dodge on Normal, while shooting them down worked much better; one blast rarely catches both menders on Hard.
+Tasks (one pull request each; decisions from 0075, hand tests in `docs/manual/M13.md`):
+1. Aim on Easy (0075; done 2027-01-01): gunship and marksman lead the ship less, the gunship turns slower.
+2. Taking turns on Easy: in a mixed fight an enemy holds its attack up to about 1 s while another kind warns. Not pirates or the minelayer.
+3. First pirate pass (#88): run-in spacing 100 / 60 / 40 px, so 2, 3 and 5 of 5 fire; measured first with a moving ship and in the mixes.
+4. Mines on Hard: enemies steer round armed mines, but not in an attack run. Mines may be adjusted in M14.
+5. Hand test and tuning: each enemy at each level in mixed order, then war, siege and ambush party on Easy and Hard; whether the rocket boat's missiles are too hard to dodge on Normal (owner: maybe no issue at all). Closes M13.
+
+Checks: levels a task does not touch equal `main`; hull lost per level measured before and after. Not in M13: reactions to signature systems (too short for a fair answer); the gunship on Hard stays (owner).
 
 ### M14 Playtest and tuning
 
