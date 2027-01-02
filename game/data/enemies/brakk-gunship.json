@@ -39,6 +39,7 @@
   "frontShield": {
     "halfAngle": 1.1
   },
+  "turnWait": 1,
   "phases": [
     {
       "name": "stand-off",
@@ -52,6 +53,7 @@
   ],
   "levels": {
     "normal": {
+      "turnWait": 0,
       "aimLead": 1,
       "flight": { "turnRate": 1.5 },
       "gun": { "windUp": 1.0, "cooldown": 2.1 },
@@ -60,6 +62,7 @@
       }
     },
     "hard": {
+      "turnWait": 0,
       "aimLead": 1,
       "flight": { "turnRate": 1.5 },
       "gun": { "windUp": 0.8, "cooldown": 1.7 },

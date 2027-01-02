@@ -20,7 +20,15 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases)
         }
 
         var counted = begun with { Phase = part.Counted(begun, around, deltaSeconds) };
-        return After(counted, part.Outcome(counted, around), around);
+        var outcome = part.Outcome(counted, around);
+        if (!StartsSignal(counted, outcome))
+        {
+            return After(counted, outcome, around);
+        }
+
+        return counted.Turn.MustWait(counted.Kind)
+            ? counted with { Turn = counted.Turn.Waited(deltaSeconds) }
+            : After(counted with { Turn = counted.Turn.Started() }, outcome, around);
     }
 
     /// <summary>The enemy's motion before the step's flight, with the burst of a dash in it (<see cref="IPhasePart.Kicked"/>).</summary>
@@ -52,6 +60,13 @@ public sealed record PhaseRunner(IReadOnlyList<EnemyPhase> Phases)
             PhaseOutcome.Miss => Begun(enemy, Following(current, phase.OnMiss), around),
             _ => enemy,
         };
+    }
+
+    /// <summary>True when the phase ends and the one that follows warns of an attack without a gun (<see cref="SignalPart"/>), whose start may have to wait for its turn.</summary>
+    private bool StartsSignal(Enemy enemy, PhaseOutcome outcome)
+    {
+        var current = enemy.Phase.Index;
+        return outcome == PhaseOutcome.Success && Phases[Following(current, Phases[current].OnSuccess)].Signal is not null;
     }
 
     /// <summary>The enemy at the start of the phase, with the bearing the phase's part gives it and its series of jumps so far.</summary>

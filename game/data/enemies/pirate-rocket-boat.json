@@ -50,6 +50,7 @@
     "shotInterval": 0.3,
     "spread": 1.2
   },
+  "turnWait": 1,
   "phases": [
     {
       "name": "skirmish",
@@ -63,10 +64,12 @@
   ],
   "levels": {
     "normal": {
+      "turnWait": 0,
       "launcher": { "windUp": 0.8, "cooldown": 1.8, "speed": 770, "turnRate": 2.1 },
       "phases": { "skirmish": { "skirmish": { "turnSeconds": 0.6 } } }
     },
     "hard": {
+      "turnWait": 0,
       "launcher": { "windUp": 0.6, "cooldown": 1.4, "speed": 820, "turnRate": 2.3 },
       "phases": { "skirmish": { "skirmish": { "turnSeconds": 0.5 } } }
     }

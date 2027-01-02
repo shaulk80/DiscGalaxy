@@ -36,6 +36,7 @@
     "shots": 3,
     "shotInterval": 0.15
   },
+  "turnWait": 1,
   "phases": [
     {
       "name": "run-in",
@@ -96,6 +97,7 @@
   },
   "levels": {
     "normal": {
+      "turnWait": 0,
       "gun": { "windUp": 0.5, "cooldown": 1.2 },
       "phases": {
         "mend": { "mend": { "delay": 1.2, "perSecond": 14 } },
@@ -103,6 +105,7 @@
       }
     },
     "hard": {
+      "turnWait": 0,
       "gun": { "windUp": 0.4, "cooldown": 0.9 },
       "phases": {
         "mend": { "mend": { "delay": 0.9, "perSecond": 18 } },

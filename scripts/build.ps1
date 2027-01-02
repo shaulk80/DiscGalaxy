@@ -397,6 +397,7 @@ try {
     Invoke-Godot 'missile reaction check' @('--headless', '--path', 'game', 'res://checks/MissileReactionCheck.tscn')
     # At Hard, raises the shield just before the gunship's, then the raider's attack is due: it waits; the shield dropped, its nose glows at once, and the shield is still cooling down.
     Invoke-Godot 'shield reaction check' @('--headless', '--path', 'game', 'res://checks/ShieldReactionCheck.tscn')
+    Invoke-Godot 'turn taking check' @('--headless', '--path', 'game', 'res://checks/TurnTakingCheck.tscn')
     # Sets up the raider fight: it signals, rushes and rams the still ship, then retreats; hit by the check, it repairs part of it.
     Invoke-Godot 'raider check' @('--headless', '--path', 'game', 'res://checks/RaiderCheck.tscn')
     # Sets up the mortar fight: it winds up, marks several spots and its bursts hurt the still ship, also right beside it, and never the mortar.

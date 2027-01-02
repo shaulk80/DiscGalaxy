@@ -19,7 +19,8 @@ namespace DiscGalaxy.Core;
 /// <param name="Repair">Its time since the last hit and the damage repairs cannot restore, for a kind that repairs.</param>
 /// <param name="Phase">Where it is in its phases; a fight starts in the first.</param>
 /// <param name="Cloak">Its cloak, for a kind that has one; a fight starts with it off and ready.</param>
-public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, RepairState Repair = default, PhaseState Phase = default, CloakState Cloak = default) : ITarget
+/// <param name="Turn">Whether it has to wait with its attack for another kind (<see cref="EnemyKind.TurnWait"/>).</param>
+public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hull, GunState Gun = default, RepairState Repair = default, PhaseState Phase = default, CloakState Cloak = default, TurnState Turn = default) : ITarget
 {
     /// <summary>At rest at the position, nose toward the place where the player's ship starts.</summary>
     /// <param name="shipStart">That place (<see cref="ArenaLayout.ShipStart"/>); left out, the arena center.</param>
@@ -106,7 +107,8 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         }
 
         var behavior = Kind.Behavior;
-        var advanced = behavior.Advanced(Mending.Restored(Repaired(deltaSeconds), around, deltaSeconds), around, deltaSeconds).CloakStepped(around, deltaSeconds);
+        var looking = this with { Turn = TurnState.Seen(this, around) };
+        var advanced = behavior.Advanced(Mending.Restored(looking.Repaired(deltaSeconds), around, deltaSeconds), around, deltaSeconds).CloakStepped(around, deltaSeconds);
         var kicked = behavior.Kicked(advanced, around);
         var motion = HazardGuard.IsCrashing(kicked, Kind, around.Arena) ? advanced.Motion : kicked;
         var input = HazardGuard.Guarded(motion, behavior.Steer(advanced, around, deltaSeconds), Kind, around, deltaSeconds);
@@ -118,8 +120,31 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>One step of its weapon, if it has one; the start of a wind-up puts its cloak out, so the whole warning shows.</summary>
     public TargetShot Aimed(ShipState ship, double deltaSeconds)
     {
-        var shot = WeaponStepped(ship, deltaSeconds);
+        var shot = TurnStepped(ship, deltaSeconds).WeaponStepped(ship, deltaSeconds);
         return IsCloaked && shot.Target is Enemy stepped ? shot with { Target = stepped.Uncloaked() } : shot;
+    }
+
+    /// <summary>Counts the step its weapon is ready to warn but waits for its turn (<see cref="TurnState"/>); once it warns, the next attack has a whole wait again.</summary>
+    private Enemy TurnStepped(ShipState ship, double deltaSeconds)
+    {
+        if (IsBroken || Kind.TurnWait <= 0 || Kind.FiringCycle is null)
+        {
+            return this;
+        }
+
+        if (Gun.Signaling)
+        {
+            return this with { Turn = Turn.Started() };
+        }
+
+        var due = Gun.Cooldown <= 0 && Kind.Behavior.MayFire(this, ship);
+        return due && Turn.MustWait(Kind) ? this with { Turn = Turn.Waited(deltaSeconds) } : this;
+    }
+
+    /// <summary>True when its weapon may start a wind-up at the ship: its phase says so and it does not wait for its turn.</summary>
+    private bool MayStart(ShipState ship)
+    {
+        return !Turn.Waiting && Kind.Behavior.MayFire(this, ship);
     }
 
     /// <summary>One step of the mortar, the launcher, the mine layer, the thrower or the fixed gun; a round fired is noted in the phase, which ends a run-in after the burst.</summary>
@@ -151,7 +176,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
         }
 
         var muzzle = new Muzzle(Motion.Position, Vec2.FromAngle(Motion.Heading), Motion.Velocity);
-        var step = Gun.Step(gun, Kind.Behavior.MayFire(this, ship), muzzle, deltaSeconds);
+        var step = Gun.Step(gun, MayStart(ship), muzzle, deltaSeconds);
         var aimed = this with { Gun = step.Gun };
         if (step.Round is not null)
         {
@@ -261,7 +286,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>One step of the mortar: a shell that is due flies at its spot of the salvo, worked out from how the ship flies now.</summary>
     private TargetShot Lobbed(MortarParameters mortar, ShipState ship, double deltaSeconds)
     {
-        var step = Gun.Step(mortar, Kind.Behavior.MayFire(this, ship), deltaSeconds);
+        var step = Gun.Step(mortar, MayStart(ship), deltaSeconds);
         var aimed = this with { Gun = step.Gun };
         if (step.Shot is not { } shot)
         {
@@ -278,7 +303,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>One step of the launcher: a missile that is due leaves in its direction of the salvo's fan around the line to the ship.</summary>
     private TargetShot Launched(LauncherParameters launcher, ShipState ship, double deltaSeconds)
     {
-        var step = Gun.Step(launcher, Kind.Behavior.MayFire(this, ship), deltaSeconds);
+        var step = Gun.Step(launcher, MayStart(ship), deltaSeconds);
         var aimed = this with { Gun = step.Gun };
         if (step.Shot is not { } shot)
         {
@@ -295,7 +320,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>One step of the mine layer: a mine that is due stays where its hatch is now.</summary>
     private TargetShot Laid(LayerParameters layer, ShipState ship, double deltaSeconds)
     {
-        var step = Gun.Step(layer, Kind.Behavior.MayFire(this, ship), deltaSeconds);
+        var step = Gun.Step(layer, MayStart(ship), deltaSeconds);
         var aimed = this with { Gun = step.Gun };
         if (step.Shot is null)
         {
@@ -311,7 +336,7 @@ public readonly record struct Enemy(EnemyKind Kind, ShipState Motion, double Hul
     /// <summary>One step of the thrower: a branch that is due leaves the nose straight ahead.</summary>
     private TargetShot Thrown(ThrowerParameters thrower, ShipState ship, double deltaSeconds)
     {
-        var step = Gun.Step(thrower, Kind.Behavior.MayFire(this, ship), deltaSeconds);
+        var step = Gun.Step(thrower, MayStart(ship), deltaSeconds);
         var aimed = this with { Gun = step.Gun };
         if (step.Shot is null)
         {
