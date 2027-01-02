@@ -24,7 +24,7 @@ public static class ThrowPilot
 
         var toShip = around.Ship.Position - enemy.Position;
         var goal = Circling.Goal(enemy, part.Distance, part.Lead, part.Clearance, around);
-        var obstacles = PassPilot.ShipAndAsteroids(enemy, around);
+        var obstacles = EnemyPilot.ShipAndObstacles(enemy, around);
         var flies = Flies(enemy, part, toShip.Length, around);
         if (flies && missile is null)
         {

@@ -75,6 +75,7 @@
       "cloak": { "recover": 5, "evade": { "missileReaction": 0.6, "hullLost": 35, "cooldown": 8 } }
     },
     "hard": {
+      "avoidsMines": true,
       "turnWait": 0,
       "cloak": { "recover": 4, "evade": { "missileReaction": 0.3, "hullLost": 25, "cooldown": 6 } }
     }

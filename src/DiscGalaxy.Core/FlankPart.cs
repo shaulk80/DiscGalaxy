@@ -38,7 +38,7 @@ public sealed record FlankPart(
 
     public ShipInput Steer(Enemy enemy, Surroundings around, double deltaSeconds)
     {
-        return PassPilot.FlyTo(enemy, Goal(enemy, around), PassPilot.ShipAndAsteroids(enemy, around), Clearance, Spacing, around, deltaSeconds);
+        return PassPilot.FlyTo(enemy, Goal(enemy, around), EnemyPilot.ShipAndObstacles(enemy, around), Clearance, Spacing, around, deltaSeconds);
     }
 
     public bool MayFire(Enemy enemy, ShipState ship)

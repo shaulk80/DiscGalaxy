@@ -69,6 +69,7 @@
       "phases": { "skirmish": { "skirmish": { "turnSeconds": 0.6 } } }
     },
     "hard": {
+      "avoidsMines": true,
       "turnWait": 0,
       "launcher": { "windUp": 0.6, "cooldown": 1.4, "speed": 820, "turnRate": 2.3 },
       "phases": { "skirmish": { "skirmish": { "turnSeconds": 0.5 } } }

@@ -28,8 +28,7 @@ public static class RaidPilot
             return Paced(EnemyPilot.Turned(enemy, toShip, deltaSeconds), enemy, around.Ship);
         }
 
-        var obstacles = EnemyPilot.Obstacles(enemy, around).Append(new Circle(around.Ship.Position, enemy.Kind.HullShape.Reach));
-        var way = EnemyPilot.Way(enemy, toPoint, obstacles, clearance, 0, around);
+        var way = EnemyPilot.Way(enemy, toPoint, EnemyPilot.ShipAndObstacles(enemy, around), clearance, 0, around);
         var arriving = EnemyPilot.StoppingDistance(enemy, closingSpeed) >= distance - holdRadius;
         if (arriving)
         {

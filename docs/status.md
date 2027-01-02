@@ -12,7 +12,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 
 ## Next
 
-- **Now: M13**, difficulty levels (`docs/plan.md`). Tasks 1 to 3 (0075 to 0077) done. Next: task 4.
+- **Now: M13**, difficulty levels (`docs/plan.md`). Tasks 1 to 4 (0075 to 0078) done. Next: task 5.
 - Stage 1, the combat sandbox, is M5 to M14.
 - M5 (art direction) closed 2026-12-08, PRs #33 to #40: sprites at 2x (decision 0017), art pipeline (`docs/art-pipeline.md`).
 - M6 (feel and sound) closed 2026-12-12, PRs #41 to #55: no screen shake or hit-stop (0018). Sounds and music are model-made (`docs/sound-pipeline.md`), picked by the owner by ear (0019); volumes saved in `%APPDATA%\DiscGalaxy\settings.json` (0020).
@@ -24,7 +24,7 @@ Stage 0, the combat POC, is closed on 2026-12-07 (decision 0016): M0 to M4, plan
 - HUD and gameplay settings: 0064, 0065.
 - M12 (arenas) closed 2027-01-01, PRs #119 to #126: zoom (0066), arena files, debris field (0067 to 0069), planet (0070, 0071), star (0072), looks and sounds (0073).
 - Combat music, closed 2027-01-01, PR #128 (0074).
-- Balance for M14: the heavy hull's siege cannon, the minelayer's mines, overheat for autocannons.
+- Balance for M14: the heavy hull's siege cannon, the minelayer's mines, mine arming time, overheat for autocannons.
 - Bugs: leaks at exit #51.
 - Backlog: rocket boat boss (0047), blast cover #16, saved loadout #19, fixed mounts #84.
 

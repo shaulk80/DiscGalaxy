@@ -19,9 +19,8 @@ public static class PassPilot
     /// (<see cref="EnemyPilot.Way"/>); the engine thrusts while that way is ahead and brakes while it turns around, so
     /// the turn stays tight.
     /// </summary>
-    /// <param name="obstacles">Circles that already include the enemy's own size.</param>
     /// <param name="leads">True when the goal is the point its gun aims at.</param>
-    internal static ShipInput FlyTo(Enemy enemy, Vec2 goal, IEnumerable<Circle> obstacles, double clearance, double spacing, Surroundings around, double deltaSeconds, bool leads = false)
+    internal static ShipInput FlyTo(Enemy enemy, Vec2 goal, WayObstacles obstacles, double clearance, double spacing, Surroundings around, double deltaSeconds, bool leads = false)
     {
         var way = EnemyPilot.Way(enemy, goal - enemy.Position, obstacles, clearance, spacing, around, leads);
         var flies = Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
@@ -48,7 +47,7 @@ public static class PassPilot
             };
         }
 
-        var flown = FlyTo(enemy, point, ShipAndAsteroids(enemy, around), clearance, spacing, around, deltaSeconds);
+        var flown = FlyTo(enemy, point, EnemyPilot.ShipAndObstacles(enemy, around), clearance, spacing, around, deltaSeconds);
         var arriving = EnemyPilot.StoppingDistance(enemy, closingSpeed) >= distance - holdRadius;
         return arriving ? flown with { Thrust = 0, Brake = 1 } : flown;
     }
@@ -64,7 +63,7 @@ public static class PassPilot
         var fromBurst = missile.Target is { } target ? enemy.Position - around.Targets[target].Position : Vec2.Zero;
         var away = fromBurst.Length > 0 ? fromBurst : AcrossFlight(enemy, missile, around);
         var toGoal = away * (ScatterReach / away.Length);
-        return EnemyPilot.Way(enemy, toGoal, ShipAndAsteroids(enemy, around), clearance, 0, around).Angle;
+        return EnemyPilot.Way(enemy, toGoal, EnemyPilot.ShipAndObstacles(enemy, around), clearance, 0, around).Angle;
     }
 
     /// <summary>Full engines in the direction of the dash, its nose still; the strafe keeps its side grip from taking the dash away.</summary>
@@ -86,11 +85,5 @@ public static class PassPilot
         var crowded = EnemyPilot.Mates(enemy, around).Sum(mate => (mate - enemy.Position).Dot(across));
         var side = crowded != 0 ? -crowded : enemy.Velocity.Dot(across);
         return side >= 0 ? across : across * -1;
-    }
-
-    /// <summary>What an enemy that does not attack steers around: the asteroids and the player's ship, each grown by the enemy's size.</summary>
-    internal static IEnumerable<Circle> ShipAndAsteroids(Enemy enemy, Surroundings around)
-    {
-        return EnemyPilot.Obstacles(enemy, around).Append(new Circle(around.Ship.Position, enemy.Kind.HullShape.Reach));
     }
 }

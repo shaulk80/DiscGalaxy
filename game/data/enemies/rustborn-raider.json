@@ -93,6 +93,7 @@
       }
     },
     "hard": {
+      "avoidsMines": true,
       "turnWait": 0,
       "phases": {
         "hold": { "hold": { "waitSeconds": 1.5, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.5 } } },

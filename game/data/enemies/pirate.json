@@ -87,6 +87,7 @@
       }
     },
     "hard": {
+      "avoidsMines": true,
       "gun": { "windUp": 0.3 },
       "phases": {
         "run-in": { "runIn": { "spacing": 40 } },

@@ -38,7 +38,7 @@ public sealed record BreakAwayPart(
     {
         var beyond = around.Ship.Position - (Vec2.FromAngle(enemy.Phase.Bearing) * (2 * Distance));
         var goal = EnemyPilot.Clear(enemy, Clearance, beyond, around);
-        return PassPilot.FlyTo(enemy, goal, PassPilot.ShipAndAsteroids(enemy, around), Clearance, Spacing, around, deltaSeconds);
+        return PassPilot.FlyTo(enemy, goal, EnemyPilot.ShipAndObstacles(enemy, around), Clearance, Spacing, around, deltaSeconds);
     }
 
     public bool MayFire(Enemy enemy, ShipState ship)

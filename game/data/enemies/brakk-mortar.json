@@ -60,6 +60,7 @@
       "mortar": { "windUp": 0.8, "cooldown": 2.4 }
     },
     "hard": {
+      "avoidsMines": true,
       "turnWait": 0,
       "mortar": {
         "windUp": 0.6,

@@ -105,6 +105,7 @@
       }
     },
     "hard": {
+      "avoidsMines": true,
       "turnWait": 0,
       "gun": { "windUp": 0.4, "cooldown": 0.9 },
       "phases": {

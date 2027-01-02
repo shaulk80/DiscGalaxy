@@ -66,7 +66,7 @@ public sealed record MendPart(
 
         var patient = around.Targets[index];
         var wanted = patient.Velocity + ((Place(enemy, patient, around) - enemy.Position) * CatchUpPerSecond);
-        var way = EnemyPilot.Way(enemy, wanted, PassPilot.ShipAndAsteroids(enemy, around), Clearance, 0, around);
+        var way = EnemyPilot.Way(enemy, wanted, EnemyPilot.ShipAndObstacles(enemy, around), Clearance, 0, around);
         var faces = Math.Abs(EnemyPilot.Gap(enemy, way)) < EnemyPilot.ThrustCone;
         var flies = faces && enemy.Velocity.Dot(way * (1 / way.Length)) < wanted.Length;
         return EnemyPilot.Turned(enemy, way, deltaSeconds) with { Thrust = flies ? 1 : 0, Brake = flies ? 0 : 1 };
