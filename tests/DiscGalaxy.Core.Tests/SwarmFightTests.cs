@@ -22,14 +22,17 @@ public class SwarmFightTests
         return [.. SwarmFights()];
     }
 
-    /// <summary>Each fight with a swarm, against a ship that stays still and one that circles at full thrust.</summary>
-    public static TheoryData<string, double, double> Runs()
+    /// <summary>Each fight with a swarm at every level, against a ship that stays still and one that circles at full thrust.</summary>
+    public static TheoryData<string, Difficulty, double, double> Runs()
     {
-        var data = new TheoryData<string, double, double>();
+        var data = new TheoryData<string, Difficulty, double, double>();
         foreach (var id in SwarmFights())
         {
-            data.Add(id, 0, 0);
-            data.Add(id, 1, 0.4);
+            foreach (var difficulty in Enum.GetValues<Difficulty>())
+            {
+                data.Add(id, difficulty, 0, 0);
+                data.Add(id, difficulty, 1, 0.4);
+            }
         }
 
         return data;
@@ -47,7 +50,7 @@ public class SwarmFightTests
     [MemberData(nameof(StillRuns))]
     public void Mates_do_not_hold_each_other_up_at_the_gathering_point(string id)
     {
-        var run = Fly(id, ShipInput.None);
+        var run = Fly(id, Difficulty.Easy, ShipInput.None);
 
         Assert.True(run.Regroups >= 3, $"{run.Regroups} regroups");
         Assert.True(run.HeldUp == 0, $"{run.HeldUp} of {run.Regroups} regroups waited out the phase time for a pirate held up by a mate ({run.WaitedOut} waited out in all)");
@@ -59,9 +62,9 @@ public class SwarmFightTests
     /// </summary>
     [Theory]
     [MemberData(nameof(Runs))]
-    public void A_swarm_never_stacks_into_one_sprite(string id, double thrust, double turn)
+    public void A_swarm_never_stacks_into_one_sprite(string id, Difficulty difficulty, double thrust, double turn)
     {
-        var run = Fly(id, ShipInput.None with { Thrust = thrust, Turn = turn });
+        var run = Fly(id, difficulty, ShipInput.None with { Thrust = thrust, Turn = turn });
 
         Assert.True(run.StackedSteps <= Steps / 100, $"{run.StackedSteps} of {Steps} steps with two mates stacked");
     }
@@ -77,12 +80,12 @@ public class SwarmFightTests
             .Select(fight => fight.Id);
     }
 
-    private static SwarmRun Fly(string id, ShipInput flight)
+    private static SwarmRun Fly(string id, Difficulty difficulty, ShipInput flight)
     {
         var arena = GameDataFiles.Arena();
         var ship = GameDataFiles.Ship() with { HullPoints = 1e9 };
         var plan = GameDataFiles.Fights().Fights.Single(fight => fight.Id == id);
-        var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies()).Value!);
+        var fight = Fight.Start(ship, [], plan.Targets(arena, GameDataFiles.Enemies().At(difficulty).Value!).Value!);
         var run = new SwarmRun(0, 0, 0, 0);
         for (var step = 0; step < Steps; step++)
         {

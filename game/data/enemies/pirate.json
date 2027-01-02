@@ -82,12 +82,14 @@
     "normal": {
       "gun": { "windUp": 0.4 },
       "phases": {
+        "run-in": { "runIn": { "spacing": 60 } },
         "regroup": { "regroup": { "waitSeconds": 3, "scatter": { "missileReaction": 0.4, "speed": 400 } } }
       }
     },
     "hard": {
       "gun": { "windUp": 0.3 },
       "phases": {
+        "run-in": { "runIn": { "spacing": 40 } },
         "regroup": { "regroup": { "waitSeconds": 2, "scatter": { "missileReaction": 0.2, "speed": 400 } } }
       }
     }
