@@ -25,6 +25,7 @@
     "assistGrip": 3.0,
     "assistSteerRate": 2.5
   },
+  "turnWait": 1,
   "phases": [
     {
       "name": "hold",
@@ -84,6 +85,7 @@
   },
   "levels": {
     "normal": {
+      "turnWait": 0,
       "phases": {
         "hold": { "hold": { "waitSeconds": 2.0, "shieldWait": { "shieldReaction": 0.6, "maxSeconds": 1.5 } } },
         "signal": { "signal": { "seconds": 0.8 } },
@@ -91,6 +93,7 @@
       }
     },
     "hard": {
+      "turnWait": 0,
       "phases": {
         "hold": { "hold": { "waitSeconds": 1.5, "shieldWait": { "shieldReaction": 0.3, "maxSeconds": 1.5 } } },
         "signal": { "signal": { "seconds": 0.6 } },

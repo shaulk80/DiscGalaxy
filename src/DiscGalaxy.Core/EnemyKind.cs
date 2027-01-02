@@ -28,6 +28,7 @@ namespace DiscGalaxy.Core;
 /// <param name="Thrower">Its thrower, along the nose; needed when a phase fires it (<see cref="EnemyPhase.UsesThrower"/>), else left out. No enemy has more than one of gun, mortar, launcher, layer and thrower: it has one firing cycle.</param>
 /// <param name="Cloak">A cloak that hides it between attacks; needed when a phase strikes out of one (<see cref="EnemyPhase.Ambush"/>); left out, none.</param>
 /// <param name="GravityShare">How much of a planet's pull it feels, 0 to 1 (decision 0071); left out, all of it. In every arena of the game it must be at most half its engine, so it can always climb out.</param>
+/// <param name="TurnWait">In a mixed fight, the longest it holds an attack back while an enemy of another kind attacks, seconds (<see cref="TurnState"/>, decision 0076); left out, 0: it does not wait.</param>
 public sealed record EnemyKind(
     [property: JsonPropertyName("id"), JsonRequired] string Id,
     [property: JsonPropertyName("name"), JsonRequired] string Name,
@@ -47,7 +48,8 @@ public sealed record EnemyKind(
     [property: JsonPropertyName("layer")] LayerParameters? Layer = null,
     [property: JsonPropertyName("thrower")] ThrowerParameters? Thrower = null,
     [property: JsonPropertyName("cloak")] CloakParameters? Cloak = null,
-    [property: JsonPropertyName("gravityShare")] double GravityShare = 1)
+    [property: JsonPropertyName("gravityShare")] double GravityShare = 1,
+    [property: JsonPropertyName("turnWait")] double TurnWait = 0)
 {
     /// <summary>The hull outline in ship coordinates (nose along +X).</summary>
     [JsonIgnore]
@@ -108,6 +110,7 @@ public sealed record EnemyKind(
             ?? (Cost is { } cost ? DataChecks.Positive(DataChecks.Name(prefix, "cost"), cost) : null)
             ?? DataChecks.Fraction(DataChecks.Name(prefix, "aimLead"), AimLead)
             ?? DataChecks.Fraction(DataChecks.Name(prefix, "gravityShare"), GravityShare)
+            ?? DataChecks.NonNegative(DataChecks.Name(prefix, "turnWait"), TurnWait)
             ?? EnemyLevels.Error(this);
     }
 

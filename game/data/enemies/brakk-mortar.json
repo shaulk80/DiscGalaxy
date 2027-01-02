@@ -44,6 +44,7 @@
       { "lead": 1 }
     ]
   },
+  "turnWait": 1,
   "phases": [
     {
       "name": "bombard",
@@ -55,9 +56,11 @@
   ],
   "levels": {
     "normal": {
+      "turnWait": 0,
       "mortar": { "windUp": 0.8, "cooldown": 2.4 }
     },
     "hard": {
+      "turnWait": 0,
       "mortar": {
         "windUp": 0.6,
         "cooldown": 1.8,

@@ -51,6 +51,7 @@
       "roundSeconds": 1.3
     }
   },
+  "turnWait": 1,
   "phases": [
     {
       "name": "throw",
@@ -67,12 +68,14 @@
   ],
   "levels": {
     "normal": {
+      "turnWait": 0,
       "thrower": { "cooldown": 2.7 },
       "phases": {
         "throw": { "throw": { "missileReaction": 0.6 } }
       }
     },
     "hard": {
+      "turnWait": 0,
       "thrower": { "cooldown": 2.0 },
       "phases": {
         "throw": { "throw": { "missileReaction": 0.3 } }

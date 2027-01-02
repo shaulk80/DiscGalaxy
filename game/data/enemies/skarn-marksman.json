@@ -44,6 +44,7 @@
     "roundSpeed": 1600,
     "aimLine": 1500
   },
+  "turnWait": 1,
   "phases": [
     {
       "name": "teleport",
@@ -76,6 +77,7 @@
   ],
   "levels": {
     "normal": {
+      "turnWait": 0,
       "aimLead": 1,
       "gun": { "windUp": 1.0 },
       "phases": {
@@ -83,6 +85,7 @@
       }
     },
     "hard": {
+      "turnWait": 0,
       "aimLead": 1,
       "gun": { "windUp": 1.0 },
       "phases": {
