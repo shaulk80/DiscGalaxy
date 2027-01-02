@@ -22,15 +22,22 @@ public class HullSizeDataTests
         Assert.Empty(overlapping);
     }
 
-    /// <summary>Pirates keep apart and start apart by more than two of their hulls' reach, so their hulls do not overlap.</summary>
-    [Fact]
-    public void Pirates_keep_and_start_apart_past_their_hulls()
+    /// <summary>
+    /// Pirates keep apart and start apart by more than two of their hulls' reach, so their hulls do not overlap. The run-in is
+    /// left out above Easy: there they fly closer, so more of them fire on a pass (decision 0077).
+    /// </summary>
+    [Theory]
+    [InlineData(Difficulty.Easy)]
+    [InlineData(Difficulty.Normal)]
+    [InlineData(Difficulty.Hard)]
+    public void Pirates_keep_and_start_apart_past_their_hulls(Difficulty difficulty)
     {
-        var pirate = GameDataFiles.Enemy(Pirate);
+        var pirate = ScriptedFights.EnemyAt(Pirate, difficulty);
+        var spaced = pirate.Phases.Where(phase => difficulty == Difficulty.Easy || phase.RunIn is null).ToList();
         var rows = GameDataFiles.Fights().Fights.SelectMany(fight => fight.Enemies ?? []).Where(placement => placement.Enemy == Pirate && placement.Count > 1).ToList();
         var touching = 2 * pirate.HullShape.Reach;
 
-        Assert.All(pirate.Phases!, phase => Assert.True(Spacing(phase) > touching, $"{phase.Name}: spacing {Spacing(phase)}, two hulls {touching}"));
+        Assert.All(spaced, phase => Assert.True(Spacing(phase) > touching, $"{phase.Name}: spacing {Spacing(phase)}, two hulls {touching}"));
         Assert.NotEmpty(rows);
         Assert.All(rows, row => Assert.True(row.Spread > touching, $"spread {row.Spread}, two hulls {touching}"));
     }
