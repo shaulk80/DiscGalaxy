@@ -41,7 +41,7 @@ Rules: Normal stays close to today, Easy gets less skilled pilots (owner: it may
 Tasks (one pull request each; decisions from 0075, hand tests in `docs/manual/M13.md`):
 1. Aim on Easy (0075; done 2027-01-01): gunship and marksman lead the ship less, the gunship turns slower.
 2. Taking turns on Easy (0076; done 2027-01-02): in a mixed fight an enemy holds its attack up to 1 s while another kind attacks. Not pirates or the minelayer.
-3. First pirate pass (#88): run-in spacing 100 / 60 / 40 px, so 2, 3 and 5 of 5 fire; measured first with a moving ship and in the mixes.
+3. First pirate pass (#88, 0077; done 2027-01-02): run-in spacing 100 / 60 / 40 px, so 2, 3 and 5 of 5 fire at a still ship, 3.3, 3.8 and 4.2 at a moving one.
 4. Mines on Hard: enemies steer round armed mines, but not in an attack run. Mines may be adjusted in M14.
 5. Hand test and tuning: each enemy at each level in mixed order, then war, siege and ambush party on Easy and Hard; whether the rocket boat's missiles are too hard to dodge on Normal (owner: maybe no issue at all). Closes M13.
 
