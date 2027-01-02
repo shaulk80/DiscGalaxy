@@ -13,6 +13,9 @@ public sealed record Surroundings(ShipState Ship, IReadOnlyList<ITarget> Targets
     /// <summary>The ship's missiles in flight at the start of the step (<see cref="Fight.Missiles"/>), which an enemy may react to (<see cref="MissileWatch"/>).</summary>
     public IReadOnlyList<Missile> Missiles { get; init; } = [];
 
+    /// <summary>The ship's mines out at the start of the step (<see cref="Fight.Mines"/>), which an enemy may steer around (<see cref="MineWatch"/>).</summary>
+    public IReadOnlyList<Mine> Mines { get; init; } = [];
+
     /// <summary>The targets' mines out at the start of the step (<see cref="Fight.HostileMines"/>), which a layer counts against its cap (<see cref="LayPart"/>).</summary>
     public IReadOnlyList<HostileMine> HostileMines { get; init; } = [];
 

@@ -18,7 +18,7 @@ internal static class TeleportSpots
 
     /// <summary>
     /// The first spot tried that has a clear line to the ship; without any, the first that is free; null when there is no
-    /// free one either. A free spot lies wholly inside the wall, off the asteroids, a planet and a star's heat and on another side of the ship than the enemy is.
+    /// free one either. A free spot lies wholly inside the wall, off the asteroids, a planet, a star's heat and the mines the enemy avoids, and on another side of the ship than the enemy is.
     /// </summary>
     /// <param name="markSeconds">Seconds until it lands.</param>
     public static Vec2? Choose(Enemy enemy, TeleportPart part, double markSeconds, Surroundings around)
@@ -27,7 +27,7 @@ internal static class TeleportSpots
         var first = Side(around);
         var free = Enumerable.Range(0, Tries)
             .Select(attempt => ship + part.Offset(first + (attempt * GoldenAngle)))
-            .Where(spot => IsFree(enemy, part, spot, around.Arena) && IsAnotherSide(enemy.Position - ship, spot - ship))
+            .Where(spot => IsFree(enemy, part, spot, around) && IsAnotherSide(enemy.Position - ship, spot - ship))
             .ToList();
         if (free.Count == 0)
         {
@@ -45,12 +45,14 @@ internal static class TeleportSpots
         return then.Length <= around.Arena.Radius ? then : then * (around.Arena.Radius / then.Length);
     }
 
-    private static bool IsFree(Enemy enemy, TeleportPart part, Vec2 spot, ArenaLayout arena)
+    private static bool IsFree(Enemy enemy, TeleportPart part, Vec2 spot, Surroundings around)
     {
+        var arena = around.Arena;
         var room = enemy.Shape.Radius + part.Clearance;
         return spot.Length + room <= arena.Radius
             && (arena.Hazard is not { } hazard || (spot - hazard.Zone.Center).Length >= hazard.Zone.Radius + room)
-            && arena.Obstacles.All(obstacle => (spot - obstacle.Center).Length >= obstacle.Radius + room);
+            && arena.Obstacles.All(obstacle => (spot - obstacle.Center).Length >= obstacle.Radius + room)
+            && MineWatch.Rooms(enemy, around).All(mine => (spot - mine.Center).Length >= mine.Radius + part.Clearance);
     }
 
     private static bool IsAnotherSide(Vec2 from, Vec2 to)

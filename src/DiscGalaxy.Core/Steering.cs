@@ -4,7 +4,8 @@ namespace DiscGalaxy.Core;
 /// Pushes that bend an enemy's way to its goal (<see cref="EnemyPilot"/>): around an obstacle on the straight way
 /// (<see cref="Avoid"/>), and sideways off swarm mates too near (<see cref="Aside"/>). Each is added to the unit
 /// direction toward the goal, so a push of 1 turns the way by 45 degrees. A planet is too large for a push:
-/// the way leads round it (<see cref="Round"/>).
+/// the way leads round it (<see cref="Round"/>). Mines lie in strings and next to asteroids, where pushes cancel each
+/// other out: the way turns to the nearest direction that is free (<see cref="Clear"/>).
 /// </summary>
 public static class Steering
 {
@@ -28,6 +29,17 @@ public static class Steering
 
     /// <summary>With the goal this near to straight behind the planet's middle, as a share of the way there, the way already flown decides the side.</summary>
     private const double StraightBehind = 0.1;
+
+    /// <summary>Radians between two directions tried for a way clear of mines (<see cref="Clear"/>), and how many are tried to each side: up to 120 degrees.</summary>
+    private const double ClearStep = Math.PI / 24;
+
+    private const int ClearTries = 16;
+
+    /// <summary>What an enemy already flies counts this many times as much as the way it wants, so it does not waver in front of a mine.</summary>
+    private const double FlownWeight = 2;
+
+    /// <summary>The share of its clearance that a way keeps off mines and what is solid: room for a slow turn, and less than all of it, so a goal kept clear of a mine can be reached.</summary>
+    private const double ClearShare = 0.75;
 
     /// <summary>
     /// A push to the side for the nearest obstacle that the straight way, <paramref name="reach"/> pixels along
@@ -141,6 +153,56 @@ public static class Steering
         var wide = room + RoundMargin;
         var angle = height > wide ? Math.Asin(wide / height) : (Math.PI / 2) + OutwardTilt;
         return Vec2.FromAngle(toCenter.Angle + (side * angle));
+    }
+
+    /// <summary>
+    /// The way, turned no farther than it takes to pass the mines on it: of the directions tried to both sides, each
+    /// <see cref="ClearStep"/> farther off, the nearest in which the straight way crosses no mine's room and no solid obstacle.
+    /// What the enemy already flies counts more than the way, so with a mine dead ahead it stays on the side it has begun to
+    /// turn to. A way that crosses no mine stays as it is, and so does one with no free direction in reach.
+    /// </summary>
+    /// <param name="velocity">How it flies now.</param>
+    /// <param name="reach">Pixels of the way it looks at.</param>
+    /// <param name="clearance">Pixels it keeps from obstacles; here it makes do with a share of them.</param>
+    /// <returns>A unit vector when the way was turned.</returns>
+    internal static Vec2 Clear(Vec2 position, Vec2 way, Vec2 velocity, double reach, WayObstacles obstacles, double clearance)
+    {
+        var margin = clearance * ClearShare;
+        var mines = Widened(obstacles.Mines, margin).ToList();
+        if (!mines.Any(mine => Crosses(position, way * (1 / way.Length), reach, mine)))
+        {
+            return way;
+        }
+
+        var all = mines.Concat(Widened(obstacles.Solid, margin)).ToList();
+        var flown = velocity.Length > 0 ? velocity.Angle : way.Angle;
+        return Enumerable.Range(1, ClearTries)
+            .SelectMany(step => new[] { way.Angle + (step * ClearStep), way.Angle - (step * ClearStep) })
+            .Where(angle => !all.Any(circle => Crosses(position, Vec2.FromAngle(angle), reach, circle)))
+            .OrderBy(angle => Turn(angle, way.Angle) + (FlownWeight * Turn(angle, flown)))
+            .Select(angle => (Vec2?)Vec2.FromAngle(angle))
+            .FirstOrDefault() ?? way;
+    }
+
+    private static IEnumerable<Circle> Widened(IEnumerable<Circle> circles, double margin)
+    {
+        return circles.Select(circle => circle with { Radius = circle.Radius + margin });
+    }
+
+    /// <summary>True when the straight way comes into the circle; from inside it, when it leads farther in.</summary>
+    /// <param name="direction">Unit vector.</param>
+    private static bool Crosses(Vec2 position, Vec2 direction, double reach, Circle circle)
+    {
+        var offset = circle.Center - position;
+        var along = offset.Dot(direction);
+        var nearest = direction * Math.Clamp(along, 0, reach);
+        return along > 0 && (offset - nearest).Length < circle.Radius;
+    }
+
+    /// <summary>Radians between two headings, 0 to pi.</summary>
+    private static double Turn(double one, double other)
+    {
+        return Math.Abs(Math.IEEERemainder(one - other, Math.Tau));
     }
 
     /// <summary>The unit vector across the direction on the offset's side; for an offset along it, right when ahead, left when behind.</summary>

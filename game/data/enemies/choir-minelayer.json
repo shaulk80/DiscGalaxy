@@ -67,6 +67,7 @@
       "layer": { "cooldown": 1.2, "creepSpeed": 75, "cap": 12 }
     },
     "hard": {
+      "avoidsMines": true,
       "layer": { "cooldown": 0.8, "creepSpeed": 90, "cap": 15 }
     }
   }

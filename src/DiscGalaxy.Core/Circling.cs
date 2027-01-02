@@ -15,7 +15,7 @@ internal static class Circling
     public static ShipInput Steer(Enemy enemy, double distance, double lead, double clearance, double spacing, Surroundings around, double deltaSeconds)
     {
         var goal = Goal(enemy, distance, lead, clearance, around);
-        return PassPilot.FlyTo(enemy, goal, PassPilot.ShipAndAsteroids(enemy, around), clearance, spacing, around, deltaSeconds);
+        return PassPilot.FlyTo(enemy, goal, EnemyPilot.ShipAndObstacles(enemy, around), clearance, spacing, around, deltaSeconds);
     }
 
     /// <summary>The point it flies to: at the distance from the ship, the lead farther round it on the way it already flies.</summary>

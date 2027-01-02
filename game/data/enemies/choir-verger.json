@@ -75,6 +75,7 @@
       }
     },
     "hard": {
+      "avoidsMines": true,
       "turnWait": 0,
       "thrower": { "cooldown": 2.0 },
       "phases": {

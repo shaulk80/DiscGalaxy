@@ -85,6 +85,7 @@
       }
     },
     "hard": {
+      "avoidsMines": true,
       "turnWait": 0,
       "aimLead": 1,
       "gun": { "windUp": 1.0 },

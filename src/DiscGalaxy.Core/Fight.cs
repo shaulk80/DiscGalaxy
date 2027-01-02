@@ -159,7 +159,7 @@ public sealed record Fight(Ship Ship, Armament Armament, IReadOnlyList<ITarget> 
         var field = arena with { Adrift = Loose };
         var landed = PlanetLanding.Resolve(Ship.Flown(flight, ship, field, deltaSeconds, weapons.Aim), ship, field);
         var flown = landed.Ship;
-        var around = new Surroundings(flown.Motion, Targets, 0, field, seconds) { Missiles = Missiles, HostileMines = HostileMines, HostileBranches = HostileBranches, ShieldSeconds = flown.Shield.UpSeconds };
+        var around = new Surroundings(flown.Motion, Targets, 0, field, seconds) { Missiles = Missiles, Mines = Mines, HostileMines = HostileMines, HostileBranches = HostileBranches, ShieldSeconds = flown.Shield.UpSeconds };
         var flights = Targets.Select((target, index) => target.Flown(around with { Self = index }, deltaSeconds)).ToList();
         var ram = Ramming.Resolve(flown, ship, [.. flights.Select(flight => flight.Target)]);
         var bump = TargetCollisions.Bump(ram.Ship.Motion, ship.HullShape, ram.Targets, arena);
